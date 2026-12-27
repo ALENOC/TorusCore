@@ -3,7 +3,8 @@
 
 - **Obiettivo, in ordine di priorita:** massima capacita RAM su scheda PCIe standard, massima banda di memoria e potenza di calcolo (prefill + decode), compatibilita universale con schede madri datate (senza PCIe bifurcation, es. PCIe 3.0 x4) e moderne, basso costo di sviluppo/NRE tramite moduli pre-integrati.
 - **Architettura:** carrier PCIe FHFL Dual-Slot a sandwich (`PCB-A` + `PCB-B`) per **4 moduli Axera A256S (AX8860P SOM)** con switch PCIe Gen 4 Microchip (`PM40028` / `PM40036` pin-compatibile) e **Ring AXLink 1.0 a 32 GT/s** apribile su bordo superiore per accoppiare **2 schede insieme fino a 1 TB (`TorusCore-A8`)**.
-- **Stato:** baseline di fattibilita per Gate 0 / progettazione preliminare, **NON rilasciata per fabbricazione PCB**.
+- **Stato:** baseline di fattibilita aggiornata con arbitrato `pcb-pm` (G1-G3); **NON rilasciata per fabbricazione PCB** (bloccata su Gate 0 vendor NDA e quotazione fab).
+- **Master CAD/DRC/Stack-up (single source of truth):** `DESIGN_SPEC.md` nella root del repository.
 - **Sostituisce:** intera linea FPGA Agilex 5 (Rev. 5.2, 5.3, 6.0), archiviata in `old/`.
 - **Razionale decisioni:** `docs/decisions_a4.md`. **Verifiche numeriche:** `docs/calc/check_a4.py`. **Verifiche vendor Gate 0:** `docs/gate0_vendor_checklist.md`.
 - **Convenzione `[VERIFY]`:** marca ogni parametro da confermare su datasheet primario (inclusi documenti sotto NDA Microchip/Axera), su scheda di valutazione o in simulazione prima del freeze dello schematico. Chiudere un tag solo citando documento, revisione e pagina (o report di misura).
@@ -194,18 +195,19 @@ Per rispettare con ampio margine il budget di insertion loss a **32 GT/s (Nyquis
 
 ### 5.1 Ingresso e Isolamento Domini
 
-- **Ingresso ausiliario principale (`J_PWR_AUX`):** 1x connettore **`12V-2x6` (PCIe CEM 5.1)** con codifica sense **300 W** (`SENSE0 = GND`, `SENSE1 = Open` `[VERIFY tabella sense CEM 5.1]`). Alternativa meccanica/BOM: 2x Molex 8-pin PCIe (`300 W`).
-- **Isolamento rigoroso:** il `+12V_AUX` e il `+12V_SLOT` (edge finger PCIe) **non devono mai essere uniti**.
-  - `+12V_AUX` alimenta i 4 moduli A256S (via buck `12 V -> 5 V`), gli SSD NVMe locali e le ventole.
-  - `+12V_SLOT` (e `3.3V_AUX` dallo slot) alimenta la logica di controllo carrier (MCU gestione), i clock buffer e lo switch `PM40028` (`< 20 W` totali, ben sotto il limite 66 W dello slot PCIe x16).
-- **Protezione e soft-start:** due eFuse **TI `TPS25982`** (`15 A` / `30 A` class, uno dedicato al ramo `PCB-A` e uno al ramo `PCB-B`, abilitati in sequenza sfalsata dall'MCU con ritardo `50 ms` per limitare l'inrush totale).
+| **Ingresso ausiliario principale (`J_PWR_AUX`):** 1x connettore **`12V-2x6` (PCIe CEM 5.1)**, 300 W continui. **Attenzione P1 (sicurezza):** sul lato scheda `SENSE0` e `SENSE1` sono **ingressi** pilotati dal cavo PSU (tirati su a `3.3V_STBY` con `10 kOhm`, letti da `U_MCU` che abilita gli eFuse solo se e rilevato un cavo `>= 300 W`; mai collegare `SENSE0` fisso a GND). Alternativa meccanica/BOM: 2x Molex 8-pin PCIe (`300 W`).
+- **Isolamento rigoroso:** il `+12V_AUX` e il `+12V_SLOT` (edge finger PCIe) **non devono mai essere uniti** (`>= 0.508 mm / 20 mil` tra i due piani su tutti i layer; piano `GND` unificato senza tagli).
+  - `+12V_AUX` alimenta i 4 moduli A256S (via buck `12 V -> 5 V`), gli SSD NVMe locali e le ventole (`>= 4 oz` di rame parallelo `L1+L12+interni` dal connettore agli eFuse).
+  - `+12V_SLOT` (e `3.3V_AUX` dallo slot) alimenta logica carrier (`U_MCU`), clock buffer e switch `PM40028` via eFuse dedicato `4 A` (`20 W` cont / `25 W` pk; per slot legacy 25 W l'M.2 2280 aux va alimentato da `+12V_AUX`).
+- **Protezione e soft-start:** due eFuse **`>= 25 A`** (es. `TPS25985` / `TPS25990` / doppio `TPS25982` in parallelo per ramo; un singolo `TPS25982` da 15 A non basta al corner `V_IN,min = 11.04 V` dove il picco tocca `15.88 A`), abilitati in sequenza sfalsata (`50 ms`, soft-start `>= 10 ms`). Aggiungere TVS `15 V` (`SMDJ15A`) + condensatori bulk smorzati (`2x 220..330 uF 25 V` per PCB) per overshoot hot-plug e stabilita Middlebrook (`|Z_out| < 0.378 Ohm`).
 
-### 5.2 Conversione PoL `12 V -> 5.0 V` (4 Canali Indipendenti)
+### 5.2 Conversione PoL `12 V -> 5.0 V` (4 Canali) e `12 V -> 3.3 V` (2 Canali)
 
 Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10 A = 50 W) evitando cadute ohmiche su piste lunghe a 5 V:
-- **1 buck sincrono dedicato `12 V -> 5.0 V` da 20 A** posizionato a `< 10 mm` dagli 82 pin `VSYS_5V0` di **ciascun** socket LPCAMM2 (2 buck su `PCB-A`, 2 buck su `PCB-B`).
-- **Candidati PoL:** TI **`TPS548B28`** (20 A, 4.5-18 V input, gia valutato in `old/`) oppure MPS **`MP8796`** / **`MPQ8633B`** `[VERIFY efficienza, ripple < 50 mVpp e risposta al gradino di carico 0->15 A]`.
-- **Trasferimento `12 V` da `PCB-A` a `PCB-B` (`J_PWR_INT`):** connettore/cavo di potenza interno dedicato rated `>= 20 A` (carico continuo `PCB-B`: `100 W / 0.93 / 12 V = 9.0 A`; picco `150 W`: `13.4 A`), es. Molex **Mini-Fit Jr. 4-pin** o **Micro-Fit+ 6-pin** (2-3 pin `+12V` + 2-3 pin `GND` `[VERIFY corrente per pin e ingombro Z]`).
+- **1 buck sincrono dedicato `12 V -> 5.0 V` da 20 A** posizionato a `< 10 mm` dagli 82 pin `VSYS_5V0` di **ciascun** socket LPCAMM2 (2 buck su `PCB-A`, 2 buck su `PCB-B`), con interleaving di fase `180 deg` (`M0/M1`, `M2/M3`).
+- **2 buck sincroni `12 V -> 3.3 V` da 6 A** (1 su `PCB-A` per 2x M.2 2230 + ventole; 1 su `PCB-B` per 2x M.2 2230 + `U_CLK_B`).
+- **Candidati PoL 20 A:** TI **`TPS548B28`** (20 A, 4.5-18 V input) oppure MPS **`MP8796`** / **`MPQ8633B`** `[VERIFY efficienza, interleaving SYNC, ripple < 50 mVpp e risposta al gradino di carico 0->15 A]`.
+- **Trasferimento `12 V` da `PCB-A` a `PCB-B` (`J_PWR_INT`):** connettore/cavo **6-pin `>= 25 A`** (`3x +12V, 3x GND`, 16 AWG corto e twistato, es. **Micro-Fit+ 6-pin** `<= 10 mm` Z). Carico `PCB-B` completo (2x A256S + 2x M.2 2230 + `U_CLK_B`): `115.5 W` cont (`10.46 A @ 11.04 V`) / `171.3 W` pk (`15.52 A @ 11.04 V`, SF `61%`).
 
 ### 5.3 Budget Elettrico Complessivo (`TorusCore-A4`)
 
@@ -221,21 +223,12 @@ Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10
 
 ## 6. Clock, Reset, Boot e Gestione
 
-### 6.1 Albero di Clock 100 MHz (PCIe Gen 5 Low-Jitter)
+### 6.1 Albero di Clock 100 MHz (Domini Separati PCIe Gen 5 Low-Jitter)
 
-- **Sorgente:** clock 100 MHz HCSL dallo slot PCIe host (con opzione oscillatore locale 100 MHz `< 100 fs RMS` tipo `SiT9365` selezionabile per modalita SRIS/standalone `[VERIFY requisiti SRIS/Common-Clock di AXLink 1.0]`).
-- **Fanout `PCB-A` (`U_CLK_A`):** 1x buffer **1:12 PCIe Gen 5** (jitter additivo `< 25 fs RMS`, es. Renesas **`9DBV12xx`** o Skyworks **`Si53112`** / **`Si53212`** `[VERIFY specifica Gen 5 DB2000Q]`):
-  - 1x `PM40028` (Switchtec)
-  - 4x `M0` (`PHY0, PHY1, PHY2, PHY3`)
-  - 4x `M1` (`PHY0, PHY1, PHY2, PHY3`)
-  - 1x M.2 2280 NVMe aux (opzionale)
-  - 1x feed differenziale 100 MHz verso `PCB-B` (trasportato sulla coppia REFCLK dedicata di `J_INT1` MCIO 8i)
-  - *(1 uscita di riserva / `J_BRIDGE_A` REFCLK opzionale DNP se AXLink inter-scheda richiede common clock)*
-  - **Totale usato su `PCB-A`: 11 / 12 uscite.**
-- **Fanout `PCB-B` (`U_CLK_B`):** 1x buffer **1:8 PCIe Gen 5** (es. Renesas **`9DBV08xx`** `[VERIFY]`) pilotato dal feed proveniente da `J_INT1`:
-  - 4x `M2` (`PHY0, PHY1, PHY2, PHY3`)
-  - 4x `M3` (`PHY0, PHY1, PHY2, PHY3`)
-  - **Totale usato su `PCB-B`: 8 / 8 uscite.**
+Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32 GT/s anche con schede madri datate PCIe 3.0 (il cui REFCLK puo arrivare a `<= 1000 fs RMS` con SSC):
+- **Dominio A (Host Common Clock):** clock 100 MHz HCSL dallo slot PCIe host -> `PM40028` + `M0..M3 PHY0` + M.2 2280 aux.
+- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** (es. `SiT9365`/`Si545`) -> `M0..M3 PHY1/2/3` (`[VERIFY supporto REFCLK indipendenti per-PHY / SRIS su AX8860P]`). Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
+- **Fanout `PCB-A` (`U_CLK_A`) e `PCB-B` (`U_CLK_B`):** usare **buffer 1:12 `85 Ohm` LP-HCSL** su **entrambe** le schede (riuso BOM + uscite di riserva per misure jitter) con filtri VDD LC smorzati e accoppiamento AC (`100 nF 0402`) sul feed `REFCLK` in `J_INT1` per evitare backfeed cross-domain.
 
 ### 6.2 Boot dei Moduli (32/64 GB e 128 GB) e Recovery
 
@@ -255,55 +248,50 @@ Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10
 
 ## 7. Meccanica e Termica (PCIe FHFL Dual-Slot Sandwich)
 
-### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`)
+### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`, `PCB-B`: `245.00 x 99.00 mm`)
 
-- **Asse Y (`111.15 mm`):**
-  - `0.00..12.00 mm`: keep-out edge finger PCIe x16 (lunghezza `89 mm` dal lato bracket).
-  - `12.00..90.00 mm`: fascia moduli A256S (`78.00 mm`), orientati con il **connettore LPCAMM2 in alto** (verso `Y = 90 mm`).
-  - `90.00..111.15 mm`: **`21.15 mm`** continui sul bordo superiore per i buck `12 V -> 5 V` (a `< 10 mm` dai pin `VSYS_5V0`), i connettori `J_BRIDGE_A` / `J_BRIDGE_B` e il routing AXLink.
+- **Asse Y (`111.15 mm`):** `0..12 mm` keep-out finger PCIe x16; `12..90 mm` moduli A256S (`78 mm`, connettore LPCAMM2 in alto); `90..111.15 mm` (`21.15 mm`) per PoL 20 A (`< 10 mm` da `VSYS_5V0`), `J_INT1`, `J_INT2` e `J_BRIDGE_A/B` con keep-out orizzontale **`>= 15.0 mm`** tra nodi SW/induttori buck e connettori MCIO (P3 EMC > P4 Power).
 - **Asse X (`312.00 mm`):**
-  - `0.00..65.00 mm` (lato bracket): Microchip `PM40028`/`PM40036` (`29 x 29 mm`), SPI Flash, `U_CLK_A`, `U_MCU`, mux USB/UART e USB-C debug sul bracket.
-  - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`) = **`162.00 mm`**.
-  - `227.00..312.00 mm` (lato coda, **`85.00 mm`**): `J_PWR_AUX` (`12V-2x6`), 2x `TPS25982`, `J_PWR_INT`, `J_INT1` (MCIO 8i), `J_INT2` (MCIO 4i), M.2 2230/2280 NVMe.
-- **`PCB-B` (`245.00 x 99.00 mm`):** copre la zona `X = 65..310 mm`, `Y = 12..111 mm` (nessuna interferenza con lo switch PCIe e l'edge finger di `PCB-A`). Monta `M2, M3` speculari rispetto a `M0, M1`.
+  - `0.51..25.00 mm` (`Y = 70..105 mm`): zona I/O pulita bracket USB-C + ESD `<= 1 pF` + CM choke `90 Ohm` + `CHASSIS_GND` + `U_MCU` + mux (`>= 45 mm` da `U_CLK_A`).
+  - `28.00..63.00 mm`: `PM40028`/`PM40036` (`29 x 29 mm`, dissipatore dedicato alto `20..25 mm`), QSPI NOR, `U_CLK_A` + XO locale `<= 80 fs`.
+  - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`). **`J_INT1` (MCIO 8i) riposizionato a `X = 65..95 mm`**, **`J_INT2` (MCIO 4i) riposizionato sopra `M0` (`X = 115..143 mm`, `<= 25 mm/scheda` @ 32 GT/s!)**.
+  - `229.00..312.00 mm`: 2x M.2 2230 + 1x M.2 2280 aux (fascia bassa), `J_PWR_AUX` (`12V-2x6`), dual eFuse `>= 25 A`, `J_PWR_INT` (6-pin `>= 25 A`), `3.3 V 6 A` buck (fascia alta).
+- **`PCB-B` (`245.00 x 99.00 mm`):** allineato a `X_global = 63..308 mm`, `Y_global = 11..110 mm` (`>= 1.50 mm` keep-out su `M2`), con **scasso angolare `Z_B4_KO`** (`X_B = 212..245`, `Y_B = 48..99 mm`) per liberare `12V-2x6`, e `J_INT1_B` / `J_INT2_B` affacciati ai corrispondenti su `PCB-A`.
 
 ### 7.2 Budget Spessore Z (PCIe CEM Dual-Slot: `34.79 mm` primario / `2.67 mm` secondario)
 
 | Elemento | Spessore (mm) | Note |
 | :--- | :---: | :--- |
-| Lato secondario `PCB-A` (backplate rigido + viti testa ribassata LPCAMM2) | `<= 2.50` | Rispetta il limite CEM `2.67 mm` |
-| `PCB-A` | `1.60` | |
-| Moduli `M0, M1` fino alla superficie SoC AX8860 (`1.69` socket + `1.60` PCB + `2.00` SoC) | `5.29` | Induttori VRM in fascia alta a `8.13 mm` (tasca da `3 mm` nel coldplate) |
-| **Camera dissipatore condiviso centrale** (2 coldplate + vapor chamber / alette) | **`~19.00`** | Spazio disponibile in Dual-Slot CEM (`34.79 mm`) |
-| Moduli `M2, M3` capovolti fino al SoC | `5.29` | Tasca da `3 mm` nella fascia alta per induttori `8.13 mm` |
-| `PCB-B` | `1.60` | |
-| Stiffener / backplate esterno `PCB-B` + viti LPCAMM2 | `2.00` | |
-| **Totale lato primario** | **`34.78 mm`** | **Entro `34.79 mm` Dual-Slot CEM (passo `40.64 mm`)** |
+| Lato secondario `PCB-A` (backplate rigido + viti testa ribassata LPCAMM2) | `<= 2.50` | Rispetta il limite CEM `2.67 mm` (sotto BGA solo `0402/0201 <= 0.55 mm`) |
+| `PCB-A` | `1.60` | **`1.57 +/- 0.13 mm`** PCIe CEM sui finger |
+| Moduli `M0, M1` fino alla superficie SoC AX8860 (`1.69` socket + `1.60` PCB + `2.00` SoC) | `5.29` | Tasca induttori **`>= 3.80 mm`** (+ liner Kapton) per luce `0.96 mm` sugli induttori `8.13 mm` |
+| **Camera dissipatore condiviso centrale** (vapor chamber longitudinale + alette `96 mm`) | **`17.80`** | Margine Z nominale **`1.41 mm`** vs `34.79 mm` CEM (mantiene `10.20 mm` tra le tasche opposte) |
+| Moduli `M2, M3` capovolti fino al SoC | `5.29` | Tasca induttori **`>= 3.80 mm`** |
+| `PCB-B` | `1.60` | `1.60 +/- 0.13 mm` |
+| Stiffener / backplate esterno `PCB-B` + viti LPCAMM2 | `1.80` | Bonding 0V multipunto (6-8 punti tramite finestre sul Kapton) |
+| **Totale lato primario** | **`33.38 mm`** | **`1.41 mm` margine sotto `34.79 mm` Dual-Slot CEM (passo `40.64 mm`)** |
 
 - **Keep-out sotto A256S:** ogni A256S ha **4 package LPDDR5X sul lato Bottom** sporgenti `1.13 mm` (entro il gap `1.69 mm` del socket). Sulla carrier sotto l'impronta DRAM del SOM non vanno piazzati componenti alti (solo piano GND + pad termico soffice opzionale verso il PCB).
-- **Rigidita meccanica:** il socket LPCAMM2 e a compressione su 5 viti per modulo; entrambi i PCB richiedono **backplate metallici rigidi** (con foglio isolante Kapton/Formex) per impedire l'imbarcamento sotto carico di serraggio e pressione del dissipatore.
+- **Rigidita meccanica:** il socket LPCAMM2 e a compressione su 5 viti per modulo; entrambi i PCB richiedono **backplate metallici rigidi** (con foglio isolante Kapton/Formex e finestre conduttive ai 6-8 boss di massa per evitare radiatori flottanti EMC).
 
 ### 7.3 Budget Termico (235 W Continui, `T_TTPmax = 80 C`)
 
-- Con `T_amb = 45 C` (server) e `Q = 235 W` (di cui 200 W su 4 die separati da `35 x 35 mm` = densita termica molto bassa, `~4.1 W/cm2` per die):
-  - Resistenza termica richiesta del dissipatore condiviso: **`R_th,sa <= (80 - 45) / 235 = 0.149 C/W`** (a `T_amb = 35 C` in workstation: `<= 0.191 C/W`).
-  - Due varianti di shroud sugli **stessi identici `PCB-A` e `PCB-B`**:
-    1. **Dual-Slot Server Passivo (`312 mm`):** alette longitudinali chiuse per airflow forzato chassis (`>= 30 CFM @ 16 mmH2O`), 2 schede in 4 slot (`40.64 mm` pitch).
-    2. **Dual-Slot Workstation Blower (`~348 mm` con overhang blower in coda):** ventola radiale dedicata per chassis ATX/E-ATX (es. Gigabyte Z370P D3).
-    3. **Opzione 2.5/3-Slot Silenzioso (stessi PCB):** sostituendo solo standoff e cavi MCIO interni (+20 mm) si ottengono `~39 mm` di massa dissipante per configurazioni a scheda singola a bassa rumorosita.
+- Considerando preriscaldamento aria seriale (`M1+M3` a monte di `M0+M2`) e salto termico TIM (`+4.1 C` @ 50 W):
+  - **Obiettivo dissipatore centrale:** **`R_th,sa <= 0.115 C/W`** (`T_amb = 45 C`, `25..30 CFM`, `20..30 mmH2O`) mediante **vapor chamber longitudinale** + alette skived copper larghe `96 mm` -> `T_TTP ~ 72.1 C <= 80 C`.
+  - **Dissipatore dedicato `PM40028`/`PM40036`:** alto `20..25 mm` (`R_th,sa <= 1.2 C/W`, esposto ad aria di scarico `58..65 C`).
+  - **Raffreddamento 4x buck 20 A:** gap-pad termico verso estensione coldplate (`R_th,JA,eff <= 12 C/W`, `T_j <= 96 C`).
+  - **Altitudine massima:** `2000 m` (derating flusso aria `+25%`).
 
 ---
 
 ## 8. Stackup PCB e Regole Signal Integrity / DFM
 
-- **Materiale laminato:** **ultra-low-loss** obbligatorio per AXLink 1.0 a 32 GT/s (es. Panasonic **Megtron 6**, ITEQ **IT-968** o TUC **TU-872SLK**, `Df <= 0.004 @ 10 GHz` `[VERIFY con fab house e simulazione canale]`). Vietato FR4 standard sui percorsi 32 GT/s.
-- **Stackup:** `PCB-A` **10-12 layer** (`1.60 mm`), `PCB-B` **8-10 layer** (`1.60 mm`), piani di massa continui adiacenti a ogni layer high-speed, piani `+5V_Mx` e `+12V` da **2 oz** interni.
-- **Impedenze controllate:**
-  - `85 Ohm +/- 7%` differenziale per tutti i lane PCIe 4.0/5.0 e AXLink 1.0 (`PHY0..PHY3`, Switchtec, MCIO).
-  - `85 Ohm` o `100 Ohm` differenziale per `REFCLK 100 MHz` HCSL (coerente con la terminazione scelta del buffer).
-- **Via e stub a 32 GT/s:** routing preferenzialmente su layer esterni/adiacenti (`L1/L3` o `L10/L12`) oppure **backdrill** obbligatorio (stub residuo `<= 0.25 mm`); stitching GND via `<= 1.0 mm` da ogni cambio di layer differenziale.
-- **Skew intra-pair:** `<= 0.10 mm` (`<= 4 mil`) su tutti i link 32 GT/s; `<= 0.15 mm` su PCIe Gen 4.
-- **Finitura superficiale:** **ENIG** (planarita obbligatoria per i 644 pad di compressione LPCAMM2 e il BGA `29 x 29 mm` dello Switchtec); hard-gold chamfered sul finger PCIe di `PCB-A`.
+Tutti i dettagli normativi di stack-up, impedenze, via/backdrill e DRC sono bloccati in **`DESIGN_SPEC.md` (Sezioni 2, 3, 4)**:
+- **Materiale laminato:** **Panasonic Megtron 6 (`R-5775` / `R-5670`)** obbligatorio (`Dk = 3.35..3.40 @ 10..16 GHz`, `Df = 0.0020..0.0030`, UL 94V-0), rame **HVLP (`Rz <= 1.5..2.0 um`)**, spread-glass **`1067 / 1078 / 3313`** + angolo `10 deg`. **Scartato `TU-872SLK`** (`Df ~ 0.006..0.008`) e vietato FR4 standard.
+- **Stackup:** **`PCB-A` 12 layer** (`1.57 +/- 0.13 mm` sui finger PCIe CEM) e **`PCB-B` 10 layer** (`1.60 +/- 0.13 mm`, simmetria rame obbligatoria su `L4..L7`), **stripline interna dual-GND** obbligatoria per 32 GT/s e 16 GT/s (vietata microstrip `L1/L12` oltre `3..5 mm` di breakout).
+- **Zero backdrill nei pin-field densi:** AXLink 32 GT/s **TX** su **`L10` (`PCB-A`) / `L8` (`PCB-B`)** con stub naturale **`0.219..0.254 mm` (`f_res >= 144 GHz` caricato)**; **RX** su **`L3`** (layer separato TX/RX per isolamento `> 58.5 dB`, backdrill solo a passo `>= 1.27 mm`).
+- **Impedenze bloccate:** `85 Ohm +/- 7%` diff (PCIe, AXLink, **LP-HCSL REFCLK**), `90 Ohm +/- 10%` diff (USB 2.0), `50 Ohm +/- 10%` SE (QSPI/ctrl). Skew intra-pair `<= 0.10 mm` (`3.94 mil`) @ 32 GT/s.
+- **Finitura & assemblaggio:** **ENIG** (IPC-6012 Class 2, **VIPPO IPC-4761 Tipo VII** e zero pasta su LPCAMM2, stencil laser **`0.100 mm`** per `0201`, planarita `<= 0.50%`), hard-gold `>= 30 uin` chamfered `20 deg` sui finger PCIe di `PCB-A`.
 
 ---
 

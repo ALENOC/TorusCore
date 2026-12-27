@@ -1,0 +1,41 @@
+(version 1)
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# Custom DRC rules for TorusCore_A4_Mezz derived from DESIGN_SPEC.md (G1-G3 arbitrated)
+
+(rule "Global_Track_Min"
+  (constraint track_width (min 0.102mm)))
+
+(rule "Global_Clearance_Min"
+  (constraint clearance (min 0.102mm)))
+
+(rule "Via_Annular_Ring_IPC_Class2"
+  (constraint annular_width (min 0.125mm)))
+
+(rule "Hole_To_Copper_Clearance"
+  (constraint hole_clearance (min 0.203mm)))
+
+(rule "Hole_To_Hole_Clearance"
+  (constraint hole_to_hole (min 0.200mm)))
+
+(rule "Copper_To_Edge_Clearance"
+  (constraint edge_clearance (min 0.508mm)))
+
+(rule "Domain_Isolation_12V_AUX_vs_12V_SLOT"
+  (condition "A.hasNetclass('NC_PWR_12V_AUX') && B.hasNetclass('NC_PWR_12V_SLOT')")
+  (constraint clearance (min 0.508mm)))
+
+(rule "SW_Node_Bare_Lead_16_30V_IPC2221"
+  (condition "A.hasNetclass('NC_SW_NODE') && !B.hasNetclass('NC_SW_NODE')")
+  (constraint clearance (min 0.254mm)))
+
+(rule "AXLink_32G_InterPair_Spacing"
+  (condition "A.hasNetclass('NC_AXLINK_32G') && B.hasNetclass('NC_AXLINK_32G') && A.Net != B.Net")
+  (constraint clearance (min 0.635mm)))
+
+(rule "AXLink_32G_Aggressor_Spacing"
+  (condition "A.hasNetclass('NC_AXLINK_32G') && (B.hasNetclass('NC_CLK_100M_HCSL') || B.hasNetclass('NC_SW_NODE'))")
+  (constraint clearance (min 0.762mm)))
+
+(rule "PCIe_G4_InterPair_Spacing"
+  (condition "A.hasNetclass('NC_PCIE_G4_16G') && B.hasNetclass('NC_PCIE_G4_16G') && A.Net != B.Net")
+  (constraint clearance (min 0.508mm)))

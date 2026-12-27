@@ -1,0 +1,18 @@
+(kicad_sch (version 20231120) (generator "toruscore_a4_scaffold") (generator_version "10.0")
+	(uuid "279888e3-52f9-5281-801c-327d95b0ec5e")
+	(paper "A3")
+	(title_block (title "PCB-B: 01_Power_12V_5V_3V3") (rev "1.0") (comment 1 "SPDX: CERN-OHL-S-2.0 | SCAFFOLD - GATE 0 NDA HOLD"))
+	(lib_symbols
+	)
+	(text "J_PWR_INT_B: 6-pin >= 25 A (3x +12V, 3x GND, 16 AWG) from PCB-A (115.5 W cont / 171.3 W pk)." (exclude_from_sim no) (at 20.0 30.00 0)
+		(effects (font (size 2.0 2.0)) (justify left))
+		(uuid "5993e8bc-25b0-5cc3-bd69-6af01f61b9df")
+	)
+	(text "Damped bulk (2x 220-330 uF 25 V) -> 2x 20 A PoL bucks (180-deg interleaved) + 1x 6 A 3.3 V buck." (exclude_from_sim no) (at 20.0 38.00 0)
+		(effects (font (size 2.0 2.0)) (justify left))
+		(uuid "0c965b73-e54b-5a92-b9ae-09abb6a10b76")
+	)
+	(sheet_instances
+		(path "/" (page "1"))
+	)
+)
