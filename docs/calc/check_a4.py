@@ -213,10 +213,10 @@ for label, read_gb, h, L, fits_a4 in workloads:
     else:
         print(f"  {label:24s}: A4=  N/A       | A8(ring)={a8_ring:5.1f} tok/s | A8(2xTP4+PP2)={a8_pp2:5.1f} tok/s")
 
-print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.3)")
+print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.3.1)")
 bom_items = [
-    60.00, 52.00, 0.80, 90.00, 36.00, 11.20, 6.00, 2.60, 15.92, 0.65,
-    0.35, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.35,
+    60.00, 52.00, 0.80, 90.00, 36.00, 11.20, 4.40, 2.40, 15.92, 0.65,
+    0.35, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.40,
     1.20, 3.50, 3.00, 1.50, 34.00,
 ]
 bom_total = sum(bom_items)
