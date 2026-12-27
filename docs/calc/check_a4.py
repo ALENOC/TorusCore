@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Checks all numerical claims in DESIGN_SPEC.md and docs/toruscore_a4_spec.md (Rev. 1.0)."""
+"""Checks all numerical claims in DESIGN_SPEC.md, docs/bom_carrier_a4.md and spec (Rev. 1.3)."""
 
 import math
 
@@ -32,27 +32,40 @@ check("A4 peak BW > 1090 GB/s", 4 * bw_1 > 1090)
 check("A8 peak RAM is 1024 GB (1 TB)", 8 * 128 == 1024)
 check("A8 peak BW > 2180 GB/s", 8 * bw_1 > 2180)
 
-print("\n2. LPCAMM2 644-pin accounting (AXERA-TECH/a256s-docs)")
+print("\n2. LPCAMM2 644-pin accounting & socket checks (HOLD AX-5 height)")
 lpcamm2_pins = dict(VSYS_5V0=82, GND=453, SIGNALS_AND_REFS=105, NC=4)
+i_lpcamm2_max = lpcamm2_pins["VSYS_5V0"] * 1.0  # 1.0 A/pin rated
+r_vsys_mohm = 50.0 / lpcamm2_pins["VSYS_5V0"]   # <= 50 mOhm/contact LLCR
+vdrop_sock_mv = 15.0 * r_vsys_mohm
 print(f"  Pin breakdown: {lpcamm2_pins}, sum = {sum(lpcamm2_pins.values())}")
+print(f"  VSYS_5V0 socket rating: {i_lpcamm2_max:.1f} A | parallel LLCR <= {r_vsys_mohm:.2f} mOhm | drop @ 15 A = {vdrop_sock_mv:.2f} mV")
 check("LPCAMM2 total pin count equals 644", sum(lpcamm2_pins.values()) == 644)
+check("LPCAMM2 82-pin current rating >= 15 A peak", i_lpcamm2_max >= 15.0)
+check("LPCAMM2 15 A contact drop < 15 mV", vdrop_sock_mv < 15.0)
 
-print("\n3. Microchip Switchtec PFX Gen 4 lane budget")
-for name, total, up in (("PM40028B1-F3EI", 28, 8), ("PM40036B1-F3EI", 36, 16)):
-    down_som = 4 * 4   # M0..M3 PHY0 x4 each
-    down_aux = 4       # optional onboard M.2 2280 NVMe
-    used = up + down_som + down_aux
-    print(f"  {name}: {up} up + {down_som} SOM (4x4) + {down_aux} aux = {used}/{total} lanes")
-    check(f"{name} lane budget fits exactly", used == total)
+print("\n3. Zero-NDA PCIe Gen 3 switch lane budget (Diodes PI7C9X3G808GPCHFCEX)")
+up_lanes = 4
+down_som = 4 * 1  # M0..M3 PHY0 x1 each
+used_lanes = up_lanes + down_som
+pp2_decode_us = (7168 * 2 / 900e6) * 1e6 + 0.30
+pp2_decode_pct = (pp2_decode_us / 15000.0) * 100.0
+pp2_prefill_ms = (8192 * 7168 * 2 / 3.4e9) * 1e3
+pp2_prefill_pct = (pp2_prefill_ms / 2340.0) * 100.0
+print(f"  PI7C9X3G808GPCHFCEX: {up_lanes} up + {down_som} SOM (4x1) = {used_lanes}/8 lanes")
+print(f"  PP=2 fallback decode overhead: {pp2_decode_us:.1f} us ({pp2_decode_pct:.2f}% < 0.2%)")
+print(f"  PP=2 fallback 8k prefill overhead: {pp2_prefill_ms:.1f} ms ({pp2_prefill_pct:.2f}% < 1.5%)")
+check("PI7C9X3G808GP lane budget fits exactly (8/8)", used_lanes == 8)
+check("PP=2 fallback decode overhead < 0.2%", pp2_decode_pct < 0.2)
+check("PP=2 fallback 8k prefill overhead < 1.5%", pp2_prefill_pct < 1.5)
 
-print("\n4. Split clock fanout and Gen 5 jitter budget (85 Ohm LP-HCSL)")
-clk_a = 1 + 4 + 4 + 1 + 1  # Switchtec + M0(4) + M1(4) + M.2 aux + PCB-B feed
-clk_b = 4 + 4              # M2(4) + M3(4)
-jitter_rms = math.sqrt(80.0**2 + 25.0**2 + 25.0**2 + 30.0**2)
-print(f"  PCB-A: {clk_a}/12 outputs used; PCB-B: {clk_b}/12 outputs used (BOM reuse)")
-print(f"  Domain B cascaded jitter (<=80 fs XO -> U_CLK_A -> U_CLK_B): {jitter_rms:.1f} fs RMS (limit 150.0 fs)")
-check("PCB-A fits 1:12 Gen 5 clock buffer", clk_a <= 12)
-check("PCB-B fits 1:12 Gen 5 clock buffer with spares", clk_b <= 8 and clk_b < 12)
+print("\n4. Split clock fanout (AK7HBF1 + 2x Renesas RC19008A, Domain B only)")
+clk_a_domb = 3 + 3 + 1  # M0(PHY1/2/3) + M1(PHY1/2/3) + PCB-B feed
+clk_b_domb = 3 + 3      # M2(PHY1/2/3) + M3(PHY1/2/3)
+jitter_rms = math.sqrt(80.0**2 + 6.0**2 + 6.0**2 + 30.0**2)
+print(f"  Domain B outputs: PCB-A {clk_a_domb}/8 (1 spare), PCB-B {clk_b_domb}/8 (2 spares)")
+print(f"  Domain B cascaded jitter (80 fs XO + 2x 6 fs RC19008A + 30 fs noise): {jitter_rms:.1f} fs RMS (limit 150.0 fs)")
+check("PCB-A Domain B fits 1:8 RC19008A", clk_a_domb <= 8)
+check("PCB-B Domain B fits 1:8 RC19008A with spares", clk_b_domb <= 6)
 check("Split clock jitter passes PCIe Gen 5 (<= 150 fs RMS)", jitter_rms <= 150.0)
 
 print("\n5. AXLink 1.0 Ring topology (zero active muxes)")
@@ -71,25 +84,56 @@ d8 = bfs_distances(adj_a8, "M0_c0")
 check("A8 forms a connected 8-node 2-regular ring", len(d8) == 8 and all(len(v) == 2 for v in adj_a8.values()))
 check("A8 ring diameter is 4 hops", max(d8.values()) == 4)
 
-print("\n6. Megtron 6 HVLP insertion loss & via stub resonance (16 GHz / 8 GHz)")
-loss_axlink_bridge = 7.0 + 3.0 + (60.0 * 0.045) + 2.4 + 1.4 + 1.2
-loss_axlink_int2 = 7.0 + 3.0 + (60.0 * 0.045) + 2.4 + 1.2 + 1.2
-loss_pcie_int1 = 4.5 + 2.5 + (155.0 * 0.025) + 0.8 + 0.8
+print("\n6. Unified 8L JLC08161H-3313 loss (75 C), stub, 0201 patch & 85 C DC drops")
+loss_tier_a_nom = 15.0 + (60.0 * 0.091)
+loss_tier_a_wc = 15.0 + (60.0 * 0.109)
+loss_tier_b_wc = 15.0 + (60.0 * 0.062)
+loss_phy1_l6_a = 11.2 + (55.0 * 0.091)
+loss_pcie_g3_int1 = 2.5 + 1.5 + (155.0 * 0.030) + 0.8 + 0.65  # ~10.1 dB
+rho_z = (1.10 - 1.00) / (1.10 + 1.00)
+sdd11_finite_db = 20.0 * math.log10((2.0 * rho_z) / (1.0 + rho_z**2))
 c_mm_ns = 299.79
-dk_m6 = 3.40
-for label, stub_mm in (("L10/L8 max natural", 0.254), ("L10 PCB-A nom", 0.246)):
-    f_unloaded = c_mm_ns / (4.0 * stub_mm * math.sqrt(dk_m6))
-    f_loaded = f_unloaded * 0.90
-    print(f"  {label:20s}: stub={stub_mm:.3f} mm, f_res={f_unloaded:.1f} GHz (loaded {f_loaded:.1f} GHz)")
-    check(f"{label} loaded f_res >= 144 GHz", f_loaded >= 144.0)
-print(f"  32 GT/s AXLink bridge SDD21 @ 16 GHz: -{loss_axlink_bridge:.1f} dB (margin +{28-loss_axlink_bridge:.1f} dB vs 28 dB C2C)")
-print(f"  32 GT/s AXLink J_INT2 SDD21 @ 16 GHz: -{loss_axlink_int2:.1f} dB (margin +{28-loss_axlink_int2:.1f} dB vs 28 dB C2C)")
-print(f"  16 GT/s PCIe G4 J_INT1 SDD21 @ 8 GHz: -{loss_pcie_int1:.1f} dB (margin +{28-loss_pcie_int1:.1f} dB vs 28 dB)")
-check("Inter-card 32 GT/s loss <= 18.0 dB", loss_axlink_bridge <= 18.0)
-check("Remediated J_INT2 32 GT/s loss <= 18.0 dB", loss_axlink_int2 <= 18.0)
-check("Remediated J_INT1 16 GT/s loss <= 13.0 dB", loss_pcie_int1 <= 13.0)
+stub_l6 = 0.0350 + 0.0994 + 0.0152 + 0.1000
+f_unloaded = c_mm_ns / (4.0 * stub_l6 * math.sqrt(4.20))
+f_loaded = f_unloaded * 0.90
+h_eff_l3_patch = 0.0994 + 0.0152 + 0.1000
+h_eff_l4_bad = h_eff_l3_patch + 0.0152 + 0.3568
+weave_sweep_mm = 45.0 * math.sin(math.radians(10.0))
 
-print("\n7. Mechanical envelope (PCIe FHFL Dual-Slot CEM, remediated)")
+# 85 C copper resistivity (2.20e-8 Ohm*m)
+rho_85c = 2.20e-8
+r_5v_85 = rho_85c * 0.010 / (0.030 * 50.2e-6)
+vdrop_5v_85_mv = 15.0 * r_5v_85 * 1e3
+r_12v_ent_85 = rho_85c * 0.020 / (0.020 * 85.2e-6)
+vdrop_12v_ent_85_mv = 31.0 * r_12v_ent_85 * 1e3
+r_12v_trunk_l5_only = rho_85c * 0.180 / (0.020 * 15.2e-6)
+r_12v_trunk_l8_l5 = rho_85c * 0.180 / (0.020 * 50.2e-6)
+vdrop_trunk_l5_only_mv = 15.5 * r_12v_trunk_l5_only * 1e3
+vdrop_trunk_l8_l5_mv = 15.5 * r_12v_trunk_l8_l5 * 1e3
+p_trunk_l8_l5_cont_w = (10.5 ** 2) * r_12v_trunk_l8_l5
+
+print(f"  Tier A S1000-2M bridge @ 16 GHz: -{loss_tier_a_nom:.2f} nom / -{loss_tier_a_wc:.2f} WC dB (+{28-loss_tier_a_wc:.2f} dB vs C2C)")
+print(f"  Tier B FR408HR  bridge @ 16 GHz: -{loss_tier_b_wc:.2f} WC dB (+{28-loss_tier_b_wc:.2f} dB vs C2C)")
+print(f"  Planar L6 PHY1 (55 mm, Tier A):  -{loss_phy1_l6_a:.2f} dB (+{28-loss_phy1_l6_a:.2f} dB vs C2C)")
+print(f"  Finite-line +/-10% Z0 SDD11:     {sdd11_finite_db:.2f} dB (NOT -26.4 dB single-step)")
+print(f"  L6 natural stub = {stub_l6:.4f} mm -> f_res={f_unloaded:.1f} GHz (loaded {f_loaded:.1f} GHz)")
+print(f"  0201 L3 GND patch h_eff = {h_eff_l3_patch:.4f} mm (vs bad L4 ref {h_eff_l4_bad:.4f} mm)")
+print(f"  +5V0 feed @ 85 C (1.5 oz):       {r_5v_85*1e3:.3f} mOhm, {vdrop_5v_85_mv:.2f} mV @ 15 A")
+print(f"  +12V entry @ 85 C (2.5 oz):      {r_12v_ent_85*1e3:.3f} mOhm, {vdrop_12v_ent_85_mv:.2f} mV @ 31 A pk")
+print(f"  +12V 180 mm L5 only vs L8+L5:    {vdrop_trunk_l5_only_mv:.1f} mV (FAIL) vs {vdrop_trunk_l8_l5_mv:.1f} mV / {p_trunk_l8_l5_cont_w:.2f} W (PASS)")
+check("Tier A WC 32 GT/s loss <= 22.0 dB (Rev-1 proto only)", loss_tier_a_wc <= 22.0)
+check("Tier B WC 32 GT/s loss <= 19.0 dB (Prod mandatory)", loss_tier_b_wc <= 19.0)
+check("Planar L6 PHY1 Tier A loss <= 17.0 dB (zero BD)", loss_phy1_l6_a <= 17.0)
+check("PCIe Gen 3 J_INT1 loss <= 12.0 dB", loss_pcie_g3_int1 <= 12.0)
+check("Finite-line +/-10% Z0 SDD11 <= -18 dB", sdd11_finite_db <= -18.0)
+check("L6 natural stub loaded f_res >= 125 GHz", f_loaded >= 125.0)
+check("0201 L3 GND patch h_eff <= 0.50 mm", h_eff_l3_patch <= 0.50 and h_eff_l4_bad > 0.50)
+check("10-deg weave sweep >= 5.0 mm", weave_sweep_mm >= 5.0)
+check("+5V0 feed @ 85 C < 5 mV", vdrop_5v_85_mv < 5.0)
+check("+12V entry @ 85 C < 15 mV", vdrop_12v_ent_85_mv < 15.0)
+check("+12V 180 mm trunk L8+L5 drop < 70 mV (proves L8 required)", vdrop_trunk_l8_l5_mv < 70.0 and vdrop_trunk_l5_only_mv > 180.0)
+
+print("\n7. Mechanical envelope & AX-5 LPCAMM2 clash guard")
 x_sum = 65.0 + 78.0 + 6.0 + 78.0 + 85.0
 y_sum = 12.0 + 78.0 + 21.15
 som_to_soc = 1.69 + 1.60 + 2.00
@@ -100,43 +144,39 @@ z_heatsink = 17.80
 z_backplate_b = 1.80
 z_primary = 1.60 + som_to_soc + z_heatsink + som_to_soc + 1.60 + z_backplate_b
 z_margin = 34.79 - z_primary
-z_secondary = 2.50
-print(f"  X = {x_sum:.2f} mm, Y = {y_sum:.2f} mm")
-print(f"  Z_primary = {z_primary:.2f} mm (limit 34.79 mm, margin {z_margin:.2f} mm), Z_sec = {z_secondary:.2f} mm")
-print(f"  Inductor pocket = {pocket_depth:.2f} mm over {som_to_ind-som_to_soc:.2f} mm step (clearance {pocket_clr:.2f} mm)")
-print(f"  Inner channel between opposing pockets = {z_heatsink - 2*pocket_depth:.2f} mm")
+print(f"  X = {x_sum:.2f} mm, Y = {y_sum:.2f} mm | Z_primary = {z_primary:.2f} mm (margin {z_margin:.2f} mm)")
+print(f"  1.00 mm JEDEC socket vs 1.13 mm bottom LPDDR5X = {1.00 - 1.13:.2f} mm (CLASH -> HOLD AX-5 for 1.69 mm socket!)")
 check("X matches 312.00 mm FHFL", abs(x_sum - 312.00) < 1e-6)
 check("Y matches 111.15 mm FHFL", abs(y_sum - 111.15) < 1e-6)
 check("Z primary margin >= 1.40 mm below 34.79 mm CEM", z_margin >= 1.40)
-check("Z secondary fits CEM (<= 2.67 mm)", z_secondary <= 2.67)
 check("Inductor pocket clearance >= 0.90 mm", pocket_clr >= 0.90)
-check("Bottom LPDDR5X (1.13 mm) clears socket height (1.69 mm)", 1.13 < 1.69)
+check("Bottom LPDDR5X (1.13 mm) clears 1.69 mm socket (NOT 1.00 mm)", 1.13 < 1.69 and 1.00 < 1.13)
 
 print("\n8. Power corner (V_IN,min = 11.04 V, -8% CEM), PDN and thermal")
 v_min = 11.04
 p_som_cont, p_som_peak = 200.0, 300.0
 eta_cont, eta_peak = 0.93, 0.92
+p_slot_cont, p_slot_peak = 6.0, 9.0
 p_aux_cont = p_som_cont / eta_cont + 12.0
 p_aux_peak = p_som_peak / eta_peak + 16.0
 i_aux_cont_min = p_aux_cont / v_min
 i_aux_peak_min = p_aux_peak / v_min
+p_total_max_cont = p_aux_cont + p_slot_cont
 p_pcbb_cont = (100.0 / eta_cont) + 8.0
 p_pcbb_peak = (150.0 / eta_peak) + 8.3
-i_pcbb_cont_min = p_pcbb_cont / v_min
 i_pcbb_peak_min = p_pcbb_peak / v_min
-z_target_mv_a = 50.0 / 15.0  # mOhm
-rth_target = 0.115  # C/W with vapor chamber + 96 mm skived fins
-t_ttp_est = 45.0 + 235.0 * rth_target  # simplified check
-print(f"  AUX @ 11.04 V: {p_aux_cont:.1f} W ({i_aux_cont_min:.2f} A) cont, {p_aux_peak:.1f} W ({i_aux_peak_min:.2f} A) brief peak")
-print(f"  PCB-B @ 11.04 V: {p_pcbb_cont:.1f} W ({i_pcbb_cont_min:.2f} A) cont, {p_pcbb_peak:.1f} W ({i_pcbb_peak_min:.2f} A) peak")
-print(f"  VSYS_5V0 PDN Z_target (50 mV / 15 A) = {z_target_mv_a:.2f} mOhm")
-print(f"  Thermal target R_th,sa <= {rth_target:.3f} C/W (base T_TTP ~ {t_ttp_est:.1f} C @ 45 C inlet, <= 80 C)")
+z_target_mv_a = 50.0 / 15.0
+rth_target = 0.125
+t_ttp_hs = 45.0 + 215.0 * rth_target + 2.5
+t_ttp_wc = 45.0 + p_total_max_cont * rth_target + 2.5
+print(f"  +12V_AUX @ 11.04 V: {p_aux_cont:.1f} W ({i_aux_cont_min:.2f} A) cont, {p_aux_peak:.1f} W ({i_aux_peak_min:.2f} A) pk")
+print(f"  Total WC cont: {p_total_max_cont:.1f} W | T_TTP (215 W HS) = {t_ttp_hs:.1f} C | (233 W WC) = {t_ttp_wc:.1f} C <= 80 C")
 check("AUX continuous load <= 80% of 300 W 12V-2x6", p_aux_cont <= 0.80 * 300.0)
-check("PCB-B peak exceeds 15 A single TPS25982 (confirms >= 25 A eFuse upgrade)", i_pcbb_peak_min > 15.0)
+check("+12V_SLOT stays <= 10 W", p_slot_peak <= 10.0)
 check("6-pin 25.5 A J_PWR_INT covers PCB-B peak with <= 65% derating", i_pcbb_peak_min / 25.5 <= 0.65)
-check("20 A PoL buck covers 15 A Axera requirement with margin", 20.0 >= 15.0 * 1.25)
 check("VSYS_5V0 Z_target is 3.33 mOhm", abs(z_target_mv_a - 3.333) < 0.01)
-check("Vapor chamber heatsink keeps T_TTP <= 75 C nominal @ 45 C", t_ttp_est <= 75.0)
+check("T_TTP @ 215 W central HS <= 80 C", t_ttp_hs <= 80.0)
+check("T_TTP @ 233 W ultra-conservative <= 80 C", t_ttp_wc <= 80.0)
 
 print("\n9. Analytical LLM decode estimates (78% mem eff, AXLink 13 GB/s payload, 1.5 us/hop)")
 axlink_eff, hop_us = 13.0, 1.5
@@ -172,5 +212,17 @@ for label, read_gb, h, L, fits_a4 in workloads:
         print(f"  {label:24s}: A4={a4_tps:5.1f} tok/s | A8(ring)={a8_ring:5.1f} tok/s | A8(2xTP4+PP2)={a8_pp2:5.1f} tok/s")
     else:
         print(f"  {label:24s}: A4=  N/A       | A8(ring)={a8_ring:5.1f} tok/s | A8(2xTP4+PP2)={a8_pp2:5.1f} tok/s")
+
+print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.3)")
+bom_items = [
+    60.00, 52.00, 0.80, 90.00, 36.00, 11.20, 6.00, 2.60, 15.92, 0.65,
+    0.35, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.35,
+    1.20, 3.50, 3.00, 1.50, 34.00,
+]
+bom_total = sum(bom_items)
+bom_p5_alt = bom_total - 5.20 - 6.92
+print(f"  Tier A Primary BOM total: ${bom_total:.2f}/card (P5 alts: ${bom_p5_alt:.2f}/card)")
+check("Tier A carrier BOM sits inside $300-$350 target", 300.0 <= bom_total <= 350.0)
+check("P5 alternate BOM stays below primary", bom_p5_alt < bom_total)
 
 print("\nALL CHECKS PASSED.")

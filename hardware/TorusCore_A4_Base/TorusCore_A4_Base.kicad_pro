@@ -76,7 +76,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.127,
-        "via_diameter": 0.46,
+        "via_diameter": 0.45,
         "via_drill": 0.2,
         "wire_width": 6
       },
@@ -89,11 +89,11 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "NC_PCIE_G4_16G",
+        "name": "NC_PCIE_G3_8G_HOST",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.127,
-        "via_diameter": 0.46,
+        "via_diameter": 0.45,
         "via_drill": 0.2,
         "wire_width": 6
       },
@@ -110,7 +110,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.127,
-        "via_diameter": 0.46,
+        "via_diameter": 0.45,
         "via_drill": 0.2,
         "wire_width": 6
       },

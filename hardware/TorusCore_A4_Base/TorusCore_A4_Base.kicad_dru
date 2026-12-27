@@ -1,6 +1,6 @@
 (version 1)
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-# Custom DRC rules for TorusCore_A4_Base derived from DESIGN_SPEC.md (G1-G3 arbitrated)
+# Custom DRC rules for TorusCore_A4_Base derived from DESIGN_SPEC.md Rev. 1.3 (Unified 8L JLC08161H-3313)
 
 (rule "Global_Track_Min"
   (constraint track_width (min 0.102mm)))
@@ -36,6 +36,6 @@
   (condition "A.hasNetclass('NC_AXLINK_32G') && (B.hasNetclass('NC_CLK_100M_HCSL') || B.hasNetclass('NC_SW_NODE'))")
   (constraint clearance (min 0.762mm)))
 
-(rule "PCIe_G4_InterPair_Spacing"
-  (condition "A.hasNetclass('NC_PCIE_G4_16G') && B.hasNetclass('NC_PCIE_G4_16G') && A.Net != B.Net")
+(rule "PCIe_G3_Host_InterPair_Spacing"
+  (condition "A.hasNetclass('NC_PCIE_G3_8G_HOST') && B.hasNetclass('NC_PCIE_G3_8G_HOST') && A.Net != B.Net")
   (constraint clearance (min 0.508mm)))
