@@ -1,0 +1,23 @@
+# Local archive of superseded FPGA designs (never tracked in git)
+old/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# KiCad temporary and backup files
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.bak
+*.lck
+fp-info-cache
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
