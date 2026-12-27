@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""Generate multi-material B-Rep 3D STEP models for all 22 custom TorusCore-A4 footprints.
+
+Outputs .step files into hardware/libraries/TorusCore_A4.3dshapes/ using SolidCraft v0.47.0.
+Coordinate convention (verified empirically against KiCad 10 stdlib STEP exports):
+  X_3d = X_fp
+  Y_3d = -Y_fp
+  Z_3d = 0.0 at F.Cu seating plane (+Z upward, -Z THT pins extending below PCB)
+"""
+
+import concurrent.futures
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT_DIR = ROOT / "hardware" / "libraries" / "TorusCore_A4.3dshapes"
+
+MATERIALS = [
+    {"command": "material.create", "params": {"name": "Black_Pkg", "density_g_cm3": 1.90, "color": "#24272c", "pbr": {"metallic": 0.05, "roughness": 0.58, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Dark_Conn", "density_g_cm3": 1.40, "color": "#1c1f24", "pbr": {"metallic": 0.02, "roughness": 0.62, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Stainless_Steel", "density_g_cm3": 7.90, "color": "#b8c0c8", "pbr": {"metallic": 0.92, "roughness": 0.28, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Gold_Plating", "density_g_cm3": 19.30, "color": "#d4af37", "pbr": {"metallic": 0.98, "roughness": 0.20, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Brass_Metal", "density_g_cm3": 8.50, "color": "#c9a24b", "pbr": {"metallic": 0.92, "roughness": 0.26, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "FR4_Green", "density_g_cm3": 1.85, "color": "#1e6f4c", "pbr": {"metallic": 0.05, "roughness": 0.52, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Ferrite_Gray", "density_g_cm3": 4.80, "color": "#454a52", "pbr": {"metallic": 0.15, "roughness": 0.65, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Ceramic_Tan", "density_g_cm3": 3.90, "color": "#b09671", "pbr": {"metallic": 0.05, "roughness": 0.50, "dielectric_ior": 1.6}}},
+    {"command": "material.create", "params": {"name": "Silicon_Die", "density_g_cm3": 2.33, "color": "#40454d", "pbr": {"metallic": 0.25, "roughness": 0.30, "dielectric_ior": 1.5}}},
+    {"command": "material.create", "params": {"name": "Solder_Silver", "density_g_cm3": 7.40, "color": "#cfd4da", "pbr": {"metallic": 0.90, "roughness": 0.32, "dielectric_ior": 1.5}}},
+]
+
+
+def bx(name: str, x: float, y: float, z: float, dx: float, dy: float, dz: float,
+       op: str = "new", targets: list[str] | None = None) -> dict:
+    p: dict = {
+        "length": round(dx, 4),
+        "width": round(dy, 4),
+        "height": round(dz, 4),
+        "corner": [round(x, 4), round(y, 4), round(z, 4)],
+        "operation": op,
+    }
+    if op == "new":
+        p["body_name"] = name
+    if targets:
+        p["targets"] = targets
+    return {"command": "solid.box", "params": p}
+
+
+def cy(name: str, x: float, y: float, z: float, r: float, h: float,
+       axis: str = "Z", op: str = "new", targets: list[str] | None = None) -> dict:
+    p: dict = {
+        "radius": round(r, 4),
+        "height": round(h, 4),
+        "base": [round(x, 4), round(y, 4), round(z, 4)],
+        "axis": axis,
+        "operation": op,
+    }
+    if op == "new":
+        p["body_name"] = name
+    if targets:
+        p["targets"] = targets
+    return {"command": "solid.cylinder", "params": p}
+
+
+def mat(bodies: list[str], name: str) -> dict:
+    return {"command": "material.assign", "params": {"bodies": bodies, "material": name}}
+
+
+def build_specs() -> dict[str, list[dict]]:
+    specs: dict[str, list[dict]] = {}
+
+    # 1. Abracon_AK7HAF1_7050_6P (7.0 x 5.0 x 1.30 mm)
+    specs["Abracon_AK7HAF1_7050_6P"] = [
+        bx("Base", -3.5, -2.5, 0.0, 7.0, 5.0, 0.55),
+        bx("Lid", -3.2, -2.2, 0.55, 6.4, 4.4, 0.75),
+        mat(["Base"], "Ceramic_Tan"),
+        mat(["Lid"], "Gold_Plating"),
+    ]
+
+    # 2. Amphenol_MCIO_4i_RA_G97R21312HR (20.4 x 12.4 x 6.0 mm, mouth facing +Y_3d)
+    mcio_pins = []
+    cmds = [
+        bx("Housing", -9.6, -6.0, 0.15, 19.2, 12.0, 5.45),
+        bx("Mouth_Cut", -6.4, 0.2, 1.05, 12.8, 6.0, 3.65, op="cut", targets=["Housing"]),
+        bx("Shield_Top", -10.2, -6.2, 5.60, 20.4, 12.4, 0.40),
+        bx("Shield_L", -10.2, -6.2, 0.0, 0.60, 12.4, 5.60),
+        bx("Shield_R", 9.6, -6.2, 0.0, 0.60, 12.4, 5.60),
+        bx("Tongue", -5.8, -1.0, 2.55, 11.6, 5.6, 0.65),
+        mat(["Housing", "Tongue"], "Dark_Conn"),
+        mat(["Shield_Top", "Shield_L", "Shield_R"], "Stainless_Steel"),
+    ]
+    for i in range(19):
+        px = -5.4 + i * 0.60
+        pn = f"PinA_{i}"
+        cmds.append(bx(pn, px - 0.12, -2.8, 0.0, 0.24, 1.1, 0.25))
+        mcio_pins.append(pn)
+    cmds.append(mat(mcio_pins, "Gold_Plating"))
+    specs["Amphenol_MCIO_4i_RA_G97R21312HR"] = cmds
+
+    # 3. Axera_A256S_LPCAMM2_644P (78x78 mm full SOM stack, Y_3d = 0..78.0)
+    som = [
+        bx("LPCAMM2_Socket", 4.0, 58.0, 0.0, 70.0, 19.0, 1.69),
+        bx("SOM_PCB", 0.0, 0.0, 1.69, 78.0, 78.0, 1.60),
+        bx("AX8860_SoC", 21.5, 13.5, 3.29, 35.0, 35.0, 1.98),
+        bx("Ind484_0", 7.0, 62.5, 3.29, 4.6, 4.6, 4.84),
+        bx("Ind484_1", 17.0, 62.5, 3.29, 4.6, 4.6, 4.84),
+        bx("Ind280_0", 42.5, 60.5, 3.29, 6.8, 7.3, 2.80),
+        bx("Ind280_1", 53.5, 60.5, 3.29, 6.8, 7.3, 2.80),
+        # 4x bottom LPDDR5X packages (Z = 0.56..1.69 -> 0.56 mm clear of carrier!)
+        bx("DDR_0", 8.5, 19.0, 0.56, 12.0, 14.5, 1.13),
+        bx("DDR_1", 8.5, 36.0, 0.56, 12.0, 14.5, 1.13),
+        bx("DDR_2", 57.5, 19.0, 0.56, 12.0, 14.5, 1.13),
+        bx("DDR_3", 57.5, 36.0, 0.56, 12.0, 14.5, 1.13),
+    ]
+    for hi, (hx, hy) in enumerate([(2.64, 66.48), (39.00, 66.48), (75.36, 66.48), (3.50, 3.50), (74.50, 3.50)]):
+        som.append(cy(f"M3_Hole_{hi}", hx, hy, 1.55, 1.60, 1.90, op="cut", targets=["SOM_PCB"]))
+        if hi < 3:
+            som.append(cy(f"M3_Sock_{hi}", hx, hy, -0.1, 1.60, 1.90, op="cut", targets=["LPCAMM2_Socket"]))
+    som += [
+        mat(["LPCAMM2_Socket"], "Dark_Conn"),
+        mat(["SOM_PCB"], "FR4_Green"),
+        mat(["AX8860_SoC", "DDR_0", "DDR_1", "DDR_2", "DDR_3"], "Silicon_Die"),
+        mat(["Ind484_0", "Ind484_1", "Ind280_0", "Ind280_1"], "Ferrite_Gray"),
+    ]
+    specs["Axera_A256S_LPCAMM2_644P"] = som
+
+    # 4. Bourns_SRP1038A (10.0 x 10.0 x 3.80 mm)
+    specs["Bourns_SRP1038A"] = [
+        bx("Body", -5.0, -5.0, 0.05, 10.0, 10.0, 3.75),
+        bx("Lead_L", -5.15, -2.0, 0.0, 1.4, 4.0, 0.55),
+        bx("Lead_R", 3.75, -2.0, 0.0, 1.4, 4.0, 0.55),
+        mat(["Body"], "Ferrite_Gray"),
+        mat(["Lead_L", "Lead_R"], "Solder_Silver"),
+    ]
+
+    # 5. Bourns_SRP7028A (7.0 x 6.6 x 2.80 mm)
+    specs["Bourns_SRP7028A"] = [
+        bx("Body", -3.5, -3.3, 0.05, 7.0, 6.6, 2.75),
+        bx("Lead_L", -3.65, -1.5, 0.0, 1.0, 3.0, 0.45),
+        bx("Lead_R", 2.65, -1.5, 0.0, 1.0, 3.0, 0.45),
+        mat(["Body"], "Ferrite_Gray"),
+        mat(["Lead_L", "Lead_R"], "Solder_Silver"),
+    ]
+
+    # 6. Diodes_HFCBGA-196_15x15mm_14x14_P1.0mm (15.0 x 15.0 x 1.75 mm)
+    specs["Diodes_HFCBGA-196_15x15mm_14x14_P1.0mm"] = [
+        bx("Standoff", -6.8, -6.8, 0.0, 13.6, 13.6, 0.35),
+        bx("Substrate", -7.5, -7.5, 0.35, 15.0, 15.0, 0.55),
+        bx("Lid", -7.0, -7.0, 0.90, 14.0, 14.0, 0.85),
+        mat(["Standoff"], "Solder_Silver"),
+        mat(["Substrate"], "FR4_Green"),
+        mat(["Lid"], "Silicon_Die"),
+    ]
+
+    # 7. Diodes_TQFN-48_6x6mm_P0.4mm_EP (6.0 x 6.0 x 0.85 mm)
+    specs["Diodes_TQFN-48_6x6mm_P0.4mm_EP"] = [
+        bx("Body", -3.0, -3.0, 0.0, 6.0, 6.0, 0.85),
+        cy("Pin1", -2.2, 2.2, 0.85, 0.30, 0.02),
+        mat(["Body"], "Black_Pkg"),
+        mat(["Pin1"], "Ceramic_Tan"),
+    ]
+
+    # 8. KEMET_CaseX_7343 (7.3 x 4.3 x 4.00 mm)
+    specs["KEMET_CaseX_7343"] = [
+        bx("Body", -3.45, -2.15, 0.15, 6.9, 4.3, 3.85),
+        bx("Term_L", -3.65, -1.25, 0.0, 0.95, 2.5, 2.10),
+        bx("Term_R", 2.70, -1.25, 0.0, 0.95, 2.5, 2.10),
+        bx("Stripe", -3.45, -2.15, 3.98, 1.1, 4.3, 0.04),
+        mat(["Body"], "Black_Pkg"),
+        mat(["Term_L", "Term_R"], "Solder_Silver"),
+        mat(["Stripe"], "Ceramic_Tan"),
+    ]
+
+    # 9. M2_KeyM_2230 (socket at Y_3d=-2.2..2.2 + standoff at (0,-30.0) + 2230 NVMe SSD)
+    specs["M2_KeyM_2230"] = [
+        bx("Socket", -11.0, -2.2, 0.0, 22.0, 4.4, 4.20),
+        bx("Slot_Cut", -10.2, -2.4, 2.35, 20.4, 2.6, 1.10, op="cut", targets=["Socket"]),
+        cy("Standoff", 0.0, -30.0, 0.0, 2.0, 2.60),
+        bx("SSD_PCB", -11.0, -30.0, 2.60, 22.0, 30.0, 0.80),
+        cy("SSD_Notch", 0.0, -30.0, 2.55, 1.75, 0.90, op="cut", targets=["SSD_PCB"]),
+        bx("SSD_Ctrl", -5.5, -12.0, 3.40, 11.0, 9.0, 0.95),
+        bx("SSD_NAND", -7.5, -26.5, 3.40, 15.0, 12.5, 1.00),
+        cy("M2_Screw", 0.0, -30.0, 3.40, 2.3, 0.65),
+        mat(["Socket"], "Dark_Conn"),
+        mat(["Standoff"], "Brass_Metal"),
+        mat(["SSD_PCB"], "FR4_Green"),
+        mat(["SSD_Ctrl", "SSD_NAND"], "Black_Pkg"),
+        mat(["M2_Screw"], "Stainless_Steel"),
+    ]
+
+    # 10. Molex_12V-2x6_RA_219116-1161 (25.0 x 15.0 x 14.0 mm, mouth facing +Y_3d)
+    p12 = [
+        bx("Body", -12.5, -7.5, 0.0, 25.0, 15.0, 14.0),
+        bx("Mouth_Cut", -10.6, -1.0, 1.8, 21.2, 8.8, 9.2, op="cut", targets=["Body"]),
+        bx("Latch", -3.0, 2.0, 13.8, 6.0, 5.2, 0.9),
+        mat(["Body", "Latch"], "Dark_Conn"),
+    ]
+    pins12 = []
+    for i in range(6):
+        px = -7.5 + i * 3.0
+        for row, py in (("N", 1.5), ("S", -1.5)):
+            pn = f"Pin_{row}_{i}"
+            p12.append(cy(pn, px, py, -2.2, 0.55, 2.4))
+            pins12.append(pn)
+    for i in range(4):
+        pn = f"Sense_{i}"
+        p12.append(cy(pn, -3.0 + i * 2.0, 4.8, -2.2, 0.30, 2.4))
+        pins12.append(pn)
+    p12.append(mat(pins12, "Brass_Metal"))
+    specs["Molex_12V-2x6_RA_219116-1161"] = p12
+
+    # 11. Molex_MicroFitPlus_6P_RA_215760-1006 (12.6 x 9.9 x 8.0 mm, mouth facing +Y_3d)
+    mf = [
+        bx("Body", -6.3, -4.95, 0.0, 12.6, 9.9, 8.0),
+        bx("Mouth_Cut", -4.9, -0.5, 1.2, 9.8, 5.7, 5.6, op="cut", targets=["Body"]),
+        mat(["Body"], "Dark_Conn"),
+    ]
+    mfpins = []
+    for i in range(3):
+        px = -3.0 + i * 3.0
+        for row, py in (("N", 1.5), ("S", -1.5)):
+            pn = f"Pin_{row}_{i}"
+            mf.append(cy(pn, px, py, -2.2, 0.50, 2.4))
+            mfpins.append(pn)
+    mf.append(mat(mfpins, "Brass_Metal"))
+    specs["Molex_MicroFitPlus_6P_RA_215760-1006"] = mf
+
+    # 12. MountingHole_3.2mm_Pad_6.0mm_GND (thin annular gold ring, zero PCB clash)
+    specs["MountingHole_3.2mm_Pad_6.0mm_GND"] = [
+        cy("Ring", 0.0, 0.0, 0.01, 3.00, 0.04),
+        cy("Hole", 0.0, 0.0, 0.0, 1.62, 0.06, op="cut", targets=["Ring"]),
+        mat(["Ring"], "Gold_Plating"),
+    ]
+
+    # 13. Murata_DLW21SN_0805_4P (2.0 x 1.2 x 1.20 mm)
+    specs["Murata_DLW21SN_0805_4P"] = [
+        bx("Core", -0.85, -0.60, 0.05, 1.70, 1.20, 1.15),
+        bx("P1", -1.0, 0.25, 0.0, 0.55, 0.35, 0.25),
+        bx("P2", 0.45, 0.25, 0.0, 0.55, 0.35, 0.25),
+        bx("P3", 0.45, -0.60, 0.0, 0.55, 0.35, 0.25),
+        bx("P4", -1.0, -0.60, 0.0, 0.55, 0.35, 0.25),
+        mat(["Core"], "Ferrite_Gray"),
+        mat(["P1", "P2", "P3", "P4"], "Solder_Silver"),
+    ]
+
+    # 14. PCIe_CEM_x16_EdgeFinger (exact PCIe CEM Rev 4.0/5.0/5.1 visual gold fingers on 1.57 mm PCB)
+    # Origin at Pin A1/B1 center (0, 0). Short hot-plug PRSNT pads: A1, B17, B31, B48, B81 (3.20 mm at Y_3d=+0.50)
+    short_b = {17, 31, 48, 81}
+    short_a = {1}
+    fingers = []
+    fnames = []
+    for i in range(82):
+        pin = i + 1
+        px = i * 1.00 + (2.00 if i >= 11 else 0.0)
+        bh = 3.20 if pin in short_b else 4.20
+        by = (0.50 - bh * 0.5) if pin in short_b else (-bh * 0.5)
+        bn = f"B{pin}"
+        fingers.append(bx(bn, px - 0.35, by, 0.01, 0.70, bh, 0.03))
+        fnames.append(bn)
+        ah = 3.20 if pin in short_a else 4.20
+        ay = (0.50 - ah * 0.5) if pin in short_a else (-ah * 0.5)
+        an = f"A{pin}"
+        fingers.append(bx(an, px - 0.35, ay, -1.61, 0.70, ah, 0.03))
+        fnames.append(an)
+    fingers.append(mat(fnames, "Gold_Plating"))
+    specs["PCIe_CEM_x16_EdgeFinger"] = fingers
+
+    # 15. SFP_Plus_1x2_Ganged_Cage_40P (46.5 x 29.4 x 12.2 mm, dual optical bays facing -X_3d)
+    sfp = [
+        bx("Cage", -23.25, -14.7, 0.0, 46.5, 29.4, 12.2),
+        bx("Bay_0", -23.4, -14.0, 1.4, 34.0, 13.7, 9.4, op="cut", targets=["Cage"]),
+        bx("Bay_1", -23.4, 0.3, 1.4, 34.0, 13.7, 9.4, op="cut", targets=["Cage"]),
+        bx("Conn_0", 12.0, -12.0, 0.2, 7.6, 9.8, 7.5),
+        bx("Conn_1", 12.0, 2.2, 0.2, 7.6, 9.8, 7.5),
+        mat(["Cage"], "Stainless_Steel"),
+        mat(["Conn_0", "Conn_1"], "Dark_Conn"),
+    ]
+    shpins = []
+    for k, px in enumerate((-21.0, -14.0, -7.0, 0.0, 7.0, 14.0, 21.0)):
+        for r, py in (("T", -14.25), ("M", 0.0), ("B", 14.25)):
+            pn = f"SH_{r}_{k}"
+            sfp.append(cy(pn, px, py, -1.8, 0.42, 1.9))
+            shpins.append(pn)
+    sfp.append(mat(shpins, "Solder_Silver"))
+    specs["SFP_Plus_1x2_Ganged_Cage_40P"] = sfp
+
+    # 16..20. TI QFN packages
+    for nm, w, l, h in [
+        ("TI_HotRod_QFN-9_RQF_TPS566238", 1.5, 2.0, 0.90),
+        ("TI_UQFN-10_RSE_TS3USB3000", 1.5, 2.0, 0.55),
+        ("TI_VQFN-20_RKS_TMUXHS4212", 2.5, 4.5, 0.85),
+        ("TI_VQFN-HR-21_RWW_TPS548B28", 4.0, 4.0, 0.90),
+        ("TI_VQFN-HR-26_RQP_TPS259850", 4.5, 5.0, 0.90),
+    ]:
+        specs[nm] = [
+            bx("Body", -w * 0.5, -l * 0.5, 0.0, w, l, h),
+            cy("Pin1", -w * 0.30, l * 0.30, h, 0.16, 0.02),
+            mat(["Body"], "Black_Pkg"),
+            mat(["Pin1"], "Ceramic_Tan"),
+        ]
+
+    # 21. TestPoint_Pad_1.0mm
+    specs["TestPoint_Pad_1.0mm"] = [
+        cy("Pad", 0.0, 0.0, 0.01, 0.50, 0.04),
+        mat(["Pad"], "Gold_Plating"),
+    ]
+
+    # 22. USB_C_16P_Bracket_RA (8.94 x 7.35 x 3.26 mm, port mouth facing -Y_3d -> -X at rot=270 deg)
+    usbc = [
+        bx("Shell", -4.47, -3.675, 0.0, 8.94, 7.35, 3.26),
+        bx("Mouth_Cut", -4.17, -3.85, 0.35, 8.34, 5.4, 2.56, op="cut", targets=["Shell"]),
+        bx("Tongue", -3.35, -3.0, 1.38, 6.70, 4.5, 0.50),
+        mat(["Shell"], "Stainless_Steel"),
+        mat(["Tongue"], "Dark_Conn"),
+    ]
+    legs = []
+    for k, (lx, ly) in enumerate([(-4.3, 2.5), (4.3, 2.5), (-4.3, -1.5), (4.3, -1.5)]):
+        pn = f"Leg_{k}"
+        usbc.append(cy(pn, lx, ly, -1.8, 0.38, 1.9))
+        legs.append(pn)
+    usbc.append(mat(legs, "Solder_Silver"))
+    specs["USB_C_16P_Bracket_RA"] = usbc
+
+    return specs
+
+
+def build_one(item: tuple[str, list[dict]]) -> tuple[str, int]:
+    name, body_cmds = item
+    cmds = [{"command": "document.units", "params": {"units": "mm"}}] + MATERIALS + body_cmds
+    step_path = OUT_DIR / f"{name}.step"
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+        json.dump(cmds, tf)
+        jpath = pathlib.Path(tf.name)
+    try:
+        res = subprocess.run(
+            ["solidcraft-cli", "run", str(jpath), "--param-check", "strict",
+             "--validation", "each_feature", "--out", str(step_path), "--quiet"],
+            capture_output=True, text=True,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"{name} failed:\n{res.stderr}\n{res.stdout}")
+    finally:
+        jpath.unlink(missing_ok=True)
+    return name, step_path.stat().st_size
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    specs = build_specs()
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        for nm, sz in ex.map(build_one, sorted(specs.items())):
+            results.append((nm, sz))
+            print(f"  STEP {nm:44s} {sz:8d} bytes")
+    assert len(results) == 22, f"Expected 22 STEP models, got {len(results)}"
+    print(f"Generated {len(results)} custom 3D STEP models -> {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()

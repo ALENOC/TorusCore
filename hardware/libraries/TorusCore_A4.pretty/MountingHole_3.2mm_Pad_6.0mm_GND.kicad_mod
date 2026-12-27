@@ -1,0 +1,13 @@
+(footprint "MountingHole_3.2mm_Pad_6.0mm_GND" (version 20240108) (generator "toruscore_a4_build_libraries")
+	(layer "F.Cu")
+	(descr "6.0 mm conductive 0V heatsink/backplate bonding boss")
+	(attr through_hole)
+	(property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "MountingHole_3.2mm_Pad_6.0mm_GND" (at 0 2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(pad "1" thru_hole circle (at 0.000 0.000) (size 6.000 6.000) (drill 3.200) (layers "*.Cu" "*.Mask"))
+	(model "${KIPRJMOD}/../libraries/TorusCore_A4.3dshapes/MountingHole_3.2mm_Pad_6.0mm_GND.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)

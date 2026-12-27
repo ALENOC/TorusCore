@@ -1,0 +1,4878 @@
+[
+  {
+    "command": "document.units",
+    "params": {
+      "units": "mm"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "HS_L",
+      "expression": "176.0 mm",
+      "comment": "Central VC fin core length"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "HS_W",
+      "expression": "80.0 mm",
+      "comment": "PCIe-CEM-clear width (MCIO + 12.75 mm step)"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "HS_H",
+      "expression": "17.8 mm",
+      "comment": "Total central VC+fin height"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "VC_T",
+      "expression": "1.5 mm",
+      "comment": "Cu vapor chamber plate thickness"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "FIN_H",
+      "expression": "14.8 mm",
+      "comment": "Skived/zipper fin height"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "FIN_T",
+      "expression": "0.15 mm",
+      "comment": "C1100 Cu fin thickness"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "POCKET_DEEP",
+      "expression": "3.85 mm",
+      "comment": "CNC pocket for 4.84 mm ind"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "POCKET_SHALLOW",
+      "expression": "1.8 mm",
+      "comment": "CNC pocket for 2.80 mm ind"
+    }
+  },
+  {
+    "command": "parameters.add",
+    "params": {
+      "name": "Z_TOTAL",
+      "expression": "33.46 mm",
+      "comment": "Dual-Slot primary Z (<= 34.79 CEM)"
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Copper_C1100",
+      "density_g_cm3": 8.96,
+      "color": "#d4834b",
+      "pbr": {
+        "metallic": 0.95,
+        "roughness": 0.28,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Aluminum_6061_T6",
+      "density_g_cm3": 2.7,
+      "color": "#aeb6bf",
+      "pbr": {
+        "metallic": 0.9,
+        "roughness": 0.34,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Anodized_Al_Black",
+      "density_g_cm3": 2.7,
+      "color": "#2f3640",
+      "pbr": {
+        "metallic": 0.55,
+        "roughness": 0.42,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "FR4_PCB",
+      "density_g_cm3": 1.85,
+      "color": "#1e6f4c",
+      "pbr": {
+        "metallic": 0.05,
+        "roughness": 0.55,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Kapton_Liner",
+      "density_g_cm3": 1.42,
+      "color": "#c98b1e",
+      "pbr": {
+        "metallic": 0.02,
+        "roughness": 0.45,
+        "dielectric_ior": 1.6
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Silicon_IC",
+      "density_g_cm3": 2.33,
+      "color": "#3d4043",
+      "pbr": {
+        "metallic": 0.2,
+        "roughness": 0.35,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Plastic_Conn",
+      "density_g_cm3": 1.35,
+      "color": "#22252a",
+      "pbr": {
+        "metallic": 0.02,
+        "roughness": 0.6,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Central_VC_Heatsink",
+      "activate": true,
+      "grounded": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 80.0,
+      "height": 1.5,
+      "corner": [
+        59.0,
+        13.8,
+        6.93
+      ],
+      "operation": "new",
+      "body_name": "VC_Bot_Plate"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 80.0,
+      "height": 1.5,
+      "corner": [
+        59.0,
+        13.8,
+        23.23
+      ],
+      "operation": "new",
+      "body_name": "VC_Top_Plate"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.0,
+      "corner": [
+        69.0,
+        69.0,
+        10.78
+      ],
+      "operation": "new",
+      "body_name": "VC_PocketWall_A_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.0,
+      "corner": [
+        155.0,
+        69.0,
+        10.78
+      ],
+      "operation": "new",
+      "body_name": "VC_PocketWall_A_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.0,
+      "corner": [
+        114.0,
+        69.0,
+        19.88
+      ],
+      "operation": "new",
+      "body_name": "VC_PocketWall_B_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.0,
+      "corner": [
+        200.0,
+        69.0,
+        19.88
+      ],
+      "operation": "new",
+      "body_name": "VC_PocketWall_B_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 0.4,
+      "corner": [
+        105.0,
+        71.5,
+        8.73
+      ],
+      "operation": "new",
+      "body_name": "VC_ShalFloor_A_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 0.4,
+      "corner": [
+        191.0,
+        71.5,
+        8.73
+      ],
+      "operation": "new",
+      "body_name": "VC_ShalFloor_A_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 0.4,
+      "corner": [
+        80.0,
+        71.5,
+        22.53
+      ],
+      "operation": "new",
+      "body_name": "VC_ShalFloor_B_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 0.4,
+      "corner": [
+        166.0,
+        71.5,
+        22.53
+      ],
+      "operation": "new",
+      "body_name": "VC_ShalFloor_B_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.6,
+      "corner": [
+        69.0,
+        69.0,
+        6.88
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.6,
+      "corner": [
+        155.0,
+        69.0,
+        6.88
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 1.6,
+      "corner": [
+        105.0,
+        71.5,
+        6.88
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 1.6,
+      "corner": [
+        191.0,
+        71.5,
+        6.88
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.6,
+      "corner": [
+        114.0,
+        69.0,
+        23.18
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 19.5,
+      "height": 1.6,
+      "corner": [
+        200.0,
+        69.0,
+        23.18
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 1.6,
+      "corner": [
+        80.0,
+        71.5,
+        23.18
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 23.0,
+      "width": 13.5,
+      "height": 1.6,
+      "corner": [
+        166.0,
+        71.5,
+        23.18
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        13.8,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_00_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        15.748,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_01_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        15.748,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_01_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        17.695,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_02_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        17.695,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_02_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        19.643,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_03_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        19.643,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_03_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        21.59,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_04_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        23.538,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_05_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        25.485,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_06_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        27.433,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_07_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        29.38,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_08_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        31.328,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_09_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        33.276,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_10_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        35.223,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_11_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        37.171,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_12_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        39.118,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_13_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        41.066,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_14_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        43.013,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_15_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        44.961,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_16_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        46.909,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_17_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        48.856,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_18_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        50.804,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_19_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        52.751,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_20_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        54.699,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_21_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        56.646,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_22_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        58.594,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_23_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        60.541,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_24_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        62.489,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_25_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        64.437,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_26_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        64.437,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_26_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        66.384,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_27_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        66.384,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_27_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.9,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        68.332,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_28_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 79.8,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        150.1,
+        68.332,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_28_0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        70.279,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        94.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        114.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        70.279,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        180.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        200.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        70.279,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_29_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        72.227,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        72.227,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        72.227,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        72.227,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        72.227,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        72.227,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        72.227,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        72.227,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        72.227,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_30_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        74.174,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        74.174,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        74.174,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        74.174,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        74.174,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        74.174,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        74.174,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        74.174,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        74.174,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_31_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        76.122,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        76.122,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        76.122,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        76.122,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        76.122,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        76.122,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        76.122,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        76.122,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        76.122,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_32_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        78.07,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        78.07,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        78.07,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        78.07,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        78.07,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        78.07,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        78.07,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        78.07,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        78.07,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_33_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        80.017,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        80.017,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        80.017,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        80.017,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        80.017,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        80.017,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        80.017,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        80.017,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        80.017,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_34_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        81.965,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        81.965,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        81.965,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        81.965,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        81.965,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        81.965,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        81.965,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        81.965,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 7.6,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        81.965,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_35_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        83.912,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        80.0,
+        83.912,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        94.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        103.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        105.0,
+        83.912,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        114.0,
+        83.912,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        128.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        83.912,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_9_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        166.0,
+        83.912,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_10_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        180.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_11_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        189.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_12_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 9.0,
+      "width": 0.15,
+      "height": 14.1,
+      "corner": [
+        191.0,
+        83.912,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_13_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 14.0,
+      "width": 0.15,
+      "height": 10.75,
+      "corner": [
+        200.0,
+        83.912,
+        9.13
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_14_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        214.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_15_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 7.6,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        83.912,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_36_16_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        85.86,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        94.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        114.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        85.86,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        180.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        200.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 7.6,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        85.86,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_37_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        69.0,
+        87.807,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        94.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        114.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 16.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        139.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_4_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        155.0,
+        87.807,
+        11.78
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_5_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 20.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        180.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_6_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 0.15,
+      "height": 11.45,
+      "corner": [
+        200.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_7_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 7.6,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        225.0,
+        87.807,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_38_8_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 173.6,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        89.755,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_39_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        91.702,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_40_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.15,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        93.65,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Fin_41_0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 3.5,
+      "width": 9.6,
+      "height": 1.7,
+      "corner": [
+        232.4,
+        81.8,
+        6.83
+      ],
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        147.0,
+        17.65,
+        6.83
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        147.0,
+        17.65,
+        23.13
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.8,
+      "height": 28.24,
+      "base": [
+        147.0,
+        17.65,
+        1.71
+      ],
+      "axis": "Z",
+      "operation": "new",
+      "body_name": "Boss_0V_0"
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        147.0,
+        66.15,
+        6.83
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        147.0,
+        66.15,
+        23.13
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.8,
+      "height": 28.24,
+      "base": [
+        147.0,
+        66.15,
+        1.71
+      ],
+      "axis": "Z",
+      "operation": "new",
+      "body_name": "Boss_0V_1"
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        233.0,
+        17.65,
+        6.83
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        233.0,
+        17.65,
+        23.13
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.8,
+      "height": 28.24,
+      "base": [
+        233.0,
+        17.65,
+        1.71
+      ],
+      "axis": "Z",
+      "operation": "new",
+      "body_name": "Boss_0V_2"
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        233.0,
+        67.15,
+        6.83
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Bot_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.85,
+      "height": 1.7,
+      "base": [
+        233.0,
+        67.15,
+        23.13
+      ],
+      "axis": "Z",
+      "operation": "cut",
+      "targets": [
+        "VC_Top_Plate"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.8,
+      "height": 28.24,
+      "base": [
+        233.0,
+        67.15,
+        1.71
+      ],
+      "axis": "Z",
+      "operation": "new",
+      "body_name": "Boss_0V_3"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "VC_Bot_Plate",
+        "VC_Top_Plate",
+        "VC_PocketWall_A_0",
+        "VC_PocketWall_A_1",
+        "VC_PocketWall_B_0",
+        "VC_PocketWall_B_1",
+        "VC_ShalFloor_A_0",
+        "VC_ShalFloor_A_1",
+        "VC_ShalFloor_B_0",
+        "VC_ShalFloor_B_1",
+        "Fin_00_0_0",
+        "Fin_01_0_0",
+        "Fin_01_0_1",
+        "Fin_02_0_0",
+        "Fin_02_0_1",
+        "Fin_03_0_0",
+        "Fin_03_0_1",
+        "Fin_04_0_0",
+        "Fin_05_0_0",
+        "Fin_06_0_0",
+        "Fin_07_0_0",
+        "Fin_08_0_0",
+        "Fin_09_0_0",
+        "Fin_10_0_0",
+        "Fin_11_0_0",
+        "Fin_12_0_0",
+        "Fin_13_0_0",
+        "Fin_14_0_0",
+        "Fin_15_0_0",
+        "Fin_16_0_0",
+        "Fin_17_0_0",
+        "Fin_18_0_0",
+        "Fin_19_0_0",
+        "Fin_20_0_0",
+        "Fin_21_0_0",
+        "Fin_22_0_0",
+        "Fin_23_0_0",
+        "Fin_24_0_0",
+        "Fin_25_0_0",
+        "Fin_26_0_0",
+        "Fin_26_0_1",
+        "Fin_27_0_0",
+        "Fin_27_0_1",
+        "Fin_28_0_0",
+        "Fin_28_0_1",
+        "Fin_29_0_0",
+        "Fin_29_1_0",
+        "Fin_29_2_0",
+        "Fin_29_3_0",
+        "Fin_29_4_0",
+        "Fin_29_5_0",
+        "Fin_29_6_0",
+        "Fin_29_7_0",
+        "Fin_29_8_0",
+        "Fin_30_0_0",
+        "Fin_30_1_0",
+        "Fin_30_2_0",
+        "Fin_30_3_0",
+        "Fin_30_4_0",
+        "Fin_30_5_0",
+        "Fin_30_6_0",
+        "Fin_30_7_0",
+        "Fin_30_8_0",
+        "Fin_30_9_0",
+        "Fin_30_10_0",
+        "Fin_30_11_0",
+        "Fin_30_12_0",
+        "Fin_30_13_0",
+        "Fin_30_14_0",
+        "Fin_30_15_0",
+        "Fin_30_16_0",
+        "Fin_31_0_0",
+        "Fin_31_1_0",
+        "Fin_31_2_0",
+        "Fin_31_3_0",
+        "Fin_31_4_0",
+        "Fin_31_5_0",
+        "Fin_31_6_0",
+        "Fin_31_7_0",
+        "Fin_31_8_0",
+        "Fin_31_9_0",
+        "Fin_31_10_0",
+        "Fin_31_11_0",
+        "Fin_31_12_0",
+        "Fin_31_13_0",
+        "Fin_31_14_0",
+        "Fin_31_15_0",
+        "Fin_31_16_0",
+        "Fin_32_0_0",
+        "Fin_32_1_0",
+        "Fin_32_2_0",
+        "Fin_32_3_0",
+        "Fin_32_4_0",
+        "Fin_32_5_0",
+        "Fin_32_6_0",
+        "Fin_32_7_0",
+        "Fin_32_8_0",
+        "Fin_32_9_0",
+        "Fin_32_10_0",
+        "Fin_32_11_0",
+        "Fin_32_12_0",
+        "Fin_32_13_0",
+        "Fin_32_14_0",
+        "Fin_32_15_0",
+        "Fin_32_16_0",
+        "Fin_33_0_0",
+        "Fin_33_1_0",
+        "Fin_33_2_0",
+        "Fin_33_3_0",
+        "Fin_33_4_0",
+        "Fin_33_5_0",
+        "Fin_33_6_0",
+        "Fin_33_7_0",
+        "Fin_33_8_0",
+        "Fin_33_9_0",
+        "Fin_33_10_0",
+        "Fin_33_11_0",
+        "Fin_33_12_0",
+        "Fin_33_13_0",
+        "Fin_33_14_0",
+        "Fin_33_15_0",
+        "Fin_33_16_0",
+        "Fin_34_0_0",
+        "Fin_34_1_0",
+        "Fin_34_2_0",
+        "Fin_34_3_0",
+        "Fin_34_4_0",
+        "Fin_34_5_0",
+        "Fin_34_6_0",
+        "Fin_34_7_0",
+        "Fin_34_8_0",
+        "Fin_34_9_0",
+        "Fin_34_10_0",
+        "Fin_34_11_0",
+        "Fin_34_12_0",
+        "Fin_34_13_0",
+        "Fin_34_14_0",
+        "Fin_34_15_0",
+        "Fin_34_16_0",
+        "Fin_35_0_0",
+        "Fin_35_1_0",
+        "Fin_35_2_0",
+        "Fin_35_3_0",
+        "Fin_35_4_0",
+        "Fin_35_5_0",
+        "Fin_35_6_0",
+        "Fin_35_7_0",
+        "Fin_35_8_0",
+        "Fin_35_9_0",
+        "Fin_35_10_0",
+        "Fin_35_11_0",
+        "Fin_35_12_0",
+        "Fin_35_13_0",
+        "Fin_35_14_0",
+        "Fin_35_15_0",
+        "Fin_35_16_0",
+        "Fin_36_0_0",
+        "Fin_36_1_0",
+        "Fin_36_2_0",
+        "Fin_36_3_0",
+        "Fin_36_4_0",
+        "Fin_36_5_0",
+        "Fin_36_6_0",
+        "Fin_36_7_0",
+        "Fin_36_8_0",
+        "Fin_36_9_0",
+        "Fin_36_10_0",
+        "Fin_36_11_0",
+        "Fin_36_12_0",
+        "Fin_36_13_0",
+        "Fin_36_14_0",
+        "Fin_36_15_0",
+        "Fin_36_16_0",
+        "Fin_37_0_0",
+        "Fin_37_1_0",
+        "Fin_37_2_0",
+        "Fin_37_3_0",
+        "Fin_37_4_0",
+        "Fin_37_5_0",
+        "Fin_37_6_0",
+        "Fin_37_7_0",
+        "Fin_37_8_0",
+        "Fin_38_0_0",
+        "Fin_38_1_0",
+        "Fin_38_2_0",
+        "Fin_38_3_0",
+        "Fin_38_4_0",
+        "Fin_38_5_0",
+        "Fin_38_6_0",
+        "Fin_38_7_0",
+        "Fin_38_8_0",
+        "Fin_39_0_0",
+        "Fin_40_0_0",
+        "Fin_41_0_0",
+        "Boss_0V_0",
+        "Boss_0V_1",
+        "Boss_0V_2",
+        "Boss_0V_3"
+      ],
+      "material": "Copper_C1100"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Backplate_PCB_A",
+      "parent": 0,
+      "activate": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 308.0,
+      "width": 96.5,
+      "height": 0.1,
+      "corner": [
+        2.0,
+        13.0,
+        -1.55
+      ],
+      "operation": "new",
+      "body_name": "Kapton_Liner_A"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 308.0,
+      "width": 96.5,
+      "height": 1.0,
+      "corner": [
+        2.0,
+        13.0,
+        -2.55
+      ],
+      "operation": "new",
+      "body_name": "Al_Backplate_A"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 8.0,
+      "width": 14.5,
+      "height": 0.2,
+      "corner": [
+        30.0,
+        16.0,
+        -1.6
+      ],
+      "operation": "cut",
+      "targets": [
+        "Kapton_Liner_A"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 8.0,
+      "width": 14.5,
+      "height": 1.1,
+      "corner": [
+        30.0,
+        16.0,
+        -2.6
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_A"
+      ]
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "Kapton_Liner_A"
+      ],
+      "material": "Kapton_Liner"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "Al_Backplate_A"
+      ],
+      "material": "Aluminum_6061_T6"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Backplate_PCB_B",
+      "parent": 0,
+      "activate": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 245.0,
+      "width": 98.0,
+      "height": 1.74,
+      "corner": [
+        63.0,
+        13.0,
+        31.72
+      ],
+      "operation": "new",
+      "body_name": "Al_Backplate_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 34.0,
+      "width": 52.0,
+      "height": 2.0,
+      "corner": [
+        275.0,
+        60.0,
+        31.56
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 165.0,
+      "width": 8.5,
+      "height": 1.35,
+      "corner": [
+        66.0,
+        64.0,
+        31.64
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 26.3,
+      "width": 5.8,
+      "height": 2.0,
+      "corner": [
+        244.5,
+        103.5,
+        31.56
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 10.0,
+      "width": 7.0,
+      "height": 0.85,
+      "corner": [
+        292.0,
+        29.5,
+        31.64
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B"
+      ]
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "Al_Backplate_B"
+      ],
+      "material": "Aluminum_6061_T6"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Switch_Heatsink_U_SW",
+      "parent": 0,
+      "activate": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 15.0,
+      "height": 2.0,
+      "corner": [
+        37.5,
+        35.65,
+        3.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Base"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        35.65,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        37.98,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        40.31,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_2"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        42.64,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_3"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        44.97,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_4"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        47.3,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_5"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 1.0,
+      "height": 8.0,
+      "corner": [
+        37.5,
+        49.63,
+        5.44
+      ],
+      "operation": "new",
+      "body_name": "SW_HS_Fin_6"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "SW_HS_Base",
+        "SW_HS_Fin_0",
+        "SW_HS_Fin_1",
+        "SW_HS_Fin_2",
+        "SW_HS_Fin_3",
+        "SW_HS_Fin_4",
+        "SW_HS_Fin_5",
+        "SW_HS_Fin_6"
+      ],
+      "material": "Anodized_Al_Black"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "DualSlot_Bracket_Shroud",
+      "parent": 0,
+      "activate": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 1.2,
+      "width": 118.0,
+      "height": 36.2,
+      "corner": [
+        -1.5,
+        -2.0,
+        -3.05
+      ],
+      "operation": "new",
+      "body_name": "PCIe_DualSlot_Bracket"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.5,
+      "width": 31.2,
+      "height": 12.6,
+      "corner": [
+        -2.0,
+        76.0,
+        1.6
+      ],
+      "operation": "cut",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.5,
+      "width": 10.5,
+      "height": 4.4,
+      "corner": [
+        -2.0,
+        54.0,
+        1.6
+      ],
+      "operation": "cut",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 2.5,
+      "width": 80.5,
+      "height": 17.0,
+      "corner": [
+        -2.0,
+        13.5,
+        7.5
+      ],
+      "operation": "cut",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.8,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        12.8,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Shroud_Bot_Strip"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 176.0,
+      "width": 0.8,
+      "height": 14.8,
+      "corner": [
+        59.0,
+        94.0,
+        8.43
+      ],
+      "operation": "new",
+      "body_name": "Shroud_Top_Strip"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 28.0,
+      "width": 40.0,
+      "height": 40.0,
+      "corner": [
+        313.0,
+        13.5,
+        -2.0
+      ],
+      "operation": "new",
+      "body_name": "Fan_4028_Bot"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 28.0,
+      "width": 40.0,
+      "height": 40.0,
+      "corner": [
+        313.0,
+        54.5,
+        -2.0
+      ],
+      "operation": "new",
+      "body_name": "Fan_4028_Top"
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 18.0,
+      "height": 29.0,
+      "base": [
+        312.5,
+        33.5,
+        18.0
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 18.0,
+      "height": 29.0,
+      "base": [
+        312.5,
+        74.5,
+        18.0
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Top"
+      ]
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "PCIe_DualSlot_Bracket",
+        "Shroud_Bot_Strip",
+        "Shroud_Top_Strip"
+      ],
+      "material": "Aluminum_6061_T6"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "Fan_4028_Bot",
+        "Fan_4028_Top"
+      ],
+      "material": "Anodized_Al_Black"
+    }
+  },
+  {
+    "command": "component.create",
+    "params": {
+      "name": "Reference_Electronics",
+      "parent": 0,
+      "activate": true
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 312.0,
+      "width": 98.4,
+      "height": 1.57,
+      "corner": [
+        0.0,
+        12.75,
+        0.0
+      ],
+      "operation": "new",
+      "body_name": "PCB_A"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 84.3,
+      "width": 12.75,
+      "height": 1.57,
+      "corner": [
+        45.0,
+        0.0,
+        0.0
+      ],
+      "operation": "new",
+      "body_name": "PCB_A_Finger"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 245.0,
+      "width": 98.0,
+      "height": 1.57,
+      "corner": [
+        63.0,
+        13.0,
+        30.09
+      ],
+      "operation": "new",
+      "body_name": "PCB_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 34.0,
+      "width": 52.0,
+      "height": 1.77,
+      "corner": [
+        275.0,
+        60.0,
+        29.99
+      ],
+      "operation": "cut",
+      "targets": [
+        "PCB_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 78.0,
+      "width": 78.0,
+      "height": 1.6,
+      "corner": [
+        65.0,
+        14.0,
+        3.26
+      ],
+      "operation": "new",
+      "body_name": "SOM_PCB_65"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 78.0,
+      "width": 78.0,
+      "height": 1.6,
+      "corner": [
+        151.0,
+        14.0,
+        3.26
+      ],
+      "operation": "new",
+      "body_name": "SOM_PCB_151"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 78.0,
+      "width": 78.0,
+      "height": 1.6,
+      "corner": [
+        65.0,
+        14.0,
+        26.8
+      ],
+      "operation": "new",
+      "body_name": "SOM_PCB_B_65"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 78.0,
+      "width": 78.0,
+      "height": 1.6,
+      "corner": [
+        151.0,
+        14.0,
+        26.8
+      ],
+      "operation": "new",
+      "body_name": "SOM_PCB_B_151"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "PCB_A",
+        "PCB_B",
+        "PCB_A_Finger",
+        "SOM_PCB_65",
+        "SOM_PCB_151",
+        "SOM_PCB_B_65",
+        "SOM_PCB_B_151"
+      ],
+      "material": "FR4_PCB"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 15.0,
+      "width": 15.0,
+      "height": 1.75,
+      "corner": [
+        37.5,
+        35.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "U_SW_Pkg"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 35.0,
+      "width": 35.0,
+      "height": 1.98,
+      "corner": [
+        86.5,
+        27.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "SoC_M0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        72.0,
+        76.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        82.0,
+        76.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        107.5,
+        74.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M0_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        118.5,
+        74.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M0_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 35.0,
+      "width": 35.0,
+      "height": 1.98,
+      "corner": [
+        172.5,
+        27.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "SoC_M1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        158.0,
+        76.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        168.0,
+        76.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M1_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        193.5,
+        74.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M1_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        204.5,
+        74.5,
+        4.86
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M1_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 35.0,
+      "width": 35.0,
+      "height": 1.98,
+      "corner": [
+        86.5,
+        27.5,
+        24.82
+      ],
+      "operation": "new",
+      "body_name": "SoC_M2"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        131.4,
+        76.5,
+        21.96
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        121.4,
+        76.5,
+        21.96
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M2_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        93.7,
+        74.5,
+        24.0
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        82.7,
+        74.5,
+        24.0
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M2_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 35.0,
+      "width": 35.0,
+      "height": 1.98,
+      "corner": [
+        172.5,
+        27.5,
+        24.82
+      ],
+      "operation": "new",
+      "body_name": "SoC_M3"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        217.4,
+        76.5,
+        21.96
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 4.6,
+      "width": 4.6,
+      "height": 4.84,
+      "corner": [
+        207.4,
+        76.5,
+        21.96
+      ],
+      "operation": "new",
+      "body_name": "Ind484_M3_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        179.7,
+        74.5,
+        24.0
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M3_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 6.8,
+      "width": 7.3,
+      "height": 2.8,
+      "corner": [
+        168.7,
+        74.5,
+        24.0
+      ],
+      "operation": "new",
+      "body_name": "Ind280_M3_1"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "U_SW_Pkg",
+        "SoC_M0",
+        "Ind484_M0_0",
+        "Ind484_M0_1",
+        "Ind280_M0_0",
+        "Ind280_M0_1",
+        "SoC_M1",
+        "Ind484_M1_0",
+        "Ind484_M1_1",
+        "Ind280_M1_0",
+        "Ind280_M1_1",
+        "SoC_M2",
+        "Ind484_M2_0",
+        "Ind484_M2_1",
+        "Ind280_M2_0",
+        "Ind280_M2_1",
+        "SoC_M3",
+        "Ind484_M3_0",
+        "Ind484_M3_1",
+        "Ind280_M3_0",
+        "Ind280_M3_1"
+      ],
+      "material": "Silicon_IC"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 47.0,
+      "width": 30.0,
+      "height": 12.2,
+      "corner": [
+        1.2,
+        76.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_SFP01"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 7.35,
+      "width": 8.94,
+      "height": 3.26,
+      "corner": [
+        2.8,
+        54.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_USBC"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        66.0,
+        94.15,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_INT1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        113.5,
+        94.15,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_INT2"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        184.0,
+        94.15,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_BRIDGE_A"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        67.0,
+        94.5,
+        24.09
+      ],
+      "operation": "new",
+      "body_name": "J_INT1_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        115.0,
+        94.5,
+        24.09
+      ],
+      "operation": "new",
+      "body_name": "J_INT2_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 14.0,
+      "height": 6.0,
+      "corner": [
+        200.0,
+        94.5,
+        24.09
+      ],
+      "operation": "new",
+      "body_name": "J_BRIDGE_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 25.0,
+      "width": 15.0,
+      "height": 14.0,
+      "corner": [
+        284.0,
+        93.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_PWR_AUX"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 34.0,
+      "height": 4.4,
+      "corner": [
+        239.0,
+        15.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_M2_0"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 34.0,
+      "height": 4.4,
+      "corner": [
+        272.0,
+        15.65,
+        1.57
+      ],
+      "operation": "new",
+      "body_name": "J_M2_1"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 34.0,
+      "height": 4.4,
+      "corner": [
+        238.0,
+        19.5,
+        25.69
+      ],
+      "operation": "new",
+      "body_name": "J_M2_2"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 22.0,
+      "width": 34.0,
+      "height": 4.4,
+      "corner": [
+        262.0,
+        19.5,
+        25.69
+      ],
+      "operation": "new",
+      "body_name": "J_M2_3"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "J_SFP01",
+        "J_USBC",
+        "J_INT1",
+        "J_INT2",
+        "J_BRIDGE_A",
+        "J_INT1_B",
+        "J_INT2_B",
+        "J_BRIDGE_B",
+        "J_PWR_AUX",
+        "J_M2_0",
+        "J_M2_1",
+        "J_M2_2",
+        "J_M2_3"
+      ],
+      "material": "Plastic_Conn"
+    }
+  },
+  {
+    "command": "component.activate",
+    "params": {
+      "component": 0
+    }
+  }
+]

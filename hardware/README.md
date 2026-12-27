@@ -1,29 +1,39 @@
 <!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
-# TorusCore-A4 Hardware Scaffold (KiCad 10, Rev. 1.3)
+# TorusCore-A4 Hardware (KiCad 10 & SolidCraft v0.47.0, Rev. 1.4)
 
-KiCad 10 project scaffold generated from the **6-specialist `pcb-pm` Rev. 1.3 arbitrated baseline** in `../DESIGN_SPEC.md` (`D-01..D-18`).
+Complete KiCad 10 PCB project and SolidCraft v0.47.0 cooling/mechanical CAD generated from the **Rev. 1.4 baseline** in [../DESIGN_SPEC.md](../DESIGN_SPEC.md) (`D-01..D-24`).
 
 ## Contents
 
-- `bom_toruscore_a4_rev1_3.csv`: Machine-readable cost-minimized carrier electronics BOM (`$337.47/card` Tier A incl. bare 8L PCBs; `$325.35` w/ P5 power alternates; license `CERN-OHL-S-2.0`). See `../docs/bom_carrier_a4.md` for full rationale and non-BOM budgets.
-- `libraries/a256s_pinout_verified.json`: Verified 644-pin A256S LPCAMM2 pin mapping parsed directly from `AXERA-TECH/a256s-docs` (`105` signals/refs, `82 VSYS_5V0`, `453 GND`, `4 NC`).
-- `libraries/TorusCore_A4.kicad_sym`: KiCad symbol library with the complete 644-pin multi-unit `Axera_A256S_LPCAMM2` symbol and Rev. 1.3 carrier symbols (`PI7C9X3G808GP_196BGA_PLACEHOLDER`, `STM32G030C8T6_LQFP48`, `ClockBuf_1to8_RC19008A`, `TPS259850RQPR`, `MP8796_or_TPS548B28`, Right-Angle `MCIO_4i_38P_Placeholder`, `M2_KeyM_2230_Placeholder`).
-- `TorusCore_A4_Base/` (`PCB-A`): **Flat Unified 8-layer `JLC08161H-3313`** (`1 oz` outer / `0.5 oz` inner, `312.00 x 111.15 mm`, `1.57 +/- 0.13 mm`, FREE POFV, ENIG + `30 deg` bevel rev-1; **Tier A `S1000-2M` proto-only / Tier B `FR408HR` prod w/ W/S retune**), 13 Net Classes, custom `.kicad_dru`, `M0/M1` 5-hole keep-outs, `Z_A0..Z_A6`, 7 hierarchical schematic sheets.
-- `TorusCore_A4_Mezz/` (`PCB-B`): **Flat Unified 8-layer `JLC08161H-3313`** (`245.00 x 99.00 mm` with `Z_B4_KO` cutout clearing `12V-2x6`), 13 Net Classes, custom `.kicad_dru`, `M2/M3` 5-hole keep-outs, `Z_B1..Z_B4`, 5 hierarchical schematic sheets.
-- `scripts/generate_kicad_scaffold.py`: Reproducible, self-contained generator script.
+- `bom_toruscore_a4_rev1_4.csv`: Machine-readable cost-minimized carrier electronics BOM (`$340.57/card` Tier A incl. bare 8L PCBs; `$333.65` w/ `LM5069` P5 eFuse alternate). See [../docs/bom_carrier_a4.md](../docs/bom_carrier_a4.md).
+- `libraries/`:
+  - `a256s_pinout_verified.json`: Verified 644-pin A256S LPCAMM2 pinout (`AXERA-TECH/a256s-docs`).
+  - `pi7c9x3g808gp_pinout_verified.json`: Verified 196-ball `PI7C9X3G808GPCHFCEX` pinout (`DS43471 Rev 7-2`).
+  - `stm32g030c8t6_pinout_verified.json`: Verified 48-pin `STM32G030C8T6` pinout (`DS12991 Rev 6`).
+  - `TorusCore_A4.kicad_sym`, `TorusCore_A4.pretty/`, & `TorusCore_A4.3dshapes/`: KiCad 10 symbols, 22 verified custom footprints, and 22 multi-material B-Rep 3D STEP models (**100% 3D coverage**: `266/266` on `PCB-A`, `140/140` on `PCB-B`).
+- `TorusCore_A4_Base/` (`PCB-A`): Unified 8L `JLC08161H-3313` (`312.00 x 111.15 mm` exact **PCI-SIG PCIe CEM Rev. 4.0/5.0/5.1 x16** stepped outline, `1.57 mm` dielectric), **`0` DRC errors** (`106` unconn), `TorusCore_A4_Base.step` (`7.9 MB`), 7 hierarchical schematic sheets (`0` ERC), `1x2 SFP+` + `2x M.2 2230`, `PI7C9X3G808GP`, `STM32G030C8T6`, `M0/M1`.
+- `TorusCore_A4_Mezz/` (`PCB-B`): Unified 8L `JLC08161H-3313` (`245.00 x 98.00 mm` w/ `Z_B4_KO` cutout, `1.57 mm` dielectric), **`0` DRC errors** (`10` unconn), `TorusCore_A4_Mezz.step` (`1.6 MB`), 5 hierarchical schematic sheets (`0` ERC), `2x M.2 2230`, `M2/M3`.
+- `mechanical/`: SolidCraft v0.47.0 Dual-Slot cooling & full-system CAD:
+  - `toruscore_a4_cooling.{json,sc,step}`: Cooling-only parametric assembly (`80 x 176 x 17.80 mm` C1100 Cu VC + `42` fins `0.15 mm`, `2x 40x40x28 mm` tail fan kit, `0` B-Rep clashes across `255` bodies).
+  - `toruscore_a4_full_assembly.{json,sc,step}`: Full-component assembly combining real `TorusCore_A4_Base.step` + `TorusCore_A4_Mezz.step` + cooling CAD (`10.61 MB` STEP, **`0` cross-component cooling-vs-PCB clashes** across `1,133` body pairs).
+- `scripts/`:
+  - `build_toruscore_a4.py`: Full end-to-end Rev. 1.4 pipeline runner.
+  - `build_3d_models.py`, `build_libraries.py`, `build_schematics.py`, `build_pcbs.py`, `route_astar.py`, `build_cooling_solidcraft.py`.
 
-## Gate 0 Blockers (DO NOT FABRICATE)
+## Gate 0 / Pre-Fabrication Holds (DO NOT FABRICATE)
 
-- `AX-1..AX-4` (Axera): `PHY0` Gen 3 x1 EP + `PHY1/2` AXLink x4 co-existence, 8-node AXLink SDK support, 128 GB `PHY3` boot, and per-PHY independent REFCLK / IBIS-AMI models.
-- `AX-5` (`F-11` CRITICAL): **HOLD LPCAMM2 purchase (`1.00 mm` `CMM5C1001001A`/`2513067-1` clashes `-0.13 mm` with `1.13 mm` bottom LPDDR5X; zero milled pockets on 8L!)**; confirm Axera's **`1.69 mm`** tall-profile socket MPN and `VSYS_5V0`/`PHY2` X-coords in official STEP.
-- `DI-1..DI-3` (`F-12` CRITICAL, public `DS43471`, ZERO NDA): ingest 196-HFCBGA ball map (if `0.80 mm` pitch -> dog-bone `0.35 mm` NSMD + `<= 0.600 mm` anti-pad), `0.95/1.8 V` VRM sizing, and strapping/I2C/SPI config.
-- `FAB-1..FAB-2`: confirm JLCPCB/PCBWay 8L `JLC08161H-3313` quote, thickness tol (`+/-8%` prod), `30 deg` bevel cutback, and separate 2D field-solver `85 Ohm +/-10%` W/S for Tier A and Tier B.
+- `AX-1..AX-5` (Axera): `AX-5` **`>= 1.69 mm`** tall-profile LPCAMM2 socket MPN & STEP confirmation (verified online `JESD318`: `CMM5C1001001A`/`2513067-1` are `1.00 mm`; `D-15`: no milled 8L pockets!).
+- `FAB-1..FAB-2`: JLCPCB/PCBWay 8L `JLC08161H-3313` live quotes & separate 2D field-solver `85 Ohm +/-10%` W/S for Tier A (proto) and Tier B (prod).
+- `MECH-1`: **CLOSED locally (Rev. 1.4)** -- `PCB-B` mirrored in X (`X_new = 245.0 - X_old`) across PCBs & SolidCraft CAD; re-confirm pin-1 against `AX-5` STEP before G5.
+- `THM-1`: 3D conjugate CFD sign-off using `mechanical/toruscore_a4_full_assembly.step`.
 
 ## CLI Verification
 
 ```bash
-python3 hardware/scripts/generate_kicad_scaffold.py
-kicad-cli sym export svg hardware/libraries/TorusCore_A4.kicad_sym -o /tmp/toruscore_sym_check
-kicad-cli pcb drc --format json --output /tmp/pcba_drc.json hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb
-kicad-cli pcb drc --format json --output /tmp/pcbb_drc.json hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_pcb
+python3 docs/calc/check_a4.py && python3 docs/calc/thermal_a4.py && python3 docs/calc/thermal_sim_a4.py
+python3 hardware/scripts/build_cooling_solidcraft.py --mode both
+kicad-cli sch erc --severity-all --exit-code-violations hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_sch
+kicad-cli sch erc --severity-all --exit-code-violations hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_sch
+kicad-cli pcb drc --severity-all --format json -o /tmp/drc_a.json hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb
+kicad-cli pcb drc --severity-all --format json -o /tmp/drc_b.json hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_pcb
 ```

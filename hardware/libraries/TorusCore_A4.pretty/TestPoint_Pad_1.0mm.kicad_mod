@@ -1,0 +1,13 @@
+(footprint "TestPoint_Pad_1.0mm" (version 20240108) (generator "toruscore_a4_build_libraries")
+	(layer "F.Cu")
+	(descr "1.0 mm test pad")
+	(attr smd)
+	(property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "TestPoint_Pad_1.0mm" (at 0 2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+	(pad "1" smd circle (at 0.000 0.000) (size 1.000 1.000) (layers "F.Cu" "F.Mask"))
+	(model "${KIPRJMOD}/../libraries/TorusCore_A4.3dshapes/TestPoint_Pad_1.0mm.step"
+		(offset (xyz 0 0 0))
+		(scale (xyz 1 1 1))
+		(rotate (xyz 0 0 0))
+	)
+)

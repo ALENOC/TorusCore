@@ -1,0 +1,350 @@
+{
+  "source": "STMicroelectronics DS12991 Rev 6, Figure 6 p.30 & Table 12 pp.31-34",
+  "mpn": "STM32G030C8T6",
+  "package": "LQFP-48_7x7mm_P0.5mm",
+  "gpio_accounting": {
+    "usable_gpios": 41,
+    "used": 39,
+    "spares": 2,
+    "dedicated_debug_rst": 3,
+    "pwr_gnd": 4
+  },
+  "pins": [
+    {
+      "pin": 1,
+      "name": "PC13",
+      "type": "I/O",
+      "io": "FT",
+      "net": "LED_HEARTBEAT"
+    },
+    {
+      "pin": 2,
+      "name": "PC14-OSC32_IN",
+      "type": "I/O",
+      "io": "FT",
+      "net": "FAN_TACH"
+    },
+    {
+      "pin": 3,
+      "name": "PC15-OSC32_OUT",
+      "type": "I/O",
+      "io": "FT",
+      "net": "LED_BRIDGE"
+    },
+    {
+      "pin": 4,
+      "name": "VBAT",
+      "type": "S",
+      "io": "PWR",
+      "net": "+3V3_STBY"
+    },
+    {
+      "pin": 5,
+      "name": "VREF+",
+      "type": "S",
+      "io": "PWR",
+      "net": "+3V3_STBY"
+    },
+    {
+      "pin": 6,
+      "name": "VDD/VDDA",
+      "type": "S",
+      "io": "PWR",
+      "net": "+3V3_STBY"
+    },
+    {
+      "pin": 7,
+      "name": "VSS/VSSA",
+      "type": "S",
+      "io": "GND",
+      "net": "GND"
+    },
+    {
+      "pin": 8,
+      "name": "PF0-OSC_IN",
+      "type": "I/O",
+      "io": "FT",
+      "net": "LED_FAULT"
+    },
+    {
+      "pin": 9,
+      "name": "PF1-OSC_OUT",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SPARE_GPIO0"
+    },
+    {
+      "pin": 10,
+      "name": "NRST",
+      "type": "I/O",
+      "io": "RST",
+      "net": "MCU_NRST"
+    },
+    {
+      "pin": 11,
+      "name": "PA0",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "IMON_A_ADC"
+    },
+    {
+      "pin": 12,
+      "name": "PA1",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "IMON_B_ADC"
+    },
+    {
+      "pin": 13,
+      "name": "PA2",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "MCU_UART2_TX"
+    },
+    {
+      "pin": 14,
+      "name": "PA3",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "MCU_UART2_RX"
+    },
+    {
+      "pin": 15,
+      "name": "PA4",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "PG_5V0_M0"
+    },
+    {
+      "pin": 16,
+      "name": "PA5",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "PG_5V0_M1"
+    },
+    {
+      "pin": 17,
+      "name": "PA6",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "PG_5V0_M2"
+    },
+    {
+      "pin": 18,
+      "name": "PA7",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "PG_5V0_M3"
+    },
+    {
+      "pin": 19,
+      "name": "PB0",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "TEMP_BOARD_ADC"
+    },
+    {
+      "pin": 20,
+      "name": "PB1",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "PG_3V3_A"
+    },
+    {
+      "pin": 21,
+      "name": "PB2",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "PG_3V3_B"
+    },
+    {
+      "pin": 22,
+      "name": "PB10",
+      "type": "I/O",
+      "io": "FT_fa",
+      "net": "PG_SW_0V95"
+    },
+    {
+      "pin": 23,
+      "name": "PB11",
+      "type": "I/O",
+      "io": "FT_fa",
+      "net": "PG_EFUSE_A"
+    },
+    {
+      "pin": 24,
+      "name": "PB12",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "PG_EFUSE_B"
+    },
+    {
+      "pin": 25,
+      "name": "PB13",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "PG_EFUSE_SLOT"
+    },
+    {
+      "pin": 26,
+      "name": "PB14",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "SENSE0_12V2X6"
+    },
+    {
+      "pin": 27,
+      "name": "PB15",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SENSE1_12V2X6"
+    },
+    {
+      "pin": 28,
+      "name": "PA8",
+      "type": "I/O",
+      "io": "FT",
+      "net": "FAN_PWM"
+    },
+    {
+      "pin": 29,
+      "name": "PA9",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "EFUSE_A_EN"
+    },
+    {
+      "pin": 30,
+      "name": "PC6",
+      "type": "I/O",
+      "io": "FT",
+      "net": "J_BRIDGE_A_PRSNT_N"
+    },
+    {
+      "pin": 31,
+      "name": "PC7",
+      "type": "I/O",
+      "io": "FT",
+      "net": "J_BRIDGE_B_PRSNT_N"
+    },
+    {
+      "pin": 32,
+      "name": "PA10",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "EFUSE_B_EN"
+    },
+    {
+      "pin": 33,
+      "name": "PA11",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "SW_PERST_N_DRV"
+    },
+    {
+      "pin": 34,
+      "name": "PA12",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "MUX_SEL0"
+    },
+    {
+      "pin": 35,
+      "name": "PA13",
+      "type": "I/O",
+      "io": "FT_ea",
+      "net": "SWDIO"
+    },
+    {
+      "pin": 36,
+      "name": "PA14-BOOT0",
+      "type": "I/O",
+      "io": "FT_a",
+      "net": "SWCLK"
+    },
+    {
+      "pin": 37,
+      "name": "PA15",
+      "type": "I/O",
+      "io": "FT",
+      "net": "MUX_SEL1"
+    },
+    {
+      "pin": 38,
+      "name": "PD0",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_SYS_RSTN_0"
+    },
+    {
+      "pin": 39,
+      "name": "PD1",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_SYS_RSTN_1"
+    },
+    {
+      "pin": 40,
+      "name": "PD2",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_SYS_RSTN_2"
+    },
+    {
+      "pin": 41,
+      "name": "PD3",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_SYS_RSTN_3"
+    },
+    {
+      "pin": 42,
+      "name": "PB3",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_BOOT_MODE4_0"
+    },
+    {
+      "pin": 43,
+      "name": "PB4",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_BOOT_MODE4_1"
+    },
+    {
+      "pin": 44,
+      "name": "PB5",
+      "type": "I/O",
+      "io": "FT",
+      "net": "SOM_BOOT_MODE4_2"
+    },
+    {
+      "pin": 45,
+      "name": "PB6",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "SOM_BOOT_MODE4_3"
+    },
+    {
+      "pin": 46,
+      "name": "PB7",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "SPARE_GPIO1"
+    },
+    {
+      "pin": 47,
+      "name": "PB8",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "I2C1_SCL"
+    },
+    {
+      "pin": 48,
+      "name": "PB9",
+      "type": "I/O",
+      "io": "FT_f",
+      "net": "I2C1_SDA"
+    }
+  ]
+}
