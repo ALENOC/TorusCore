@@ -3791,6 +3791,23 @@
   {
     "command": "solid.box",
     "params": {
+      "length": 136.0,
+      "width": 4.5,
+      "height": 0.85,
+      "corner": [
+        72.0,
+        78.5,
+        31.64
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
       "length": 26.3,
       "width": 5.8,
       "height": 2.0,

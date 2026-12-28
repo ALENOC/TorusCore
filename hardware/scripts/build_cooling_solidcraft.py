@@ -298,6 +298,9 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     # Inner CNC SMD relief pocket clearing PCB-B B.Cu 0201/0402/0805 passive row (X=66..231, Y=64..72, leaves 0.45 mm Al skin)
     cmds.append(box_cmd("BP_B_SMD_Pocket", 66.0, 64.0, Z_PCBB_TOP - 0.02, 165.0, 8.5, 1.35,
                         op="cut", targets=["Al_Backplate_B"]))
+    # Second shallow CNC relief pocket clearing 8x C_0201_0603Metric TX AC-coupling caps at Y_mech=80.7, X_mech=76.5..203.7 (leaves 0.95 mm skin)
+    cmds.append(box_cmd("BP_B_SMD_Pocket_2", 72.0, 78.5, Z_PCBB_TOP - 0.02, 136.0, 4.5, 0.85,
+                        op="cut", targets=["Al_Backplate_B"]))
     # Through-hole access window clearing J_MGMT_INT_B (2x10 header tails) + shallow pocket for J_PWR_INT_B (Micro-Fit+ tails)
     cmds.append(box_cmd("BP_B_MGMT_Cut", 244.5, 103.5, Z_PCBB_TOP - 0.1, 26.3, 5.8, Z_BP_B_T + 0.2,
                         op="cut", targets=["Al_Backplate_B"]))

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
 # TorusCore-A4 Hardware (KiCad 10 & SolidCraft v0.47.0, Rev. 1.4)
 
-Complete KiCad 10 PCB project and SolidCraft v0.47.0 cooling/mechanical CAD generated from the **Rev. 1.4 baseline** in [../DESIGN_SPEC.md](../DESIGN_SPEC.md) (`D-01..D-25`).
+Complete KiCad 10 PCB project and SolidCraft v0.47.0 cooling/mechanical CAD generated from the **Rev. 1.5 local baseline** in [../DESIGN_SPEC.md](../DESIGN_SPEC.md) (`D-01..D-26`).
 
 ## Contents
 
@@ -15,7 +15,7 @@ Complete KiCad 10 PCB project and SolidCraft v0.47.0 cooling/mechanical CAD gene
 - `TorusCore_A4_Mezz/` (`PCB-B`): Unified 8L `JLC08161H-3313` (`D4 = 0.3664 mm`, `245.00 x 98.00 mm` w/ `Z_B4_KO` cutout, `1.57 mm` dielectric), **100% routed (`0` DRC errors, `0` warnings, `0` unconnected, `L2=0`, `L7=0`)**, `TorusCore_A4_Mezz.kisi.json` (`config-check`: `ok: true, 0/0`), `TorusCore_A4_Mezz.step` (`1.6 MB`), 5 hierarchical schematic sheets (`0` ERC), `2x M.2 2230`, `M2/M3`.
 - `mechanical/`: SolidCraft v0.47.0 Dual-Slot cooling & full-system CAD:
   - `toruscore_a4_cooling.{json,sc,step}`: Cooling-only parametric assembly (`80 x 176 x 17.80 mm` C1100 Cu VC + `42` fins `0.15 mm`, `2x 40x40x28 mm` tail fan kit, `0` B-Rep clashes across `255` bodies).
-  - `toruscore_a4_full_assembly.{json,sc,step}`: Full-component assembly combining real `TorusCore_A4_Base.step` + `TorusCore_A4_Mezz.step` + cooling CAD (`10.65 MB` STEP; `checked=1186, count=333, unchecked=11`: intra-STEP sub-body overlaps + 8 micro-clashes `0.049 mm^3` `Al_Backplate_B <-> C_0201_0603Metric` on `PCB_B` `B.Cu`, tracked for Rev. 1.5).
+  - `toruscore_a4_full_assembly.{json,sc,step}`: Full-component assembly combining real `TorusCore_A4_Base.step` + `TorusCore_A4_Mezz.step` + cooling CAD (`10.66 MB` STEP; `BP_B_SMD_Pocket_2` clears all 8 `Al_Backplate_B <-> C_0201_0603Metric` clashes -> **`0` cooling-vs-PCB clashes**; `325` intra-STEP sub-body overlaps remain in `KEMET`/`MCIO`).
 - `scripts/`:
   - `build_toruscore_a4.py`: Full end-to-end Rev. 1.4 pipeline runner.
   - `build_3d_models.py`, `build_libraries.py`, `build_schematics.py`, `build_pcbs.py`, `route_astar.py`, `build_cooling_solidcraft.py`.
