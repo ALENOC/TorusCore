@@ -10,7 +10,7 @@
   (constraint clearance (min 0.102mm)))
 
 (rule "Min_Annular_Ring_Class2"
-  (constraint annular_width (min 0.100mm)))
+  (constraint annular_width (min 0.125mm)))
 
 (rule "Min_Drill_Size"
   (constraint hole_size (min 0.200mm)))
@@ -28,6 +28,10 @@
   (priority 10)
   (condition "A.memberOfFootprint('J_PCIE')")
   (constraint edge_clearance (min 0.200mm)))
+
+(rule "SW_Node_Clearance"
+  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SW_NODE' && B.NetName != A.NetName")
+  (constraint clearance (min 0.254mm)))
 
 (rule "Isolate_12V_AUX_vs_12V_SLOT_P1"
   (condition "A.NetName == '+12V_AUX*' && B.NetName == '+12V_SLOT*'")

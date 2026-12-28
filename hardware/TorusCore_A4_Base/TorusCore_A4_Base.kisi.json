@@ -1,0 +1,387 @@
+{
+  "kisi_config": 1,
+  "board": "TorusCore_A4_Base.kicad_pcb",
+  "notes": [
+    "TorusCore-A4 Rev. 1.4 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 (S1000-2M Tier A rev-1 proto only).",
+    "Layer dielectrics: 3313 prepreg/core er=4.1, Df=0.018; Tg170 core er=4.6, Df=0.020 (nominal 1-10 GHz [MODEL][TO-VERIFY on FAB-1/2]).",
+    "Power tree loads represent continuous max design budget (~227.1 W total card, ~111.6 W PCB-A + ~115.5 W PCB-B via J_PWR_INT); efficiencies and package thermal resistances marked [MODEL][TO-VERIFY] unless datasheet-cited.",
+    "HOLD before fabrication: AX-1..AX-5 (1.69 mm tall-profile LPCAMM2 socket MPN), FAB-1/2 live W/S & coupons, THM-1."
+  ],
+  "stackup": {
+    "solder_mask": {
+      "epsilon_r": 3.8,
+      "source": {
+        "kind": "assumption",
+        "note": "Standard green LPI solder mask Dk at 1-10 GHz [MODEL][TO-VERIFY on FAB-1]"
+      }
+    },
+    "dielectrics": [
+      {
+        "index": 0,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D1 0.0994 mm 3313 prepreg, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 1,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D2 0.1000 mm 3313 core, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 2,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D3 0.3568 mm Tg170 core, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 3,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D4 0.3664 mm Tg170 center core, matches board .kicad_pcb stackup [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 4,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D5 0.3568 mm Tg170 core, mirrors D3 [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 5,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D6 0.1000 mm 3313 core, mirrors D2 [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 6,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D7 0.0994 mm 3313 prepreg, mirrors D1 [MODEL][TO-VERIFY on FAB-1]"
+        }
+      }
+    ]
+  },
+  "net_classes": {
+    "NC_AXLINK_32G": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie5",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2",
+        "note": "AXLink 1.0 32 GT/s x4 mapped to pcie5 profile (85 Ohm +/-10%)"
+      }
+    },
+    "NC_SFP_10G_100D": {
+      "target_ohm": 100,
+      "diff": true,
+      "profile": "serdes",
+      "source": {
+        "kind": "standard",
+        "document": "SFF-8431 / 10GBASE-R",
+        "note": "10GbE SFP+ differential 100 Ohm +/-10% mapped to kisi serdes profile"
+      }
+    },
+    "NC_PCIE_G3_8G_HOST": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie3",
+      "source": {
+        "kind": "standard",
+        "document": "PCIe Base Spec 3.1 / CEM",
+        "note": "Host PCIe Gen 3 x4 upstream 85 Ohm"
+      }
+    },
+    "NC_PCIE_G3_8G": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie3",
+      "source": {
+        "kind": "standard",
+        "document": "PCIe Base Spec 3.1",
+        "note": "Downstream Gen 3 x1 to M0/M1/J_INT1 and M.2 2230 NVMe"
+      }
+    },
+    "NC_CLK_100M_HCSL": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie_refclk",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2 / D-18",
+        "note": "PI6CB33802ZLIEX native 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
+      }
+    },
+    "NC_USB2_90D": {
+      "target_ohm": 90,
+      "diff": true,
+      "profile": "usb2",
+      "source": {
+        "kind": "standard",
+        "document": "USB 2.0 Specification",
+        "note": "USB 2.0 HS 90 Ohm differential"
+      }
+    },
+    "NC_QSPI_50SE": {
+      "target_ohm": 50,
+      "diff": false,
+      "profile": "se50",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2",
+        "note": "50 Ohm single-ended control/QSPI target"
+      }
+    }
+  },
+  "fields": [
+    {
+      "ref": "J_PWR_AUX",
+      "name": "PI_REG",
+      "value": "+12V_AUX@12V input",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "12V-2x6 CEM 5.1 300 W auxiliary supply input" }
+    },
+    {
+      "ref": "J_PCIE",
+      "name": "PI_REG",
+      "value": "+12V_SLOT@12V input; +3V3_STBY@3.3V input",
+      "source": { "kind": "standard", "document": "PCIe CEM 5.1", "note": "Isolated slot +12V_SLOT and +3V3_AUX (+3V3_STBY) inputs" }
+    },
+    {
+      "ref": "U_EFUSE_A",
+      "name": "PI_REG",
+      "value": "+12V_AUX > +12V_AUX_A pass r=0.00065",
+      "source": { "kind": "datasheet", "document": "TI TPS259850RQPR SLVSGG3A", "note": "0.65 mOhm typical Ron integrated eFuse" }
+    },
+    {
+      "ref": "U_EFUSE_B",
+      "name": "PI_REG",
+      "value": "+12V_AUX > +12V_AUX_B pass r=0.00065",
+      "source": { "kind": "datasheet", "document": "TI TPS259850RQPR SLVSGG3A", "note": "0.65 mOhm typical Ron integrated eFuse feeding J_PWR_INT" }
+    },
+    {
+      "ref": "U_EFUSE_SLOT",
+      "name": "PI_REG",
+      "value": "+12V_SLOT > +12V_SLOT_PROT pass r=0.032",
+      "source": { "kind": "estimate", "document": "TI TPS259621DDA", "note": "Estimated Ron 32 mOhm typical [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M0",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +12V_AUX_A_M0_F pass r=0.006",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke, ~6 mOhm DCR [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M0",
+      "name": "PI_SERIES",
+      "value": "l=0.47u dcr=6m",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke inductance and DCR estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M1",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +12V_AUX_A_M1_F pass r=0.006",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke, ~6 mOhm DCR [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M1",
+      "name": "PI_SERIES",
+      "value": "l=0.47u dcr=6m",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke inductance and DCR estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M0",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A_M0_F > +5V0_M0@5V buck 93% 20A out=L_POL_M0",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff at 10A [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M1",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A_M1_F > +5V0_M1@5V buck 93% 20A out=L_POL_M1",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff at 10A [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_POL_M0",
+      "name": "PI_SERIES",
+      "value": "l=1.2u dcr=5.5m",
+      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_POL_M1",
+      "name": "PI_SERIES",
+      "value": "l=1.2u dcr=5.5m",
+      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_3V3_A",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +3V3_A@3.3V buck 90% 6A out=L_3V3_A",
+      "source": { "kind": "estimate", "document": "TI TPS566238PRQF SLUSDQ7B", "note": "12V->3.3V 6A FCCM buck [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_SW_0V95",
+      "name": "PI_REG",
+      "value": "+12V_SLOT_PROT > +0V95_SW@0.95V buck 82% 6A out=L_SW_0V95",
+      "source": { "kind": "estimate", "document": "TI TPS566238PRQF SLUSDQ7B", "note": "12V->0.95V 6A FCCM switch core buck [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_SW_3V3",
+      "name": "PI_REG",
+      "value": "+12V_SLOT_PROT > +3V3_SW@3.3V buck 88% 3A out=L_SW_3V3",
+      "source": { "kind": "estimate", "document": "TI TPS563201DDC", "note": "12V->3.3V 3A buck feeding U_SW_1V8 [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_SW_1V8",
+      "name": "PI_REG",
+      "value": "+3V3_SW > +1V8_SW@1.8V ldo 1A iq=0.05mA",
+      "source": { "kind": "estimate", "document": "TI TLV75718PDRV", "note": "1.8V 1A LDO for PI7C9X3G808GP I/O [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "FL_CLK_A",
+      "name": "PI_REG",
+      "value": "+3V3_A > +3V3_CLK_A@3.3V pass r=0.30",
+      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock filter bead DCR ~0.30 Ohm [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "FL_CLK_A",
+      "name": "PI_SERIES",
+      "value": "z100=600 rdc=0.30",
+      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock domain supply bead [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_SFP0",
+      "name": "PI_REG",
+      "value": "+3V3_A > +3V3_SFP0@3.3V pass r=0.12",
+      "source": { "kind": "estimate", "document": "4.7 uH 0805 SFP+ Pi inductor", "note": "SFF-8431 Pi filter inductor DCR estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_SFP1",
+      "name": "PI_REG",
+      "value": "+3V3_A > +3V3_SFP1@3.3V pass r=0.12",
+      "source": { "kind": "estimate", "document": "4.7 uH 0805 SFP+ Pi inductor", "note": "SFF-8431 Pi filter inductor DCR estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "M0",
+      "name": "PI_LOAD",
+      "value": "+5V0_M0=10A",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+    },
+    {
+      "ref": "M1",
+      "name": "PI_LOAD",
+      "value": "+5V0_M1=10A",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+    },
+    {
+      "ref": "J_PWR_INT",
+      "name": "PI_LOAD",
+      "value": "+12V_AUX_B=9.6A",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "PCB-B continuous load (~115.5 W at 12 V)" }
+    },
+    {
+      "ref": "U_SW",
+      "name": "PI_LOAD",
+      "value": "+0V95_SW=2.6A, +1V8_SW=0.25A",
+      "source": { "kind": "design", "document": "Diodes PI7C9X3G808GP DS43471 / D-19", "note": "~2.9 W typ total switch power [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_CLK_A",
+      "name": "PI_LOAD",
+      "value": "+3V3_CLK_A=0.18A",
+      "source": { "kind": "estimate", "document": "Diodes PI6CB33802ZLIEX", "note": "LP-HCSL 1:8 buffer active outputs estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "Y_CLK",
+      "name": "PI_LOAD",
+      "value": "+3V3_CLK_A=0.05A",
+      "source": { "kind": "estimate", "document": "Abracon AK7HAF1-100.0000T2", "note": "3.3 V HCSL XO typical current estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "J_M2_0",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.9A",
+      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "J_M2_1",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.9A",
+      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "J_SFP01",
+      "name": "PI_LOAD",
+      "value": "+3V3_SFP0=0.45A, +3V3_SFP1=0.45A",
+      "source": { "kind": "standard", "document": "SFF-8431 Class I", "note": "1.5 W max per SFP+ optical transceiver module" }
+    },
+    {
+      "ref": "J_FAN",
+      "name": "PI_LOAD",
+      "value": "+12V_AUX_A=0.5A",
+      "source": { "kind": "design", "document": "docs/thermal_cooling_design_a4.md", "note": "Nominal PWM cooling fan draw (2x 9GA0412P3J01 partial PWM)" }
+    },
+    {
+      "ref": "U_MCU",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.025A",
+      "source": { "kind": "estimate", "document": "ST STM32G030C8T6 DS12991", "note": "64 MHz active supervisor + ADC/PWM [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M0",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M1",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_SW",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=10.5 theta_jc=14.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "Diodes PI7C9X3G808GP 196-HFCBGA", "note": "15x15 HFCBGA estimate w/ 15x15x10 mm heatsink [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_EFUSE_A",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=14.0 theta_jc=18.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS259850RQPR VQFN-HR-26", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_EFUSE_B",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=14.0 theta_jc=18.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS259850RQPR VQFN-HR-26", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+    }
+  ]
+}

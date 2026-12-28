@@ -880,26 +880,27 @@ def generate_footprints() -> None:
         body.append(pad_thru(str(i + 4), x, 1.5, 2.10, 2.10, 1.20))
     write_fp("Molex_MicroFitPlus_6P_RA_215760-1006", "".join(body))
 
-    # 9. TI TPS259850RQPR (26-pin VQFN-HR RQP0026A, SLVSGG3A p.68 land pattern)
+    # 9. TI TPS259850RQPR (26-pin VQFN-HR RQP0026A, SLVSGG3A p.68 land pattern; smm=0.025 -> dam >= 0.067 mm)
+    smm = " (solder_mask_margin 0.025)"
     body = [fp_hdr("TI_VQFN-HR-26_RQP_TPS259850", "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68)")]
     body.append(fp_rect(-2.8, -2.8, 2.8, 2.8, "F.CrtYd", 0.05))
     body.append(fp_rect(-2.25, -2.5, 2.25, 2.5, "F.Fab", 0.12))
     # Left column: pin 1 corner, pins 2..8 (0.40 mm pitch), pin 9 corner
-    body.append(pad_smd("1", -2.175, -1.70, 0.70, 0.40))
+    body.append(pad_smd("1", -2.175, -1.70, 0.70, 0.40, extra=smm))
     for i in range(7):
-        body.append(pad_smd(str(2 + i), -2.175, -1.20 + i * 0.40, 0.70, 0.20))
-    body.append(pad_smd("9", -2.175, 1.70, 0.70, 0.40))
+        body.append(pad_smd(str(2 + i), -2.175, -1.20 + i * 0.40, 0.70, 0.20, extra=smm))
+    body.append(pad_smd("9", -2.175, 1.70, 0.70, 0.40, extra=smm))
     # Bottom interleaved OUT power bars: pins 10..13
     for i, px in enumerate((-1.5825, -0.6775, 0.2275, 1.1325)):
-        body.append(pad_smd(str(10 + i), px, 1.125, 0.25, 2.65))
+        body.append(pad_smd(str(10 + i), px, 1.125, 0.25, 2.65, extra=smm))
     # Right column (bottom to top): pin 14 corner, pins 15..21 (0.40 mm pitch), pin 22 corner
-    body.append(pad_smd("14", 2.175, 1.70, 0.70, 0.40))
+    body.append(pad_smd("14", 2.175, 1.70, 0.70, 0.40, extra=smm))
     for i in range(7):
-        body.append(pad_smd(str(15 + i), 2.175, 1.20 - i * 0.40, 0.70, 0.20))
-    body.append(pad_smd("22", 2.175, -1.70, 0.70, 0.40))
+        body.append(pad_smd(str(15 + i), 2.175, 1.20 - i * 0.40, 0.70, 0.20, extra=smm))
+    body.append(pad_smd("22", 2.175, -1.70, 0.70, 0.40, extra=smm))
     # Top interleaved IN power bars: pins 26..23 (left to right)
     for pnum, px in ((26, -1.1325), (25, -0.2275), (24, 0.6775), (23, 1.5825)):
-        body.append(pad_smd(str(pnum), px, -1.125, 0.25, 2.65))
+        body.append(pad_smd(str(pnum), px, -1.125, 0.25, 2.65, extra=smm))
     write_fp("TI_VQFN-HR-26_RQP_TPS259850", "".join(body))
 
     # 10. TI TPS548B28RWWR (21-pin VQFN-HR 4.0x4.0 mm)
@@ -964,7 +965,7 @@ def generate_footprints() -> None:
     for nm, sx, sy, px, pw, ph, desc in [
         ("Bourns_SRP1038A", 10.6, 10.2, 4.1, 3.0, 4.2, "Bourns SRP1038A 1.2 uH shielded inductor (10x10x3.8 mm)"),
         ("Bourns_SRP7028A", 7.4, 6.8, 2.8, 2.2, 3.2, "Bourns SRP7028A 0.47 uH DM choke (7x7x2.8 mm)"),
-        ("KEMET_CaseX_7343", 7.6, 4.6, 3.1, 2.0, 2.6, "KEMET T530 Case X 7343 330 uF 10 V 6 mOhm polymer"),
+        ("KEMET_CaseX_7343", 8.8, 5.0, 3.1, 2.0, 2.6, "KEMET T530 Case X 7343 330 uF 10 V 6 mOhm polymer"),
     ]:
         b = [fp_hdr(nm, desc), fp_rect(-sx/2, -sy/2, sx/2, sy/2, "F.CrtYd", 0.05), pad_smd("1", -px, 0, pw, ph), pad_smd("2", px, 0, pw, ph)]
         write_fp(nm, "".join(b))

@@ -1,0 +1,285 @@
+{
+  "kisi_config": 1,
+  "board": "TorusCore_A4_Mezz.kicad_pcb",
+  "notes": [
+    "TorusCore-A4 Rev. 1.4 PCB-B (TorusCore_A4_Mezz): Unified 8-layer JLC08161H-3313 (S1000-2M Tier A rev-1 proto only).",
+    "Layer dielectrics: 3313 prepreg/core er=4.1, Df=0.018; Tg170 core er=4.6, Df=0.020 (nominal 1-10 GHz [MODEL][TO-VERIFY on FAB-1/2]).",
+    "Power feed enters via J_PWR_INT_B (6-pin Micro-Fit+ from PCB-A eFuse B); continuous max design budget ~115.5 W.",
+    "HOLD before fabrication: AX-1..AX-5 (1.69 mm tall-profile LPCAMM2 socket MPN), FAB-1/2 live W/S & coupons, THM-1."
+  ],
+  "stackup": {
+    "solder_mask": {
+      "epsilon_r": 3.8,
+      "source": {
+        "kind": "assumption",
+        "note": "Standard green LPI solder mask Dk at 1-10 GHz [MODEL][TO-VERIFY on FAB-1]"
+      }
+    },
+    "dielectrics": [
+      {
+        "index": 0,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D1 0.0994 mm 3313 prepreg [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 1,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D2 0.1000 mm 3313 core [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 2,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D3 0.3568 mm Tg170 core [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 3,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D4 0.3664 mm Tg170 center core, matches board .kicad_pcb stackup [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 4,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D5 0.3568 mm Tg170 core [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 5,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D6 0.1000 mm 3313 core [MODEL][TO-VERIFY on FAB-1]"
+        }
+      },
+      {
+        "index": 6,
+        "epsilon_r": 4.1,
+        "loss_tangent": 0.018,
+        "source": {
+          "kind": "estimate",
+          "document": "Shengyi S1000-2M / JLC08161H-3313",
+          "note": "D7 0.0994 mm 3313 prepreg [MODEL][TO-VERIFY on FAB-1]"
+        }
+      }
+    ]
+  },
+  "net_classes": {
+    "NC_AXLINK_32G": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie5",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2",
+        "note": "AXLink 1.0 32 GT/s x4 mapped to pcie5 profile (85 Ohm +/-10%)"
+      }
+    },
+    "NC_SFP_10G_100D": {
+      "target_ohm": 100,
+      "diff": true,
+      "profile": "serdes",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2",
+        "note": "M2/M3 PHY3 routed at 100 Ohm class (compatible with M.2/10GBASE-R)"
+      }
+    },
+    "NC_PCIE_G3_8G_HOST": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie3",
+      "source": {
+        "kind": "standard",
+        "document": "PCIe Base Spec 3.1",
+        "note": "PCIe Gen 3 x1 85 Ohm"
+      }
+    },
+    "NC_PCIE_G3_8G": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie3",
+      "source": {
+        "kind": "standard",
+        "document": "PCIe Base Spec 3.1",
+        "note": "Gen 3 x1 from J_INT1_B to M2/M3 PHY0"
+      }
+    },
+    "NC_CLK_100M_HCSL": {
+      "target_ohm": 85,
+      "diff": true,
+      "profile": "pcie_refclk",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2 / D-18",
+        "note": "PI6CB33802ZLIEX native 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
+      }
+    },
+    "NC_USB2_90D": {
+      "target_ohm": 90,
+      "diff": true,
+      "profile": "usb2",
+      "source": {
+        "kind": "standard",
+        "document": "USB 2.0 Specification",
+        "note": "USB 2.0 HS 90 Ohm differential"
+      }
+    },
+    "NC_QSPI_50SE": {
+      "target_ohm": 50,
+      "diff": false,
+      "profile": "se50",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 2",
+        "note": "50 Ohm single-ended target"
+      }
+    }
+  },
+  "fields": [
+    {
+      "ref": "J_PWR_INT_B",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B@12V input",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "6-pin Micro-Fit+ 25 A feed from PCB-A" }
+    },
+    {
+      "ref": "J_MGMT_INT_B",
+      "name": "PI_REG",
+      "value": "+3V3_STBY@3.3V input",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "Standby logic rail via inter-board 2x10 mgmt harness" }
+    },
+    {
+      "ref": "L_DM_M2",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B > +12V_AUX_B_M2_F pass r=0.006",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke DCR ~6 mOhm [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M2",
+      "name": "PI_SERIES",
+      "value": "l=0.47u dcr=6m",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M3",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B > +12V_AUX_B_M3_F pass r=0.006",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke DCR ~6 mOhm [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_DM_M3",
+      "name": "PI_SERIES",
+      "value": "l=0.47u dcr=6m",
+      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M2",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B_M2_F > +5V0_M2@5V buck 93% 20A out=L_POL_M2",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M3",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B_M3_F > +5V0_M3@5V buck 93% 20A out=L_POL_M3",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_POL_M2",
+      "name": "PI_SERIES",
+      "value": "l=1.2u dcr=5.5m",
+      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "L_POL_M3",
+      "name": "PI_SERIES",
+      "value": "l=1.2u dcr=5.5m",
+      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_3V3_B",
+      "name": "PI_REG",
+      "value": "+12V_AUX_B > +3V3_B@3.3V buck 90% 6A out=L_3V3_B",
+      "source": { "kind": "estimate", "document": "TI TPS566238PRQF SLUSDQ7B", "note": "12V->3.3V 6A FCCM buck [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "FL_CLK_B",
+      "name": "PI_REG",
+      "value": "+3V3_B > +3V3_CLK_B@3.3V pass r=0.30",
+      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock filter bead DCR ~0.30 Ohm [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "FL_CLK_B",
+      "name": "PI_SERIES",
+      "value": "z100=600 rdc=0.30",
+      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock domain supply bead [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "M2",
+      "name": "PI_LOAD",
+      "value": "+5V0_M2=10A",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+    },
+    {
+      "ref": "M3",
+      "name": "PI_LOAD",
+      "value": "+5V0_M3=10A",
+      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+    },
+    {
+      "ref": "U_CLK_B",
+      "name": "PI_LOAD",
+      "value": "+3V3_CLK_B=0.18A",
+      "source": { "kind": "estimate", "document": "Diodes PI6CB33802ZLIEX", "note": "LP-HCSL 1:8 buffer active outputs estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "J_M2_2",
+      "name": "PI_LOAD",
+      "value": "+3V3_B=0.9A",
+      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "J_M2_3",
+      "name": "PI_LOAD",
+      "value": "+3V3_B=0.9A",
+      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M2",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+    },
+    {
+      "ref": "U_POL_M3",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
+      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+    }
+  ]
+}

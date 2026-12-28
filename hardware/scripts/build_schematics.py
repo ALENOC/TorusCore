@@ -361,19 +361,27 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
     class_tune = {
         "Default": (0.102, 0.127, 0.45, 0.2),
         "NC_GND": (0.102, 0.20, 0.45, 0.2),
-        "NC_AXLINK_32G": (0.102, 0.127, 0.45, 0.2),
+        "NC_AXLINK_32G": (0.102, 0.135, 0.45, 0.2),
         "NC_SFP_10G_100D": (0.102, 0.102, 0.45, 0.2),
         "NC_PCIE_G3_8G_HOST": (0.102, 0.127, 0.45, 0.2),
         "NC_PCIE_G3_8G": (0.102, 0.127, 0.45, 0.2),
         "NC_CLK_100M_HCSL": (0.102, 0.127, 0.45, 0.2),
-        "NC_USB2_90D": (0.102, 0.102, 0.45, 0.2),
-        "NC_QSPI_50SE": (0.102, 0.127, 0.45, 0.2),
+        "NC_USB2_90D": (0.102, 0.110, 0.45, 0.2),
+        "NC_QSPI_50SE": (0.102, 0.120, 0.45, 0.2),
         "NC_SW_NODE": (0.102, 0.30, 0.45, 0.2),
-        "NC_PWR_5V_SOM": (0.102, 0.30, 0.45, 0.2),
-        "NC_PWR_12V_AUX": (0.102, 0.35, 0.50, 0.25),
-        "NC_PWR_12V_SLOT": (0.102, 0.30, 0.50, 0.25),
-        "NC_PWR_LOW_V": (0.102, 0.20, 0.45, 0.2),
+        "NC_PWR_5V_SOM": (0.102, 0.30, 0.60, 0.30),
+        "NC_PWR_12V_AUX": (0.102, 0.35, 0.60, 0.30),
+        "NC_PWR_12V_SLOT": (0.102, 0.30, 0.60, 0.30),
+        "NC_PWR_LOW_V": (0.102, 0.20, 0.50, 0.25),
         "NC_CTRL_DEFAULT": (0.102, 0.127, 0.45, 0.2),
+    }
+    dp_tune = {
+        "NC_SFP_10G_100D": (0.102, 0.254),
+        "NC_AXLINK_32G": (0.135, 0.178),
+        "NC_PCIE_G3_8G_HOST": (0.127, 0.152),
+        "NC_PCIE_G3_8G": (0.127, 0.152),
+        "NC_CLK_100M_HCSL": (0.127, 0.152),
+        "NC_USB2_90D": (0.110, 0.152),
     }
     for c in classes:
         nm = c.get("name", "")
@@ -383,12 +391,8 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
             c["track_width"] = tw
             c["via_diameter"] = vd
             c["via_drill"] = vdr
-            if nm == "NC_SFP_10G_100D":
-                c["diff_pair_gap"] = 0.254
-                c["diff_pair_width"] = 0.102
-            elif nm == "NC_AXLINK_32G":
-                c["diff_pair_gap"] = 0.178
-                c["diff_pair_width"] = 0.127
+            if nm in dp_tune:
+                c["diff_pair_width"], c["diff_pair_gap"] = dp_tune[nm]
 
     # Bind nets automatically to netclasses for KiCad 10 DRC and Specctra DSN export
     ns["netclass_patterns"] = [
@@ -449,7 +453,7 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
   (constraint clearance (min 0.102mm)))
 
 (rule "Min_Annular_Ring_Class2"
-  (constraint annular_width (min 0.100mm)))
+  (constraint annular_width (min 0.125mm)))
 
 (rule "Min_Drill_Size"
   (constraint hole_size (min 0.200mm)))
@@ -467,6 +471,10 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
   (priority 10)
   (condition "A.memberOfFootprint('J_PCIE')")
   (constraint edge_clearance (min 0.200mm)))
+
+(rule "SW_Node_Clearance"
+  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SW_NODE' && B.NetName != A.NetName")
+  (constraint clearance (min 0.254mm)))
 
 (rule "Isolate_12V_AUX_vs_12V_SLOT_P1"
   (condition "A.NetName == '+12V_AUX*' && B.NetName == '+12V_SLOT*'")
@@ -497,64 +505,64 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
     # Unit 1: PHY0 (PCIe Gen 3 x1 EP used on lane 0; lanes 1..3 NC)
     p0_nets = {
         sigs["PCIE5_PHY0_REFCLK_P"]: f"{clk_phy0}_P",
-        sigs["PCIE5_PHY0_REFCLK_M"]: f"{clk_phy0}_M",
+        sigs["PCIE5_PHY0_REFCLK_M"]: f"{clk_phy0}_N",
         sigs["PCIE5_PHY0_RX0_P"]: f"{phy0_prefix}_RX_P",
-        sigs["PCIE5_PHY0_RX0_M"]: f"{phy0_prefix}_RX_M",
+        sigs["PCIE5_PHY0_RX0_M"]: f"{phy0_prefix}_RX_N",
         sigs["PCIE5_PHY0_TX0_P"]: f"{phy0_prefix}_TX_RAW_P",
-        sigs["PCIE5_PHY0_TX0_M"]: f"{phy0_prefix}_TX_RAW_M",
+        sigs["PCIE5_PHY0_TX0_M"]: f"{phy0_prefix}_TX_RAW_N",
     }
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 70, 55, p0_nets, unit=1)
     # 220 nF 0201 TX-only AC caps on PHY0 lane 0
     sb.place_two_pin("C", f"C_{tag}_P0TXP", "220nF_0201", 120, 42, f"{phy0_prefix}_TX_RAW_P", f"{phy0_prefix}_TX_P", "Capacitor_SMD:C_0201_0603Metric")
-    sb.place_two_pin("C", f"C_{tag}_P0TXM", "220nF_0201", 120, 58, f"{phy0_prefix}_TX_RAW_M", f"{phy0_prefix}_TX_M", "Capacitor_SMD:C_0201_0603Metric")
+    sb.place_two_pin("C", f"C_{tag}_P0TXM", "220nF_0201", 120, 58, f"{phy0_prefix}_TX_RAW_N", f"{phy0_prefix}_TX_N", "Capacitor_SMD:C_0201_0603Metric")
 
     # Unit 2: PHY1 (AXLink 32 GT/s x4 intra-board peer-to-peer)
     p1_nets = {
         sigs["PCIE5_PHY1_REFCLK_P"]: f"{clk_phy1}_P",
-        sigs["PCIE5_PHY1_REFCLK_M"]: f"{clk_phy1}_M",
+        sigs["PCIE5_PHY1_REFCLK_M"]: f"{clk_phy1}_N",
     }
     for ln in range(4):
         p1_nets[sigs[f"PCIE5_PHY1_RX{ln}_P"]] = f"{phy1_rx_net}{ln}_P"
-        p1_nets[sigs[f"PCIE5_PHY1_RX{ln}_M"]] = f"{phy1_rx_net}{ln}_M"
+        p1_nets[sigs[f"PCIE5_PHY1_RX{ln}_M"]] = f"{phy1_rx_net}{ln}_N"
         p1_nets[sigs[f"PCIE5_PHY1_TX{ln}_P"]] = f"{phy1_tx_net}{ln}_RAW_P"
-        p1_nets[sigs[f"PCIE5_PHY1_TX{ln}_M"]] = f"{phy1_tx_net}{ln}_RAW_M"
+        p1_nets[sigs[f"PCIE5_PHY1_TX{ln}_M"]] = f"{phy1_tx_net}{ln}_RAW_N"
         sb.place_two_pin("C", f"C_{tag}_P1T{ln}P", "220nF_0201", 210 + ln * 18, 42,
                          f"{phy1_tx_net}{ln}_RAW_P", f"{phy1_tx_net}{ln}_P", "Capacitor_SMD:C_0201_0603Metric")
         sb.place_two_pin("C", f"C_{tag}_P1T{ln}M", "220nF_0201", 210 + ln * 18, 58,
-                         f"{phy1_tx_net}{ln}_RAW_M", f"{phy1_tx_net}{ln}_M", "Capacitor_SMD:C_0201_0603Metric")
+                         f"{phy1_tx_net}{ln}_RAW_N", f"{phy1_tx_net}{ln}_N", "Capacitor_SMD:C_0201_0603Metric")
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 165, 55, p1_nets, unit=2)
 
     # Unit 3: PHY2 (AXLink 32 GT/s x4 to MCIO 4i J_INT2 / J_BRIDGE)
     p2_nets = {
         sigs["PCIE5_PHY2_REFCLK_P"]: f"{clk_phy2}_P",
-        sigs["PCIE5_PHY2_REFCLK_M"]: f"{clk_phy2}_M",
+        sigs["PCIE5_PHY2_REFCLK_M"]: f"{clk_phy2}_N",
     }
     for ln in range(4):
         p2_nets[sigs[f"PCIE5_PHY2_RX{ln}_P"]] = f"{phy2_prefix}_RX{ln}_P"
-        p2_nets[sigs[f"PCIE5_PHY2_RX{ln}_M"]] = f"{phy2_prefix}_RX{ln}_M"
+        p2_nets[sigs[f"PCIE5_PHY2_RX{ln}_M"]] = f"{phy2_prefix}_RX{ln}_N"
         p2_nets[sigs[f"PCIE5_PHY2_TX{ln}_P"]] = f"{phy2_prefix}_TX{ln}_RAW_P"
-        p2_nets[sigs[f"PCIE5_PHY2_TX{ln}_M"]] = f"{phy2_prefix}_TX{ln}_RAW_M"
+        p2_nets[sigs[f"PCIE5_PHY2_TX{ln}_M"]] = f"{phy2_prefix}_TX{ln}_RAW_N"
         sb.place_two_pin("C", f"C_{tag}_P2T{ln}P", "220nF_0201", 210 + ln * 18, 122,
                          f"{phy2_prefix}_TX{ln}_RAW_P", f"{phy2_prefix}_TX{ln}_P", "Capacitor_SMD:C_0201_0603Metric")
         sb.place_two_pin("C", f"C_{tag}_P2T{ln}M", "220nF_0201", 210 + ln * 18, 138,
-                         f"{phy2_prefix}_TX{ln}_RAW_M", f"{phy2_prefix}_TX{ln}_M", "Capacitor_SMD:C_0201_0603Metric")
+                         f"{phy2_prefix}_TX{ln}_RAW_N", f"{phy2_prefix}_TX{ln}_N", "Capacitor_SMD:C_0201_0603Metric")
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 70, 135, p2_nets, unit=3)
 
     # Unit 4: PHY3 (Shared SerDes PCIe 3.0 x1 / 10GBASE-R SFP+) + USB 2.0
     p3_nets = {
         sigs["PCIE3_PHY3_REFCLK_P"]: f"{clk_phy3}_P",
-        sigs["PCIE3_PHY3_REFCLK_M"]: f"{clk_phy3}_M",
+        sigs["PCIE3_PHY3_REFCLK_M"]: f"{clk_phy3}_N",
         sigs["PCIE3_USB3_USXGMII_RX0_P"]: f"{phy3_prefix}_RX_P",
-        sigs["PCIE3_USB3_USXGMII_RX0_M"]: f"{phy3_prefix}_RX_M",
+        sigs["PCIE3_USB3_USXGMII_RX0_M"]: f"{phy3_prefix}_RX_N",
         sigs["PCIE3_USB3_USXGMII_TX0_P"]: f"{phy3_prefix}_TX_RAW_P",
-        sigs["PCIE3_USB3_USXGMII_TX0_M"]: f"{phy3_prefix}_TX_RAW_M",
+        sigs["PCIE3_USB3_USXGMII_TX0_M"]: f"{phy3_prefix}_TX_RAW_N",
         sigs["USB_DP"]: f"{usb_prefix}_DP",
-        sigs["USB_DM"]: f"{usb_prefix}_DM",
+        sigs["USB_DM"]: f"{usb_prefix}_DN",
     }
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 165, 135, p3_nets, unit=4)
     # 100 nF 0201 AC caps on PHY3 TX before mux / M.2 (compatible with PCIe 3.0 & 10GBASE-R)
     sb.place_two_pin("C", f"C_{tag}_P3TXP", "100nF_0201", 320, 122, f"{phy3_prefix}_TX_RAW_P", f"{phy3_prefix}_TX_P", "Capacitor_SMD:C_0201_0603Metric")
-    sb.place_two_pin("C", f"C_{tag}_P3TXM", "100nF_0201", 320, 138, f"{phy3_prefix}_TX_RAW_M", f"{phy3_prefix}_TX_M", "Capacitor_SMD:C_0201_0603Metric")
+    sb.place_two_pin("C", f"C_{tag}_P3TXM", "100nF_0201", 320, 138, f"{phy3_prefix}_TX_RAW_N", f"{phy3_prefix}_TX_N", "Capacitor_SMD:C_0201_0603Metric")
 
     # Unit 5: GPIO / Boot / Reset / VDDIO anti-backfeed references
     g_nets = {
@@ -583,13 +591,13 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
     # Unit 7: 453x GND + 4x NC
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 165, 225, {"GND": "GND"}, unit=7)
 
-    # PDN 3-tier decoupling right at VSYS_5V0 (4x 330 uF 10 V 6 mOhm Case X + representative HF 0402 caps on L1)
+    # PDN 3-tier decoupling right at VSYS_5V0 (4x 330 uF 10 V 6 mOhm Case X + 16x 2.2 uF 0402 HF caps on L1)
     for i in range(4):
         sb.place_two_pin("C", f"C_{tag}_BLK{i}", "330uF_10V_6mR", 240 + i * 20, 225, pwr_rail, "GND", "TorusCore_A4:KEMET_CaseX_7343")
     for i in range(4):
         sb.place_two_pin("C", f"C_{tag}_MID{i}", "47uF_10V_0805", 330 + i * 16, 225, pwr_rail, "GND", "Capacitor_SMD:C_0805_2012Metric")
-    for i in range(8):
-        sb.place_two_pin("C", f"C_{tag}_HF{i}", "2.2uF_10V_0402", 240 + i * 16, 255, pwr_rail, "GND", "Capacitor_SMD:C_0402_1005Metric")
+    for i in range(16):
+        sb.place_two_pin("C", f"C_{tag}_HF{i}", "2.2uF_10V_0402", 240 + (i % 8) * 16, 255 + (i // 8) * 16, pwr_rail, "GND", "Capacitor_SMD:C_0402_1005Metric")
     # 2x 2-port PDN Z(f) test points
     sb.place_part("TestPoint", f"TP_{tag}_PDN1", "PDN_Z_SENSE", 415, 225, {"1": pwr_rail}, stubs=1.27)
     sb.place_part("TestPoint", f"TP_{tag}_PDN2", "PDN_Z_GND", 430, 225, {"1": "GND"}, stubs=1.27)
@@ -605,8 +613,8 @@ def build_pol_block(sb: SheetBuilder, tag: str, vin_net: str, vout_net: str, pg_
     fb = f"FB_{tag}"
     vcc = f"VCC_{tag}"
     sb.place_two_pin("L", f"L_DM_{tag}", "0.47uH_SRP7028A", x - 48, y - 20, vin_net, vin_filt, "TorusCore_A4:Bourns_SRP7028A")
-    for i in range(2):
-        sb.place_two_pin("C", f"C_IN_{tag}_{i}", "22uF_25V_0805", x - 34 + i * 12, y + 18, vin_filt, "GND", "Capacitor_SMD:C_0805_2012Metric")
+    for i in range(4):
+        sb.place_two_pin("C", f"C_IN_{tag}_{i}", "22uF_25V_0805", x - 34 + (i % 2) * 12, y + 18 + (i // 2) * 14, vin_filt, "GND", "Capacitor_SMD:C_0805_2012Metric")
     sb.place_part("TPS548B28RWWR", f"U_POL_{tag}", "TPS548B28RWWR", x, y, {
         "10": vin_filt, "21": vin_filt, "8": en_net, "4": f"MODE_{tag}", "3": f"TRIP_{tag}",
         "5": f"SS_{tag}", "19": vcc, "2": "GND", "20": sw, "1": bst, "7": fb, "6": "GND", "9": pg_net,
@@ -758,36 +766,36 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s2.note("D-12/D-19: PI7C9X3G808GPCHFCEX (DS43471, 1.00 mm pitch, 1.8 V I/O ONLY!). PORTCFG=100b (x4 up + 4x1 down).", 20, 15, 2.0)
     # Unit 1: Upstream x4 + REFCLK + PERST + RESREF
     s2.place_part("PI7C9X3G808GPCHFCEX", "U_SW", "PI7C9X3G808GPCHFCEX", 80, 75, {
-        "PERP[0]":"HOST_TX0_P","PERN[0]":"HOST_TX0_M","PERP[1]":"HOST_TX1_P","PERN[1]":"HOST_TX1_M",
-        "PERP[2]":"HOST_TX2_P","PERN[2]":"HOST_TX2_M","PERP[3]":"HOST_TX3_P","PERN[3]":"HOST_TX3_M",
-        "PETP[0]":"SW_UP_TX0_RAW_P","PETN[0]":"SW_UP_TX0_RAW_M","PETP[1]":"SW_UP_TX1_RAW_P","PETN[1]":"SW_UP_TX1_RAW_M",
-        "PETP[2]":"SW_UP_TX2_RAW_P","PETN[2]":"SW_UP_TX2_RAW_M","PETP[3]":"SW_UP_TX3_RAW_P","PETN[3]":"SW_UP_TX3_RAW_M",
-        "REFCLKP[0]":"HOST_REFCLK_P","REFCLKN[0]":"HOST_REFCLK_M",
+        "PERP[0]":"HOST_TX0_P","PERN[0]":"HOST_TX0_N","PERP[1]":"HOST_TX1_P","PERN[1]":"HOST_TX1_N",
+        "PERP[2]":"HOST_TX2_P","PERN[2]":"HOST_TX2_N","PERP[3]":"HOST_TX3_P","PERN[3]":"HOST_TX3_N",
+        "PETP[0]":"SW_UP_TX0_RAW_P","PETN[0]":"SW_UP_TX0_RAW_N","PETP[1]":"SW_UP_TX1_RAW_P","PETN[1]":"SW_UP_TX1_RAW_N",
+        "PETP[2]":"SW_UP_TX2_RAW_P","PETN[2]":"SW_UP_TX2_RAW_N","PETP[3]":"SW_UP_TX3_RAW_P","PETN[3]":"SW_UP_TX3_RAW_N",
+        "REFCLKP[0]":"HOST_REFCLK_P","REFCLKN[0]":"HOST_REFCLK_N",
         "REFCLKP[1]":"GND","REFCLKN[1]":"GND","REFCLKIP":"GND","REFCLKIN":"GND",
         "PERST_L":"SW_PERST_1V8_N","RESREF":"SW_RESREF",
     }, unit=1)
     s2.place_two_pin("R", "R_SW_RESREF", "200R_1%_0402", 140, 110, "SW_RESREF", "GND", "Resistor_SMD:R_0402_1005Metric")
     for ln in range(4):
         s2.place_two_pin("C", f"C_SWUP{ln}P", "220nF_0201", 135 + ln * 16, 48, f"SW_UP_TX{ln}_RAW_P", f"HOST_RX{ln}_P", "Capacitor_SMD:C_0201_0603Metric")
-        s2.place_two_pin("C", f"C_SWUP{ln}M", "220nF_0201", 135 + ln * 16, 66, f"SW_UP_TX{ln}_RAW_M", f"HOST_RX{ln}_M", "Capacitor_SMD:C_0201_0603Metric")
+        s2.place_two_pin("C", f"C_SWUP{ln}M", "220nF_0201", 135 + ln * 16, 66, f"SW_UP_TX{ln}_RAW_N", f"HOST_RX{ln}_N", "Capacitor_SMD:C_0201_0603Metric")
 
     # Unit 2: Downstream 4x x1 -> M0, M1, M2 (via J_INT1), M3 (via J_INT1)
     s2.place_part("PI7C9X3G808GPCHFCEX", "U_SW", "PI7C9X3G808GPCHFCEX", 240, 75, {
-        "PERP[4]":"M0_P0_TX_P","PERN[4]":"M0_P0_TX_M","PETP[4]":"SW_DN4_TX_RAW_P","PETN[4]":"SW_DN4_TX_RAW_M",
-        "PERP[5]":"M1_P0_TX_P","PERN[5]":"M1_P0_TX_M","PETP[5]":"SW_DN5_TX_RAW_P","PETN[5]":"SW_DN5_TX_RAW_M",
-        "PERP[6]":"J1_M2_RX_P","PERN[6]":"J1_M2_RX_M","PETP[6]":"SW_DN6_TX_RAW_P","PETN[6]":"SW_DN6_TX_RAW_M",
-        "PERP[7]":"J1_M3_RX_P","PERN[7]":"J1_M3_RX_M","PETP[7]":"SW_DN7_TX_RAW_P","PETN[7]":"SW_DN7_TX_RAW_M",
+        "PERP[4]":"M0_P0_TX_P","PERN[4]":"M0_P0_TX_N","PETP[4]":"SW_DN4_TX_RAW_P","PETN[4]":"SW_DN4_TX_RAW_N",
+        "PERP[5]":"M1_P0_TX_P","PERN[5]":"M1_P0_TX_N","PETP[5]":"SW_DN5_TX_RAW_P","PETN[5]":"SW_DN5_TX_RAW_N",
+        "PERP[6]":"J1_M2_RX_P","PERN[6]":"J1_M2_RX_N","PETP[6]":"SW_DN6_TX_RAW_P","PETN[6]":"SW_DN6_TX_RAW_N",
+        "PERP[7]":"J1_M3_RX_P","PERN[7]":"J1_M3_RX_N","PETP[7]":"SW_DN7_TX_RAW_P","PETN[7]":"SW_DN7_TX_RAW_N",
     }, unit=2)
     for ln, dst in [(4, "M0_P0_RX"), (5, "M1_P0_RX"), (6, "J1_M2_TX"), (7, "J1_M3_TX")]:
         s2.place_two_pin("C", f"C_SWDN{ln}P", "220nF_0201", 295 + (ln - 4) * 18, 48, f"SW_DN{ln}_TX_RAW_P", f"{dst}_P", "Capacitor_SMD:C_0201_0603Metric")
-        s2.place_two_pin("C", f"C_SWDN{ln}M", "220nF_0201", 295 + (ln - 4) * 18, 66, f"SW_DN{ln}_TX_RAW_M", f"{dst}_M", "Capacitor_SMD:C_0201_0603Metric")
+        s2.place_two_pin("C", f"C_SWDN{ln}M", "220nF_0201", 295 + (ln - 4) * 18, 66, f"SW_DN{ln}_TX_RAW_N", f"{dst}_N", "Capacitor_SMD:C_0201_0603Metric")
 
     # Unit 3: Integrated Gen 3 clock outputs REFCLKOP/N[0..7] -> Domain A M0..M3 PHY0
     s2.place_part("PI7C9X3G808GPCHFCEX", "U_SW", "PI7C9X3G808GPCHFCEX", 80, 170, {
-        "REFCLKOP[4]":"CLK_M0_P0_P","REFCLKON[4]":"CLK_M0_P0_M",
-        "REFCLKOP[5]":"CLK_M1_P0_P","REFCLKON[5]":"CLK_M1_P0_M",
-        "REFCLKOP[6]":"CLK_J1_M2_RAW_P","REFCLKON[6]":"CLK_J1_M2_RAW_M",
-        "REFCLKOP[7]":"CLK_J1_M3_RAW_P","REFCLKON[7]":"CLK_J1_M3_RAW_M",
+        "REFCLKOP[4]":"CLK_M0_P0_P","REFCLKON[4]":"CLK_M0_P0_N",
+        "REFCLKOP[5]":"CLK_M1_P0_P","REFCLKON[5]":"CLK_M1_P0_N",
+        "REFCLKOP[6]":"CLK_J1_M2_RAW_P","REFCLKON[6]":"CLK_J1_M2_RAW_N",
+        "REFCLKOP[7]":"CLK_J1_M3_RAW_P","REFCLKON[7]":"CLK_J1_M3_RAW_N",
     }, unit=3)
 
     # Unit 4: Straps, 1.8 V I2C, JTAG
@@ -819,6 +827,9 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     for i in range(4):
         s2.place_two_pin("C", f"C_SW095_{i}", "100nF_0201", 435 + i * 14, 65, "+0V95_SW", "GND", "Capacitor_SMD:C_0201_0603Metric")
         s2.place_two_pin("C", f"C_SW180_{i}", "100nF_0201", 435 + i * 14, 90, "+1V8_SW", "GND", "Capacitor_SMD:C_0201_0603Metric")
+    for i in range(2):
+        s2.place_two_pin("C", f"C_SW095_MID{i}", "4.7uF_0402", 435 + i * 16, 50, "+0V95_SW", "GND", "Capacitor_SMD:C_0402_1005Metric")
+        s2.place_two_pin("C", f"C_SW180_MID{i}", "4.7uF_0402", 435 + i * 16, 105, "+1V8_SW", "GND", "Capacitor_SMD:C_0402_1005Metric")
 
     # D-19: PCA9306DCU (1.8 V <-> 3.3 V I2C translator) + 2N7002 open-drain PERST_L level shifter
     s2.place_part("PCA9306DCU", "U_I2C_LVL", "PCA9306DCU", 390, 285, {
@@ -841,11 +852,11 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         "A2":"+12V_SLOT","A3":"+12V_SLOT","B1":"+12V_SLOT","B2":"+12V_SLOT","B3":"+12V_SLOT",
         "A9":"+3V3_STBY","A10":"+3V3_STBY","B8":"+3V3_STBY","B10":"+3V3_STBY",
         "A4":"GND","A12":"GND","A15":"GND","A18":"GND","A32":"GND","B4":"GND","B7":"GND","B13":"GND","B16":"GND",
-        "A11":"HOST_PERST_N","A13":"HOST_REFCLK_P","A14":"HOST_REFCLK_M",
-        "A16":"HOST_RX0_P","A17":"HOST_RX0_M","A21":"HOST_RX1_P","A22":"HOST_RX1_M",
-        "A25":"HOST_RX2_P","A26":"HOST_RX2_M","A29":"HOST_RX3_P","A30":"HOST_RX3_M",
-        "B14":"HOST_TX0_P","B15":"HOST_TX0_M","B19":"HOST_TX1_P","B20":"HOST_TX1_M",
-        "B23":"HOST_TX2_P","B24":"HOST_TX2_M","B27":"HOST_TX3_P","B28":"HOST_TX3_M",
+        "A11":"HOST_PERST_N","A13":"HOST_REFCLK_P","A14":"HOST_REFCLK_N",
+        "A16":"HOST_RX0_P","A17":"HOST_RX0_N","A21":"HOST_RX1_P","A22":"HOST_RX1_N",
+        "A25":"HOST_RX2_P","A26":"HOST_RX2_N","A29":"HOST_RX3_P","A30":"HOST_RX3_N",
+        "B14":"HOST_TX0_P","B15":"HOST_TX0_N","B19":"HOST_TX1_P","B20":"HOST_TX1_N",
+        "B23":"HOST_TX2_P","B24":"HOST_TX2_N","B27":"HOST_TX3_P","B28":"HOST_TX3_N",
     })
     s2.write(BASE_DIR / sheets[1][1])
     audit.extend(s2.audit_records)
@@ -856,27 +867,30 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s3.place_two_pin("L", "FL_CLK_A", "FB_600R_0603", 55, 65, "+3V3_A", "+3V3_CLK_A", "Capacitor_SMD:C_0603_1608Metric")
     s3.place_pwr_flag("+3V3_CLK_A", 25.4, 65.0)
     s3.place_two_pin("C", "C_CLK_A_LC", "10uF_0805", 75, 65, "+3V3_CLK_A", "GND", "Capacitor_SMD:C_0805_2012Metric")
+    s3.place_two_pin("C", "C_YCLK_HF", "100nF_0402", 95, 65, "+3V3_CLK_A", "GND", "Capacitor_SMD:C_0402_1005Metric")
+    for i in range(4):
+        s3.place_two_pin("C", f"C_CLK_A_HF{i}", "100nF_0402", 115 + i * 16, 65, "+3V3_CLK_A", "GND", "Capacitor_SMD:C_0402_1005Metric")
     s3.place_part("AK7HAF1_100MHz_XO", "Y_CLK", "AK7HAF1-100.0000T2", 65, 115, {
-        "1":"GND","2":"NC","3":"GND","6":"+3V3_CLK_A","4":"XO_100M_P","5":"XO_100M_M",
+        "1":"GND","2":"NC","3":"GND","6":"+3V3_CLK_A","4":"XO_100M_P","5":"XO_100M_N",
     })
     s3.place_part("PI6CB33802ZLIEX", "U_CLK_A", "PI6CB33802ZLIEX", 170, 120, {
-        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_A","6":"XO_100M_P","7":"XO_100M_M",
+        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_A","6":"XO_100M_P","7":"XO_100M_N",
         "8":"GND","9":"GND","10":"GND","11":"NC","12":"+3V3_CLK_A","20":"+3V3_CLK_A","38":"+3V3_CLK_A",
         "30":"+3V3_CLK_A","29":"GND","13":"+3V3_CLK_A","21":"+3V3_CLK_A","31":"+3V3_CLK_A",
         "39":"+3V3_CLK_A","47":"+3V3_CLK_A","22":"GND","40":"GND","48":"PG_3V3_A","49":"GND",
-        "14":"GND","15":"CLK_M0_P1_P","16":"CLK_M0_P1_M",
-        "17":"GND","18":"CLK_M0_P2_P","19":"CLK_M0_P2_M",
-        "25":"GND","23":"CLK_M0_P3_P","24":"CLK_M0_P3_M",
-        "28":"GND","26":"CLK_M1_P1_P","27":"CLK_M1_P1_M",
-        "34":"GND","32":"CLK_M1_P2_P","33":"CLK_M1_P2_M",
-        "37":"GND","35":"CLK_M1_P3_P","36":"CLK_M1_P3_M",
-        "43":"GND","41":"CLK_J1_CLKB_RAW_P","42":"CLK_J1_CLKB_RAW_M",
+        "14":"GND","15":"CLK_M0_P1_P","16":"CLK_M0_P1_N",
+        "17":"GND","18":"CLK_M0_P2_P","19":"CLK_M0_P2_N",
+        "25":"GND","23":"CLK_M0_P3_P","24":"CLK_M0_P3_N",
+        "28":"GND","26":"CLK_M1_P1_P","27":"CLK_M1_P1_N",
+        "34":"GND","32":"CLK_M1_P2_P","33":"CLK_M1_P2_N",
+        "37":"GND","35":"CLK_M1_P3_P","36":"CLK_M1_P3_N",
+        "43":"GND","41":"CLK_J1_CLKB_RAW_P","42":"CLK_J1_CLKB_RAW_N",
         "46":"+3V3_CLK_A","44":"NC","45":"NC",
     })
     # AC-coupled 100 nF 0402 across J_INT1 to PCB-B U_CLK_B; host REFCLKOP[6]/[7] terminated to local test pads
     s3.place_two_pin("C", "C_AC_CLKBP", "100nF_0402", 265, 230, "CLK_J1_CLKB_RAW_P", "J1_CLKB_P", "Capacitor_SMD:C_0402_1005Metric")
-    s3.place_two_pin("C", "C_AC_CLKBM", "100nF_0402", 295, 230, "CLK_J1_CLKB_RAW_M", "J1_CLKB_M", "Capacitor_SMD:C_0402_1005Metric")
-    for idx, src in enumerate(["CLK_J1_M2_RAW_P", "CLK_J1_M2_RAW_M", "CLK_J1_M3_RAW_P", "CLK_J1_M3_RAW_M"]):
+    s3.place_two_pin("C", "C_AC_CLKBM", "100nF_0402", 295, 230, "CLK_J1_CLKB_RAW_N", "J1_CLKB_N", "Capacitor_SMD:C_0402_1005Metric")
+    for idx, src in enumerate(["CLK_J1_M2_RAW_P", "CLK_J1_M2_RAW_N", "CLK_J1_M3_RAW_P", "CLK_J1_M3_RAW_N"]):
         s3.place_two_pin("R", f"R_CKSP_{idx}", "49.9R_0402", 260 + idx * 18, 265, src, "GND", "Resistor_SMD:R_0402_1005Metric", dnp=True)
     s3.write(BASE_DIR / sheets[2][1])
     audit.extend(s3.audit_records)
@@ -905,26 +919,26 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
 
     # J_INT1 (2x Gen 3 x1 to M2/M3 + Domain B REFCLK; unused lanes 2 & 3 tied to GND)
     s6.place_part("MCIO_4i_38P_G97R21312HR", "J_INT1", "G97R21312HR", 65, 95, mcio_gnd() | {
-        "B2":"J1_M2_TX_P","B3":"J1_M2_TX_M","A2":"J1_M2_RX_P","A3":"J1_M2_RX_M",
-        "B5":"J1_M3_TX_P","B6":"J1_M3_TX_M","A5":"J1_M3_RX_P","A6":"J1_M3_RX_M",
-        "A11":"J1_CLKB_P","A12":"J1_CLKB_M","B11":"SW_PERST_N_DRV","B12":"J_INT1_PRSNT_N",
+        "B2":"J1_M2_TX_P","B3":"J1_M2_TX_N","A2":"J1_M2_RX_P","A3":"J1_M2_RX_N",
+        "B5":"J1_M3_TX_P","B6":"J1_M3_TX_N","A5":"J1_M3_RX_P","A6":"J1_M3_RX_N",
+        "A11":"J1_CLKB_P","A12":"J1_CLKB_N","B11":"SW_PERST_N_DRV","B12":"J_INT1_PRSNT_N",
         "A14":"GND","A15":"GND","B14":"GND","B15":"GND","A17":"GND","A18":"GND","B17":"GND","B18":"GND",
         "A8":"GND","A9":"GND","B8":"I2C1_SCL","B9":"I2C1_SDA",
     })
     # J_INT2 (M0.PHY2 <-> M2.PHY2 32 GT/s AXLink)
     s6.place_part("MCIO_4i_38P_G97R21312HR", "J_INT2", "G97R21312HR", 150, 95, mcio_gnd() | {
-        "B2":"J2_M0_TX0_P","B3":"J2_M0_TX0_M","A2":"J2_M0_RX0_P","A3":"J2_M0_RX0_M",
-        "B5":"J2_M0_TX1_P","B6":"J2_M0_TX1_M","A5":"J2_M0_RX1_P","A6":"J2_M0_RX1_M",
-        "B14":"J2_M0_TX2_P","B15":"J2_M0_TX2_M","A14":"J2_M0_RX2_P","A15":"J2_M0_RX2_M",
-        "B17":"J2_M0_TX3_P","B18":"J2_M0_TX3_M","A17":"J2_M0_RX3_P","A18":"J2_M0_RX3_M",
+        "B2":"J2_M0_TX0_P","B3":"J2_M0_TX0_N","A2":"J2_M0_RX0_P","A3":"J2_M0_RX0_N",
+        "B5":"J2_M0_TX1_P","B6":"J2_M0_TX1_N","A5":"J2_M0_RX1_P","A6":"J2_M0_RX1_N",
+        "B14":"J2_M0_TX2_P","B15":"J2_M0_TX2_N","A14":"J2_M0_RX2_P","A15":"J2_M0_RX2_N",
+        "B17":"J2_M0_TX3_P","B18":"J2_M0_TX3_N","A17":"J2_M0_RX3_P","A18":"J2_M0_RX3_N",
         "A11":"GND","A12":"GND","B11":"GND","B12":"J_BRIDGE_A_PRSNT_N","A8":"GND","A9":"GND","B8":"GND","B9":"GND",
     })
     # J_BRIDGE_A (M1.PHY2 external Ring port)
     s6.place_part("MCIO_4i_38P_G97R21312HR", "J_BRIDGE_A", "G97R21312HR", 235, 95, mcio_gnd() | {
-        "B2":"BA_M1_TX0_P","B3":"BA_M1_TX0_M","A2":"BA_M1_RX0_P","A3":"BA_M1_RX0_M",
-        "B5":"BA_M1_TX1_P","B6":"BA_M1_TX1_M","A5":"BA_M1_RX1_P","A6":"BA_M1_RX1_M",
-        "B14":"BA_M1_TX2_P","B15":"BA_M1_TX2_M","A14":"BA_M1_RX2_P","A15":"BA_M1_RX2_M",
-        "B17":"BA_M1_TX3_P","B18":"BA_M1_TX3_M","A17":"BA_M1_RX3_P","A18":"BA_M1_RX3_M",
+        "B2":"BA_M1_TX0_P","B3":"BA_M1_TX0_N","A2":"BA_M1_RX0_P","A3":"BA_M1_RX0_N",
+        "B5":"BA_M1_TX1_P","B6":"BA_M1_TX1_N","A5":"BA_M1_RX1_P","A6":"BA_M1_RX1_N",
+        "B14":"BA_M1_TX2_P","B15":"BA_M1_TX2_N","A14":"BA_M1_RX2_P","A15":"BA_M1_RX2_N",
+        "B17":"BA_M1_TX3_P","B18":"BA_M1_TX3_N","A17":"BA_M1_RX3_P","A18":"BA_M1_RX3_N",
         "A11":"GND","A12":"GND","B11":"GND","B12":"J_BRIDGE_B_PRSNT_N","A8":"GND","A9":"GND","B8":"GND","B9":"GND",
     })
 
@@ -936,25 +950,25 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         s6.place_part("TMUXHS4212RKS", f"U_MUX_SFP{tag}", "TMUXHS4212RKS", xx, 210, {
             "1":"+3V3_A","10":"+3V3_A","6":"+3V3_A","2":"GND","9":sel_net,
             "5":"GND","11":"GND","20":"GND","21":"GND",
-            "3":f"{p3}_TX_P","4":f"{p3}_TX_M","7":f"{p3}_RX_P","8":f"{p3}_RX_M",
-            "19":f"{m2_net}_TX_P","18":f"{m2_net}_TX_M","17":f"{m2_net}_RX_P","16":f"{m2_net}_RX_M",
-            "15":f"{sfp_net}_TD_P","14":f"{sfp_net}_TD_M","13":f"{sfp_net}_RD_P","12":f"{sfp_net}_RD_M",
+            "3":f"{p3}_TX_P","4":f"{p3}_TX_N","7":f"{p3}_RX_P","8":f"{p3}_RX_N",
+            "19":f"{m2_net}_TX_P","18":f"{m2_net}_TX_N","17":f"{m2_net}_RX_P","16":f"{m2_net}_RX_N",
+            "15":f"{sfp_net}_TD_P","14":f"{sfp_net}_TD_N","13":f"{sfp_net}_RD_P","12":f"{sfp_net}_RD_N",
         })
         s6.place_part("M2_KeyM_2230_NVMe", f"J_M2_{tag}", "M2_KeyM_2230", xx + 70, 215, {
             "1":"GND","3":"GND","39":"GND","45":"GND","51":"GND","57":"GND","71":"GND","73":"GND","75":"GND",
             "2":"+3V3_A","4":"+3V3_A","12":"+3V3_A","14":"+3V3_A","16":"+3V3_A","18":"+3V3_A","70":"+3V3_A","72":"+3V3_A","74":"+3V3_A",
-            "41":f"{m2_net}_RX_M","43":f"{m2_net}_RX_P","47":f"{m2_net}_TX_M","49":f"{m2_net}_TX_P",
-            "53":f"{clk_net}_M","55":f"{clk_net}_P","50":f"SOM_SYS_RSTN_{tag}","52":"GND","54":"NC","69":"NC",
+            "41":f"{m2_net}_RX_N","43":f"{m2_net}_RX_P","47":f"{m2_net}_TX_N","49":f"{m2_net}_TX_P",
+            "53":f"{clk_net}_N","55":f"{clk_net}_P","50":f"SOM_SYS_RSTN_{tag}","52":"GND","54":"NC","69":"NC",
         })
 
     # 1x2 Ganged SFP+ 10GbE optical cage + TCA9543A + TCA9535
     s6.place_part("SFP_Plus_1x2_40P_SFF8431", "J_SFP01", "TE_2198230-1_1x2_SFP+", 380, 125, {
         "SH":"CHASSIS_GND",
         "A1":"GND","A10":"GND","A11":"GND","A14":"GND","A17":"GND","A20":"GND",
-        "A15":"+3V3_SFP0","A16":"+3V3_SFP0","A18":"SFP0_TD_P","A19":"SFP0_TD_M","A13":"SFP0_RD_P","A12":"SFP0_RD_M",
+        "A15":"+3V3_SFP0","A16":"+3V3_SFP0","A18":"SFP0_TD_P","A19":"SFP0_TD_N","A13":"SFP0_RD_P","A12":"SFP0_RD_N",
         "A2":"SFP0_TX_FLT","A3":"SFP0_TX_DIS","A4":"SFP0_SDA","A5":"SFP0_SCL","A6":"SFP0_MOD_ABS","A7":"SFP0_RS0","A8":"SFP0_RX_LOS","A9":"SFP0_RS1",
         "B1":"GND","B10":"GND","B11":"GND","B14":"GND","B17":"GND","B20":"GND",
-        "B15":"+3V3_SFP1","B16":"+3V3_SFP1","B18":"SFP1_TD_P","B19":"SFP1_TD_M","B13":"SFP1_RD_P","B12":"SFP1_RD_M",
+        "B15":"+3V3_SFP1","B16":"+3V3_SFP1","B18":"SFP1_TD_P","B19":"SFP1_TD_N","B13":"SFP1_RD_P","B12":"SFP1_RD_N",
         "B2":"SFP1_TX_FLT","B3":"SFP1_TX_DIS","B4":"SFP1_SDA","B5":"SFP1_SCL","B6":"SFP1_MOD_ABS","B7":"SFP1_RS0","B8":"SFP1_RX_LOS","B9":"SFP1_RS1",
     })
     s6.place_part("TCA9543APW", "U_I2C_MUX_SFP", "TCA9543APW", 380, 235, {
@@ -976,7 +990,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         "1":"GND","2":"+3V3_STBY","3":"I2C1_SCL","4":"I2C1_SDA","5":"PG_5V0_M2","6":"PG_5V0_M3",
         "7":"PG_3V3_B","8":"J_INT1_PRSNT_N","9":"SOM_SYS_RSTN_2","10":"SOM_SYS_RSTN_3",
         "11":"SOM_BOOT_MODE4_2","12":"SOM_BOOT_MODE4_3","13":"M2_UART0_TX","14":"M2_UART0_RX",
-        "15":"M3_UART0_TX","16":"M3_UART0_RX","17":"M2_USB_DP","18":"M2_USB_DM","19":"M3_USB_DP","20":"M3_USB_DM",
+        "15":"M3_UART0_TX","16":"M3_UART0_RX","17":"M2_USB_DP","18":"M2_USB_DN","19":"M3_USB_DP","20":"M3_USB_DN",
     })
     s6.write(BASE_DIR / sheets[5][1])
     audit.extend(s6.audit_records)
@@ -998,32 +1012,32 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s7.place_part("USB_C_Debug_16P", "J_USBC", "USB_C_16P_RA", 250, 125, {
         "A1":"GND","A12":"GND","B1":"GND","B12":"GND","SH":"CHASSIS_GND",
         "A4":"USBC_VBUS","B4":"USBC_VBUS","A5":"USBC_CC1","B5":"USBC_CC2",
-        "A6":"USBC_DP_RAW","B6":"USBC_DP_RAW","A7":"USBC_DM_RAW","B7":"USBC_DM_RAW",
+        "A6":"USBC_RAW_DP","B6":"USBC_RAW_DP","A7":"USBC_RAW_DN","B7":"USBC_RAW_DN",
     })
     s7.place_two_pin("R", "R_CC1", "5.1k_0402", 215, 165, "USBC_CC1", "GND", "Resistor_SMD:R_0402_1005Metric")
     s7.place_two_pin("R", "R_CC2", "5.1k_0402", 232, 165, "USBC_CC2", "GND", "Resistor_SMD:R_0402_1005Metric")
     s7.place_two_pin("R", "R_CHASSIS_0R", "0R_0805", 260, 175, "CHASSIS_GND", "GND", "Resistor_SMD:R_0805_2012Metric")
     s7.place_pwr_flag("CHASSIS_GND", 290.0, 175.0)
     s7.place_part("TPD4E05U06DQA", "D_ESD_USB", "TPD4E05U06DQA", 315, 125, {
-        "1":"USBC_DP_RAW","2":"USBC_DM_RAW","4":"USBC_VBUS","5":"NC","3":"GND","8":"GND",
+        "1":"USBC_RAW_DP","2":"USBC_RAW_DN","4":"USBC_VBUS","5":"NC","3":"GND","8":"GND",
         "6":"NC","7":"NC","9":"NC","10":"NC",
     })
     s7.place_part("DLW21SN900SQ2L", "FL_USB_CMC", "DLW21SN900SQ2L", 375, 125, {
-        "1":"USBC_DP_RAW","4":"USBC_DM_RAW","2":"USB_MUX_DP","3":"USB_MUX_DM",
+        "1":"USBC_RAW_DP","4":"USBC_RAW_DN","2":"USB_MUX_DP","3":"USB_MUX_DN",
     })
 
     # 3x TS3USB3000RSE 4:1 USB 2.0 tree + SN74CB3Q3253PW dual 4:1 UART mux
     s7.place_part("TS3USB3000RSE", "U_UMUX0", "TS3USB3000RSE", 455, 85, {
-        "8":"USB_MUX_DP","7":"USB_MUX_DM","9":"MUX_SEL1","6":"GND","10":"+3V3_STBY",
-        "1":"USB_GRP0_DP","2":"USB_GRP0_DM","3":"USB_GRP1_DP","4":"USB_GRP1_DM","5":"GND",
+        "8":"USB_MUX_DP","7":"USB_MUX_DN","9":"MUX_SEL1","6":"GND","10":"+3V3_STBY",
+        "1":"USB_GRP0_DP","2":"USB_GRP0_DN","3":"USB_GRP1_DP","4":"USB_GRP1_DN","5":"GND",
     })
     s7.place_part("TS3USB3000RSE", "U_UMUX1", "TS3USB3000RSE", 455, 155, {
-        "8":"USB_GRP0_DP","7":"USB_GRP0_DM","9":"MUX_SEL0","6":"GND","10":"+3V3_STBY",
-        "1":"M0_USB_DP","2":"M0_USB_DM","3":"M1_USB_DP","4":"M1_USB_DM","5":"GND",
+        "8":"USB_GRP0_DP","7":"USB_GRP0_DN","9":"MUX_SEL0","6":"GND","10":"+3V3_STBY",
+        "1":"M0_USB_DP","2":"M0_USB_DN","3":"M1_USB_DP","4":"M1_USB_DN","5":"GND",
     })
     s7.place_part("TS3USB3000RSE", "U_UMUX2", "TS3USB3000RSE", 455, 225, {
-        "8":"USB_GRP1_DP","7":"USB_GRP1_DM","9":"MUX_SEL0","6":"GND","10":"+3V3_STBY",
-        "1":"M2_USB_DP","2":"M2_USB_DM","3":"M3_USB_DP","4":"M3_USB_DM","5":"GND",
+        "8":"USB_GRP1_DP","7":"USB_GRP1_DN","9":"MUX_SEL0","6":"GND","10":"+3V3_STBY",
+        "1":"M2_USB_DP","2":"M2_USB_DN","3":"M3_USB_DP","4":"M3_USB_DN","5":"GND",
     })
     s7.place_part("SN74CB3Q3253PW", "U_UART_MUX", "SN74CB3Q3253PW", 110, 255, {
         "16":"+3V3_STBY","8":"GND","1":"GND","15":"GND","14":"MUX_SEL0","2":"MUX_SEL1",
@@ -1096,19 +1110,21 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
     s2.place_two_pin("L", "FL_CLK_B", "FB_600R_0603", 55, 65, "+3V3_B", "+3V3_CLK_B", "Capacitor_SMD:C_0603_1608Metric")
     s2.place_pwr_flag("+3V3_CLK_B", 25.4, 65.0)
     s2.place_two_pin("C", "C_CLK_B_LC", "10uF_0805", 75, 65, "+3V3_CLK_B", "GND", "Capacitor_SMD:C_0805_2012Metric")
+    for i in range(4):
+        s2.place_two_pin("C", f"C_CLK_B_HF{i}", "100nF_0402", 95 + i * 16, 65, "+3V3_CLK_B", "GND", "Capacitor_SMD:C_0402_1005Metric")
     s2.place_part("PI6CB33802ZLIEX", "U_CLK_B", "PI6CB33802ZLIEX", 155, 130, {
-        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_B","6":"J1_CLKB_P","7":"J1_CLKB_M",
+        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_B","6":"J1_CLKB_P","7":"J1_CLKB_N",
         "8":"GND","9":"GND","10":"GND","11":"NC","12":"+3V3_CLK_B","20":"+3V3_CLK_B","38":"+3V3_CLK_B",
         "30":"+3V3_CLK_B","29":"GND","13":"+3V3_CLK_B","21":"+3V3_CLK_B","31":"+3V3_CLK_B",
         "39":"+3V3_CLK_B","47":"+3V3_CLK_B","22":"GND","40":"GND","48":"PG_3V3_B","49":"GND",
-        "14":"GND","15":"CLK_M2_P1_P","16":"CLK_M2_P1_M",
-        "17":"GND","18":"CLK_M2_P2_P","19":"CLK_M2_P2_M",
-        "25":"GND","23":"CLK_M2_P3_P","24":"CLK_M2_P3_M",
-        "28":"GND","26":"CLK_M3_P1_P","27":"CLK_M3_P1_M",
-        "34":"GND","32":"CLK_M3_P2_P","33":"CLK_M3_P2_M",
-        "37":"GND","35":"CLK_M3_P3_P","36":"CLK_M3_P3_M",
-        "43":"GND","41":"J1_M2_CLK_P","42":"J1_M2_CLK_M",
-        "46":"GND","44":"J1_M3_CLK_P","45":"J1_M3_CLK_M",
+        "14":"GND","15":"CLK_M2_P1_P","16":"CLK_M2_P1_N",
+        "17":"GND","18":"CLK_M2_P2_P","19":"CLK_M2_P2_N",
+        "25":"GND","23":"CLK_M2_P3_P","24":"CLK_M2_P3_N",
+        "28":"GND","26":"CLK_M3_P1_P","27":"CLK_M3_P1_N",
+        "34":"GND","32":"CLK_M3_P2_P","33":"CLK_M3_P2_N",
+        "37":"GND","35":"CLK_M3_P3_P","36":"CLK_M3_P3_N",
+        "43":"GND","41":"J1_M2_CLK_P","42":"J1_M2_CLK_N",
+        "46":"GND","44":"J1_M3_CLK_P","45":"J1_M3_CLK_N",
     })
     s2.write(MEZZ_DIR / sheets[1][1])
     audit.extend(s2.audit_records)
@@ -1132,39 +1148,39 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
     s5 = SheetBuilder("PCB-B: 05_MCIO_Bridge_NVMe", sheets[4][2], f"/{sheets[4][2]}", "6", raw_blocks, pins_map, "TorusCore_A4_Mezz")
     mcio_gnd = lambda: {f"{r}{i}": "GND" for r in ("A","B") for i in (1,4,7,10,13,16,19)} | {"SH":"GND"}
     s5.place_part("MCIO_4i_38P_G97R21312HR", "J_INT1_B", "G97R21312HR", 65, 95, mcio_gnd() | {
-        "A2":"J1_M2_TX_P","A3":"J1_M2_TX_M","B2":"J1_M2_RX_P","B3":"J1_M2_RX_M",
-        "A5":"J1_M3_TX_P","A6":"J1_M3_TX_M","B5":"J1_M3_RX_P","B6":"J1_M3_RX_M",
-        "A11":"J1_CLKB_P","A12":"J1_CLKB_M","B11":"SW_PERST_N_DRV","B12":"J_INT1_B_PRSNT_N",
+        "A2":"J1_M2_TX_P","A3":"J1_M2_TX_N","B2":"J1_M2_RX_P","B3":"J1_M2_RX_N",
+        "A5":"J1_M3_TX_P","A6":"J1_M3_TX_N","B5":"J1_M3_RX_P","B6":"J1_M3_RX_N",
+        "A11":"J1_CLKB_P","A12":"J1_CLKB_N","B11":"SW_PERST_N_DRV","B12":"J_INT1_B_PRSNT_N",
         "A14":"GND","A15":"GND","B14":"GND","B15":"GND","A17":"GND","A18":"GND","B17":"GND","B18":"GND",
         "A8":"GND","A9":"GND","B8":"I2C1_SCL","B9":"I2C1_SDA",
     })
     s5.place_part("MCIO_4i_38P_G97R21312HR", "J_INT2_B", "G97R21312HR", 150, 95, mcio_gnd() | {
-        "B2":"J2_M2_TX0_P","B3":"J2_M2_TX0_M","A2":"J2_M2_RX0_P","A3":"J2_M2_RX0_M",
-        "B5":"J2_M2_TX1_P","B6":"J2_M2_TX1_M","A5":"J2_M2_RX1_P","A6":"J2_M2_RX1_M",
-        "B14":"J2_M2_TX2_P","B15":"J2_M2_TX2_M","A14":"J2_M2_RX2_P","A15":"J2_M2_RX2_M",
-        "B17":"J2_M2_TX3_P","B18":"J2_M2_TX3_M","A17":"J2_M2_RX3_P","A18":"J2_M2_RX3_M",
+        "B2":"J2_M2_TX0_P","B3":"J2_M2_TX0_N","A2":"J2_M2_RX0_P","A3":"J2_M2_RX0_N",
+        "B5":"J2_M2_TX1_P","B6":"J2_M2_TX1_N","A5":"J2_M2_RX1_P","A6":"J2_M2_RX1_N",
+        "B14":"J2_M2_TX2_P","B15":"J2_M2_TX2_N","A14":"J2_M2_RX2_P","A15":"J2_M2_RX2_N",
+        "B17":"J2_M2_TX3_P","B18":"J2_M2_TX3_N","A17":"J2_M2_RX3_P","A18":"J2_M2_RX3_N",
         "A11":"GND","A12":"GND","B11":"GND","B12":"GND","A8":"GND","A9":"GND","B8":"GND","B9":"GND",
     })
     s5.place_part("MCIO_4i_38P_G97R21312HR", "J_BRIDGE_B", "G97R21312HR", 235, 95, mcio_gnd() | {
-        "B2":"BB_M3_TX0_P","B3":"BB_M3_TX0_M","A2":"BB_M3_RX0_P","A3":"BB_M3_RX0_M",
-        "B5":"BB_M3_TX1_P","B6":"BB_M3_TX1_M","A5":"BB_M3_RX1_P","A6":"BB_M3_RX1_M",
-        "B14":"BB_M3_TX2_P","B15":"BB_M3_TX2_M","A14":"BB_M3_RX2_P","A15":"BB_M3_RX2_M",
-        "B17":"BB_M3_TX3_P","B18":"BB_M3_TX3_M","A17":"BB_M3_RX3_P","A18":"BB_M3_RX3_M",
+        "B2":"BB_M3_TX0_P","B3":"BB_M3_TX0_N","A2":"BB_M3_RX0_P","A3":"BB_M3_RX0_N",
+        "B5":"BB_M3_TX1_P","B6":"BB_M3_TX1_N","A5":"BB_M3_RX1_P","A6":"BB_M3_RX1_N",
+        "B14":"BB_M3_TX2_P","B15":"BB_M3_TX2_N","A14":"BB_M3_RX2_P","A15":"BB_M3_RX2_N",
+        "B17":"BB_M3_TX3_P","B18":"BB_M3_TX3_N","A17":"BB_M3_RX3_P","A18":"BB_M3_RX3_N",
         "A11":"GND","A12":"GND","B11":"GND","B12":"GND","A8":"GND","A9":"GND","B8":"GND","B9":"GND",
     })
     for idx, (tag, p3, clk, xx) in enumerate([("2", "M2_P3", "CLK_M2_P3", 85), ("3", "M3_P3", "CLK_M3_P3", 205)]):
         s5.place_part("M2_KeyM_2230_NVMe", f"J_M2_{tag}", "M2_KeyM_2230", xx, 215, {
             "1":"GND","3":"GND","39":"GND","45":"GND","51":"GND","57":"GND","71":"GND","73":"GND","75":"GND",
             "2":"+3V3_B","4":"+3V3_B","12":"+3V3_B","14":"+3V3_B","16":"+3V3_B","18":"+3V3_B","70":"+3V3_B","72":"+3V3_B","74":"+3V3_B",
-            "41":f"{p3}_RX_M","43":f"{p3}_RX_P","47":f"{p3}_TX_M","49":f"{p3}_TX_P",
-            "53":f"{clk}_M","55":f"{clk}_P","50":f"SOM_SYS_RSTN_{tag}","52":"GND","54":"NC","69":"NC",
+            "41":f"{p3}_RX_N","43":f"{p3}_RX_P","47":f"{p3}_TX_N","49":f"{p3}_TX_P",
+            "53":f"{clk}_N","55":f"{clk}_P","50":f"SOM_SYS_RSTN_{tag}","52":"GND","54":"NC","69":"NC",
         })
     # Inter-board 2x10 low-speed management harness (matches PCB-A J_MGMT_INT)
     s5.place_part("Conn_02x10", "J_MGMT_INT_B", "HDR_2x10_MGMT", 355, 115, {
         "1":"GND","2":"+3V3_STBY","3":"I2C1_SCL","4":"I2C1_SDA","5":"PG_5V0_M2","6":"PG_5V0_M3",
         "7":"PG_3V3_B","8":"J_INT1_B_PRSNT_N","9":"SOM_SYS_RSTN_2","10":"SOM_SYS_RSTN_3",
         "11":"SOM_BOOT_MODE4_2","12":"SOM_BOOT_MODE4_3","13":"M2_UART0_TX","14":"M2_UART0_RX",
-        "15":"M3_UART0_TX","16":"M3_UART0_RX","17":"M2_USB_DP","18":"M2_USB_DM","19":"M3_USB_DP","20":"M3_USB_DM",
+        "15":"M3_UART0_TX","16":"M3_UART0_RX","17":"M2_USB_DP","18":"M2_USB_DN","19":"M3_USB_DP","20":"M3_USB_DN",
     })
     s5.place_two_pin("R", "R_SWPRST_B", "10k_0402", 355, 185, "SW_PERST_N_DRV", "GND", "Resistor_SMD:R_0402_1005Metric", dnp=True)
     s5.write(MEZZ_DIR / sheets[4][1])
