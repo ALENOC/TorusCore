@@ -1,0 +1,72 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-29T20:07:47",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2",
+            "violations": []
+        },
+        {
+            "path": "/01_Power_12V_Aux_Slot/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/4b93d03f-efa6-5479-bf42-98558319c559",
+            "violations": []
+        },
+        {
+            "path": "/02_Switch_PI7C9X3G808GP/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/9d91d6d8-7675-5d5f-b912-4a496fb1f65d",
+            "violations": []
+        },
+        {
+            "path": "/03_Clock_Gen5_Tree/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/18f926e7-848b-52e3-b4a7-a881a9c46f21",
+            "violations": []
+        },
+        {
+            "path": "/04_SOM_M0_A256S/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/858ff316-e3df-5121-9691-5a06d5695f0e",
+            "violations": []
+        },
+        {
+            "path": "/05_SOM_M1_A256S/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/b603c252-eee7-5457-adc2-7853cc6cf87e",
+            "violations": []
+        },
+        {
+            "path": "/06_MCIO_Bridge_NVMe/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/e8ecf451-fc9c-57f9-a146-2cfb3b678e28",
+            "violations": []
+        },
+        {
+            "path": "/07_MCU_Debug_ESD/",
+            "uuid_path": "/005d732f-40cd-5925-b4c1-8564c0a396e2/db0fe0f2-03b8-5a98-843d-0f613ec22b43",
+            "violations": []
+        }
+    ],
+    "source": "TorusCore_A4_Base.kicad_sch"
+}

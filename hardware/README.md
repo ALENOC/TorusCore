@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CERN-OHL-S-2.0 -->
 # TorusCore-A4 Hardware (KiCad 10 and SolidCraft v0.47.0)
 
-The committed history ends at the Rev. 1.5 local baseline. The working tree is a routed Rev. 1.6 draft on fabrication HOLD. Read [../docs/continue_rev16.md](../docs/continue_rev16.md) before rebuilding or routing.
+The boards are a routed Rev. 1.6 draft on fabrication HOLD. Read [../docs/continue_rev16.md](../docs/continue_rev16.md) before rebuilding or routing.
 
 ## Contents
 

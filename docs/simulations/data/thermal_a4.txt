@@ -1,0 +1,109 @@
+1. TorusCore-A4 Rev. 1.6 (D-27 / D-29) Heat-Load Breakdown
+  4x A256S SOMs:        180.0 W typ | 200.0 W nom | 208.0 W WC
+  4x TPS548B28 stages:  15.05 W total (2.50 W IC + 1.26 W L per SOM)
+  PI7C9X3G808GP switch: 2.9 W typ | 3.8 W WC (DS43471)
+  1x2 SFP+ optics:      3.0 W max (Slot 1 bracket plenum)
+  4x M.2 2230 NVMe:     10.0 W nom | 12.0 W WC (backplate-coupled)
+  Central HS load:      200.0 W nom | 215.0 W WC | 233.0 W ultra-WC
+  Total card (all on):  234.0 W nom | 245.5 W WC
+  [PASS] Central HS ultra-WC matches 233 W DESIGN_SPEC corner
+
+2. Rev. 1.6 D-29 Zipper/Skived C1100 Cu Fin Sweep (W=80.0 mm, H=13.40 mm, L=176.0 mm, t=0.15 mm, pk=0.06, duct=1.05x)
+   Mode A sealed core airflow = 22.0 CFM (88% of 25.0 CFM card total), 45 C inlet, eps-NTU
+  N_fin | s_fin(mm) | v_ch(m/s) | Re_Dh |  eps | A_eff(m2) | R_th,sa | dP(mmH2O) | T_VC@215W | T_VC@233W
+     38 |      2.01 |     10.58 |  2013 | 0.64 |     0.193 |  0.1518 |     19.53 |     77.6C |     80.4C
+     40 |      1.90 |     10.62 |  1923 | 0.67 |     0.202 |  0.1449 |     21.19 |     76.1C |     78.8C
+     42 |      1.80 |     10.67 |  1842 | 0.70 |     0.211 |  0.1389 |     22.95 |     74.9C |     77.4C
+     44 |      1.71 |     10.71 |  1767 | 0.73 |     0.219 |  0.1337 |     24.82 |     73.8C |     76.2C
+     46 |      1.62 |     10.75 |  1698 | 0.76 |     0.228 |  0.1293 |     26.80 |     72.8C |     75.1C
+     48 |      1.55 |     10.80 |  1634 | 0.78 |     0.236 |  0.1254 |     28.89 |     72.0C |     74.2C
+  [PASS] 44-fin 13.40 mm D-29 baseline R_th,sa <= 0.135 C/W (0.1337 C/W)
+  [PASS] 44-fin 13.40 mm D-29 baseline dP <= 26.0 mmH2O @ 22 CFM core (24.82 mmH2O)
+  [PASS] 44-fin clearance s_fin >= 1.65 mm (zipper/skiving DFM) (1.71 mm)
+  [PASS] 44-fin core remains laminar at 22 CFM (Re_Dh < 2000) (Re=1767)
+  [PASS] Smooth C1 transition across Re=2000..3200 (0.25 CFM step <= 0.70, |d2P| <= 0.05 mmH2O) (max step 0.619, max |d2P| 0.0095 mmH2O)
+
+3. Mode A (4U Server Passive Sealed Shroud: 25 CFM total / 22 CFM core) & 2000 m Altitude
+  Sea-level 45 C, 200 W nom:      T_VC=71.7 C, T_TTP=74.1 C
+  Sea-level 45 C, 215 W WC:       T_VC=73.8 C, T_TTP=76.3 C, dP=24.82 mmH2O
+  Sea-level 45 C, 233 W ultra-WC: T_VC=76.2 C, T_TTP=78.7 C
+  2000 m alt 35 C, 215 W WC:      R_th,sa=0.1527 C/W, T_TTP=70.3 C, dP=23.27 mmH2O
+  (PTM7950 ideal 0.0078 C/W; budgeted w/ TTP flatness = 0.048 C/W -> +2.50 C)
+  [PASS] Mode A T_TTP @ 200 W nom, 45 C <= 76.0 C (74.1 C)
+  [PASS] Mode A T_TTP @ 215 W WC, 45 C <= 77.5 C (76.3 C)
+  [PASS] Mode A T_TTP @ 233 W ultra-WC, 45 C <= 80.0 C (78.7 C)
+  [PASS] Mode A 2000 m altitude @ 35 C <= 75.0 C (70.3 C)
+
+4. Mode B (ATX Active Quiet 25 kHz PWM Kits: Sealed 88% Core, 1.05x Tapered Duct)
+  Mode B1: 2x San Ace 40 9GA0412P3J01 (40x40x28 mm, 47.4 CFM, 54.55 mmH2O, 57.0 dBA @ 100%)
+    PWM  26% (27.7 dBA): Q_tot=  3.8 CFM (core  3.3) | dP= 3.16 mmH2O | Re= 207 | R_th,sa=0.6926 | T_TTP(215W)=186.4 C
+    PWM  40% (37.1 dBA): Q_tot=  8.0 CFM (core  7.0) | dP= 6.63 mmH2O | Re= 533 | R_th,sa=0.3061 | T_TTP(215W)=103.3 C
+    PWM  52% (42.8 dBA): Q_tot= 12.0 CFM (core 10.5) | dP=10.27 mmH2O | Re= 844 | R_th,sa=0.2153 | T_TTP(215W)= 83.8 C
+    PWM  64% (47.3 dBA): Q_tot= 16.1 CFM (core 14.2) | dP=14.47 mmH2O | Re=1171 | R_th,sa=0.1732 | T_TTP(215W)= 74.7 C
+    PWM  85% (53.5 dBA): Q_tot= 23.7 CFM (core 20.9) | dP=22.99 mmH2O | Re=1766 | R_th,sa=0.1367 | T_TTP(215W)= 66.9 C
+    PWM 100% (57.0 dBA): Q_tot= 29.3 CFM (core 25.7) | dP=29.94 mmH2O | Re=2204 | R_th,sa=0.1225 | T_TTP(215W)= 63.8 C
+    @ 45 C, 215 W WC: 85% PWM -> T_TTP=77.2 C (53.5 dBA) | 100% PWM -> T_TTP=74.0 C (57.0 dBA)
+    @ 45 C, 233 W Emergency (100% PWM): T_TTP=76.2 C, dP=30.08 mmH2O
+  [PASS] Mode B1 100% PWM @ 35 C, 215 W WC <= 66.0 C (63.8 C)
+  [PASS] Mode B1 85% PWM @ 45 C, 215 W WC <= 77.5 C (>= 15% reserve) (77.2 C)
+  [PASS] Mode B1 100% PWM @ 45 C, 215 W WC <= 75.0 C (74.0 C)
+  [PASS] Mode B1 100% PWM @ 45 C, 233 W Emergency <= 77.0 C (76.2 C)
+  Mode B1-A8: 2x San Ace 38 9GA0312P3J001 (38x38x28 mm, 2.64 mm A8 inter-card gap)
+    @ 45 C, 215 W (100%): Q_tot=29.2 CFM | 60.5 dBA | T_TTP=74.0 C
+  Mode B2: 1x San Ace B97 9BMB12P2S01 (97x97x33 mm radial blower, fits <= 34.79 mm CEM, low tonal pitch)
+    @ 35 C, 215 W (64%):  Q_tot=16.4 CFM | 49.3 dBA | T_TTP=74.4 C
+    @ 45 C, 215 W (100%): Q_tot=29.0 CFM | 59.0 dBA | T_TTP=74.0 C
+  [PASS] Mode B1-A8 2x 9GA0312P3J001 @ 45 C, 215 W WC <= 75.0 C (74.0 C)
+  [PASS] Mode B2 9BMB12P2S01 @ 45 C, 215 W WC <= 75.0 C (74.0 C)
+
+5. Component-Level Junctions, Coupled 2-Node Backplate-to-VC Solver & Top/Bottom DRAM Checks
+  TPS548B28RWWR (IC 2.50 W): T_J=92.3 C (dual-side 14.5 C/W) vs 116.3 C (bare EVM) | max 125 C
+  [PASS] TPS548B28 dual-side T_J <= 100 C (>= 25 C margin to 125 C) (92.3 C)
+  PI7C9X3G808GP (exhaust 63.8 C): T_J=91.0 C typ / 96.1 C WC w/ HS vs 112.0 C bare | max 125 C
+  [PASS] PI7C9X3G808GP w/ 15x15x10 mm HS T_J <= 100 C (96.1 C)
+  1x2 SFP+ optics (3.0 W tot): T_case=67.5 C | SFF-8431 commercial max 70 C
+  [PASS] 1x2 SFP+ optical module T_case <= 70 C (67.5 C)
+  4x M.2 2230 NVMe (3.0 W ea): T_case=68.4 C | typical NVMe limit 70 C
+  [PASS] M.2 2230 NVMe T_case <= 70 C w/ backplate pad (68.4 C)
+
+  Coupled 2-Node Backplate <-> Central VC Solver (45 C ambient, 18.0 W WC/plate, R_bp_vc=0.45 K/W):
+  [MODEL][TO-VERIFY] Bounding Al_Backplate_B area 223 cm^2 + longer PCB-A 2.38 mm DRAM pedestal
+  h_ext(W/m2K) | T_VC(C) | T_BP(C) | Q_bp->VC(W/pl) | T_TTP_coupled(C) | T_DRAM_bot(1.062) | T_DRAM_bot(1.13)
+          12.0 |   74.06 |   78.16 |          +9.13 |            76.55 |            79.58C |           79.49C
+  [PASS] Coupled 2-node energy residual < 1e-9% @ h_ext=12
+  [PASS] Coupled T_DRAM_bot < 80.0 C @ 45 C amb, h_ext=12 W/m2K (79.58 C)
+  [PASS] Coupled T_TTP <= 77.5 C @ 45 C amb, h_ext=12 W/m2K (76.55 C)
+          20.0 |   72.86 |   74.95 |          +4.64 |            75.35 |            76.36C |           76.28C
+  [PASS] Coupled 2-node energy residual < 1e-9% @ h_ext=20
+  [PASS] Coupled T_DRAM_bot < 80.0 C @ 45 C amb, h_ext=20 W/m2K (76.36 C)
+  [PASS] Coupled T_TTP <= 77.5 C @ 45 C amb, h_ext=20 W/m2K (75.35 C)
+          35.0 |   71.14 |   70.34 |          -1.78 |            73.64 |            71.76C |           71.67C
+  [PASS] Coupled 2-node energy residual < 1e-9% @ h_ext=35
+  [PASS] Coupled T_DRAM_bot < 80.0 C @ 45 C amb, h_ext=35 W/m2K (71.76 C)
+  [PASS] Coupled T_TTP <= 77.5 C @ 45 C amb, h_ext=35 W/m2K (73.64 C)
+
+  Top LPDDR5X Integral Pedestal + 1.00 mm 6 W/mK Pad Check (16 sites) [MODEL][TO-VERIFY]:
+  Gap 3.020 mm -> 2.150 mm Cu pedestal + 0.870 mm compressed pad (13%), R_case-VC=1.435 K/W, T_DRAM_top=75.49 C (limit < 76 C)
+  [PASS] Top LPDDR5X T_DRAM_top < 76.0 C @ worst coupled T_VC (75.49 C)
+
+6. Rev. 1.6 D-29 Dual-Slot Z-Stack & Formal 3-Sigma RSS / Worst-Case Tolerance Audit
+  Nominal Primary Z:     33.880 mm (CEM limit 34.790 mm -> margin +0.910 mm)
+  3-Sigma RSS Tolerance: +/-0.350 mm -> Max RSS = 34.230 mm (margin +0.560 mm)
+  Worst-Case Tolerance:  +/-1.120 mm -> Max WC  = 35.000 mm (delta -0.210 mm)
+  PCB-A Secondary Z:     2.550 mm (CEM limit 2.670 mm -> margin +0.120 mm)
+  A8 Inter-Card Gaps:    body 4.210 mm | 4028 fan 0.64 mm | 3828 fan 2.64 mm | B97 blower 7.64 mm
+  Fin Tunnel Z-Band:     Z = 9.540..22.940 mm (H = 13.40 mm, center Z = 16.240 mm)
+  Deep Pocket Clearance: 0.590 mm (3.60 mm pocket + 0.15 mm Kapton vs 6.947 mm L1/L2; 0 shallow pockets)
+  [PASS] Primary nominal Z == 33.880 mm (CEM margin +0.910 mm) (33.880 mm)
+  [PASS] Primary Max 3-sigma RSS <= 34.790 mm (+0.560 mm margin) (34.230 mm)
+  [PASS] PCB-A secondary nominal Z <= 2.670 mm (2.550 mm)
+  [PASS] TorusCore-A8 inter-card body gap >= 4.20 mm (4.210 mm)
+  [PASS] Deep pocket clearance with 0.15 mm liner >= 0.55 mm (0.590 mm)
+  [PASS] Fin band clears MCIO and slot step in nominal Y
+
+7. Rev. 1.4 Historical Regression Check (14.80 mm, 42 fins, 0.76/1.15, pk=0.16)
+  Rev. 1.4 ref @ 22 CFM core, 45 C, 215 W: R_th,sa=0.1351 C/W, dP=22.77 mmH2O, T_VC=74.0 C
+  [PASS] Rev. 1.4 regression R_th,sa matches 0.1351 +/- 0.001 C/W (0.1351)
+  [PASS] Rev. 1.4 regression dP matches 22.77 +/- 0.10 mmH2O (22.77)
+
+ALL REV. 1.6 D-29 THERMAL, COUPLED BACKPLATE & Z-STACK CHECKS PASSED. AX-5, THM-1 & G6 FAB HOLD remain open.

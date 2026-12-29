@@ -1,0 +1,62 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-29T20:07:46",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f",
+            "violations": []
+        },
+        {
+            "path": "/01_Power_12V_5V_3V3/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f/7f6e79d2-f6d2-5e9e-90ba-5ea4f2754478",
+            "violations": []
+        },
+        {
+            "path": "/02_Clock_1to12_PCB_B/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f/750e9c2b-a281-5b09-9e78-9ad985b73833",
+            "violations": []
+        },
+        {
+            "path": "/03_SOM_M2_A256S/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f/cb9acb54-e140-5f14-96bc-87807c904cff",
+            "violations": []
+        },
+        {
+            "path": "/04_SOM_M3_A256S/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f/0a9a1f53-c144-508d-a80c-5d73f4279ea6",
+            "violations": []
+        },
+        {
+            "path": "/05_MCIO_Bridge_NVMe/",
+            "uuid_path": "/ae13ec9c-cf65-5aa6-8111-2bd308ccdd9f/5a839431-d6ad-5994-bdd8-399b543850f5",
+            "violations": []
+        }
+    ],
+    "source": "TorusCore_A4_Mezz.kicad_sch"
+}

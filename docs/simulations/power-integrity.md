@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+[TorusCore](../../README.md) / [Simulations](README.md) / Power supply
+
+# Power supply
+
+Current through copper loses a little voltage on the way to each chip. This test computes the loss on every supply rail of the routed boards at full load.
+
+## Voltage drop
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/dc-drop-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/dc-drop-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/dc-drop-dark.svg">
+  <img src="../assets/charts/dc-drop-light.svg" width="100%" alt="The ten supply rails with the largest voltage drop in percent">
+</picture>
+</p>
+
+The largest drop is 1.21%, on the 0.95 V rail of the PCIe switch. The project limit is 5%.
+
+| Rail | Board | Load | Drop |
+| :--- | :---: | ---: | ---: |
+| `+12V_AUX_A` | A | 10.9&nbsp;A | 75.1&nbsp;mV |
+| `+12V_AUX_B` | B | 9.6&nbsp;A | 63.2&nbsp;mV |
+| `+3V3_A` | A | 3.0&nbsp;A | 37.6&nbsp;mV |
+| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.0&nbsp;mV |
+| `+5V0_M3` | B | 10.0&nbsp;A | 27.1&nbsp;mV |
+| `+5V0_M1` | A | 10.0&nbsp;A | 17.9&nbsp;mV |
+| `+0V95_SW` | A | 2.6&nbsp;A | 11.5&nbsp;mV |
+
+No rail gives a warning. No via carries more than its estimated capacity for a 10 °C rise.
+
+## Power balance
+
+| | PCB-A | PCB-B |
+| :--- | ---: | ---: |
+| Power in | 250.0&nbsp;W | 115.1&nbsp;W |
+| Power to the loads | 239.9&nbsp;W | 106.5&nbsp;W |
+| Lost on the board | 10.1&nbsp;W | 8.6&nbsp;W |
+
+PCB-A also feeds PCB-B, so the input of PCB-A is the total of the card. It includes 50 W for each module. The 12 V cable connector carries 20.5 A.
+
+## What the test leaves out
+
+- It is a DC calculation. Fast load steps and the capacitors are not included.
+- The copper is at room temperature. Warm copper has more resistance.
+- Converter efficiencies are data sheet or estimated values.
+
+## Repeat it
+
+```bash
+kisi power hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb
+kisi power hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_pcb
+```
+
+Data: [dc_drop.csv](data/dc_drop.csv).
+
+---
+
+Previous: [Fast signals](signal-integrity.md) · Next: [Board and assembly checks](board-checks.md)

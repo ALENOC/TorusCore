@@ -1,57 +1,188 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore (`TorusCore-A4` / `TorusCore-A8`)
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/logo/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/logo/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/banner-wide-dark.svg">
+    <img src="docs/assets/logo/banner-wide-light.svg" width="100%" alt="TorusCore. Four AI modules, 512 GB of memory, one PCIe card.">
+  </picture>
+</p>
 
-Modular PCIe FHFL Dual-Slot AI accelerator carrier built around **Axera A256S (AX8860P SOM)** modules, a **zero-NDA Diodes `PI7C9X3G808GPCHFCEX`** PCIe 3.1 Gen 3 switch (`DS43471`), and a **lowest-cost unified 8-layer PCB stack-up** (`JLC08161H-3313` class) shared by both `PCB-A` and `PCB-B`.
+<p align="center">
+  <a href="#the-card">Card</a> &nbsp;·&nbsp;
+  <a href="#the-boards">Boards</a> &nbsp;·&nbsp;
+  <a href="#cooling">Cooling</a> &nbsp;·&nbsp;
+  <a href="docs/simulations/README.md">Simulations</a> &nbsp;·&nbsp;
+  <a href="#project-status">Status</a> &nbsp;·&nbsp;
+  <a href="#documents">Documents</a>
+</p>
 
-## Architecture at a Glance
+TorusCore is an open hardware carrier card that runs large language models on a normal PC. It holds four Axera A256S modules, links them in a ring and cools them inside the space of a standard dual-slot PCIe card.
 
-| Configuration | Modules | RAM (LPDDR5X) | Peak Bandwidth | Compute (FP4) | Inter-Node Fabric |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **`TorusCore-A4` (1 card)** | 4x A256S (2+2 sandwich) | 128 / 256 / 512 GB | 1.092 GB/s | 1.024 TOPS | AXLink 1.0 Ring (32 GT/s, 128 Gbps/link) |
-| **`TorusCore-A8` (2 cards)** | 8x A256S | 256 / 512 GB / **1 TB** | **2.184 GB/s** | **2.048 TOPS** | 8-node AXLink Ring via `TorusBridge-A8` (MCIO 4i) |
+<p><img src="docs/assets/renders/card-front.webp" width="100%" alt="Complete TorusCore-A4 card with heatsink, duct and two fans"></p>
 
-- **Universal motherboard compatibility (zero NDA, low cost):** onboard Diodes Inc. `PI7C9X3G808GPCHFCEX` (`x4` up + `4x x1` down, `196-HFCBGA 15 x 15 mm`, `2.9 W` typ, public datasheet `DS43471`, ~$50-$55 in stock) works on both legacy non-bifurcated PCIe 3.0 x4 motherboards (e.g., Gigabyte Z370P D3) and modern PCIe Gen 4/5 servers. **Zero inference penalty** on AXLink 32 GT/s (`< 0.2%` decode / `< 1.5%` prefill in `PP=2` fallback).
-- **Zero active muxes at 32 GT/s:** direct `MCIO 4i` top-edge bridge ports (`J_BRIDGE_A` on `PCB-A`, `J_BRIDGE_B` on `PCB-B`) keep every AXLink channel at `<= 2` MCIO mates (routed Rev. 1.6 maximum: `113 mm` of PCB per cross-board lane).
-- **Minimized bare-PCB cost:** unified **8-layer `JLC08161H-3313`** stack-up (`1 oz` outer / `0.5 oz` inner, **FREE POFV VIPPO Type VII**, ENIG + `30 deg` bevel rev-1, **100% zero-backdrill target** via planar `L6` `PHY1`, southern `L8 1 oz` `+12V_AUX` busbar; laminate Nan Ya `NP-175F` TG170 for prototype and production, about `$76.5` per set of two boards at 5 sets, `D-30`).
-- **Dual optical `SFP+` (`10GbE 10GBASE-R`) + ALL `4x M.2 2230 NVMe` preserved (`D-21`):** `1x2` ganged RA `SFP+` cage (`J_SFP01`) in Slot 1 shares `M0/M1 PHY3` with `J_M2_0/1` via `2x TI TMUXHS4212RKS` muxes, while `J_M2_2/3` stay dedicated on `PCB-B` (zero impact on AXLink 32 GT/s).
-- **Locked carrier electronics BOM (`~$377.77/card` incl. bare 8L PCBs, accepted by the owner, `F-15`):** see [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md) and [hardware/bom_toruscore_a4_rev1_4.csv](hardware/bom_toruscore_a4_rev1_4.csv) (`STM32G030C8T6`, `AK7HAF1 + 2x PI6CB33802ZLIEX`, 6x Amphenol `G97R21312HR` RA MCIO 4i, `TPS548B28RWWR` + `SRP1038A`/`SRP7028A`, `TPS259850RQPR` + `SMDJ14A`, `TPS566238PRQF`, `T530X337M010AHE006`, `1x2 SFP+` + `2x TMUXHS4212RKS`, `$0.80` switch heatsink).
-- **Dual-Slot cooling, quiet PWM simulation and SolidCraft CAD (`D-22..D-26`):** the committed Rev. 1.5 baseline had both PCBs at `0/0/0` DRC and `0` ERC. The Rev. 1.6 working tree is fully routed with real M.2, SFP+ and USB-C connectors: `0` DRC violations with all custom rules active, `0` unconnected items and `0` ERC on both PCBs. The 32 GT/s channel still needs vendor models. The SolidCraft cooling and full assemblies are rebuilt for Rev. 1.6 with the sealed duct. See [docs/continue_rev16.md](docs/continue_rev16.md). **G6 fabrication HOLD** remains. See [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md), [docs/calc/thermal_a4.py](docs/calc/thermal_a4.py), [docs/calc/thermal_sim_a4.py](docs/calc/thermal_sim_a4.py), and [hardware/mechanical/toruscore_a4_full_assembly.sc](hardware/mechanical/toruscore_a4_full_assembly.sc).
-- **LPCAMM2 644-pin (`AX-5` HOLD):** the official Axera STEP shows a `1.00 mm` socket body. Bottom parts then collide with a flat carrier. The Rev. 1.6 working tree adds carrier windows under those parts. The owner approved them on 2026-12-29 (`D-31`, reverses `D-15`). Do not purchase sockets or fabricate boards while `AX-5` and G6 remain open.
-- **Zero RTL / custom DRAM HDI NRE:** all LPDDR5X routing, SoC power sequencing, and NPU runtime live on the plug-in A256S modules.
+> [!WARNING]
+> **Design stage, revision 1.6. Do not order or build it yet.** Both boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement. See [Project status](#project-status).
 
-## Repository Contents
+## The card
 
-- [DESIGN_SPEC.md](DESIGN_SPEC.md): Living master engineering specification. The header records the routed Rev. 1.6 working tree. Later sections still contain the Rev. 1.4 and Rev. 1.5 decision history.
-- [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md): Complete Dual-Slot thermal, quiet PWM, thermodynamic simulation & SolidCraft assembly spec (`D-22..D-24`)
-- [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md): Carrier electronics BOM (Rev. 1.4 list, Rev. 1.6 boards, connectors and total) (`$377.77/card` incl. bare 8L PCBs) + [hardware/bom_toruscore_a4_rev1_4.csv](hardware/bom_toruscore_a4_rev1_4.csv)
-- [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): `STM32G030C8T6` (`LQFP-48`, `DS12991 Rev 6`) GPIO allocation, P1 `12V-2x6` power-up state machine, and 4-SOM recovery mux spec
-- [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): System architecture specification (Rev. 1.3)
-- [docs/decisions_a4.md](docs/decisions_a4.md): Architectural decision log (Rev. 1.4)
-- [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md): Gate 0 technical verification checklist (Axera, public `DS43471`, 8L fab quotes, `MECH-1` / `THM-1`)
-- [docs/calc/check_a4.py](docs/calc/check_a4.py): Numerical verification script (memory, LPCAMM2, `PI7C9X3G808GP`, `PI6CB33802`, `SFP+`, topology, 16 GHz loss, DC drops, PDN, BOM, LLM decode)
-- [docs/calc/thermal_a4.py](docs/calc/thermal_a4.py): Isothermal `eps-NTU` thermal, fin count sweep, Mode A/B1/B2 airflow, altitude, junction budget & Z-stack verification script
-- [docs/calc/thermal_sim_a4.py](docs/calc/thermal_sim_a4.py): Coupled 6-fan PQ/impedance, 50-CV 1D axial solver, `900 s` transient + quiet PWM hysteresis simulation & chart generator
-- [docs/calc/fem_cfd_a4.py](docs/calc/fem_cfd_a4.py): Rev. 1.6 2D duct sensitivity. Not a THM-1 close.
-- [docs/calc/si_bridge_a4.py](docs/calc/si_bridge_a4.py): Rev. 1.6 MCIO channel screening. Use `--layout` only after a clean route.
-- [hardware/](hardware/README.md): KiCad 10 hardware for `TorusCore_A4_Base` and `TorusCore_A4_Mezz`. The working tree is a routed Rev. 1.6 draft on fabrication HOLD. The SolidCraft CAD matches the Rev. 1.6 boards.
-- [prompt_operativo_a4.md](prompt_operativo_a4.md): Operational specification and phase gates for implementation
-- [docs/continue_rev16.md](docs/continue_rev16.md): Current handoff for the Rev. 1.6 boards, with the 2026-12-29 routing, DRC and ERC results and the open items
+| | One card (A4) | Two cards (A8) |
+| :--- | :---: | :---: |
+| AI modules | 4 | 8 |
+| Memory, up to | 512&nbsp;GB | 1&nbsp;TB |
+| Bandwidth, GB/s | 1,092 | 2,184 |
+| Compute, TOPS (FP4) | 1,024 | 2,048 |
+| Heat at nominal load | 234&nbsp;W | 468&nbsp;W |
 
-## Quick Verification
+The memory is LPDDR5X. Memory, bandwidth and compute are peak values from the module data sheet. The ring of eight modules is not confirmed by Axera yet.
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/charts/blocks-dark.svg">
+  <img src="docs/assets/charts/blocks-light.svg" width="100%" alt="Block diagram: four modules in a ring, a PCIe switch to the PC slot, SFP+ and USB-C">
+</picture>
+</p>
+
+- **Fits common PCs.** The card needs one PCIe 3.0 x4 link. A switch on the card shares it, so the motherboard does not have to split the slot.
+- **Fast ring.** The modules exchange data over AXLink at 32 GT/s and do not load the PC slot.
+- **Own storage.** Every module has an M.2 2230 SSD slot.
+- **Own network.** Two SFP+ ports give 10 Gb/s links to other machines. Modules M0 and M1 use either their SSD or their SFP+ port, not both at once.
+- **Low-cost boards.** Both use the same 8-layer stack. Carrier parts and bare boards cost about $378 per card, without the modules and the cooling.
+
+## The boards
+
+Two boards face each other with the heatsink between them.
+
+### Assembled
+
+<p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with two modules, connectors and power stages"></p>
+
+**PCB-A, lower board.** 312 x 111 mm, 438 parts. Modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
+
+<p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with two modules and two M.2 drives"></p>
+
+**PCB-B, upper board.** 245 x 98 mm, 186 parts. Modules M2 and M3. It is mounted face down.
+
+### Bare
+
+<p align="center">
+  <a href="docs/assets/renders/pcb-a-bare-top.webp"><img src="docs/assets/renders/pcb-a-bare-top.webp" width="400" alt="PCB-A bare board, top side"></a>
+  <a href="docs/assets/renders/pcb-a-bare-bottom.webp"><img src="docs/assets/renders/pcb-a-bare-bottom.webp" width="400" alt="PCB-A bare board, bottom side"></a>
+  <a href="docs/assets/renders/pcb-b-bare-top.webp"><img src="docs/assets/renders/pcb-b-bare-top.webp" width="400" alt="PCB-B bare board, top side"></a>
+  <a href="docs/assets/renders/pcb-b-bare-bottom.webp"><img src="docs/assets/renders/pcb-b-bare-bottom.webp" width="400" alt="PCB-B bare board, bottom side"></a>
+</p>
+
+Top and bottom of PCB-A, then of PCB-B. The openings make room for the memory chips under the modules. Select a picture to enlarge it.
+
+## Cooling
+
+<p><img src="docs/assets/renders/card-fans.webp" width="100%" alt="Card seen from the fan side"></p>
+
+Two 40 mm fans push air through a sealed duct. A copper heatsink with 44 fins touches all four modules at once, two from below and two from above.
+
+<p><img src="docs/assets/renders/card-exploded.webp" width="100%" alt="Exploded view of the card"></p>
+
+From top to bottom: backplate, PCB-B, heatsink with duct and fans, PCB-A, backplate.
+
+<p align="center">
+  <a href="docs/assets/renders/heatsink-fins.webp"><img src="docs/assets/renders/heatsink-fins.webp" width="400" alt="Heatsink fins with the upper plate hidden"></a>
+  <a href="docs/assets/renders/card-bracket.webp"><img src="docs/assets/renders/card-bracket.webp" width="400" alt="Card seen from the bracket side"></a>
+</p>
+
+The pictures come from the project CAD files. Fan blades and the printed logo are drawn for illustration.
+
+## Simulations
+
+| Check | Result | Limit |
+| :--- | ---: | ---: |
+| Module temperature, 215 W, 45 °C air | 77.3&nbsp;°C | 80&nbsp;°C |
+| Fan noise while a model answers | 37&nbsp;dBA | 38&nbsp;dBA |
+| Loss of the worst 32 GT/s lane | 25.9&nbsp;dB | 28&nbsp;dB |
+| Largest voltage drop | 1.2% | 5% |
+| Board rule errors (DRC and ERC) | 0 | 0 |
+| Clashes between parts in 3D | 0 | 0 |
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/charts/operating-points-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/charts/operating-points-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/charts/operating-points-dark.svg">
+  <img src="docs/assets/charts/operating-points-light.svg" width="100%" alt="Module temperature and fan noise in six operating conditions">
+</picture>
+</p>
+
+**All tests, with data and commands:**
+
+- [Temperature and noise](docs/simulations/thermal.md)
+- [Airflow in the duct](docs/simulations/airflow.md)
+- [Fast signals](docs/simulations/signal-integrity.md)
+- [Power supply](docs/simulations/power-integrity.md)
+- [Board and assembly checks](docs/simulations/board-checks.md)
+
+## Project status
+
+Routing and 3D assembly are complete. Fabrication is on hold until these points are closed:
+
+- **Module height.** Two Axera documents differ by 1.97 mm. The heatsink depends on this value.
+- **Module socket.** Axera must confirm the part number and the land pattern.
+- **32 GT/s links.** The loss is inside the limit, but a simple eye test without the module's equaliser does not pass. The vendor models are needed.
+- **Airflow.** The duct still needs a 3D simulation and a measurement.
+- **Board maker.** The stack and the impedance need confirmation and a test coupon.
+- **Land patterns.** Some connectors and power parts are not yet checked against their drawings.
+
+The full list is in [docs/continue_rev16.md](docs/continue_rev16.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
+
+## Documents
+
+- [DESIGN_SPEC.md](DESIGN_SPEC.md): master specification, decisions and findings
+- [docs/simulations](docs/simulations/README.md): all simulation results
+- [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): system architecture
+- [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md): cooling design
+- [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md): parts list and cost
+- [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): microcontroller pins and power sequence
+- [docs/decisions_a4.md](docs/decisions_a4.md): decision log
+- [hardware](hardware/README.md): KiCad 10 projects, 3D models and CAD
+- [prompt_operativo_a4.md](prompt_operativo_a4.md): work phases and gates
+
+<details>
+<summary><b>Main parts</b></summary>
+
+| Function | Part |
+| :--- | :--- |
+| AI module | Axera A256S (AX8860P) |
+| PCIe switch | Diodes PI7C9X3G808GP |
+| Controller | STM32G030C8T6 |
+| Clocks | AK7HAF1, 2x PI6CB33802 |
+| Module supply | 4x TPS548B28, 5 V |
+| Board-to-board links | Amphenol MCIO 4i |
+| Fans | 2x San Ace 40 9GA0412P3J01 |
+| Boards | 8 layers, NP-175F, ENIG |
+
+</details>
+
+<details>
+<summary><b>Repeat the checks</b></summary>
 
 ```bash
 python3 docs/calc/check_a4.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py
-kicad-cli sch erc --severity-all --exit-code-violations hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_sch
-kicad-cli sch erc --severity-all --exit-code-violations hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_sch
-kicad-cli pcb drc --severity-all --format json --output /tmp/pcba_drc.json hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb
-kicad-cli pcb drc --severity-all --format json --output /tmp/pcbb_drc.json hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.kicad_pcb
+python3 docs/calc/thermal_sim_a4.py --no-plots
+for b in Base Mezz; do
+  f=hardware/TorusCore_A4_$b/TorusCore_A4_$b
+  kicad-cli sch erc --severity-all --exit-code-violations $f.kicad_sch
+  kicad-cli pcb drc --severity-all --exit-code-violations $f.kicad_pcb
+done
 ```
+
+The boards need KiCad 10. The other tests are listed on each simulation page.
+
+</details>
 
 ## Licensing
 
-- `docs/` and root documentation: `CC-BY-SA-4.0`
-- `hardware/`: `CERN-OHL-S-2.0`
-- `firmware/` (planned): `MIT`
-- `software/` (planned): `Apache-2.0`
+| Content | Licence |
+| :--- | :--- |
+| Documents, logo and pictures | CC-BY-SA-4.0 |
+| Hardware | CERN-OHL-S-2.0 |
+| Firmware (planned) | MIT |
+| Software (planned) | Apache-2.0 |

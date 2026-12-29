@@ -1,0 +1,17 @@
+[MODEL][TO-VERIFY] Routed lengths. S in dB at Nyquist. G6 HOLD.
+Worst SDD21 per group. Eye aperture uses CTLE + 3-tap DFE, no jitter or noise.
+GT/s Tier Link       Lane      SDD21   SDD11   SCD21   Stub GHz  Eye mV  UI   Errors
+  32  N   Rigid28    M2-M0.1   -24.14  -23.18  -63.46    129.52   37.28  0.66     0
+  32  N   Twinax55   M2-M0.1   -23.88  -22.78  -73.20    129.52   39.63  0.67     0
+  32  N   A8-75      M3-M3.0   -23.13  -47.40  -65.58    129.52   40.80  0.69     0
+  32  W   Rigid28    M2-M0.1   -25.93  -27.25  -62.51    127.21   26.95  0.59     0
+  32  W   Twinax55   M2-M0.1   -25.64  -27.04  -68.50    127.21   28.11  0.61     0
+  32  W   A8-75      M3-M3.0   -25.02  -45.98  -63.66    127.21   30.55  0.61     0
+   8  N   Rigid28    M3-SW     -12.21  -20.14  -58.03     24.09  166.96  0.88     0
+   8  N   Twinax55   M3-SW     -12.10  -24.58  -72.63     24.09  168.51  0.88     0
+   8  N   A8-75      M3-SW     -12.48  -21.53  -58.32     24.09  165.38  0.88     0
+   8  W   Rigid28    M3-SW     -13.49  -21.59  -61.61     23.66  143.46  0.83     0
+   8  W   Twinax55   M3-SW     -13.40  -24.02  -62.03     23.66  145.00  0.84     0
+   8  W   A8-75      M3-SW     -13.75  -29.38  -58.84     23.66  142.15  0.83     0
+32 GT/s, 80 scenarios: max carrier XY 113.08 mm (M2-M0.1, budget 60 mm), worst end-to-end skew 0.043 mm (0.29 ps, M0-M2.3, single-board max 0.042 mm vs 0.10 mm), min stub margin above Nyquist 111.21 GHz, 0 over loss budget, 0 closed eyes.
+8 GT/s, 24 scenarios: max carrier XY 225.72 mm (M3-SW, budget 155 mm), worst end-to-end skew 0.039 mm (0.26 ps, M2-SW, single-board max 0.039 mm vs 0.15 mm), min stub margin above Nyquist 19.66 GHz, 0 over loss budget, 0 closed eyes.

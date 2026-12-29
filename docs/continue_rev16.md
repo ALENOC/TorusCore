@@ -3,7 +3,7 @@
 
 ## Checkpoint, 2026-12-29 evening
 
-**G6 FAB HOLD.** Both boards are fully routed with real connectors. Changes remain local and uncommitted. Do not regenerate placement, rebuild the boards from the generators or run a router on the working files: the generators do not reproduce this layout.
+**G6 FAB HOLD.** Both boards are fully routed with real connectors. Revision 1.6 is committed on branch `rev-1.6`. Do not regenerate placement, rebuild the boards from the generators or run a router on the working files: the generators do not reproduce this layout.
 
 | Board | DRC violations | Missing connections | ERC | SHA-256 of PCB |
 |---|---:|---:|---:|---|
@@ -29,10 +29,11 @@ All values are `[MODEL][TO-VERIFY]`.
 - Cross-board 32 GT/s, 24 lanes: worst P to N mismatch `0.043 mm` against `0.10 mm`. Worst loss `-24.1 dB` nominal and `-25.9 dB` worst case against 28 dB. No closed eye in the linear screen of `router/bridge_exact.py`.
 - Cross-board 8 GT/s, 4 lanes: worst loss `-12.5 dB` nominal and `-13.8 dB` worst case against 22 dB.
 - On-board AXLink: longest lane `146 mm`, estimated margin `5.1 dB` nominal and `2.8 dB` worst case.
-- The full channel screen gives Base 19 green, 62 yellow, 27 red and Mezz 4 green, 32 yellow, 29 red. Every red lane is AXLink and fails only the eye height of a linear model without vendor equalisation. Do not read this as a pass.
+- The full channel screen gives Base 19 green, 62 yellow, 27 red and Mezz 4 green, 32 yellow, 29 red. Of the 56 red sections, 54 are AXLink, one is PCIe (`M1_P0_TX`, 177 mm) and one is SFP+ (`SFP1_RD`, 211 mm). All are red for the eye height of a linear model without vendor equalisation. Do not read this as a pass.
+- Lane `AX_M2_M3_L2` on Mezz: P and N differ by `2.4 mm` at the coupling capacitors, and the long section after them corrects it. The long section alone loses `28.9 dB` at 16 GHz, the whole lane `16.1 dB`. Check this lane first with the vendor models (`F-14`).
 - Worst DC drop: `+12V_AUX_A` 75.1 mV, `+12V_AUX_B` 30.0 mV on Base and 63.2 mV on Mezz, `+3V3_A` 37.6 mV, `+5V0_M3` 27.1 mV. No warning and no via above its estimated capacity.
 - L2 and L7 are one GND island each. L4 and L5 carry no signal tracks. No track or via is inside a carrier window.
-- `docs/calc/si_bridge_a4.py --layout` underestimates routed lengths. Use `router/bridge_exact.py`, which follows shared endpoints.
+- `docs/calc/si_bridge_a4.py --layout` underestimates routed lengths. Use `docs/calc/si_routed_a4.py`, which follows shared endpoints.
 
 ### 3D assembly
 
@@ -100,7 +101,7 @@ Design and generators, not a finished board:
 4. Per-module fuse and protection parts, buck input/output ceramic banks, MCU decoupling, and a `74LVC1G07GW` host-reset buffer `U_PERST` were added in the generators. `Q_PERST` is still present on the switch sheet and in `build_schematics.py`.
 5. PCB-B connector targets in `build_pcbs.py`: `J_INT1_B (231.0, 9.85)`, `J_INT2_B (183.5, 9.85)`, `J_BRIDGE_B (113.0, 9.85)`, `J_MGMT_INT_B (48.6, 6.0, 90)`. PCB-A mates: `J_INT1 (77.0, 10.0)`, `J_INT2 (124.5, 10.0)`, `J_BRIDGE_A (195.0, 10.0)`, `J_MGMT_INT (236.5, 6.0, 90)`. Re-measure coaxial alignment on the placed boards. The acceptance check remains `dX = 0.00 mm` and `dY = 0.00 mm`.
 6. `docs/calc/thermal_a4.py` and `docs/calc/thermal_sim_a4.py` were updated. Saved logs: `rev16-work/thermal/thermal.log` and `sim.log`. The thermal script reports bottom DRAM case below `80 C` under its stated plate assumption, and it also records that the previous `1.40 mm` Z margin and `6 mm` inter-card gap are lost. `THM-1` stays open.
-7. `docs/calc/fem_cfd_a4.py` ran. Saved log: `rev16-work/thermal/fem.log`. Sealed 2D sections estimate isothermal TTP about `78.9 C` to `79.0 C` at `215 W`. The script states that this is not 3D CFD and not a THM-1 close.
+7. `docs/calc/fem_cfd_a4.py` ran. Saved log: `rev16-work/thermal/fem.log`. Repeated on 2026-12-29 with the 44-fin geometry: sealed 2D sections estimate isothermal TTP about `76.7 C` at `215 W`, open sections `78.4 C` to `78.7 C`. The script states that this is not 3D CFD and not a THM-1 close.
 8. `docs/calc/si_bridge_a4.py` ran the Section 3 budget, not the unfinished routed lengths. Saved log: `rev16-work/si_bridge/budget.log`. The routed run is described in the routing checkpoint.
 9. SolidCraft cooling and full assemblies are rebuilt for Rev. 1.6. See "3D assembly" above.
 
