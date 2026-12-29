@@ -199,6 +199,10 @@ TorusCore is open hardware. You may use, change, build and sell it. If you share
   </picture>
 </p>
 
+## Support the project
+
+TorusCore exists only as a design today. The next step is real hardware: making the first boards and buying the four AI modules to test them. This is the most expensive part of the project. If you want to see this card work, a donation of any size helps to pay for the boards and the modules.
+
 <p align="center">
   <a href="https://buymeacoffee.com/alenoc">
     <picture>
