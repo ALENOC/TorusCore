@@ -142,7 +142,7 @@ The full list is in [docs/continue_rev16.md](docs/continue_rev16.md). The questi
 - [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): microcontroller pins and power sequence
 - [docs/decisions_a4.md](docs/decisions_a4.md): decision log
 - [hardware](hardware/README.md): KiCad 10 projects, 3D models and CAD
-- [prompt_operativo_a4.md](prompt_operativo_a4.md): work phases and gates
+- [LICENSING.md](LICENSING.md): licences in detail
 
 <details>
 <summary><b>Main parts</b></summary>
@@ -180,9 +180,30 @@ The boards need KiCad 10. The other tests are listed on each simulation page.
 
 ## Licensing
 
+TorusCore is open hardware. You may use, change, build and sell it. If you share a changed version, you must publish your changes under the same licence.
+
 | Content | Licence |
 | :--- | :--- |
-| Documents, logo and pictures | CC-BY-SA-4.0 |
-| Hardware | CERN-OHL-S-2.0 |
+| Hardware | [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt) |
+| Documents, logo and pictures | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Axera module 3D model | [MIT](LICENSES/MIT.txt), copyright Axera |
 | Firmware (planned) | MIT |
 | Software (planned) | Apache-2.0 |
+
+[LICENSING.md](LICENSING.md) explains what you may do, what you must do and which material comes from others.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/designed-in-italy-dark.svg">
+    <img src="docs/assets/logo/designed-in-italy-light.svg" width="280" alt="Designed in Italy">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://buymeacoffee.com/alenoc">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/buy-me-a-coffee-dark.svg">
+      <img src="docs/assets/logo/buy-me-a-coffee-light.svg" width="280" alt="Buy me a coffee">
+    </picture>
+  </a>
+</p>

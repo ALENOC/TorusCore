@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+"""Shapes of the TorusCore logo."""
 import math
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen

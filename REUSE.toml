@@ -1,0 +1,25 @@
+version = 1
+
+# Licence of every file that has no SPDX header of its own. Explained in LICENSING.md.
+
+[[annotations]]
+path = ["*", "docs/**"]
+SPDX-FileCopyrightText = "2026 ALENOC"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "hardware/**"
+SPDX-FileCopyrightText = "2026 ALENOC"
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# These files contain the Axera module model or its pin table.
+[[annotations]]
+path = [
+  "hardware/TorusCore_A4_Base/TorusCore_A4_Base.step",
+  "hardware/TorusCore_A4_Mezz/TorusCore_A4_Mezz.step",
+  "hardware/mechanical/toruscore_a4_full_assembly.sc",
+  "hardware/mechanical/toruscore_a4_full_assembly.step.gz",
+  "hardware/libraries/a256s_pinout_verified.json",
+]
+SPDX-FileCopyrightText = ["2026 ALENOC", "2026 AXERA Semiconductor Co., Ltd."]
+SPDX-License-Identifier = "CERN-OHL-S-2.0 AND MIT"
