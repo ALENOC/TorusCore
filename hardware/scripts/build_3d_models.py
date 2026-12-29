@@ -174,16 +174,16 @@ def build_specs() -> dict[str, list[dict]]:
         mat(["Stripe"], "Ceramic_Tan"),
     ]
 
-    # 9. M2_KeyM_2230 (socket at Y_3d=-2.2..2.2 + standoff at (0,-30.0) + 2230 NVMe SSD)
-    specs["M2_KeyM_2230"] = [
-        bx("Socket", -11.0, -2.2, 0.0, 22.0, 4.4, 4.20),
-        bx("Slot_Cut", -10.2, -2.4, 2.35, 20.4, 2.6, 1.10, op="cut", targets=["Socket"]),
-        cy("Standoff", 0.0, -30.0, 0.0, 2.0, 2.60),
-        bx("SSD_PCB", -11.0, -30.0, 2.60, 22.0, 30.0, 0.80),
-        cy("SSD_Notch", 0.0, -30.0, 2.55, 1.75, 0.90, op="cut", targets=["SSD_PCB"]),
-        bx("SSD_Ctrl", -5.5, -12.0, 3.40, 11.0, 9.0, 0.95),
-        bx("SSD_NAND", -7.5, -26.5, 3.40, 15.0, 12.5, 1.00),
-        cy("M2_Screw", 0.0, -30.0, 3.40, 2.3, 0.65),
+    # 9. TE_1-2199230-6_M.2_KeyM_2230 (TE 1-2199230-6 H4.2 socket + Wurth 9774025243R M2x2.5 standoff at Y_3d=-29.75 + 2230 SSD)
+    specs["TE_1-2199230-6_M.2_KeyM_2230"] = [
+        bx("Socket", -10.95, -3.50, 0.0, 21.90, 7.75, 4.20),
+        bx("Slot_Cut", -10.08, -3.60, 2.30, 20.16, 4.20, 1.10, op="cut", targets=["Socket"]),
+        cy("Standoff", 0.0, -29.75, 0.0, 2.175, 2.50),
+        bx("SSD_PCB", -11.0, -29.75, 2.50, 22.0, 30.0, 0.80),
+        cy("SSD_Notch", 0.0, -29.75, 2.45, 1.75, 0.90, op="cut", targets=["SSD_PCB"]),
+        bx("SSD_Ctrl", -5.5, -12.0, 3.30, 11.0, 9.0, 0.95),
+        bx("SSD_NAND", -7.5, -26.5, 3.30, 15.0, 12.5, 1.00),
+        cy("M2_Screw", 0.0, -29.75, 3.30, 2.3, 0.65),
         mat(["Socket"], "Dark_Conn"),
         mat(["Standoff"], "Brass_Metal"),
         mat(["SSD_PCB"], "FR4_Green"),
@@ -268,29 +268,36 @@ def build_specs() -> dict[str, list[dict]]:
     fingers.append(mat(fnames, "Gold_Plating"))
     specs["PCIe_CEM_x16_EdgeFinger"] = fingers
 
-    # 15. SFP_Plus_1x2_Ganged_Cage_40P (46.5 x 29.4 x 12.2 mm, dual optical bays facing -X_3d)
+    # 15. SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1 (Molex 100113-0220: 49.0 x 29.4 x 9.98 mm, origin = datum A, front x=-7.0, rear x=+42.0)
     sfp = [
-        bx("Cage", -23.25, -14.7, 0.0, 46.5, 29.4, 12.2),
-        bx("Bay_0", -23.4, -14.0, 1.4, 34.0, 13.7, 9.4, op="cut", targets=["Cage"]),
-        bx("Bay_1", -23.4, 0.3, 1.4, 34.0, 13.7, 9.4, op="cut", targets=["Cage"]),
-        bx("Conn_0", 12.0, -12.0, 0.2, 7.6, 9.8, 7.5),
-        bx("Conn_1", 12.0, 2.2, 0.2, 7.6, 9.8, 7.5),
+        bx("Cage", -7.0, -14.7, 0.0, 49.0, 29.4, 9.98),
+        bx("Bay_0", -7.2, -14.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
+        bx("Bay_1", -7.2, 0.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
+        bx("Conn_0", 30.5, -12.0, 0.15, 9.8, 9.8, 6.2),
+        bx("Conn_1", 30.5, 2.2, 0.15, 9.8, 9.8, 6.2),
         mat(["Cage"], "Stainless_Steel"),
         mat(["Conn_0", "Conn_1"], "Dark_Conn"),
     ]
     shpins = []
-    for k, px in enumerate((-21.0, -14.0, -7.0, 0.0, 7.0, 14.0, 21.0)):
-        for r, py in (("T", -14.25), ("M", 0.0), ("B", 14.25)):
-            pn = f"SH_{r}_{k}"
-            sfp.append(cy(pn, px, py, -1.8, 0.42, 1.9))
+    idx_sh = 0
+    for cy_, xs in ((-14.25, (4.5, 14.5, 24.5, 27.3, 32.0, 37.0)), (0.0, (9.5, 19.5, 29.5, 39.5)), (14.25, (9.5, 19.5, 27.3, 29.5, 39.5))):
+        for px in xs:
+            pn = f"SH_{idx_sh}"
+            idx_sh += 1
+            # Press-fit tails 3.05 mm below PCB top -> Z=-1.45 mm below 1.60 mm PCB (clears Kapton liner at Z=-1.55)
+            sfp.append(cy(pn, px, -cy_, -2.95, 0.42, 3.00))
             shpins.append(pn)
+    for py in (-11.925, -7.125, -2.325, 2.325, 7.125, 11.925):
+        pn = f"SH_{idx_sh}"
+        idx_sh += 1
+        sfp.append(cy(pn, 41.6, -py, -2.95, 0.42, 3.00))
+        shpins.append(pn)
     sfp.append(mat(shpins, "Solder_Silver"))
-    specs["SFP_Plus_1x2_Ganged_Cage_40P"] = sfp
+    specs["SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1"] = sfp
 
-    # 16..20. TI QFN packages
+    # 16..19. QFN packages (TI retained + Silergy SY8388ARHC)
     for nm, w, l, h in [
-        ("TI_HotRod_QFN-9_RQF_TPS566238", 1.5, 2.0, 0.90),
-        ("TI_UQFN-10_RSE_TS3USB3000", 1.5, 2.0, 0.55),
+        ("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", 2.5, 2.5, 0.75),
         ("TI_VQFN-20_RKS_TMUXHS4212", 2.5, 4.5, 0.85),
         ("TI_VQFN-HR-21_RWW_TPS548B28", 4.0, 4.0, 0.90),
         ("TI_VQFN-HR-26_RQP_TPS259850", 4.5, 5.0, 0.90),
@@ -302,27 +309,39 @@ def build_specs() -> dict[str, list[dict]]:
             mat(["Pin1"], "Ceramic_Tan"),
         ]
 
+    # 20. Diodes_SOT-89-5_AP7361C (2.5 x 4.5 x 1.50 mm body + 5 leads + thermal tab)
+    specs["Diodes_SOT-89-5_AP7361C"] = [
+        bx("Body", -1.25, -2.25, 0.05, 2.50, 4.50, 1.45),
+        bx("Lead1", -2.25, 1.25, 0.0, 1.10, 0.50, 0.42),
+        bx("Lead3", -2.25, -1.75, 0.0, 1.10, 0.50, 0.42),
+        bx("Lead4", 1.15, -1.75, 0.0, 1.10, 0.50, 0.42),
+        bx("Lead5", 1.15, 1.25, 0.0, 1.10, 0.50, 0.42),
+        bx("Tab2", -2.30, -0.45, 0.0, 4.60, 0.90, 0.42),
+        mat(["Body"], "Black_Pkg"),
+        mat(["Lead1", "Lead3", "Lead4", "Lead5", "Tab2"], "Solder_Silver"),
+    ]
+
     # 21. TestPoint_Pad_1.0mm
     specs["TestPoint_Pad_1.0mm"] = [
         cy("Pad", 0.0, 0.0, 0.01, 0.50, 0.04),
         mat(["Pad"], "Gold_Plating"),
     ]
 
-    # 22. USB_C_16P_Bracket_RA (8.94 x 7.35 x 3.26 mm, port mouth facing -Y_3d -> -X at rot=270 deg)
+    # 22. GCT_USB4105-GF-A_16P (8.94 x 7.35 x 3.31 mm, port mouth at Y_3d=-3.675 -> -X at rot=270 deg)
     usbc = [
-        bx("Shell", -4.47, -3.675, 0.0, 8.94, 7.35, 3.26),
-        bx("Mouth_Cut", -4.17, -3.85, 0.35, 8.34, 5.4, 2.56, op="cut", targets=["Shell"]),
-        bx("Tongue", -3.35, -3.0, 1.38, 6.70, 4.5, 0.50),
+        bx("Shell", -4.47, -3.675, 0.0, 8.94, 7.35, 3.31),
+        bx("Mouth_Cut", -4.17, -3.85, 0.38, 8.34, 5.4, 2.56, op="cut", targets=["Shell"]),
+        bx("Tongue", -3.35, -3.0, 1.41, 6.70, 4.5, 0.50),
         mat(["Shell"], "Stainless_Steel"),
         mat(["Tongue"], "Dark_Conn"),
     ]
     legs = []
-    for k, (lx, ly) in enumerate([(-4.3, 2.5), (4.3, 2.5), (-4.3, -1.5), (4.3, -1.5)]):
+    for k, (lx, ly) in enumerate([(-4.32, 3.105), (4.32, 3.105), (-4.32, -1.075), (4.32, -1.075)]):
         pn = f"Leg_{k}"
-        usbc.append(cy(pn, lx, ly, -1.8, 0.38, 1.9))
+        usbc.append(cy(pn, lx, ly, -1.20, 0.28, 1.30))
         legs.append(pn)
     usbc.append(mat(legs, "Solder_Silver"))
-    specs["USB_C_16P_Bracket_RA"] = usbc
+    specs["GCT_USB4105-GF-A_16P"] = usbc
 
     return specs
 

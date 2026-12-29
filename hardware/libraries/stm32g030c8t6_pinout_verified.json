@@ -4,8 +4,8 @@
   "package": "LQFP-48_7x7mm_P0.5mm",
   "gpio_accounting": {
     "usable_gpios": 41,
-    "used": 39,
-    "spares": 2,
+    "used": 41,
+    "spares": 0,
     "dedicated_debug_rst": 3,
     "pwr_gnd": 4
   },
@@ -22,7 +22,7 @@
       "name": "PC14-OSC32_IN",
       "type": "I/O",
       "io": "FT",
-      "net": "FAN_TACH"
+      "net": "FAN0_TACH"
     },
     {
       "pin": 3,
@@ -71,7 +71,7 @@
       "name": "PF1-OSC_OUT",
       "type": "I/O",
       "io": "FT",
-      "net": "SPARE_GPIO0"
+      "net": "FAN1_TACH"
     },
     {
       "pin": 10,
@@ -183,7 +183,7 @@
       "name": "PB13",
       "type": "I/O",
       "io": "FT_f",
-      "net": "PG_EFUSE_SLOT"
+      "net": "FLT_SLOT_N"
     },
     {
       "pin": 26,
@@ -204,7 +204,7 @@
       "name": "PA8",
       "type": "I/O",
       "io": "FT",
-      "net": "FAN_PWM"
+      "net": "FAN0_PWM"
     },
     {
       "pin": 29,
@@ -274,28 +274,28 @@
       "name": "PD0",
       "type": "I/O",
       "io": "FT",
-      "net": "SOM_SYS_RSTN_0"
+      "net": "MCU_SOM_RST_0"
     },
     {
       "pin": 39,
       "name": "PD1",
       "type": "I/O",
       "io": "FT",
-      "net": "SOM_SYS_RSTN_1"
+      "net": "MCU_SOM_RST_1"
     },
     {
       "pin": 40,
       "name": "PD2",
       "type": "I/O",
       "io": "FT",
-      "net": "SOM_SYS_RSTN_2"
+      "net": "MCU_SOM_RST_2"
     },
     {
       "pin": 41,
       "name": "PD3",
       "type": "I/O",
       "io": "FT",
-      "net": "SOM_SYS_RSTN_3"
+      "net": "MCU_SOM_RST_3"
     },
     {
       "pin": 42,
@@ -330,7 +330,7 @@
       "name": "PB7",
       "type": "I/O",
       "io": "FT_f",
-      "net": "SPARE_GPIO1"
+      "net": "FAN1_PWM"
     },
     {
       "pin": 47,

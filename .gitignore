@@ -1,6 +1,3 @@
-# Local archive of superseded FPGA designs (never tracked in git)
-old/
-
 # Python
 __pycache__/
 *.py[cod]

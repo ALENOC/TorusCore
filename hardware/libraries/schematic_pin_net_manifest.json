@@ -53,16 +53,16 @@
       "sym": "Conn_12V_2x6_219116_1161",
       "unit": 1,
       "pin": "S1",
-      "pname": "SENSE0",
-      "net": "SENSE0_12V2X6"
+      "pname": "CARD_PWR_STABLE",
+      "net": "NC"
     },
     {
       "ref": "J_PWR_AUX",
       "sym": "Conn_12V_2x6_219116_1161",
       "unit": 1,
       "pin": "S2",
-      "pname": "SENSE1",
-      "net": "SENSE1_12V2X6"
+      "pname": "CARD_CBL_PRES#",
+      "net": "NC"
     },
     {
       "ref": "J_PWR_AUX",
@@ -117,16 +117,16 @@
       "sym": "Conn_12V_2x6_219116_1161",
       "unit": 1,
       "pin": "S3",
-      "pname": "SENSE2_RSVD",
-      "net": "NC"
+      "pname": "SENSE0",
+      "net": "SENSE0_12V2X6"
     },
     {
       "ref": "J_PWR_AUX",
       "sym": "Conn_12V_2x6_219116_1161",
       "unit": 1,
       "pin": "S4",
-      "pname": "SENSE3_RSVD",
-      "net": "NC"
+      "pname": "SENSE1",
+      "net": "SENSE1_12V2X6"
     },
     {
       "ref": "R_SNS0_PU",
@@ -246,7 +246,7 @@
       "unit": 1,
       "pin": "22",
       "pname": "VDD",
-      "net": "+12V_AUX"
+      "net": "VDD_EFUSE_A"
     },
     {
       "ref": "U_EFUSE_A",
@@ -262,7 +262,7 @@
       "unit": 1,
       "pin": "17",
       "pname": "MODE",
-      "net": "GND"
+      "net": "NC"
     },
     {
       "ref": "U_EFUSE_A",
@@ -366,7 +366,7 @@
       "unit": 1,
       "pin": "21",
       "pname": "SWEN",
-      "net": "NC"
+      "net": "SWEN_A"
     },
     {
       "ref": "U_EFUSE_A",
@@ -497,6 +497,102 @@
       "net": "GND"
     },
     {
+      "ref": "R_EFUSE_EN_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EFUSE_A_EN"
+    },
+    {
+      "ref": "R_EFUSE_EN_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_EFUSE_PG_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_EFUSE_PG_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "PG_EFUSE_A"
+    },
+    {
+      "ref": "R_EFUSE_SWEN_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_EFUSE_SWEN_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SWEN_A"
+    },
+    {
+      "ref": "R_EFUSE_VDD_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX"
+    },
+    {
+      "ref": "R_EFUSE_VDD_A",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "VDD_EFUSE_A"
+    },
+    {
+      "ref": "C_EFUSE_VDD_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "VDD_EFUSE_A"
+    },
+    {
+      "ref": "C_EFUSE_VDD_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_EFUSE_IREF_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "IREF_A"
+    },
+    {
+      "ref": "C_EFUSE_IREF_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "U_EFUSE_B",
       "sym": "TPS259850RQPR",
       "unit": 1,
@@ -534,7 +630,7 @@
       "unit": 1,
       "pin": "22",
       "pname": "VDD",
-      "net": "+12V_AUX"
+      "net": "VDD_EFUSE_B"
     },
     {
       "ref": "U_EFUSE_B",
@@ -550,7 +646,7 @@
       "unit": 1,
       "pin": "17",
       "pname": "MODE",
-      "net": "GND"
+      "net": "NC"
     },
     {
       "ref": "U_EFUSE_B",
@@ -654,7 +750,7 @@
       "unit": 1,
       "pin": "21",
       "pname": "SWEN",
-      "net": "NC"
+      "net": "SWEN_B"
     },
     {
       "ref": "U_EFUSE_B",
@@ -785,6 +881,102 @@
       "net": "GND"
     },
     {
+      "ref": "R_EFUSE_EN_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EFUSE_B_EN"
+    },
+    {
+      "ref": "R_EFUSE_EN_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_EFUSE_PG_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_EFUSE_PG_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "PG_EFUSE_B"
+    },
+    {
+      "ref": "R_EFUSE_SWEN_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_EFUSE_SWEN_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SWEN_B"
+    },
+    {
+      "ref": "R_EFUSE_VDD_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX"
+    },
+    {
+      "ref": "R_EFUSE_VDD_B",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "VDD_EFUSE_B"
+    },
+    {
+      "ref": "C_EFUSE_VDD_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "VDD_EFUSE_B"
+    },
+    {
+      "ref": "C_EFUSE_VDD_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_EFUSE_IREF_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "IREF_B"
+    },
+    {
+      "ref": "C_EFUSE_IREF_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "J_PWR_INT",
       "sym": "Conn_MicroFitPlus_6P_215760",
       "unit": 1,
@@ -833,12 +1025,44 @@
       "net": "GND"
     },
     {
+      "ref": "F_M0",
+      "sym": "F",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "F_M0",
+      "sym": "F",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "+12V_AUX_A_M0_FUSE"
+    },
+    {
+      "ref": "D_OVP_M0",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+5V0_M0"
+    },
+    {
+      "ref": "D_OVP_M0",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
       "ref": "L_DM_M0",
       "sym": "L",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "+12V_AUX_A"
+      "net": "+12V_AUX_A_M0_FUSE"
     },
     {
       "ref": "L_DM_M0",
@@ -1225,12 +1449,44 @@
       "net": "PG_5V0_M0"
     },
     {
+      "ref": "F_M1",
+      "sym": "F",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "F_M1",
+      "sym": "F",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "+12V_AUX_A_M1_FUSE"
+    },
+    {
+      "ref": "D_OVP_M1",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+5V0_M1"
+    },
+    {
+      "ref": "D_OVP_M1",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
       "ref": "L_DM_M1",
       "sym": "L",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "+12V_AUX_A"
+      "net": "+12V_AUX_A_M1_FUSE"
     },
     {
       "ref": "L_DM_M1",
@@ -1618,77 +1874,157 @@
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "5",
-      "pname": "VIN_5",
+      "pin": "2",
+      "pname": "IN_2",
       "net": "+12V_AUX_A"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
-      "unit": 1,
-      "pin": "6",
-      "pname": "VIN_6",
-      "net": "+12V_AUX_A"
-    },
-    {
-      "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
       "pin": "3",
+      "pname": "IN_3",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "4",
+      "pname": "IN_4",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "9",
       "pname": "EN",
       "net": "PG_EFUSE_A"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "1",
+      "pin": "8",
+      "pname": "MODE",
+      "net": "VCC_3V3A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "10",
+      "pname": "ILMT",
+      "net": "GND"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "12",
+      "pname": "BYP",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "13",
       "pname": "VCC",
       "net": "VCC_3V3A"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "4",
-      "pname": "PGND",
+      "pin": "6",
+      "pname": "GND_6",
       "net": "GND"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "8",
-      "pname": "SW",
-      "net": "SW_3V3A"
+      "pin": "14",
+      "pname": "GND_14",
+      "net": "GND"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "7",
-      "pname": "BST",
+      "pin": "17",
+      "pname": "EPAD",
+      "net": "GND"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "1",
+      "pname": "BS",
       "net": "BST_3V3A"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "2",
+      "pin": "5",
+      "pname": "LX_5",
+      "net": "SW_3V3A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "15",
+      "pname": "LX_15",
+      "net": "SW_3V3A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "16",
+      "pname": "LX_16",
+      "net": "SW_3V3A"
+    },
+    {
+      "ref": "U_3V3_A",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "11",
       "pname": "FB",
       "net": "FB_3V3A"
     },
     {
       "ref": "U_3V3_A",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "9",
+      "pin": "7",
       "pname": "PG",
       "net": "PG_3V3_A"
     },
     {
+      "ref": "D_OVP_3V3_A",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "D_OVP_3V3_A",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
       "ref": "L_3V3_A",
       "sym": "L",
       "unit": 1,
@@ -1737,6 +2073,22 @@
       "net": "GND"
     },
     {
+      "ref": "C_BYP_3V3A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_BYP_3V3A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "R_FBH_3V3A",
       "sym": "R",
       "unit": 1,
@@ -1866,74 +2218,122 @@
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "4",
-      "pname": "IN",
+      "pin": "3",
+      "pname": "VIN",
       "net": "+12V_SLOT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "3",
+      "pin": "4",
+      "pname": "VIN",
+      "net": "+12V_SLOT"
+    },
+    {
+      "ref": "U_EFUSE_SLOT",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VIN",
+      "net": "+12V_SLOT"
+    },
+    {
+      "ref": "U_EFUSE_SLOT",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "2",
       "pname": "EN/UVLO",
       "net": "EN_SLOT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "2",
-      "pname": "dVdt",
+      "pin": "1",
+      "pname": "dV/dT",
       "net": "DVDT_SLOT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "8",
-      "pname": "OVCSEL",
-      "net": "GND"
-    },
-    {
-      "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
-      "unit": 1,
-      "pin": "1",
-      "pname": "GND",
-      "net": "GND"
-    },
-    {
-      "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
-      "unit": 1,
-      "pin": "5",
-      "pname": "OUT",
+      "pin": "6",
+      "pname": "VOUT",
       "net": "+12V_SLOT_PROT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "6",
-      "pname": "FLT",
-      "net": "PG_EFUSE_SLOT"
+      "pin": "7",
+      "pname": "VOUT",
+      "net": "+12V_SLOT_PROT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "7",
-      "pname": "ILM",
+      "pin": "8",
+      "pname": "VOUT",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "U_EFUSE_SLOT",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "9",
+      "pname": "EFET",
+      "net": "NC"
+    },
+    {
+      "ref": "U_EFUSE_SLOT",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "10",
+      "pname": "ILIM",
       "net": "ILM_SLOT"
     },
     {
       "ref": "U_EFUSE_SLOT",
-      "sym": "TPS259621DDA",
+      "sym": "TCKE812NA",
       "unit": 1,
-      "pin": "9",
-      "pname": "EPAD",
+      "pin": "11",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SLOT_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT"
+    },
+    {
+      "ref": "C_SLOT_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SLOT_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT"
+    },
+    {
+      "ref": "C_SLOT_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
       "net": "GND"
     },
     {
@@ -1953,6 +2353,22 @@
       "net": "EN_SLOT"
     },
     {
+      "ref": "R_EN_SLOT_LO",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EN_SLOT"
+    },
+    {
+      "ref": "R_EN_SLOT_LO",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "R_ILM_SLOT",
       "sym": "R",
       "unit": 1,
@@ -1985,74 +2401,314 @@
       "net": "GND"
     },
     {
-      "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
-      "unit": 1,
-      "pin": "5",
-      "pname": "VIN_5",
-      "net": "+12V_SLOT_PROT"
-    },
-    {
-      "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
-      "unit": 1,
-      "pin": "6",
-      "pname": "VIN_6",
-      "net": "+12V_SLOT_PROT"
-    },
-    {
-      "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
-      "unit": 1,
-      "pin": "3",
-      "pname": "EN",
-      "net": "PG_EFUSE_SLOT"
-    },
-    {
-      "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "ref": "R_EN_SW_H",
+      "sym": "R",
       "unit": 1,
       "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "R_EN_SW_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "EN_SW_VRMS"
+    },
+    {
+      "ref": "R_EN_SW_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EN_SW_VRMS"
+    },
+    {
+      "ref": "R_EN_SW_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_SLOT_SNS_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "R_SLOT_SNS_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SLOT_12V_SNS"
+    },
+    {
+      "ref": "R_SLOT_SNS_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "SLOT_12V_SNS"
+    },
+    {
+      "ref": "R_SLOT_SNS_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SLOT_SNS",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "SLOT_12V_SNS"
+    },
+    {
+      "ref": "C_SLOT_SNS",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1A",
+      "net": "SLOT_12V_SNS"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
+      "net": "PG_SW_0V95"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "FLT_SLOT_N"
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "EN_1V8_SW"
+    },
+    {
+      "ref": "C_SLOT_MON",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_SLOT_MON",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_FLT_SLOT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_FLT_SLOT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FLT_SLOT_N"
+    },
+    {
+      "ref": "R_EN_1V8_SW",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_SW"
+    },
+    {
+      "ref": "R_EN_1V8_SW",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "EN_1V8_SW"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "2",
+      "pname": "IN_2",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "3",
+      "pname": "IN_3",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "4",
+      "pname": "IN_4",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "9",
+      "pname": "EN",
+      "net": "EN_SW_VRMS"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "8",
+      "pname": "MODE",
+      "net": "VCC_SW095"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "10",
+      "pname": "ILMT",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "12",
+      "pname": "BYP",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "13",
       "pname": "VCC",
       "net": "VCC_SW095"
     },
     {
       "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "4",
-      "pname": "PGND",
+      "pin": "6",
+      "pname": "GND_6",
       "net": "GND"
     },
     {
       "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "8",
-      "pname": "SW",
-      "net": "SW_0V95"
+      "pin": "14",
+      "pname": "GND_14",
+      "net": "GND"
     },
     {
       "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "7",
-      "pname": "BST",
+      "pin": "17",
+      "pname": "EPAD",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "1",
+      "pname": "BS",
       "net": "BST_0V95"
     },
     {
       "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "2",
+      "pin": "5",
+      "pname": "LX_5",
+      "net": "SW_0V95"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "15",
+      "pname": "LX_15",
+      "net": "SW_0V95"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "16",
+      "pname": "LX_16",
+      "net": "SW_0V95"
+    },
+    {
+      "ref": "U_SW_0V95",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "11",
       "pname": "FB",
       "net": "FB_0V95"
     },
     {
       "ref": "U_SW_0V95",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "9",
+      "pin": "7",
       "pname": "PG",
       "net": "PG_SW_0V95"
     },
@@ -2138,51 +2794,83 @@
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "3",
-      "pname": "VIN",
+      "pin": "5",
+      "pname": "IN",
       "net": "+12V_SLOT_PROT"
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "5",
+      "pin": "8",
       "pname": "EN",
-      "net": "PG_EFUSE_SLOT"
+      "net": "EN_SW_VRMS"
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "1",
-      "pname": "GND",
+      "pin": "2",
+      "pname": "FS",
+      "net": "FS_SW33"
+    },
+    {
+      "ref": "U_SW_3V3",
+      "sym": "SY8303AIC",
+      "unit": 1,
+      "pin": "3",
+      "pname": "GND_3",
       "net": "GND"
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "2",
-      "pname": "SW",
+      "pin": "4",
+      "pname": "GND_4",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SW_3V3",
+      "sym": "SY8303AIC",
+      "unit": 1,
+      "pin": "6",
+      "pname": "LX",
       "net": "SW_SW33"
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "6",
-      "pname": "VBST",
+      "pin": "7",
+      "pname": "BS",
       "net": "BST_SW33"
     },
     {
       "ref": "U_SW_3V3",
-      "sym": "TPS563201DDC",
+      "sym": "SY8303AIC",
       "unit": 1,
-      "pin": "4",
-      "pname": "VFB",
+      "pin": "1",
+      "pname": "FB",
       "net": "FB_SW33"
+    },
+    {
+      "ref": "R_FS_SW33",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FS_SW33"
+    },
+    {
+      "ref": "R_FS_SW33",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "L_SW_3V3",
@@ -2250,59 +2938,43 @@
     },
     {
       "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
+      "sym": "AP7361C_18Y5",
       "unit": 1,
-      "pin": "6",
+      "pin": "4",
       "pname": "IN",
       "net": "+3V3_SW"
     },
     {
       "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
+      "sym": "AP7361C_18Y5",
       "unit": 1,
-      "pin": "4",
+      "pin": "1",
       "pname": "EN",
-      "net": "+3V3_SW"
+      "net": "EN_1V8_SW"
     },
     {
       "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
+      "sym": "AP7361C_18Y5",
       "unit": 1,
-      "pin": "3",
+      "pin": "2",
       "pname": "GND",
       "net": "GND"
     },
     {
       "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
+      "sym": "AP7361C_18Y5",
       "unit": 1,
-      "pin": "2",
-      "pname": "NC_2",
-      "net": "NC"
-    },
-    {
-      "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
-      "unit": 1,
-      "pin": "1",
+      "pin": "5",
       "pname": "OUT",
       "net": "+1V8_SW"
     },
     {
       "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
+      "sym": "AP7361C_18Y5",
       "unit": 1,
-      "pin": "5",
-      "pname": "NC_5",
+      "pin": "3",
+      "pname": "NC",
       "net": "NC"
-    },
-    {
-      "ref": "U_SW_1V8",
-      "sym": "TLV75718PDRV",
-      "unit": 1,
-      "pin": "7",
-      "pname": "EPAD",
-      "net": "GND"
     },
     {
       "ref": "C_IN_1V8",
@@ -2330,6 +3002,262 @@
     },
     {
       "ref": "C_OUT_1V8",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3A_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "C_3V3A_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3A_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "C_3V3A_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3A_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "C_3V3A_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3A_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_3V3A_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3A_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_3V3A_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_3V3A_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_3V3A_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "PG_3V3_A"
+    },
+    {
+      "ref": "C_SW095_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "C_SW095_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW095_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "C_SW095_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW095_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "C_SW095_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW095_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+0V95_SW"
+    },
+    {
+      "ref": "C_SW095_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW095_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+0V95_SW"
+    },
+    {
+      "ref": "C_SW095_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_SW095_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SW095_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "PG_SW_0V95"
+    },
+    {
+      "ref": "C_SW33_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "C_SW33_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW33_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_SLOT_PROT"
+    },
+    {
+      "ref": "C_SW33_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW33_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_SW"
+    },
+    {
+      "ref": "C_SW33_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_SW33_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_SW"
+    },
+    {
+      "ref": "C_SW33_OUT1",
       "sym": "C",
       "unit": 1,
       "pin": "2",
@@ -3774,7 +4702,7 @@
       "unit": 5,
       "pin": "G2",
       "pname": "GPIO[26]",
-      "net": "+1V8_SW"
+      "net": "SW_CKBUFPD_L"
     },
     {
       "ref": "U_SW",
@@ -3815,6 +4743,22 @@
       "pin": "E3",
       "pname": "GPIO[31]",
       "net": "NC"
+    },
+    {
+      "ref": "R_CKBUFPD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+1V8_SW"
+    },
+    {
+      "ref": "R_CKBUFPD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SW_CKBUFPD_L"
     },
     {
       "ref": "U_SW",
@@ -4514,7 +5458,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "2",
       "pname": "VREF1",
@@ -4522,7 +5466,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "3",
       "pname": "SCL1",
@@ -4530,7 +5474,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "4",
       "pname": "SDA1",
@@ -4538,7 +5482,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "1",
       "pname": "GND",
@@ -4546,15 +5490,15 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "7",
       "pname": "VREF2",
-      "net": "+3V3_STBY"
+      "net": "PCA9306_EN"
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "8",
       "pname": "EN",
@@ -4562,7 +5506,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "6",
       "pname": "SCL2",
@@ -4570,7 +5514,7 @@
     },
     {
       "ref": "U_I2C_LVL",
-      "sym": "PCA9306DCU",
+      "sym": "PCA9306DC",
       "unit": 1,
       "pin": "5",
       "pname": "SDA2",
@@ -4593,6 +5537,22 @@
       "net": "PCA9306_EN"
     },
     {
+      "ref": "C_PCA_EN",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "PCA9306_EN"
+    },
+    {
+      "ref": "C_PCA_EN",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "R_SWSCL_PU",
       "sym": "R",
       "unit": 1,
@@ -4625,31 +5585,55 @@
       "net": "SW_SDA_1V8"
     },
     {
-      "ref": "Q_PERST",
-      "sym": "Q_NMOS",
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
       "unit": 1,
       "pin": "1",
-      "pname": "G",
+      "pname": "1A",
+      "net": "HOST_PERST_N"
+    },
+    {
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
       "net": "SW_PERST_N_DRV"
     },
     {
-      "ref": "Q_PERST",
-      "sym": "Q_NMOS",
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
       "unit": 1,
-      "pin": "3",
-      "pname": "D",
-      "net": "SW_PERST_1V8_N"
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
     },
     {
-      "ref": "Q_PERST",
-      "sym": "Q_NMOS",
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
       "unit": 1,
       "pin": "2",
-      "pname": "S",
+      "pname": "GND",
       "net": "GND"
     },
     {
-      "ref": "R_HOST_PERST",
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "SW_PERST_1V8_N"
+    },
+    {
+      "ref": "U_PERST",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "SW_PERST_1V8_N"
+    },
+    {
+      "ref": "R_HPERST_PD",
       "sym": "R",
       "unit": 1,
       "pin": "1",
@@ -4657,12 +5641,44 @@
       "net": "HOST_PERST_N"
     },
     {
-      "ref": "R_HOST_PERST",
+      "ref": "R_HPERST_PD",
       "sym": "R",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "SW_PERST_1V8_N"
+      "net": "GND"
+    },
+    {
+      "ref": "R_MPERST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_MPERST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SW_PERST_N_DRV"
+    },
+    {
+      "ref": "C_PERST",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_PERST",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "R_PERST_PU",
@@ -5006,7 +6022,7 @@
       "unit": 1,
       "pin": "B10",
       "pname": "+3V3_AUX",
-      "net": "+3V3_STBY"
+      "net": "NC"
     },
     {
       "ref": "J_PCIE",
@@ -5129,6 +6145,38 @@
       "net": "PRSNT1_N"
     },
     {
+      "ref": "C_3V3STBY_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_3V3STBY_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3STBY_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_3V3STBY_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "FL_CLK_A",
       "sym": "L",
       "unit": 1,
@@ -5245,8 +6293,8 @@
       "sym": "AK7HAF1_100MHz_XO",
       "unit": 1,
       "pin": "1",
-      "pname": "OE_GND",
-      "net": "GND"
+      "pname": "OE",
+      "net": "+3V3_CLK_A"
     },
     {
       "ref": "Y_CLK",
@@ -5287,6 +6335,38 @@
       "pin": "5",
       "pname": "OUT-",
       "net": "XO_100M_N"
+    },
+    {
+      "ref": "R_XO_TERM_P",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "XO_100M_P"
+    },
+    {
+      "ref": "R_XO_TERM_P",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_XO_TERM_N",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "XO_100M_N"
+    },
+    {
+      "ref": "R_XO_TERM_N",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "U_CLK_A",
@@ -5366,7 +6446,7 @@
       "unit": 1,
       "pin": "10",
       "pname": "SCLK",
-      "net": "GND"
+      "net": "CLKA_SCLK"
     },
     {
       "ref": "U_CLK_A",
@@ -5374,7 +6454,7 @@
       "unit": 1,
       "pin": "11",
       "pname": "SDATA",
-      "net": "NC"
+      "net": "CLKA_SDATA"
     },
     {
       "ref": "U_CLK_A",
@@ -5662,7 +6742,7 @@
       "unit": 1,
       "pin": "46",
       "pname": "OE7#",
-      "net": "+3V3_CLK_A"
+      "net": "GND"
     },
     {
       "ref": "U_CLK_A",
@@ -5670,7 +6750,7 @@
       "unit": 1,
       "pin": "44",
       "pname": "Q7+",
-      "net": "NC"
+      "net": "CLK_M2BUF_IN_P"
     },
     {
       "ref": "U_CLK_A",
@@ -5678,7 +6758,367 @@
       "unit": 1,
       "pin": "45",
       "pname": "Q7-",
+      "net": "CLK_M2BUF_IN_N"
+    },
+    {
+      "ref": "R_CLKA_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "R_CLKA_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKA_SCLK"
+    },
+    {
+      "ref": "R_CLKA_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "R_CLKA_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKA_SDATA"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "1",
+      "pname": "BW_SEL_TRI",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "2",
+      "pname": "NC_2",
       "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "3",
+      "pname": "NC_3",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "4",
+      "pname": "VDD_R",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "5",
+      "pname": "IN+",
+      "net": "CLK_M2BUF_IN_P"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "6",
+      "pname": "IN-",
+      "net": "CLK_M2BUF_IN_N"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "7",
+      "pname": "NC_7",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "8",
+      "pname": "GND_DIG",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "9",
+      "pname": "SCLK",
+      "net": "CLKM2_SCLK"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "10",
+      "pname": "SDATA",
+      "net": "CLKM2_SDATA"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "11",
+      "pname": "VDD_DIG",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "15",
+      "pname": "VDDO_15",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "16",
+      "pname": "NC_16",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "20",
+      "pname": "NC_20",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "21",
+      "pname": "VDDA",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "25",
+      "pname": "VDDO_25",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "26",
+      "pname": "NC_26",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "30",
+      "pname": "NC_30",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "31",
+      "pname": "PD#",
+      "net": "PG_3V3_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "32",
+      "pname": "SADR_TRI",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "33",
+      "pname": "EPAD",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "12",
+      "pname": "OE0#",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "13",
+      "pname": "Q0+",
+      "net": "CLK_M0_NVME_P"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "14",
+      "pname": "Q0-",
+      "net": "CLK_M0_NVME_N"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "17",
+      "pname": "Q1+",
+      "net": "CLK_M1_NVME_P"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "18",
+      "pname": "Q1-",
+      "net": "CLK_M1_NVME_N"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "19",
+      "pname": "OE1#",
+      "net": "GND"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "22",
+      "pname": "Q2+",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "23",
+      "pname": "Q2-",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "24",
+      "pname": "OE2#",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "27",
+      "pname": "Q3+",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "28",
+      "pname": "Q3-",
+      "net": "NC"
+    },
+    {
+      "ref": "U_CLK_M2",
+      "sym": "PI6CB33401ZHEX",
+      "unit": 1,
+      "pin": "29",
+      "pname": "OE3#",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "R_CLKM2_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "R_CLKM2_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKM2_SCLK"
+    },
+    {
+      "ref": "R_CLKM2_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "R_CLKM2_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKM2_SDATA"
+    },
+    {
+      "ref": "C_CLKM2_0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "C_CLKM2_0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_CLKM2_1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_A"
+    },
+    {
+      "ref": "C_CLKM2_1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "C_AC_CLKBP",
@@ -5713,68 +7153,68 @@
       "net": "J1_CLKB_N"
     },
     {
-      "ref": "R_CKSP_0",
-      "sym": "R",
+      "ref": "C_AC_M2CLKP",
+      "sym": "C",
       "unit": 1,
       "pin": "1",
       "pname": "~",
       "net": "CLK_J1_M2_RAW_P"
     },
     {
-      "ref": "R_CKSP_0",
-      "sym": "R",
+      "ref": "C_AC_M2CLKP",
+      "sym": "C",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "GND"
+      "net": "J1_M2_CLK_P"
     },
     {
-      "ref": "R_CKSP_1",
-      "sym": "R",
+      "ref": "C_AC_M2CLKM",
+      "sym": "C",
       "unit": 1,
       "pin": "1",
       "pname": "~",
       "net": "CLK_J1_M2_RAW_N"
     },
     {
-      "ref": "R_CKSP_1",
-      "sym": "R",
+      "ref": "C_AC_M2CLKM",
+      "sym": "C",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "GND"
+      "net": "J1_M2_CLK_N"
     },
     {
-      "ref": "R_CKSP_2",
-      "sym": "R",
+      "ref": "C_AC_M3CLKP",
+      "sym": "C",
       "unit": 1,
       "pin": "1",
       "pname": "~",
       "net": "CLK_J1_M3_RAW_P"
     },
     {
-      "ref": "R_CKSP_2",
-      "sym": "R",
+      "ref": "C_AC_M3CLKP",
+      "sym": "C",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "GND"
+      "net": "J1_M3_CLK_P"
     },
     {
-      "ref": "R_CKSP_3",
-      "sym": "R",
+      "ref": "C_AC_M3CLKM",
+      "sym": "C",
       "unit": 1,
       "pin": "1",
       "pname": "~",
       "net": "CLK_J1_M3_RAW_N"
     },
     {
-      "ref": "R_CKSP_3",
-      "sym": "R",
+      "ref": "C_AC_M3CLKM",
+      "sym": "C",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "GND"
+      "net": "J1_M3_CLK_N"
     },
     {
       "ref": "M0",
@@ -6974,7 +8414,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M0_VDDIO_G3"
+      "net": "M0_VDDIO_G0"
     },
     {
       "ref": "R_M0_SCL_PU",
@@ -6990,7 +8430,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M0_VDDIO_G3"
+      "net": "M0_VDDIO_G0"
     },
     {
       "ref": "R_M0_SDA_PU",
@@ -7001,12 +8441,12 @@
       "net": "M0_I2C_SDA"
     },
     {
-      "ref": "TP_M0_VG0",
+      "ref": "TP_M0_VG3",
       "sym": "TestPoint",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "M0_VDDIO_G0"
+      "net": "M0_VDDIO_G3"
     },
     {
       "ref": "TP_M0_VG4",
@@ -12926,7 +14366,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M1_VDDIO_G3"
+      "net": "M1_VDDIO_G0"
     },
     {
       "ref": "R_M1_SCL_PU",
@@ -12942,7 +14382,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M1_VDDIO_G3"
+      "net": "M1_VDDIO_G0"
     },
     {
       "ref": "R_M1_SDA_PU",
@@ -12953,12 +14393,12 @@
       "net": "M1_I2C_SDA"
     },
     {
-      "ref": "TP_M1_VG0",
+      "ref": "TP_M1_VG3",
       "sym": "TestPoint",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "M1_VDDIO_G0"
+      "net": "M1_VDDIO_G3"
     },
     {
       "ref": "TP_M1_VG4",
@@ -17894,7 +19334,7 @@
       "unit": 1,
       "pin": "B8",
       "pname": "2W_CLK",
-      "net": "I2C1_SCL"
+      "net": "GND"
     },
     {
       "ref": "J_INT1",
@@ -17902,7 +19342,7 @@
       "unit": 1,
       "pin": "B9",
       "pname": "2W_DATA",
-      "net": "I2C1_SDA"
+      "net": "GND"
     },
     {
       "ref": "J_INT1",
@@ -17918,7 +19358,7 @@
       "unit": 1,
       "pin": "B11",
       "pname": "PERST#",
-      "net": "SW_PERST_N_DRV"
+      "net": "GND"
     },
     {
       "ref": "J_INT1",
@@ -17926,7 +19366,7 @@
       "unit": 1,
       "pin": "B12",
       "pname": "CBL_DET#",
-      "net": "J_INT1_PRSNT_N"
+      "net": "GND"
     },
     {
       "ref": "J_INT1",
@@ -17942,7 +19382,7 @@
       "unit": 1,
       "pin": "B14",
       "pname": "PETp2",
-      "net": "GND"
+      "net": "J1_M2_CLK_P"
     },
     {
       "ref": "J_INT1",
@@ -17950,7 +19390,7 @@
       "unit": 1,
       "pin": "B15",
       "pname": "PETn2",
-      "net": "GND"
+      "net": "J1_M2_CLK_N"
     },
     {
       "ref": "J_INT1",
@@ -17966,7 +19406,7 @@
       "unit": 1,
       "pin": "B17",
       "pname": "PETp3",
-      "net": "GND"
+      "net": "J1_M3_CLK_P"
     },
     {
       "ref": "J_INT1",
@@ -17974,7 +19414,7 @@
       "unit": 1,
       "pin": "B18",
       "pname": "PETn3",
-      "net": "GND"
+      "net": "J1_M3_CLK_N"
     },
     {
       "ref": "J_INT1",
@@ -18238,7 +19678,7 @@
       "unit": 1,
       "pin": "B12",
       "pname": "CBL_DET#",
-      "net": "J_BRIDGE_A_PRSNT_N"
+      "net": "GND"
     },
     {
       "ref": "J_INT2",
@@ -18550,7 +19990,7 @@
       "unit": 1,
       "pin": "B12",
       "pname": "CBL_DET#",
-      "net": "J_BRIDGE_B_PRSNT_N"
+      "net": "J_BRIDGE_A_PRSNT_N"
     },
     {
       "ref": "J_BRIDGE_A",
@@ -18615,6 +20055,38 @@
       "pin": "SH",
       "pname": "SHIELD",
       "net": "GND"
+    },
+    {
+      "ref": "R_BRGA_PRSNT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_BRGA_PRSNT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "J_BRIDGE_A_PRSNT_N"
+    },
+    {
+      "ref": "R_BRGB_PRSNT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_BRGB_PRSNT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "J_BRIDGE_B_PRSNT_N"
     },
     {
       "ref": "U_MUX_SFP0",
@@ -18785,6 +20257,38 @@
       "net": "GND"
     },
     {
+      "ref": "C_MUX_SFP0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_MUX_SFP0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_MUX_SFP0_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "MUX_SFP0_SEL"
+    },
+    {
+      "ref": "R_MUX_SFP0_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "J_M2_0",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
@@ -18852,6 +20356,46 @@
       "ref": "J_M2_0",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
+      "pin": "9",
+      "pname": "GND_9",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "15",
+      "pname": "GND_15",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "21",
+      "pname": "GND_21",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "27",
+      "pname": "GND_27",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "33",
+      "pname": "GND_33",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
       "pin": "39",
       "pname": "GND_39",
       "net": "GND"
@@ -18910,7 +20454,7 @@
       "unit": 1,
       "pin": "50",
       "pname": "PERST#",
-      "net": "SOM_SYS_RSTN_0"
+      "net": "M2_0_PERST_N"
     },
     {
       "ref": "J_M2_0",
@@ -18934,7 +20478,7 @@
       "unit": 1,
       "pin": "53",
       "pname": "REFCLKn",
-      "net": "CLK_M0_P3_N"
+      "net": "CLK_M0_NVME_N"
     },
     {
       "ref": "J_M2_0",
@@ -18942,7 +20486,7 @@
       "unit": 1,
       "pin": "55",
       "pname": "REFCLKp",
-      "net": "CLK_M0_P3_P"
+      "net": "CLK_M0_NVME_P"
     },
     {
       "ref": "J_M2_0",
@@ -19007,6 +20551,14 @@
       "pin": "69",
       "pname": "PEDET",
       "net": "NC"
+    },
+    {
+      "ref": "J_M2_0",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "MP",
+      "pname": "MOUNT",
+      "net": "GND"
     },
     {
       "ref": "U_MUX_SFP1",
@@ -19177,6 +20729,38 @@
       "net": "GND"
     },
     {
+      "ref": "C_MUX_SFP1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_MUX_SFP1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_MUX_SFP1_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "MUX_SFP1_SEL"
+    },
+    {
+      "ref": "R_MUX_SFP1_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "J_M2_1",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
@@ -19244,6 +20828,46 @@
       "ref": "J_M2_1",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
+      "pin": "9",
+      "pname": "GND_9",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "15",
+      "pname": "GND_15",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "21",
+      "pname": "GND_21",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "27",
+      "pname": "GND_27",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "33",
+      "pname": "GND_33",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
       "pin": "39",
       "pname": "GND_39",
       "net": "GND"
@@ -19302,7 +20926,7 @@
       "unit": 1,
       "pin": "50",
       "pname": "PERST#",
-      "net": "SOM_SYS_RSTN_1"
+      "net": "M2_1_PERST_N"
     },
     {
       "ref": "J_M2_1",
@@ -19326,7 +20950,7 @@
       "unit": 1,
       "pin": "53",
       "pname": "REFCLKn",
-      "net": "CLK_M1_P3_N"
+      "net": "CLK_M1_NVME_N"
     },
     {
       "ref": "J_M2_1",
@@ -19334,7 +20958,7 @@
       "unit": 1,
       "pin": "55",
       "pname": "REFCLKp",
-      "net": "CLK_M1_P3_P"
+      "net": "CLK_M1_NVME_P"
     },
     {
       "ref": "J_M2_1",
@@ -19399,6 +21023,110 @@
       "pin": "69",
       "pname": "PEDET",
       "net": "NC"
+    },
+    {
+      "ref": "J_M2_1",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "MP",
+      "pname": "MOUNT",
+      "net": "GND"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1A",
+      "net": "MCU_SOM_RST_0"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
+      "net": "MCU_SOM_RST_1"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "M2_0_PERST_N"
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "M2_1_PERST_N"
+    },
+    {
+      "ref": "C_M2_RST_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "C_M2_RST_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_M2_0_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "R_M2_0_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "M2_0_PERST_N"
+    },
+    {
+      "ref": "R_M2_1_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_A"
+    },
+    {
+      "ref": "R_M2_1_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "M2_1_PERST_N"
     },
     {
       "ref": "J_SFP01",
@@ -19730,7 +21458,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "14",
       "pname": "VCC",
@@ -19738,7 +21466,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "12",
       "pname": "SCL",
@@ -19746,7 +21474,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "13",
       "pname": "SDA",
@@ -19754,7 +21482,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "3",
       "pname": "RESET",
@@ -19762,7 +21490,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "11",
       "pname": "INT",
@@ -19770,7 +21498,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "1",
       "pname": "A0",
@@ -19778,7 +21506,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "2",
       "pname": "A1",
@@ -19786,7 +21514,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "6",
       "pname": "SC0",
@@ -19794,7 +21522,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "5",
       "pname": "SD0",
@@ -19802,7 +21530,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "4",
       "pname": "INT0",
@@ -19810,7 +21538,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "10",
       "pname": "SC1",
@@ -19818,7 +21546,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "9",
       "pname": "SD1",
@@ -19826,7 +21554,7 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "8",
       "pname": "INT1",
@@ -19834,15 +21562,31 @@
     },
     {
       "ref": "U_I2C_MUX_SFP",
-      "sym": "TCA9543APW",
+      "sym": "PCA9543APW",
       "unit": 1,
       "pin": "7",
       "pname": "GND",
       "net": "GND"
     },
     {
+      "ref": "C_I2C_MUX_SFP",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_I2C_MUX_SFP",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "24",
       "pname": "VCC",
@@ -19850,7 +21594,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "22",
       "pname": "SCL",
@@ -19858,7 +21602,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "23",
       "pname": "SDA",
@@ -19866,7 +21610,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "1",
       "pname": "INT",
@@ -19874,7 +21618,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "21",
       "pname": "A0",
@@ -19882,7 +21626,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "2",
       "pname": "A1",
@@ -19890,7 +21634,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "3",
       "pname": "A2",
@@ -19898,7 +21642,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "12",
       "pname": "GND",
@@ -19906,7 +21650,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "4",
       "pname": "P00",
@@ -19914,7 +21658,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "5",
       "pname": "P01",
@@ -19922,7 +21666,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "6",
       "pname": "P02",
@@ -19930,7 +21674,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "7",
       "pname": "P03",
@@ -19938,7 +21682,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "8",
       "pname": "P04",
@@ -19946,7 +21690,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "9",
       "pname": "P05",
@@ -19954,7 +21698,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "10",
       "pname": "P06",
@@ -19962,7 +21706,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "11",
       "pname": "P07",
@@ -19970,7 +21714,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "13",
       "pname": "P10",
@@ -19978,7 +21722,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "14",
       "pname": "P11",
@@ -19986,7 +21730,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "15",
       "pname": "P12",
@@ -19994,7 +21738,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "16",
       "pname": "P13",
@@ -20002,7 +21746,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "17",
       "pname": "P14",
@@ -20010,7 +21754,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "18",
       "pname": "P15",
@@ -20018,7 +21762,7 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "19",
       "pname": "P16",
@@ -20026,11 +21770,27 @@
     },
     {
       "ref": "U_EXP_SFP",
-      "sym": "TCA9535PW",
+      "sym": "PCA9535PW",
       "unit": 1,
       "pin": "20",
       "pname": "P17",
       "net": "NC"
+    },
+    {
+      "ref": "C_EXP_SFP",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_EXP_SFP",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "R_SFP_PU0",
@@ -20095,6 +21855,102 @@
       "pin": "2",
       "pname": "~",
       "net": "SFP1_SDA"
+    },
+    {
+      "ref": "R_SFP0_TXFLT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP0_TXFLT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP0_TX_FLT"
+    },
+    {
+      "ref": "R_SFP0_MODABS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP0_MODABS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP0_MOD_ABS"
+    },
+    {
+      "ref": "R_SFP0_RXLOS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP0_RXLOS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP0_RX_LOS"
+    },
+    {
+      "ref": "R_SFP1_TXFLT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP1_TXFLT_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP1_TX_FLT"
+    },
+    {
+      "ref": "R_SFP1_MODABS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP1_MODABS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP1_MOD_ABS"
+    },
+    {
+      "ref": "R_SFP1_RXLOS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_SFP1_RXLOS_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "SFP1_RX_LOS"
     },
     {
       "ref": "J_MGMT_INT",
@@ -20158,7 +22014,7 @@
       "unit": 1,
       "pin": "8",
       "pname": "Pin_8",
-      "net": "J_INT1_PRSNT_N"
+      "net": "J_BRIDGE_B_PRSNT_N"
     },
     {
       "ref": "J_MGMT_INT",
@@ -20166,7 +22022,7 @@
       "unit": 1,
       "pin": "9",
       "pname": "Pin_9",
-      "net": "SOM_SYS_RSTN_2"
+      "net": "MCU_SOM_RST_2"
     },
     {
       "ref": "J_MGMT_INT",
@@ -20174,7 +22030,7 @@
       "unit": 1,
       "pin": "10",
       "pname": "Pin_10",
-      "net": "SOM_SYS_RSTN_3"
+      "net": "MCU_SOM_RST_3"
     },
     {
       "ref": "J_MGMT_INT",
@@ -20270,7 +22126,7 @@
       "unit": 1,
       "pin": "2",
       "pname": "PC14-OSC32_IN",
-      "net": "FAN_TACH"
+      "net": "FAN0_TACH"
     },
     {
       "ref": "U_MCU",
@@ -20326,7 +22182,7 @@
       "unit": 1,
       "pin": "9",
       "pname": "PF1-OSC_OUT",
-      "net": "NC"
+      "net": "FAN1_TACH"
     },
     {
       "ref": "U_MCU",
@@ -20454,7 +22310,7 @@
       "unit": 1,
       "pin": "25",
       "pname": "PB13",
-      "net": "PG_EFUSE_SLOT"
+      "net": "FLT_SLOT_N"
     },
     {
       "ref": "U_MCU",
@@ -20478,7 +22334,7 @@
       "unit": 1,
       "pin": "28",
       "pname": "PA8",
-      "net": "FAN_PWM"
+      "net": "FAN0_PWM"
     },
     {
       "ref": "U_MCU",
@@ -20558,7 +22414,7 @@
       "unit": 1,
       "pin": "38",
       "pname": "PD0",
-      "net": "SOM_SYS_RSTN_0"
+      "net": "MCU_SOM_RST_0"
     },
     {
       "ref": "U_MCU",
@@ -20566,7 +22422,7 @@
       "unit": 1,
       "pin": "39",
       "pname": "PD1",
-      "net": "SOM_SYS_RSTN_1"
+      "net": "MCU_SOM_RST_1"
     },
     {
       "ref": "U_MCU",
@@ -20574,7 +22430,7 @@
       "unit": 1,
       "pin": "40",
       "pname": "PD2",
-      "net": "SOM_SYS_RSTN_2"
+      "net": "MCU_SOM_RST_2"
     },
     {
       "ref": "U_MCU",
@@ -20582,7 +22438,7 @@
       "unit": 1,
       "pin": "41",
       "pname": "PD3",
-      "net": "SOM_SYS_RSTN_3"
+      "net": "MCU_SOM_RST_3"
     },
     {
       "ref": "U_MCU",
@@ -20622,7 +22478,7 @@
       "unit": 1,
       "pin": "46",
       "pname": "PB7",
-      "net": "NC"
+      "net": "FAN1_PWM"
     },
     {
       "ref": "U_MCU",
@@ -20641,6 +22497,54 @@
       "net": "I2C1_SDA"
     },
     {
+      "ref": "C_MCU_VREF",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_MCU_VREF",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_MCU_VDD",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_MCU_VDD",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_MCU_BULK",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_MCU_BULK",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "R_NRST_PU",
       "sym": "R",
       "unit": 1,
@@ -20735,6 +22639,134 @@
       "pin": "2",
       "pname": "~",
       "net": "GND"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1A",
+      "net": "MCU_SOM_RST_0"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
+      "net": "MCU_SOM_RST_1"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "SOM_SYS_RSTN_0"
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "SOM_SYS_RSTN_1"
+    },
+    {
+      "ref": "C_SOM_RST_BUF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_SOM_RST_BUF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_MCU_RST_PU0",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_MCU_RST_PU0",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "MCU_SOM_RST_0"
+    },
+    {
+      "ref": "R_MCU_RST_PU1",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_MCU_RST_PU1",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "MCU_SOM_RST_1"
+    },
+    {
+      "ref": "R_MCU_RST_PU2",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_MCU_RST_PU2",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "MCU_SOM_RST_2"
+    },
+    {
+      "ref": "R_MCU_RST_PU3",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_MCU_RST_PU3",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "MCU_SOM_RST_3"
     },
     {
       "ref": "J_USBC",
@@ -20775,6 +22807,22 @@
       "pin": "A7",
       "pname": "D-_A7",
       "net": "USBC_RAW_DN"
+    },
+    {
+      "ref": "J_USBC",
+      "sym": "USB_C_Debug_16P",
+      "unit": 1,
+      "pin": "A8",
+      "pname": "SBU1",
+      "net": "NC"
+    },
+    {
+      "ref": "J_USBC",
+      "sym": "USB_C_Debug_16P",
+      "unit": 1,
+      "pin": "A9",
+      "pname": "VBUS_A9",
+      "net": "USBC_VBUS"
     },
     {
       "ref": "J_USBC",
@@ -20828,6 +22876,30 @@
       "ref": "J_USBC",
       "sym": "USB_C_Debug_16P",
       "unit": 1,
+      "pin": "B8",
+      "pname": "SBU2",
+      "net": "NC"
+    },
+    {
+      "ref": "J_USBC",
+      "sym": "USB_C_Debug_16P",
+      "unit": 1,
+      "pin": "B9",
+      "pname": "VBUS_B9",
+      "net": "USBC_VBUS"
+    },
+    {
+      "ref": "J_USBC",
+      "sym": "USB_C_Debug_16P",
+      "unit": 1,
+      "pin": "B12",
+      "pname": "GND_B12",
+      "net": "GND"
+    },
+    {
+      "ref": "J_USBC",
+      "sym": "USB_C_Debug_16P",
+      "unit": 1,
       "pin": "SH",
       "pname": "SHIELD",
       "net": "CHASSIS_GND"
@@ -20865,7 +22937,39 @@
       "net": "GND"
     },
     {
-      "ref": "R_CHASSIS_0R",
+      "ref": "C_VBUS_HF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "USBC_VBUS"
+    },
+    {
+      "ref": "C_VBUS_HF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_VBUS_HF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "USBC_VBUS"
+    },
+    {
+      "ref": "C_VBUS_HF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_CHASSIS_0",
       "sym": "R",
       "unit": 1,
       "pin": "1",
@@ -20873,7 +22977,7 @@
       "net": "CHASSIS_GND"
     },
     {
-      "ref": "R_CHASSIS_0R",
+      "ref": "R_CHASSIS_0",
       "sym": "R",
       "unit": 1,
       "pin": "2",
@@ -20881,40 +22985,104 @@
       "net": "GND"
     },
     {
-      "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "ref": "R_CHASSIS_1",
+      "sym": "R",
       "unit": 1,
       "pin": "1",
-      "pname": "D1+",
+      "pname": "~",
+      "net": "CHASSIS_GND"
+    },
+    {
+      "ref": "R_CHASSIS_1",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_CHASSIS_2",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "CHASSIS_GND"
+    },
+    {
+      "ref": "R_CHASSIS_2",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_CHASSIS_3",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "CHASSIS_GND"
+    },
+    {
+      "ref": "R_CHASSIS_3",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "H_BRACKET0",
+      "sym": "MountingHole_Pad",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1",
+      "net": "CHASSIS_GND"
+    },
+    {
+      "ref": "H_BRACKET1",
+      "sym": "MountingHole_Pad",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1",
+      "net": "CHASSIS_GND"
+    },
+    {
+      "ref": "D_ESD_USB",
+      "sym": "RClamp0524P",
+      "unit": 1,
+      "pin": "1",
+      "pname": "IO1_IN",
       "net": "USBC_RAW_DP"
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "2",
-      "pname": "D1-",
+      "pname": "IO2_IN",
       "net": "USBC_RAW_DN"
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "4",
-      "pname": "D2+",
+      "pname": "IO3_IN",
       "net": "USBC_VBUS"
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "5",
-      "pname": "D2-",
+      "pname": "IO4_IN",
       "net": "NC"
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "3",
       "pname": "GND_3",
@@ -20922,43 +23090,67 @@
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
-      "unit": 1,
-      "pin": "6",
-      "pname": "NC_6",
-      "net": "NC"
-    },
-    {
-      "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
-      "unit": 1,
-      "pin": "7",
-      "pname": "NC_7",
-      "net": "NC"
-    },
-    {
-      "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
-      "unit": 1,
-      "pin": "9",
-      "pname": "NC_9",
-      "net": "NC"
-    },
-    {
-      "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "10",
-      "pname": "NC_10",
+      "pname": "IO1_OUT",
+      "net": "USBC_ESD_DP"
+    },
+    {
+      "ref": "D_ESD_USB",
+      "sym": "RClamp0524P",
+      "unit": 1,
+      "pin": "9",
+      "pname": "IO2_OUT",
+      "net": "USBC_ESD_DN"
+    },
+    {
+      "ref": "D_ESD_USB",
+      "sym": "RClamp0524P",
+      "unit": 1,
+      "pin": "7",
+      "pname": "IO3_OUT",
+      "net": "USBC_VBUS_PROT"
+    },
+    {
+      "ref": "D_ESD_USB",
+      "sym": "RClamp0524P",
+      "unit": 1,
+      "pin": "6",
+      "pname": "IO4_OUT",
       "net": "NC"
     },
     {
       "ref": "D_ESD_USB",
-      "sym": "TPD4E05U06DQA",
+      "sym": "RClamp0524P",
       "unit": 1,
       "pin": "8",
       "pname": "GND_8",
       "net": "GND"
+    },
+    {
+      "ref": "R_VBUS_BLEED",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "USBC_VBUS_PROT"
+    },
+    {
+      "ref": "R_VBUS_BLEED",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "TP_VBUS",
+      "sym": "TestPoint",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1",
+      "net": "USBC_VBUS_PROT"
     },
     {
       "ref": "FL_USB_CMC",
@@ -20966,7 +23158,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "1_IN_P",
-      "net": "USBC_RAW_DP"
+      "net": "USBC_ESD_DP"
     },
     {
       "ref": "FL_USB_CMC",
@@ -20974,7 +23166,7 @@
       "unit": 1,
       "pin": "4",
       "pname": "4_IN_N",
-      "net": "USBC_RAW_DN"
+      "net": "USBC_ESD_DN"
     },
     {
       "ref": "FL_USB_CMC",
@@ -20994,247 +23186,295 @@
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "8",
+      "pin": "1",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_UMUX0",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "MUX_SEL1"
+    },
+    {
+      "ref": "U_UMUX0",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "3",
       "pname": "D+",
       "net": "USB_MUX_DP"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "7",
+      "pin": "4",
       "pname": "D-",
       "net": "USB_MUX_DN"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "9",
-      "pname": "SEL",
-      "net": "MUX_SEL1"
-    },
-    {
-      "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "6",
+      "pin": "10",
       "pname": "OE#",
       "net": "GND"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "10",
-      "pname": "VCC",
-      "net": "+3V3_STBY"
-    },
-    {
-      "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "1",
-      "pname": "USB+",
+      "pin": "7",
+      "pname": "HSD1+",
       "net": "USB_GRP0_DP"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "2",
-      "pname": "USB-",
+      "pin": "6",
+      "pname": "HSD1-",
       "net": "USB_GRP0_DN"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "3",
-      "pname": "MHL+",
+      "pin": "9",
+      "pname": "HSD2+",
       "net": "USB_GRP1_DP"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "4",
-      "pname": "MHL-",
+      "pin": "8",
+      "pname": "HSD2-",
       "net": "USB_GRP1_DN"
     },
     {
       "ref": "U_UMUX0",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
       "pin": "5",
       "pname": "GND",
       "net": "GND"
     },
     {
-      "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "ref": "C_UMUX0",
+      "sym": "C",
       "unit": 1,
-      "pin": "8",
-      "pname": "D+",
-      "net": "USB_GRP0_DP"
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
     },
     {
-      "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "ref": "C_UMUX0",
+      "sym": "C",
       "unit": 1,
-      "pin": "7",
-      "pname": "D-",
-      "net": "USB_GRP0_DN"
-    },
-    {
-      "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "9",
-      "pname": "SEL",
-      "net": "MUX_SEL0"
-    },
-    {
-      "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "6",
-      "pname": "OE#",
+      "pin": "2",
+      "pname": "~",
       "net": "GND"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "10",
+      "pin": "1",
       "pname": "VCC",
       "net": "+3V3_STBY"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "1",
-      "pname": "USB+",
+      "pin": "2",
+      "pname": "S",
+      "net": "MUX_SEL0"
+    },
+    {
+      "ref": "U_UMUX1",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D+",
+      "net": "USB_GRP0_DP"
+    },
+    {
+      "ref": "U_UMUX1",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "4",
+      "pname": "D-",
+      "net": "USB_GRP0_DN"
+    },
+    {
+      "ref": "U_UMUX1",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "10",
+      "pname": "OE#",
+      "net": "GND"
+    },
+    {
+      "ref": "U_UMUX1",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "7",
+      "pname": "HSD1+",
       "net": "M0_USB_DP"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "2",
-      "pname": "USB-",
+      "pin": "6",
+      "pname": "HSD1-",
       "net": "M0_USB_DN"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "3",
-      "pname": "MHL+",
+      "pin": "9",
+      "pname": "HSD2+",
       "net": "M1_USB_DP"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "4",
-      "pname": "MHL-",
+      "pin": "8",
+      "pname": "HSD2-",
       "net": "M1_USB_DN"
     },
     {
       "ref": "U_UMUX1",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
       "pin": "5",
       "pname": "GND",
       "net": "GND"
     },
     {
-      "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "ref": "C_UMUX1",
+      "sym": "C",
       "unit": 1,
-      "pin": "8",
-      "pname": "D+",
-      "net": "USB_GRP1_DP"
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
     },
     {
-      "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "ref": "C_UMUX1",
+      "sym": "C",
       "unit": 1,
-      "pin": "7",
-      "pname": "D-",
-      "net": "USB_GRP1_DN"
-    },
-    {
-      "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "9",
-      "pname": "SEL",
-      "net": "MUX_SEL0"
-    },
-    {
-      "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
-      "unit": 1,
-      "pin": "6",
-      "pname": "OE#",
+      "pin": "2",
+      "pname": "~",
       "net": "GND"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "10",
+      "pin": "1",
       "pname": "VCC",
       "net": "+3V3_STBY"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "1",
-      "pname": "USB+",
+      "pin": "2",
+      "pname": "S",
+      "net": "MUX_SEL0"
+    },
+    {
+      "ref": "U_UMUX2",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D+",
+      "net": "USB_GRP1_DP"
+    },
+    {
+      "ref": "U_UMUX2",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "4",
+      "pname": "D-",
+      "net": "USB_GRP1_DN"
+    },
+    {
+      "ref": "U_UMUX2",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "10",
+      "pname": "OE#",
+      "net": "GND"
+    },
+    {
+      "ref": "U_UMUX2",
+      "sym": "SGM7227YMS10G",
+      "unit": 1,
+      "pin": "7",
+      "pname": "HSD1+",
       "net": "M2_USB_DP"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "2",
-      "pname": "USB-",
+      "pin": "6",
+      "pname": "HSD1-",
       "net": "M2_USB_DN"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "3",
-      "pname": "MHL+",
+      "pin": "9",
+      "pname": "HSD2+",
       "net": "M3_USB_DP"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
-      "pin": "4",
-      "pname": "MHL-",
+      "pin": "8",
+      "pname": "HSD2-",
       "net": "M3_USB_DN"
     },
     {
       "ref": "U_UMUX2",
-      "sym": "TS3USB3000RSE",
+      "sym": "SGM7227YMS10G",
       "unit": 1,
       "pin": "5",
       "pname": "GND",
       "net": "GND"
     },
     {
+      "ref": "C_UMUX2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_UMUX2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "16",
       "pname": "VCC",
@@ -21242,7 +23482,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "14",
       "pname": "S0",
@@ -21250,7 +23490,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "2",
       "pname": "S1",
@@ -21258,7 +23498,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "1",
       "pname": "1OE#",
@@ -21266,7 +23506,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "15",
       "pname": "2OE#",
@@ -21274,7 +23514,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "7",
       "pname": "1A",
@@ -21282,7 +23522,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "9",
       "pname": "2A",
@@ -21290,7 +23530,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "8",
       "pname": "GND",
@@ -21298,7 +23538,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "6",
       "pname": "1B1",
@@ -21306,7 +23546,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "5",
       "pname": "1B2",
@@ -21314,7 +23554,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "4",
       "pname": "1B3",
@@ -21322,7 +23562,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "3",
       "pname": "1B4",
@@ -21330,7 +23570,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "10",
       "pname": "2B1",
@@ -21338,7 +23578,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "11",
       "pname": "2B2",
@@ -21346,7 +23586,7 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "12",
       "pname": "2B3",
@@ -21354,11 +23594,27 @@
     },
     {
       "ref": "U_UART_MUX",
-      "sym": "SN74CB3Q3253PW",
+      "sym": "74CBTLV3253PW",
       "unit": 1,
       "pin": "13",
       "pname": "2B4",
       "net": "M3_UART0_RX"
+    },
+    {
+      "ref": "C_UART_MUX",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_UART_MUX",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "J_SWD",
@@ -21393,7 +23649,287 @@
       "net": "GND"
     },
     {
-      "ref": "J_FAN",
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "3",
+      "pname": "VIN",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "4",
+      "pname": "VIN",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VIN",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "2",
+      "pname": "EN/UVLO",
+      "net": "EN_FAN"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "1",
+      "pname": "dV/dT",
+      "net": "DVDT_FAN"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "6",
+      "pname": "VOUT",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "7",
+      "pname": "VOUT",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "8",
+      "pname": "VOUT",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "9",
+      "pname": "EFET",
+      "net": "NC"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "10",
+      "pname": "ILIM",
+      "net": "ILIM_FAN"
+    },
+    {
+      "ref": "U_EFUSE_FAN",
+      "sym": "TCKE812NA",
+      "unit": 1,
+      "pin": "11",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "C_FAN_VIN",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "C_FAN_VIN",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_FAN_EN_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_A"
+    },
+    {
+      "ref": "R_FAN_EN_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "EN_FAN"
+    },
+    {
+      "ref": "R_FAN_EN_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EN_FAN"
+    },
+    {
+      "ref": "R_FAN_EN_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_FAN_DVDT",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "DVDT_FAN"
+    },
+    {
+      "ref": "C_FAN_DVDT",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_FAN_ILIM",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "ILIM_FAN"
+    },
+    {
+      "ref": "R_FAN_ILIM",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_FAN_PRE",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "C_FAN_PRE",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_FAN_PRE_HF",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "C_FAN_PRE_HF",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "L_FAN",
+      "sym": "L",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1",
+      "net": "+12V_FAN_RAW"
+    },
+    {
+      "ref": "L_FAN",
+      "sym": "L",
+      "unit": 1,
+      "pin": "2",
+      "pname": "2",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "C_FAN_BLK",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "C_FAN_BLK",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_FAN_MID",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "C_FAN_MID",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "D_FAN_FLY",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "D_FAN_FLY",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
+      "ref": "D_TVS_FAN",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "D_TVS_FAN",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
+      "ref": "J_FAN0",
       "sym": "Conn_01x04",
       "unit": 1,
       "pin": "1",
@@ -21401,31 +23937,135 @@
       "net": "GND"
     },
     {
-      "ref": "J_FAN",
+      "ref": "J_FAN0",
       "sym": "Conn_01x04",
       "unit": 1,
       "pin": "2",
       "pname": "Pin_2",
-      "net": "+12V_AUX_A"
+      "net": "+12V_FAN"
     },
     {
-      "ref": "J_FAN",
+      "ref": "J_FAN0",
       "sym": "Conn_01x04",
       "unit": 1,
       "pin": "3",
       "pname": "Pin_3",
-      "net": "FAN_TACH"
+      "net": "FAN0_TACH_HDR"
     },
     {
-      "ref": "J_FAN",
+      "ref": "J_FAN0",
       "sym": "Conn_01x04",
       "unit": 1,
       "pin": "4",
       "pname": "Pin_4",
-      "net": "FAN_PWM"
+      "net": "FAN0_PWM_HDR"
     },
     {
-      "ref": "R_FAN_FS",
+      "ref": "C_FAN_HF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "C_FAN_HF0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_FAN0_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "FAN0_PWM_G"
+    },
+    {
+      "ref": "Q_FAN0_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "FAN0_PWM_D"
+    },
+    {
+      "ref": "Q_FAN0_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "GND"
+    },
+    {
+      "ref": "R_PWM0_G",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN0_PWM"
+    },
+    {
+      "ref": "R_PWM0_G",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN0_PWM_G"
+    },
+    {
+      "ref": "R_PWM0_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN0_PWM_G"
+    },
+    {
+      "ref": "R_PWM0_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_PWM0_D",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN0_PWM_D"
+    },
+    {
+      "ref": "R_PWM0_D",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN0_PWM_HDR"
+    },
+    {
+      "ref": "R_TACH0_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN0_TACH_HDR"
+    },
+    {
+      "ref": "R_TACH0_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN0_TACH_D"
+    },
+    {
+      "ref": "R_TACH0_PU",
       "sym": "R",
       "unit": 1,
       "pin": "1",
@@ -21433,12 +24073,372 @@
       "net": "+3V3_STBY"
     },
     {
-      "ref": "R_FAN_FS",
+      "ref": "R_TACH0_PU",
       "sym": "R",
       "unit": 1,
       "pin": "2",
       "pname": "~",
-      "net": "FAN_PWM"
+      "net": "FAN0_TACH"
+    },
+    {
+      "ref": "C_TACH0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN0_TACH"
+    },
+    {
+      "ref": "C_TACH0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_TACH0",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "Q_TACH0",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "FAN0_TACH_D"
+    },
+    {
+      "ref": "Q_TACH0",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "FAN0_TACH"
+    },
+    {
+      "ref": "D_ESD_FAN0",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K1",
+      "net": "FAN0_PWM_HDR"
+    },
+    {
+      "ref": "D_ESD_FAN0",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "2",
+      "pname": "K2",
+      "net": "FAN0_TACH"
+    },
+    {
+      "ref": "D_ESD_FAN0",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "3",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "J_FAN1",
+      "sym": "Conn_01x04",
+      "unit": 1,
+      "pin": "1",
+      "pname": "Pin_1",
+      "net": "GND"
+    },
+    {
+      "ref": "J_FAN1",
+      "sym": "Conn_01x04",
+      "unit": 1,
+      "pin": "2",
+      "pname": "Pin_2",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "J_FAN1",
+      "sym": "Conn_01x04",
+      "unit": 1,
+      "pin": "3",
+      "pname": "Pin_3",
+      "net": "FAN1_TACH_HDR"
+    },
+    {
+      "ref": "J_FAN1",
+      "sym": "Conn_01x04",
+      "unit": 1,
+      "pin": "4",
+      "pname": "Pin_4",
+      "net": "FAN1_PWM_HDR"
+    },
+    {
+      "ref": "C_FAN_HF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "C_FAN_HF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_FAN1_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "FAN1_PWM_G"
+    },
+    {
+      "ref": "Q_FAN1_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "FAN1_PWM_D"
+    },
+    {
+      "ref": "Q_FAN1_PWM",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "GND"
+    },
+    {
+      "ref": "R_PWM1_G",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN1_PWM"
+    },
+    {
+      "ref": "R_PWM1_G",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN1_PWM_G"
+    },
+    {
+      "ref": "R_PWM1_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN1_PWM_G"
+    },
+    {
+      "ref": "R_PWM1_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_PWM1_D",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN1_PWM_D"
+    },
+    {
+      "ref": "R_PWM1_D",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN1_PWM_HDR"
+    },
+    {
+      "ref": "R_TACH1_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN1_TACH_HDR"
+    },
+    {
+      "ref": "R_TACH1_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN1_TACH_D"
+    },
+    {
+      "ref": "R_TACH1_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_TACH1_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN1_TACH"
+    },
+    {
+      "ref": "C_TACH1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN1_TACH"
+    },
+    {
+      "ref": "C_TACH1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_TACH1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "Q_TACH1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "FAN1_TACH_D"
+    },
+    {
+      "ref": "Q_TACH1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "FAN1_TACH"
+    },
+    {
+      "ref": "D_ESD_FAN1",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K1",
+      "net": "FAN1_PWM_HDR"
+    },
+    {
+      "ref": "D_ESD_FAN1",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "2",
+      "pname": "K2",
+      "net": "FAN1_TACH"
+    },
+    {
+      "ref": "D_ESD_FAN1",
+      "sym": "PESD15VL2BT",
+      "unit": 1,
+      "pin": "3",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "1",
+      "pname": "SDA",
+      "net": "I2C1_SDA"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "2",
+      "pname": "SCL",
+      "net": "I2C1_SCL"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "3",
+      "pname": "OS",
+      "net": "NC"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "4",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "8",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "7",
+      "pname": "A0",
+      "net": "GND"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "6",
+      "pname": "A1",
+      "net": "GND"
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "sym": "LM75BD",
+      "unit": 1,
+      "pin": "5",
+      "pname": "A2",
+      "net": "GND"
+    },
+    {
+      "ref": "C_TEMP_EXH",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_TEMP_EXH",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "Q_LED_HB",
@@ -21465,52 +24465,156 @@
       "net": "GND"
     },
     {
-      "ref": "D_LED_HB",
-      "sym": "LED",
+      "ref": "R_LED_HB_PD",
+      "sym": "R",
       "unit": 1,
       "pin": "1",
-      "pname": "A",
+      "pname": "~",
+      "net": "LED_HEARTBEAT"
+    },
+    {
+      "ref": "R_LED_HB_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_LED_BRG",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "LED_BRIDGE"
+    },
+    {
+      "ref": "Q_LED_BRG",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "LED_BRG_K"
+    },
+    {
+      "ref": "Q_LED_BRG",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "GND"
+    },
+    {
+      "ref": "R_LED_BRG_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "LED_BRIDGE"
+    },
+    {
+      "ref": "R_LED_BRG_PD",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_LED_HB",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
       "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_LED_HB",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "LED_HB_A"
     },
     {
       "ref": "D_LED_HB",
       "sym": "LED",
       "unit": 1,
-      "pin": "2",
+      "pin": "1",
       "pname": "K",
       "net": "LED_HB_K"
     },
     {
-      "ref": "D_LED_FLT",
+      "ref": "D_LED_HB",
       "sym": "LED",
       "unit": 1,
-      "pin": "1",
+      "pin": "2",
       "pname": "A",
+      "net": "LED_HB_A"
+    },
+    {
+      "ref": "R_LED_FLT",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
       "net": "LED_FAULT"
     },
     {
+      "ref": "R_LED_FLT",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "LED_FLT_A"
+    },
+    {
+      "ref": "D_LED_FLT",
+      "sym": "LED",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "GND"
+    },
+    {
       "ref": "D_LED_FLT",
       "sym": "LED",
       "unit": 1,
       "pin": "2",
-      "pname": "K",
-      "net": "GND"
+      "pname": "A",
+      "net": "LED_FLT_A"
+    },
+    {
+      "ref": "R_LED_BRG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_LED_BRG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "LED_BRG_A"
     },
     {
       "ref": "D_LED_BRG",
       "sym": "LED",
       "unit": 1,
       "pin": "1",
-      "pname": "A",
-      "net": "LED_BRIDGE"
+      "pname": "K",
+      "net": "LED_BRG_K"
     },
     {
       "ref": "D_LED_BRG",
       "sym": "LED",
       "unit": 1,
       "pin": "2",
-      "pname": "K",
-      "net": "GND"
+      "pname": "A",
+      "net": "LED_BRG_A"
     }
   ],
   "PCB_B": [
@@ -21579,12 +24683,44 @@
       "net": "GND"
     },
     {
+      "ref": "F_M2",
+      "sym": "F",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "F_M2",
+      "sym": "F",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "+12V_AUX_B_M2_FUSE"
+    },
+    {
+      "ref": "D_OVP_M2",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+5V0_M2"
+    },
+    {
+      "ref": "D_OVP_M2",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
       "ref": "L_DM_M2",
       "sym": "L",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "+12V_AUX_B"
+      "net": "+12V_AUX_B_M2_FUSE"
     },
     {
       "ref": "L_DM_M2",
@@ -21971,12 +25107,44 @@
       "net": "PG_5V0_M2"
     },
     {
+      "ref": "F_M3",
+      "sym": "F",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "F_M3",
+      "sym": "F",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "+12V_AUX_B_M3_FUSE"
+    },
+    {
+      "ref": "D_OVP_M3",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+5V0_M3"
+    },
+    {
+      "ref": "D_OVP_M3",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
+    },
+    {
       "ref": "L_DM_M3",
       "sym": "L",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "+12V_AUX_B"
+      "net": "+12V_AUX_B_M3_FUSE"
     },
     {
       "ref": "L_DM_M3",
@@ -22364,75 +25532,251 @@
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "5",
-      "pname": "VIN_5",
+      "pin": "2",
+      "pname": "IN_2",
       "net": "+12V_AUX_B"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
-      "unit": 1,
-      "pin": "6",
-      "pname": "VIN_6",
-      "net": "+12V_AUX_B"
-    },
-    {
-      "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
       "pin": "3",
+      "pname": "IN_3",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "4",
+      "pname": "IN_4",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "9",
       "pname": "EN",
       "net": "EN_3V3B"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "1",
+      "pin": "8",
+      "pname": "MODE",
+      "net": "VCC_3V3B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "10",
+      "pname": "ILMT",
+      "net": "GND"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "12",
+      "pname": "BYP",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "13",
       "pname": "VCC",
       "net": "VCC_3V3B"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "4",
-      "pname": "PGND",
+      "pin": "6",
+      "pname": "GND_6",
       "net": "GND"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "8",
-      "pname": "SW",
-      "net": "SW_3V3B"
+      "pin": "14",
+      "pname": "GND_14",
+      "net": "GND"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "7",
-      "pname": "BST",
+      "pin": "17",
+      "pname": "EPAD",
+      "net": "GND"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "1",
+      "pname": "BS",
       "net": "BST_3V3B"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "2",
+      "pin": "5",
+      "pname": "LX_5",
+      "net": "SW_3V3B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "15",
+      "pname": "LX_15",
+      "net": "SW_3V3B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "16",
+      "pname": "LX_16",
+      "net": "SW_3V3B"
+    },
+    {
+      "ref": "U_3V3_B",
+      "sym": "SY8388ARHC",
+      "unit": 1,
+      "pin": "11",
       "pname": "FB",
       "net": "FB_3V3B"
     },
     {
       "ref": "U_3V3_B",
-      "sym": "TPS566238PRQF",
+      "sym": "SY8388ARHC",
       "unit": 1,
-      "pin": "9",
+      "pin": "7",
       "pname": "PG",
       "net": "PG_3V3_B"
+    },
+    {
+      "ref": "C_3V3B_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "C_3V3B_IN0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3B_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "C_3V3B_IN1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3B_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_AUX_B"
+    },
+    {
+      "ref": "C_3V3B_IN2",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3B_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "C_3V3B_OUT0",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_3V3B_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "C_3V3B_OUT1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_3V3B_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_3V3B_PG",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "PG_3V3_B"
+    },
+    {
+      "ref": "R_EN_3V3B_LO",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EN_3V3B"
+    },
+    {
+      "ref": "R_EN_3V3B_LO",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "R_EN_3V3B",
@@ -22449,6 +25793,22 @@
       "pin": "2",
       "pname": "~",
       "net": "EN_3V3B"
+    },
+    {
+      "ref": "D_OVP_3V3_B",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "K",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "D_OVP_3V3_B",
+      "sym": "D_TVS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A",
+      "net": "GND"
     },
     {
       "ref": "L_3V3_B",
@@ -22492,6 +25852,22 @@
     },
     {
       "ref": "C_VCC_3V3B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_BYP_3V3B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "C_BYP_3V3B",
       "sym": "C",
       "unit": 1,
       "pin": "2",
@@ -22704,7 +26080,7 @@
       "unit": 1,
       "pin": "10",
       "pname": "SCLK",
-      "net": "GND"
+      "net": "CLKB_SCLK"
     },
     {
       "ref": "U_CLK_B",
@@ -22712,7 +26088,7 @@
       "unit": 1,
       "pin": "11",
       "pname": "SDATA",
-      "net": "NC"
+      "net": "CLKB_SDATA"
     },
     {
       "ref": "U_CLK_B",
@@ -22984,7 +26360,7 @@
       "unit": 1,
       "pin": "41",
       "pname": "Q6+",
-      "net": "J1_M2_CLK_P"
+      "net": "CLK_M2_NVME_P"
     },
     {
       "ref": "U_CLK_B",
@@ -22992,7 +26368,7 @@
       "unit": 1,
       "pin": "42",
       "pname": "Q6-",
-      "net": "J1_M2_CLK_N"
+      "net": "CLK_M2_NVME_N"
     },
     {
       "ref": "U_CLK_B",
@@ -23008,7 +26384,7 @@
       "unit": 1,
       "pin": "44",
       "pname": "Q7+",
-      "net": "J1_M3_CLK_P"
+      "net": "CLK_M3_NVME_P"
     },
     {
       "ref": "U_CLK_B",
@@ -23016,7 +26392,39 @@
       "unit": 1,
       "pin": "45",
       "pname": "Q7-",
-      "net": "J1_M3_CLK_N"
+      "net": "CLK_M3_NVME_N"
+    },
+    {
+      "ref": "R_CLKB_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_B"
+    },
+    {
+      "ref": "R_CLKB_SCLK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKB_SCLK"
+    },
+    {
+      "ref": "R_CLKB_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_CLK_B"
+    },
+    {
+      "ref": "R_CLKB_SDATA_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "CLKB_SDATA"
     },
     {
       "ref": "M2",
@@ -24216,7 +27624,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M2_VDDIO_G3"
+      "net": "M2_VDDIO_G0"
     },
     {
       "ref": "R_M2_SCL_PU",
@@ -24232,7 +27640,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M2_VDDIO_G3"
+      "net": "M2_VDDIO_G0"
     },
     {
       "ref": "R_M2_SDA_PU",
@@ -24243,12 +27651,12 @@
       "net": "M2_I2C_SDA"
     },
     {
-      "ref": "TP_M2_VG0",
+      "ref": "TP_M2_VG3",
       "sym": "TestPoint",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "M2_VDDIO_G0"
+      "net": "M2_VDDIO_G3"
     },
     {
       "ref": "TP_M2_VG4",
@@ -30168,7 +33576,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M3_VDDIO_G3"
+      "net": "M3_VDDIO_G0"
     },
     {
       "ref": "R_M3_SCL_PU",
@@ -30184,7 +33592,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M3_VDDIO_G3"
+      "net": "M3_VDDIO_G0"
     },
     {
       "ref": "R_M3_SDA_PU",
@@ -30195,12 +33603,12 @@
       "net": "M3_I2C_SDA"
     },
     {
-      "ref": "TP_M3_VG0",
+      "ref": "TP_M3_VG3",
       "sym": "TestPoint",
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "M3_VDDIO_G0"
+      "net": "M3_VDDIO_G3"
     },
     {
       "ref": "TP_M3_VG4",
@@ -34936,7 +38344,7 @@
       "unit": 1,
       "pin": "A2",
       "pname": "PERp0",
-      "net": "J1_M2_TX_P"
+      "net": "J1_M2_RX_P"
     },
     {
       "ref": "J_INT1_B",
@@ -34944,7 +38352,7 @@
       "unit": 1,
       "pin": "A3",
       "pname": "PERn0",
-      "net": "J1_M2_TX_N"
+      "net": "J1_M2_RX_N"
     },
     {
       "ref": "J_INT1_B",
@@ -34960,7 +38368,7 @@
       "unit": 1,
       "pin": "A5",
       "pname": "PERp1",
-      "net": "J1_M3_TX_P"
+      "net": "J1_M3_RX_P"
     },
     {
       "ref": "J_INT1_B",
@@ -34968,7 +38376,7 @@
       "unit": 1,
       "pin": "A6",
       "pname": "PERn1",
-      "net": "J1_M3_TX_N"
+      "net": "J1_M3_RX_N"
     },
     {
       "ref": "J_INT1_B",
@@ -35032,7 +38440,7 @@
       "unit": 1,
       "pin": "A14",
       "pname": "PERp2",
-      "net": "GND"
+      "net": "J1_M2_CLK_P"
     },
     {
       "ref": "J_INT1_B",
@@ -35040,7 +38448,7 @@
       "unit": 1,
       "pin": "A15",
       "pname": "PERn2",
-      "net": "GND"
+      "net": "J1_M2_CLK_N"
     },
     {
       "ref": "J_INT1_B",
@@ -35056,7 +38464,7 @@
       "unit": 1,
       "pin": "A17",
       "pname": "PERp3",
-      "net": "GND"
+      "net": "J1_M3_CLK_P"
     },
     {
       "ref": "J_INT1_B",
@@ -35064,7 +38472,7 @@
       "unit": 1,
       "pin": "A18",
       "pname": "PERn3",
-      "net": "GND"
+      "net": "J1_M3_CLK_N"
     },
     {
       "ref": "J_INT1_B",
@@ -35088,7 +38496,7 @@
       "unit": 1,
       "pin": "B2",
       "pname": "PETp0",
-      "net": "J1_M2_RX_P"
+      "net": "J1_M2_TX_P"
     },
     {
       "ref": "J_INT1_B",
@@ -35096,7 +38504,7 @@
       "unit": 1,
       "pin": "B3",
       "pname": "PETn0",
-      "net": "J1_M2_RX_N"
+      "net": "J1_M2_TX_N"
     },
     {
       "ref": "J_INT1_B",
@@ -35112,7 +38520,7 @@
       "unit": 1,
       "pin": "B5",
       "pname": "PETp1",
-      "net": "J1_M3_RX_P"
+      "net": "J1_M3_TX_P"
     },
     {
       "ref": "J_INT1_B",
@@ -35120,7 +38528,7 @@
       "unit": 1,
       "pin": "B6",
       "pname": "PETn1",
-      "net": "J1_M3_RX_N"
+      "net": "J1_M3_TX_N"
     },
     {
       "ref": "J_INT1_B",
@@ -35136,7 +38544,7 @@
       "unit": 1,
       "pin": "B8",
       "pname": "2W_CLK",
-      "net": "I2C1_SCL"
+      "net": "GND"
     },
     {
       "ref": "J_INT1_B",
@@ -35144,7 +38552,7 @@
       "unit": 1,
       "pin": "B9",
       "pname": "2W_DATA",
-      "net": "I2C1_SDA"
+      "net": "GND"
     },
     {
       "ref": "J_INT1_B",
@@ -35160,7 +38568,7 @@
       "unit": 1,
       "pin": "B11",
       "pname": "PERST#",
-      "net": "SW_PERST_N_DRV"
+      "net": "GND"
     },
     {
       "ref": "J_INT1_B",
@@ -35168,7 +38576,7 @@
       "unit": 1,
       "pin": "B12",
       "pname": "CBL_DET#",
-      "net": "J_INT1_B_PRSNT_N"
+      "net": "GND"
     },
     {
       "ref": "J_INT1_B",
@@ -35792,7 +39200,7 @@
       "unit": 1,
       "pin": "B12",
       "pname": "CBL_DET#",
-      "net": "GND"
+      "net": "J_BRIDGE_B_PRSNT_N"
     },
     {
       "ref": "J_BRIDGE_B",
@@ -35926,6 +39334,46 @@
       "ref": "J_M2_2",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
+      "pin": "9",
+      "pname": "GND_9",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "15",
+      "pname": "GND_15",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "21",
+      "pname": "GND_21",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "27",
+      "pname": "GND_27",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "33",
+      "pname": "GND_33",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
       "pin": "39",
       "pname": "GND_39",
       "net": "GND"
@@ -35984,7 +39432,7 @@
       "unit": 1,
       "pin": "50",
       "pname": "PERST#",
-      "net": "SOM_SYS_RSTN_2"
+      "net": "M2_2_PERST_N"
     },
     {
       "ref": "J_M2_2",
@@ -36008,7 +39456,7 @@
       "unit": 1,
       "pin": "53",
       "pname": "REFCLKn",
-      "net": "CLK_M2_P3_N"
+      "net": "CLK_M2_NVME_N"
     },
     {
       "ref": "J_M2_2",
@@ -36016,7 +39464,7 @@
       "unit": 1,
       "pin": "55",
       "pname": "REFCLKp",
-      "net": "CLK_M2_P3_P"
+      "net": "CLK_M2_NVME_P"
     },
     {
       "ref": "J_M2_2",
@@ -36081,6 +39529,14 @@
       "pin": "69",
       "pname": "PEDET",
       "net": "NC"
+    },
+    {
+      "ref": "J_M2_2",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "MP",
+      "pname": "MOUNT",
+      "net": "GND"
     },
     {
       "ref": "J_M2_3",
@@ -36150,6 +39606,46 @@
       "ref": "J_M2_3",
       "sym": "M2_KeyM_2230_NVMe",
       "unit": 1,
+      "pin": "9",
+      "pname": "GND_9",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "15",
+      "pname": "GND_15",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "21",
+      "pname": "GND_21",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "27",
+      "pname": "GND_27",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "33",
+      "pname": "GND_33",
+      "net": "GND"
+    },
+    {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
       "pin": "39",
       "pname": "GND_39",
       "net": "GND"
@@ -36208,7 +39704,7 @@
       "unit": 1,
       "pin": "50",
       "pname": "PERST#",
-      "net": "SOM_SYS_RSTN_3"
+      "net": "M2_3_PERST_N"
     },
     {
       "ref": "J_M2_3",
@@ -36232,7 +39728,7 @@
       "unit": 1,
       "pin": "53",
       "pname": "REFCLKn",
-      "net": "CLK_M3_P3_N"
+      "net": "CLK_M3_NVME_N"
     },
     {
       "ref": "J_M2_3",
@@ -36240,7 +39736,7 @@
       "unit": 1,
       "pin": "55",
       "pname": "REFCLKp",
-      "net": "CLK_M3_P3_P"
+      "net": "CLK_M3_NVME_P"
     },
     {
       "ref": "J_M2_3",
@@ -36307,6 +39803,174 @@
       "net": "NC"
     },
     {
+      "ref": "J_M2_3",
+      "sym": "M2_KeyM_2230_NVMe",
+      "unit": 1,
+      "pin": "MP",
+      "pname": "MOUNT",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1A",
+      "net": "MCU_SOM_RST_2"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
+      "net": "MCU_SOM_RST_3"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "SOM_SYS_RSTN_2"
+    },
+    {
+      "ref": "U_SOM_RST_BUF1",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "SOM_SYS_RSTN_3"
+    },
+    {
+      "ref": "C_SOM_RST_BUF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_SOM_RST_BUF1",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "1A",
+      "net": "MCU_SOM_RST_2"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "2A",
+      "net": "MCU_SOM_RST_3"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "VCC",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "1Y",
+      "net": "M2_2_PERST_N"
+    },
+    {
+      "ref": "U_M2_RST_B",
+      "sym": "74LVC2G07GW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "2Y",
+      "net": "M2_3_PERST_N"
+    },
+    {
+      "ref": "C_M2_RST_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "C_M2_RST_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "R_M2_2_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "R_M2_2_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "M2_2_PERST_N"
+    },
+    {
+      "ref": "R_M2_3_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_B"
+    },
+    {
+      "ref": "R_M2_3_RST_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "M2_3_PERST_N"
+    },
+    {
       "ref": "J_MGMT_INT_B",
       "sym": "Conn_02x10",
       "unit": 1,
@@ -36368,7 +40032,7 @@
       "unit": 1,
       "pin": "8",
       "pname": "Pin_8",
-      "net": "J_INT1_B_PRSNT_N"
+      "net": "J_BRIDGE_B_PRSNT_N"
     },
     {
       "ref": "J_MGMT_INT_B",
@@ -36376,7 +40040,7 @@
       "unit": 1,
       "pin": "9",
       "pname": "Pin_9",
-      "net": "SOM_SYS_RSTN_2"
+      "net": "MCU_SOM_RST_2"
     },
     {
       "ref": "J_MGMT_INT_B",
@@ -36384,7 +40048,7 @@
       "unit": 1,
       "pin": "10",
       "pname": "Pin_10",
-      "net": "SOM_SYS_RSTN_3"
+      "net": "MCU_SOM_RST_3"
     },
     {
       "ref": "J_MGMT_INT_B",
@@ -36467,20 +40131,20 @@
       "net": "M3_USB_DN"
     },
     {
-      "ref": "R_SWPRST_B",
-      "sym": "R",
+      "ref": "TP_MEZZ_SCL",
+      "sym": "TestPoint",
       "unit": 1,
       "pin": "1",
-      "pname": "~",
-      "net": "SW_PERST_N_DRV"
+      "pname": "1",
+      "net": "I2C1_SCL"
     },
     {
-      "ref": "R_SWPRST_B",
-      "sym": "R",
+      "ref": "TP_MEZZ_SDA",
+      "sym": "TestPoint",
       "unit": 1,
-      "pin": "2",
-      "pname": "~",
-      "net": "GND"
+      "pin": "1",
+      "pname": "1",
+      "net": "I2C1_SDA"
     }
   ]
 }

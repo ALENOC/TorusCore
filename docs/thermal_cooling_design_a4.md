@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 / A8 (Rev. 1.4): Thermal & Mechanical Cooling Engineering Specification
+# TorusCore-A4 / A8 (Rev. 1.6): Thermal & Mechanical Cooling Engineering Specification
 
 Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipation architecture for **`TorusCore-A4`** (`PCB-A` + `PCB-B`, 4x Axera A256S) and **`TorusCore-A8`** (2 cards, 8x A256S).
 
@@ -7,14 +7,50 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
   - [docs/calc/thermal_a4.py](calc/thermal_a4.py) (`ALL THERMAL CHECKS PASSED.`)
   - [docs/calc/thermal_sim_a4.py](calc/thermal_sim_a4.py) (`ALL THERMODYNAMIC SIMULATIONS PASSED.` - 6-fan PQ vs impedance, 50-CV 1D axial solver, 900 s transient + quiet PWM hysteresis)
 - **Parametric 3D CAD (SolidCraft v0.47.0):**
-  - Cooling-only assembly: [hardware/mechanical/toruscore_a4_cooling.sc](../hardware/mechanical/toruscore_a4_cooling.sc) / `.step` (`1.91 MB`) / `.json` (**`255` checked, `0` B-Rep clashes**)
-  - Full-component system assembly (real `PCB-A` + `PCB-B` KiCad STEPs + cooling CAD): [hardware/mechanical/toruscore_a4_full_assembly.sc](../hardware/mechanical/toruscore_a4_full_assembly.sc) / `.step` (`10.61 MB`) / `.json` (**`0` cross-component cooling-vs-PCB clashes** across `1,133` body pairs; `325` intra-footprint visual STEP touches)
-  - Reproducible generator: [hardware/scripts/build_cooling_solidcraft.py](../hardware/scripts/build_cooling_solidcraft.py) (`--mode {cooling,full,both}`)
-- **Status:** Rev. 1.4 baseline (`D-22, D-23, D-24`, **`MECH-1` closed locally**). **G6 / manufacturing remains HOLD** pending `AX-5` STEP lock, `FAB-1/2`, and external 3D CFD sign-off (`THM-1`).
+  - Cooling-only assembly: [hardware/mechanical/toruscore_a4_cooling.sc](../hardware/mechanical/toruscore_a4_cooling.sc) / `.step` / `.json`
+  - Full assembly with the real `PCB-A` and `PCB-B` STEP exports: [hardware/mechanical/toruscore_a4_full_assembly.sc](../hardware/mechanical/toruscore_a4_full_assembly.sc) / `.step.gz` / `.json`
+  - Generator: [hardware/scripts/build_cooling_solidcraft.py](../hardware/scripts/build_cooling_solidcraft.py) (`--mode {cooling,full,both}`)
+- **Status:** Rev. 1.6 (`D-29`, `D-31`, `D-32`). Section 0 is current. Sections 1 to 7 keep the Rev. 1.4 history and calculations. **G6 / manufacturing remains HOLD** pending `AX-5` STEP lock, `FAB-1/2`, and external 3D CFD sign-off (`THM-1`).
 
 ---
 
-## 1. Executive Summary & Dual-Slot Z-Stack (`<= 34.79 mm` PCIe CEM 4.0/5.0/5.1)
+## 0. Rev. 1.6 Assembly (current)
+
+| Layer | Z start (mm) | Z end (mm) | Notes |
+| :--- | ---: | ---: | :--- |
+| Backplate `PCB-A`, Al `1.00 mm` + Kapton `0.10 mm` | `-2.55` | `-1.45` | `0.12 mm` margin to the `2.67 mm` CEM limit |
+| `PCB-A` | `0.00` | `1.64` | Copper to copper |
+| SOM socket, SOM board, SoC (`M0`, `M1`) | `1.64` | `8.22` | Official 3106B heights: `1.013`, `1.600`, `3.967 mm` |
+| Heatsink: `2x 1.20 mm` vapor-chamber plates, `44` fins `0.15 x 13.40 mm` | `8.34` | `24.14` | `0.12 mm` PTM7950 on each side |
+| SoC, SOM board, socket (`M2`, `M3`) | `24.26` | `30.84` | Mirrored |
+| `PCB-B` | `30.84` | `32.48` | With `Z_B4_KO` cutout |
+| Backplate `PCB-B`, Al `1.34 mm` | `32.54` | `33.88` | `0.91 mm` margin to the `34.79 mm` CEM limit |
+
+- **Sealed duct:** intake plenum with two `40 x 40 x 28 mm` fans, bellmouth and splitter; EPDM seals along the fin core; exhaust duct with a separate channel for the PCIe switch heatsink.
+- **Bracket:** SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
+- **Backplate windows:** both plates have through windows around the pin tails of through-hole connectors, at least `1.5 mm` from pin centre to metal. Plate B also has two windows over the rows of 0805 capacitors, because the capacitors are almost as tall as the plate is thick. Cover all windows with Kapton.
+- **Upper seal on `PCB-B`** stops `0.65 mm` below the board to clear the row of 0402 and 0201 parts. The gap is part of the `12%` bypass assumed in the simulation `[MODEL][TO-VERIFY on THM-1]`.
+- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`202` bodies), `0` between cooling parts and both routed boards (`1262` bodies), and `0` for each of the four official SOM models against the cooling parts and its own board. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
+- **SOM socket against the board:** the exact solid check of this one pair does not finish, so it was checked from the STEP vertices of `M1`. The three guide pegs fit their holes with `0.06` to `0.12 mm` radial clearance. The `666` spring contacts reach `0.28 mm` below the board surface because the model shows them uncompressed. The module uses `644` of them. No copper track, via or pour lies within `0.25 mm` of the `22` unused contacts on any of the four sites.
+- **How to repeat:** `hardware/scripts/build_cooling_solidcraft.py --mode both` rebuilds the files and checks cooling parts against both boards. The boards must first be exported with `kicad-cli pcb export step --subst-models`. Run KiCad STEP exports one at a time in the same folder, because they share one temporary file name.
+
+| Component | Mass (g) |
+| :--- | ---: |
+| Heatsink core (vapor chamber and fins) | `459.4` |
+| Backplate `PCB-A` | `82.6` |
+| Backplate `PCB-B` | `74.9` |
+| PCIe switch heatsink | `3.5` |
+| Bracket and seals | `22.6` |
+| Intake plenum | `117.0` |
+| Exhaust duct | `14.3` |
+| Bare boards, SOM envelopes and other reference parts | `345.3` |
+| **Total** | **1119.7** |
+
+Simulation with this geometry: SoC case `74.2 C` at 215 W and 45 C inlet (1D axial model), transient peak `77.2 C`, limit `80 C`. These are model values; 3D CFD (`THM-1`) remains open.
+
+---
+
+## 1. Rev. 1.4 History: Executive Summary & Dual-Slot Z-Stack (`<= 34.79 mm` PCIe CEM 4.0/5.0/5.1)
 
 | Layer (Bottom -> Top, `+Z`) | Z Start (mm) | Z End (mm) | Thickness (mm) | Material / Notes |
 | :--- | :---: | :---: | :---: | :--- |
@@ -121,7 +157,7 @@ Airflow enters at **tail (`X = 312 mm`) -> front Dual-Slot bracket (`X = 0 mm`)*
 
 ---
 
-## 5. SolidCraft v0.47.0 B-Rep Verification & Mass Rollup
+## 5. Rev. 1.4 History: SolidCraft B-Rep Verification & Mass Rollup
 
 - **`toruscore_a4_cooling.sc` (`1.91 MB` STEP):** `inspect.interference` checked **`255`** bodies -> **`0` clashes, `0` unchecked** (`1134.8 g` incl. `320.5 g` ref electronics).
 - **`toruscore_a4_full_assembly.sc` (`10.61 MB` STEP, real full-component `PCB-A` + `PCB-B`):** **`0` cross-component cooling-vs-PCB clashes** across `1,133` body pairs (`325` intra-footprint/pad-seat STEP touches inside KiCad sub-parts).
@@ -162,7 +198,7 @@ Airflow enters at **tail (`X = 312 mm`) -> front Dual-Slot bracket (`X = 0 mm`)*
 
 ## 7. Open Mechanical & Thermal `[VERIFY]` Items
 
-1. **`AX-5` STEP Lock:** Confirm exact `3D_8860SOM` inductor X/Y/Z, `1.69 mm` tall-profile socket MPN, and `AX8860P` SoC flatness/TTP height before releasing CNC pocket drawings.
+1. **`AX-5` STEP Lock:** Confirm the SoC and inductor heights before releasing the heatsink: `3.97` and `6.95 mm` in the `3106B` STEP (used here) against `2.00` and `4.84 mm` in the drawing (`F-16`). Confirm also the socket part number and the SoC flatness.
 2. **`PCB-B` X-Chirality Mirror Check (`MECH-1`, CLOSED locally in Rev. 1.4):** `PCB-B` is mirrored in X (`X_new = 245.0 - X_old`) across `build_pcbs.py`, `route_astar.py`, and `build_cooling_solidcraft.py` so flipping `PCB-B` `180 deg` face-down aligns `Z_B4_KO` over `J_PWR_AUX`, `M2/M3` opposite `M0/M1`, and `J_INT1_B`/`J_INT2_B`/`J_BRIDGE_B` above `PCB-A` (`deep` opposite `shallow`, `12.15 mm` core). Re-confirm pin-1 orientations against Axera `AX-5` STEP before G5 Gerbers.
 3. **3D Conjugate CFD Sign-Off:** Validate analytical `eps-NTU` numbers (`R_th,sa = 0.1251 C/W`, `dP = 23.66 mmH2O`), local fin pocket velocity deficit, `TPS548B28` dual-side `14.5 C/W`, `1x2 SFP+` `T_case`, and `PI7C9X3G808GP` exhaust mixing using [toruscore_a4_cooling.step](../hardware/mechanical/toruscore_a4_cooling.step) in OpenFOAM / Ansys Icepak / Flotherm prior to production tooling.
 4. **Structural Anti-Sag Check:** Confirm ATX slot-retention / rear support bracket for `~1.2 kg` Dual-Slot FHFL card mass.

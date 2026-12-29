@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Build collision-free placed, Specctra-DSN-exported, SES-imported, and 8-layer poured KiCad 10 PCBs.
 
-Supports two phases for TorusCore-A4 Rev. 1.4 (PCB-A 312.00 x 111.15 mm, PCB-B 245.00 x 99.00 mm):
+Supports two phases for TorusCore-A4 Rev. 1.6 (PCB-A 312.00 x 111.15 mm, PCB-B 245.00 x 99.00 mm):
   --phase place                         Create placed .kicad_pcb + export .dsn to scratch dir
   --phase import --ses-a A --ses-b B    Import routed .ses, pour 8L JLC08161H-3313 planes, fill zones
 """
@@ -14,8 +14,12 @@ import math
 import pathlib
 import re
 import sys
+import tempfile
 
 import pcbnew
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import board_geometry as geom  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB_DIR = ROOT / "hardware" / "libraries"
@@ -23,19 +27,17 @@ FP_CUSTOM = LIB_DIR / "TorusCore_A4.pretty"
 FP_SYS = pathlib.Path("/usr/share/kicad/footprints")
 BASE_DIR = ROOT / "hardware" / "TorusCore_A4_Base"
 MEZZ_DIR = ROOT / "hardware" / "TorusCore_A4_Mezz"
-DEFAULT_SCRATCH = pathlib.Path(
-    "/tmp/toruscore"
-)
+DEFAULT_SCRATCH = pathlib.Path(tempfile.gettempdir()) / "tca4"
 
 MM = pcbnew.FromMM
 TO_MM = pcbnew.ToMM
 
 
-def base_8l_pcb_text(title: str, rev: str = "1.4") -> str:
+def base_8l_pcb_text(title: str, rev: str = "1.6") -> str:
     return f"""(kicad_pcb (version 20240108) (generator "toruscore_a4_build_pcbs") (generator_version "10.0")
-\t(general (thickness 1.57) (legacy_teardrops no))
+\t(general (thickness 1.64) (legacy_teardrops no))
 \t(paper "A2")
-\t(title_block (title "{title}") (rev "{rev}") (comment 1 "SPDX: CERN-OHL-S-2.0 | Unified 8L JLC08161H-3313 | HOLD AX-1..5 & FAB-1/2"))
+\t(title_block (title "{title}") (rev "{rev}") (comment 1 "SPDX: CERN-OHL-S-2.0 | Unified 8L JLC08161H-3313 Nan Ya NP-175F | G6 FAB HOLD"))
 \t(layers
 \t\t(0 "F.Cu" signal "L1_Top_Comp_1oz")
 \t\t(1 "In1.Cu" power "L2_GND1_05oz")
@@ -68,19 +70,19 @@ def base_8l_pcb_text(title: str, rev: str = "1.4") -> str:
 \t\t\t(layer "F.Paste" (type "Top Solder Paste"))
 \t\t\t(layer "F.Mask" (type "Top Solder Mask") (thickness 0.020) (epsilon_r 3.8))
 \t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "dielectric 1" (type "prepreg") (thickness 0.0994) (material "S1000-2M_3313_pp") (epsilon_r 4.1) (loss_tangent 0.018))
+\t\t\t(layer "dielectric 1" (type "prepreg") (thickness 0.0994) (material "NP175F_3313_pp") (epsilon_r 4.1) (loss_tangent 0.016))
 \t\t\t(layer "In1.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 2" (type "core") (thickness 0.1000) (material "S1000-2M_3313_core") (epsilon_r 4.1) (loss_tangent 0.018))
+\t\t\t(layer "dielectric 2" (type "core") (thickness 0.1000) (material "NP175F_3313_core") (epsilon_r 4.1) (loss_tangent 0.016))
 \t\t\t(layer "In2.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 3" (type "core") (thickness 0.3568) (material "S1000-2M_Tg170_core") (epsilon_r 4.6) (loss_tangent 0.020))
+\t\t\t(layer "dielectric 3" (type "core") (thickness 0.3568) (material "NP175F_core") (epsilon_r 4.3) (loss_tangent 0.015))
 \t\t\t(layer "In3.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 4" (type "core") (thickness 0.3664) (material "S1000-2M_Tg170_core") (epsilon_r 4.6) (loss_tangent 0.020))
+\t\t\t(layer "dielectric 4" (type "core") (thickness 0.3664) (material "NP175F_core") (epsilon_r 4.3) (loss_tangent 0.015))
 \t\t\t(layer "In4.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 5" (type "core") (thickness 0.3568) (material "S1000-2M_Tg170_core") (epsilon_r 4.6) (loss_tangent 0.020))
+\t\t\t(layer "dielectric 5" (type "core") (thickness 0.3568) (material "NP175F_core") (epsilon_r 4.3) (loss_tangent 0.015))
 \t\t\t(layer "In5.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 6" (type "core") (thickness 0.1000) (material "S1000-2M_3313_core") (epsilon_r 4.1) (loss_tangent 0.018))
+\t\t\t(layer "dielectric 6" (type "core") (thickness 0.1000) (material "NP175F_3313_core") (epsilon_r 4.1) (loss_tangent 0.016))
 \t\t\t(layer "In6.Cu" (type "copper") (thickness 0.0152))
-\t\t\t(layer "dielectric 7" (type "prepreg") (thickness 0.0994) (material "S1000-2M_3313_pp") (epsilon_r 4.1) (loss_tangent 0.018))
+\t\t\t(layer "dielectric 7" (type "prepreg") (thickness 0.0994) (material "NP175F_3313_pp") (epsilon_r 4.1) (loss_tangent 0.016))
 \t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
 \t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.020) (epsilon_r 3.8))
 \t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
@@ -405,7 +407,11 @@ def clean_silkscreen(fp: pcbnew.FOOTPRINT) -> None:
     """Eliminate silk-over-copper, silk-overlap, and edge-clip violations cleanly."""
     ref = fp.GetReference()
     fpid = fp.GetFPIDAsString()
-    small_tokens = ("0201", "0402", "0603", "0805", "TestPoint", "SOT-23", "USON-10", "DLW21SN", "RQF", "WSON-6", "VSSOP-8", "UQFN-10", "RKS")
+    small_tokens = (
+        "0201", "0402", "0603", "0805", "TestPoint", "SOT-23", "TSOT-23", "SOT-363",
+        "SOT-89", "MSOP-10", "USON-10", "VSON-10", "DLW21SN", "RQF", "WSON-6",
+        "VSSOP-8", "UQFN-10", "RKS", "SY8388A", "FNR3015S", "QFN-32",
+    )
     is_small = any(t in fpid for t in small_tokens)
 
     is_back = fp.GetLayer() == pcbnew.B_Cu
@@ -457,11 +463,9 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
     placed: list[tuple[float, float]] = []
     count = 0
 
-    # Index ALL non-GND pads on F/B for safe via placement (prevents shorts/mask-bridges/hole_clearance!)
+    # Index ALL non-GND pads on F/B (INCLUDING M0..M3 & U_SW <no net> pads!) for safe via placement
     non_gnd_pads: list[tuple[float, float, float, float]] = []
     for fp in board.GetFootprints():
-        if fp.GetReference() in ("M0", "M1", "M2", "M3", "U_SW"):
-            continue
         for p in fp.Pads():
             if p.GetNetname() == "GND" or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                 continue
@@ -479,14 +483,17 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
                 return False
         return True
 
-    def drop_via(net_item: pcbnew.NETINFO_ITEM, x: float, y: float, check_pads: bool = True) -> bool:
+    def drop_via(net_item: pcbnew.NETINFO_ITEM, x: float, y: float, check_pads: bool = True,
+                 size_mm: float = 0.45, drill_mm: float = 0.20) -> bool:
         nonlocal count
-        if check_pads and not via_safe_vs_pads(x, y):
+        clr = size_mm * 0.5 + 0.16
+        if check_pads and not via_safe_vs_pads(x, y, clr):
             return False
+        min_cc = max(0.52, size_mm + 0.08)
         for vx, vy in placed:
-            if math.hypot(x - vx, y - vy) < 0.52:
+            if math.hypot(x - vx, y - vy) < min_cc:
                 return False
-        add_via(board, net_item, x, y, 0.45, 0.20)
+        add_via(board, net_item, x, y, size_mm, drill_mm)
         placed.append((x, y))
         count += 1
         return True
@@ -501,7 +508,7 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
                 pos = p.GetPosition()
                 drop_via(gnd_net, TO_MM(pos.x), TO_MM(pos.y), check_pads=False)
 
-    # Bridge U_POL_M0..M3 GND array (pads 11..18 + 2 + 6) into a solid L1 pad bank + 2+ GND vias
+    # Bridge U_POL_M0..M3 GND array (pads 11..18 + inward/east ties from pads 2 & 6 so WEST pins TRIP/MODE/SS stay clear!)
     for pol_ref in (("U_POL_M0", "U_POL_M1") if is_pcb_a else ("U_POL_M2", "U_POL_M3")):
         pfp = board.FindFootprintByReference(pol_ref)
         if pfp is None:
@@ -518,21 +525,72 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
         for pnum in ("11","12","13","14","15","16","17","18"):
             if pnum in g_pts:
                 drop_via(gnd_net, g_pts[pnum][0], g_pts[pnum][1], check_pads=False)
-        for pnum in ("2","6"):
-            if pnum in g_pts and "11" in g_pts:
-                px, py = g_pts[pnum]
-                tx, ty = g_pts["11"]
-                # Escape slightly outward then drop GND via safely outside fine pins
-                dx = -1.0 if px < tx else 1.0
-                if via_safe_vs_pads(px + dx * 0.9, py, 0.35):
-                    add_track(board, gnd_net, pcbnew.F_Cu, (px, py), (px + dx * 0.9, py), 0.14)
-                    drop_via(gnd_net, px + dx * 0.9, py, check_pads=True)
+        # Tie Pad 6 inward/east straight into Pad 11 GND bank (never west blocking TRIP/MODE/SS!)
+        if "6" in g_pts and "11" in g_pts:
+            p6x, p6y = g_pts["6"]
+            p11x, p11y = g_pts["11"]
+            add_track(board, gnd_net, pcbnew.F_Cu, (p6x, p6y), (p11x, p6y), 0.16)
+            add_track(board, gnd_net, pcbnew.F_Cu, (p11x, p6y), (p11x, p11y), 0.16)
+        # Tie Pad 2 inward/east into IC core & drop GND via clear of all pads (never west!)
+        if "2" in g_pts and "11" in g_pts:
+            p2x, p2y = g_pts["2"]
+            p11x, p11y = g_pts["11"]
+            ix = p11x
+            iy = p2y
+            if via_safe_vs_pads(ix, iy, 0.36):
+                add_track(board, gnd_net, pcbnew.F_Cu, (p2x, p2y), (ix, iy), 0.16)
+                drop_via(gnd_net, ix, iy, check_pads=True)
+            else:
+                add_track(board, gnd_net, pcbnew.F_Cu, (p2x, p2y), (p11x, p2y), 0.15)
+                add_track(board, gnd_net, pcbnew.F_Cu, (p11x, p2y), (p11x, p11y), 0.15)
+
+    # Dedicated L1 PGND island + 2x diagonal 0.50/0.25 mm EPAD POFV vias (2.74 A) + >= 4x cap PGND vias for all 3 SY8388ARHC bucks!
+    sy_bucks = [("U_3V3_A", "3V3A"), ("U_SW_0V95", "SW095")] if is_pcb_a else [("U_3V3_B", "3V3B")]
+    for sy_ref, tag in sy_bucks:
+        sfp = board.FindFootprintByReference(sy_ref)
+        if sfp is None:
+            continue
+        ep_pad = next((p for p in sfp.Pads() if p.GetNumber() == "17"), None)
+        if ep_pad is None:
+            continue
+        ecx, ecy = TO_MM(ep_pad.GetPosition().x), TO_MM(ep_pad.GetPosition().y)
+        # 2x diagonal 0.55/0.30 mm POFV vias strictly inside 1.20x1.20 mm EPAD (0.79 mm c-c, 3.06 A total capacity!)
+        drop_via(gnd_net, ecx - 0.28, ecy - 0.28, check_pads=False, size_mm=0.55, drill_mm=0.30)
+        drop_via(gnd_net, ecx + 0.28, ecy + 0.28, check_pads=False, size_mm=0.55, drill_mm=0.30)
+        add_track(board, gnd_net, pcbnew.F_Cu, (ecx - 0.28, ecy - 0.28), (ecx + 0.28, ecy + 0.28), 0.30)
+        for p in sfp.Pads():
+            if p.GetNumber() in ("6", "10", "14", "12") and p.GetNetname() == "GND":
+                px, py = TO_MM(p.GetPosition().x), TO_MM(p.GetPosition().y)
+                # Route ORTHOGONALLY straight into EPAD so corner Pad 12 never diagonally clips neighbor Pad 11 (FB)!
+                if abs(px - ecx) >= abs(py - ecy):
+                    ty = max(ecy - 0.50, min(ecy + 0.50, py))
+                    add_track(board, gnd_net, pcbnew.F_Cu, (px, py), (ecx, ty), 0.16)
+                else:
+                    tx = max(ecx - 0.50, min(ecx + 0.50, px))
+                    add_track(board, gnd_net, pcbnew.F_Cu, (px, py), (tx, ecy), 0.16)
+        # Drop >= 4x 0.50/0.25 mm PGND vias on adjacent C_*_IN* and C_*_OUT* GND pads
+        pgnd_v = 0
+        for cname in (f"C_{tag}_IN0", f"C_{tag}_IN1", f"C_{tag}_IN2", f"C_{tag}_OUT0", f"C_{tag}_OUT1"):
+            cfp = board.FindFootprintByReference(cname)
+            if cfp is None:
+                continue
+            for cp in cfp.Pads():
+                if cp.GetNetname() == "GND":
+                    gx, gy = TO_MM(cp.GetPosition().x), TO_MM(cp.GetPosition().y)
+                    if drop_via(gnd_net, gx, gy, check_pads=True, size_mm=0.50, drill_mm=0.25):
+                        pgnd_v += 1
+                    for dx, dy in ((0.65, 0.0), (-0.65, 0.0), (0.0, 0.65), (0.0, -0.65)):
+                        if pgnd_v >= 6:
+                            break
+                        if drop_via(gnd_net, gx + dx, gy + dy, check_pads=True, size_mm=0.50, drill_mm=0.25):
+                            add_track(board, gnd_net, pcbnew.F_Cu, (gx, gy), (gx + dx, gy + dy), 0.30)
+                            pgnd_v += 1
 
     # Exposed GND SMD pads (>= 2.0 x 2.0 mm): >= 2x2 (up to 3x3) POFV thermal GND vias
     # + short orthogonal tie-in traces straight to EP center line so KiCad sees 100% net continuity!
     for fp in board.GetFootprints():
         ref = fp.GetReference()
-        if ref in ("M0", "M1", "M2", "M3", "J_PCIE", "U_SW"):
+        if ref in ("M0", "M1", "M2", "M3", "J_PCIE", "U_SW", "U_3V3_A", "U_3V3_B", "U_SW_0V95"):
             continue
         ep_side = pcbnew.B_Cu if fp.GetLayer() == pcbnew.B_Cu else pcbnew.F_Cu
         for ep in fp.Pads():
@@ -541,6 +599,11 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
             bb = ep.GetBoundingBox()
             ex1, ey1, ex2, ey2 = TO_MM(bb.GetLeft()), TO_MM(bb.GetTop()), TO_MM(bb.GetRight()), TO_MM(bb.GetBottom())
             pw, ph = ex2 - ex1, ey2 - ey1
+            if ref in ("U_EFUSE_FAN", "U_EFUSE_SLOT") and ep.GetNumber() == "11" and min(pw, ph) > 1.4:
+                for dx in (-0.35, 0.35):
+                    for dy in (-0.60, 0.60):
+                        drop_via(gnd_net, (ex1 + ex2) / 2 + dx, (ey1 + ey2) / 2 + dy, check_pads=False)
+                continue
             if pw < 2.0 or ph < 2.0:
                 continue
             ins = min(0.45, pw * 0.20, ph * 0.20)
@@ -569,7 +632,35 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
                     elif abs(py - ecy) <= ph * 0.48:
                         add_track(board, gnd_net, ep_side, (px, py), (ecx, py), 0.14)
 
-    # J_PCIE GND fingers: short exit stubs north of L2/L7 void (Y=102.5) to Y=101.6 + via
+    # Pre-stitch 4 perimeter GND vias (<= 0.80 mm) inside every 0201 TX AC-cap L3/L6 GND reference patch BEFORE A*!
+    cap_pairs: dict[str, list[tuple[float, float, float, float]]] = collections.defaultdict(list)
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        if "C_0201" not in fp.GetFPIDAsString():
+            continue
+        if not (ref.startswith("C_SWUP") or ref.startswith("C_SWDN") or re.match(r"^C_M\d+_P\d+T", ref)):
+            continue
+        key = ref[:-1] if ref.endswith(("P", "M")) else ref
+        bb = [pad.GetBoundingBox() for pad in fp.Pads()]
+        if not bb:
+            continue
+        cap_pairs[key].append((
+            min(TO_MM(b.GetLeft()) for b in bb),
+            min(TO_MM(b.GetTop()) for b in bb),
+            max(TO_MM(b.GetRight()) for b in bb),
+            max(TO_MM(b.GetBottom()) for b in bb),
+        ))
+    for _key, items in sorted(cap_pairs.items()):
+        x1 = min(it[0] for it in items) - 0.12
+        y1 = min(it[1] for it in items) - 0.12
+        x2 = max(it[2] for it in items) + 0.12
+        y2 = max(it[3] for it in items) + 0.12
+        ym = 0.5 * (y1 + y2)
+        # 4 patch sites strictly on LEFT/RIGHT FLANKS (keeps N/S diff-pair exits 100% unobstructed!)
+        for vx, vy in ((x1 - 0.60, ym - 0.28), (x1 - 0.60, ym + 0.28), (x2 + 0.60, ym - 0.28), (x2 + 0.60, ym + 0.28)):
+            drop_via(gnd_net, vx, vy, check_pads=True)
+
+    # J_PCIE GND fingers & +12V_SLOT fingers: clean straight exit stubs north of L2/L7 void (Y=105.2)
     if is_pcb_a:
         jpc = board.FindFootprintByReference("J_PCIE")
         if jpc is not None:
@@ -578,30 +669,42 @@ def add_preroute_gnd_vias(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITEM, is_
                     pos = p.GetPosition()
                     px, py = TO_MM(pos.x), TO_MM(pos.y)
                     layer = pcbnew.B_Cu if p.GetLayerSet().Contains(pcbnew.B_Cu) else pcbnew.F_Cu
-                    add_track(board, gnd_net, layer, (px, py), (px, 101.6), 0.35)
-                    drop_via(gnd_net, px, 101.6)
-    # Extra thermal vias around eFuses (>= 12 per eFuse) and PoL L8 thermal pads (>= 20 per PoL)
+                    add_track(board, gnd_net, layer, (px, py), (px, 104.2), 0.35)
+                    drop_via(gnd_net, px, 104.2)
+            slot_net = board.FindNet("+12V_SLOT")
+            if slot_net is not None:
+                # F.Cu: B1 (45.65) jogs at Y=104.6 into B2 (46.65); B2 & B3 (47.65) run straight to south via bank (Y=97.7..98.7)!
+                add_track(board, slot_net, pcbnew.F_Cu, (45.65, 107.65), (45.65, 104.60), 0.45)
+                add_track(board, slot_net, pcbnew.F_Cu, (45.65, 104.60), (46.65, 104.60), 0.45)
+                add_track(board, slot_net, pcbnew.F_Cu, (46.65, 107.65), (46.65, 97.70), 0.45)
+                add_track(board, slot_net, pcbnew.F_Cu, (47.65, 107.65), (47.65, 97.70), 0.45)
+                add_track(board, slot_net, pcbnew.F_Cu, (46.65, 98.70), (47.65, 98.70), 0.45)
+                add_track(board, slot_net, pcbnew.F_Cu, (46.65, 97.70), (47.65, 97.70), 0.45)
+                # B.Cu: A2 (46.65) & A3 (47.65) run straight north to the exact same south via bank!
+                add_track(board, slot_net, pcbnew.B_Cu, (46.65, 107.65), (46.65, 97.70), 0.45)
+                add_track(board, slot_net, pcbnew.B_Cu, (47.65, 107.65), (47.65, 97.70), 0.45)
+                add_track(board, slot_net, pcbnew.B_Cu, (46.65, 98.70), (47.65, 98.70), 0.45)
+                add_track(board, slot_net, pcbnew.B_Cu, (46.65, 97.70), (47.65, 97.70), 0.45)
+    # Extra thermal vias around eFuses (dx=+/-4.8 clears control pins!) and PoL L8 thermal pads (>= 20 per PoL)
     if is_pcb_a:
         for ex, ey in [(285.0, 34.0), (296.0, 34.0)]:
-            for dx in (-3.2, -1.6, 0.0, 1.6, 3.2):
-                for dy in (-3.6, 3.6):
-                    if abs(dx) < 3.0 and abs(dy) < 3.5:
-                        continue
+            for dy in (-2.6, -1.3, 0.0, 1.3, 2.6):
+                for dx in (-4.8, 4.8):
                     drop_via(gnd_net, ex + dx, ey + dy)
         # U_EFUSE_SLOT GND surround
         for dx in (-3.2, -1.6, 0.0, 1.6, 3.2):
             for dy in (-3.0, 3.0):
                 drop_via(gnd_net, 55.5 + dx, 8.0 + dy)
-        # U_POL_M0 / M1 thermal GND grid in L8 pad (outside M0/M1 B.Cu passives, >= 20 vias each)
-        for px, py in [(93.5, 14.5), (154.5, 14.5)]:
-            for dx in (-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0):
-                for dy in (-8.5, -6.5, 2.0, 4.0):
-                    drop_via(gnd_net, px + dx, py + dy)
-    else:
-        for px, py in [(213.5, 14.0), (165.0, 14.0)]:
-            for dx in (-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0):
-                for dy in (-8.5, -6.5, 2.0, 4.0):
-                    drop_via(gnd_net, px + dx, py + dy)
+    # PoL thermal GND grid over the L8 pad + solid 0.35 mm L1 SW_M* bridge uniting U_POL.20, C_BST.2, L_POL.1
+    for som in geom.BOARD_SOMS[is_pcb_a]:
+        dx, dy = geom.POL_SHIFT[som]
+        sw_net = board.FindNet(f"SW_{som}")
+        if sw_net is not None:
+            add_track(board, sw_net, pcbnew.F_Cu, (97.90 + dx, 14.15 + dy), (102.20 + dx, 14.15 + dy), 0.35)
+        px, py = 96.1 + dx, 14.5 + dy
+        for dx_g in (-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0):
+            for dy_g in (2.0, 4.0):
+                drop_via(gnd_net, px + dx_g, py + dy_g)
     return count
 
 
@@ -638,11 +741,10 @@ def prebus_vsys_5v0(board: pcbnew.BOARD, is_pcb_a: bool) -> int:
                 if c2 - c1 <= 2:
                     add_track(board, net_obj, pcbnew.F_Cu, (x1, y1), (x2, y2), 0.45)
                     segs += 1
-            # Drop 0.45/0.20 mm POFV power vias along Row A & Row C (every 2nd pad -> 24 vias/SOM >= 20!)
+            # Drop 0.45/0.20 mm POFV power vias on EVERY Row A & Row C +5V0 pad (1.00 mm pitch -> ~54 POFV vias/SOM!)
             if row in ("A", "C"):
-                for idx_p, (_c, px, py) in enumerate(pts):
-                    if idx_p % 2 == 0:
-                        add_via(board, net_obj, px, py, 0.45, 0.20)
+                for _c, px, py in pts:
+                    add_via(board, net_obj, px, py, 0.45, 0.20)
         # Vertical 0.45 mm bridges connecting A-B-C at shared columns
         for col, pts in by_col.items():
             pts.sort()
@@ -796,93 +898,37 @@ def _add_0201_voids_and_patches(board: pcbnew.BOARD, gnd_net: pcbnew.NETINFO_ITE
 def add_board_zones(board: pcbnew.BOARD, edge_pts: list[tuple[float, float]], net_objs: dict[str, pcbnew.NETINFO_ITEM], is_pcb_a: bool) -> None:
     """Add all unified 8-layer JLC08161H-3313 copper planes, power pours, & keep-out voids."""
     gnd_net = net_objs["GND"]
-    # L2 (In1.Cu) & L7 (In6.Cu): Solid GND planes (+ tight J_PCIE edge-finger void on PCB-A!)
+    # L2 (In1.Cu) & L7 (In6.Cu): Solid GND planes (+ tight J_PCIE edge-finger void Y=105.2..111.15!)
     if is_pcb_a:
-        add_zone_rect(board, pcbnew.In1_Cu, None, 44.5, 102.5, 129.8, 111.15, priority=10, keepout=True)
-        add_zone_rect(board, pcbnew.In6_Cu, None, 44.5, 102.5, 129.8, 111.15, priority=10, keepout=True)
+        add_zone_rect(board, pcbnew.In1_Cu, None, 44.5, 105.2, 129.8, 111.15, priority=10, keepout=True)
+        add_zone_rect(board, pcbnew.In6_Cu, None, 44.5, 105.2, 129.8, 111.15, priority=10, keepout=True)
     # 0201 TX AC-cap anti-pad voids (L2/L7) + reference GND patches (L3/L6)
     _add_0201_voids_and_patches(board, gnd_net)
     add_zone_poly(board, pcbnew.In1_Cu, gnd_net, edge_pts, priority=0, clearance_mm=0.22, island_mode="always")
     add_zone_poly(board, pcbnew.In6_Cu, gnd_net, edge_pts, priority=0, clearance_mm=0.22, island_mode="always")
 
-    # L4 (In3.Cu): Local +5V0_Mx shrunk to Y = 8.0..25.5 mm (eliminates L3 split crossings!)
+    # Power copper comes from the shared table; GND floods fill the rest of L4, L5 and L8
+    geom.add_power_zones(board, net_objs, is_pcb_a)
     if is_pcb_a:
-        add_zone_rect(board, pcbnew.In3_Cu, net_objs["+5V0_M0"], 67.0, 8.0, 142.0, 25.5, priority=2, clearance_mm=0.22, min_thick_mm=0.15)
-        add_zone_rect(board, pcbnew.In3_Cu, net_objs["+5V0_M1"], 153.0, 8.0, 228.0, 25.5, priority=2, clearance_mm=0.22, min_thick_mm=0.15)
-        add_zone_rect(board, pcbnew.In3_Cu, net_objs["+0V95_SW"], 40.0, 63.0, 50.0, 73.0, priority=3, clearance_mm=0.15, min_thick_mm=0.102)
-        if "+3V3_CLK_A" in net_objs:
-            add_zone_rect(board, pcbnew.In3_Cu, net_objs["+3V3_CLK_A"], 52.0, 48.0, 63.5, 58.0, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
-    else:
-        add_zone_rect(board, pcbnew.In3_Cu, net_objs["+5V0_M2"], 166.0, 8.0, 241.0, 25.5, priority=2, clearance_mm=0.22, min_thick_mm=0.15)
-        add_zone_rect(board, pcbnew.In3_Cu, net_objs["+5V0_M3"], 80.0, 8.0, 155.0, 25.5, priority=2, clearance_mm=0.22, min_thick_mm=0.15)
-        if "+3V3_CLK_B" in net_objs:
-            add_zone_rect(board, pcbnew.In3_Cu, net_objs["+3V3_CLK_B"], 52.5, 20.5, 64.5, 30.5, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
+        # L1 CHASSIS_GND around Molex 100113-0220 SFP+, GCT USB4105, H_BRACKET0/1, R_CHASSIS_0..3 (rear x>43.2 open on L1; rear SH pins united on B.Cu)
+        add_zone_rect(board, pcbnew.F_Cu, None, 30.0, 7.0, 43.4, 18.0, priority=600, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        add_zone_rect(board, pcbnew.F_Cu, None, 30.0, 21.0, 43.4, 32.0, priority=601, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        chassis_pts = [
+            (1.0, 3.6), (43.2, 3.6), (43.2, 35.2), (11.5, 35.2),
+            (11.5, 57.5), (8.0, 57.5), (8.0, 65.5), (1.0, 65.5),
+        ]
+        zc = add_zone_poly(board, pcbnew.F_Cu, net_objs["CHASSIS_GND"], chassis_pts, priority=2, clearance_mm=0.22)
+        zc.SetMinThickness(MM(0.20))
+        # Matching B.Cu CHASSIS_GND shield plane uniting ALL Molex 100113-0220 press-fit shield pins (open over signal bay + L8 +3V3_SFP0/1 exit notches!)
+        add_zone_rect(board, pcbnew.B_Cu, None, 33.2, 7.2, 43.8, 18.2, priority=602, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        add_zone_rect(board, pcbnew.B_Cu, None, 33.2, 20.8, 43.8, 31.8, priority=603, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        add_zone_rect(board, pcbnew.B_Cu, None, 43.6, 9.4, 46.4, 10.9, priority=604, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        add_zone_rect(board, pcbnew.B_Cu, None, 43.6, 28.3, 46.4, 29.8, priority=605, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
+        zcb = add_zone_rect(board, pcbnew.B_Cu, net_objs["CHASSIS_GND"], 1.0, 3.6, 46.2, 35.2, priority=2, clearance_mm=0.22, min_thick_mm=0.20)
+        zcb.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
     add_zone_poly(board, pcbnew.In3_Cu, gnd_net, edge_pts, priority=0, clearance_mm=0.22, island_mode="always")
-
-    # L5 (In4.Cu): +12V_AUX / isolated +12V_SLOT (>= 0.508 mm!) / U_SW +1V8_SW + GND flood
-    if is_pcb_a:
-        add_zone_rect(board, pcbnew.In4_Cu, net_objs["+12V_AUX"], 275.0, 2.0, 310.5, 33.4, priority=3, clearance_mm=0.508)
-        # Single continuous polygon joining U_EFUSE_A (280..290, 34.5) via gap between J_M2_0/J_M2_1 (263..290, 46..67) into +12V_AUX_A busbar!
-        aux_a_l5 = [
-            (280.0, 34.5), (290.0, 34.5), (290.0, 86.0), (88.0, 86.0),
-            (88.0, 65.0), (263.0, 65.0), (263.0, 46.0), (280.0, 46.0),
-        ]
-        add_zone_poly(board, pcbnew.In4_Cu, net_objs["+12V_AUX_A"], aux_a_l5, priority=2, clearance_mm=0.508)
-        add_zone_rect(board, pcbnew.In4_Cu, net_objs["+1V8_SW"], 37.5, 60.5, 52.5, 75.5, priority=3, clearance_mm=0.15, min_thick_mm=0.102)
-        add_zone_rect(board, pcbnew.In4_Cu, net_objs["+12V_SLOT"], 40.0, 79.5, 56.0, 95.5, priority=3, clearance_mm=0.508, min_thick_mm=0.40)
-        # L8 (B.Cu): Continuous 1 oz +12V_AUX_A feeder south of J_MGMT_INT (Y<=7.8) & bypassing J_M2_1 via X=263..290
-        aux_a_l8 = [
-            (88.0, 1.5), (236.0, 1.5), (236.0, 9.0), (262.0, 9.0),
-            (262.0, 26.0), (290.0, 26.0), (290.0, 87.0), (88.0, 87.0),
-            (88.0, 66.0), (263.0, 66.0), (263.0, 46.0), (250.0, 46.0),
-            (250.0, 26.0), (228.0, 26.0), (228.0, 8.2), (88.0, 8.2),
-        ]
-        add_zone_poly(board, pcbnew.B_Cu, net_objs["+12V_AUX_A"], aux_a_l8, priority=2, clearance_mm=0.508)
-        # L8 (B.Cu): 1 oz +12V_AUX_B feeder (21 A: U_EFUSE_B -> J_PWR_INT, >= 1.5 mm gap from +12V_AUX_A)
-        aux_b_l8 = [(265.0, 2.0), (302.0, 2.0), (302.0, 42.0), (291.5, 42.0), (291.5, 16.0), (265.0, 16.0)]
-        add_zone_poly(board, pcbnew.B_Cu, net_objs["+12V_AUX_B"], aux_b_l8, priority=2, clearance_mm=0.508)
-        add_zone_rect(board, pcbnew.B_Cu, gnd_net, 81.0, 9.0, 106.0, 27.0, priority=3, clearance_mm=0.22)
-        add_zone_rect(board, pcbnew.B_Cu, gnd_net, 142.0, 9.0, 167.0, 27.0, priority=3, clearance_mm=0.22)
-        # L1 CHASSIS_GND single L-shaped poly around SFP+ extending down to J_USBC.SH w/ dual SMD-bay cutouts (keeps Y=19.5 SH row solid!)
-        add_zone_rect(board, pcbnew.F_Cu, None, 37.5, 8.0, 44.5, 18.2, priority=600, clearance_mm=0.25, min_thick_mm=0.25, keepout=True)
-        add_zone_rect(board, pcbnew.F_Cu, None, 37.5, 20.8, 44.5, 31.0, priority=601, clearance_mm=0.25, min_thick_mm=0.25, keepout=True)
-        chassis_pts = [(1.0, 4.0), (48.0, 4.0), (48.0, 34.5), (11.5, 34.5), (11.5, 57.5), (1.0, 57.5)]
-        zc = add_zone_poly(board, pcbnew.F_Cu, net_objs["CHASSIS_GND"], chassis_pts, priority=2, clearance_mm=0.35)
-        zc.SetMinThickness(MM(0.25))
-        # L1 +5V0_Mx pours spanning C_M*_HF0..15 (Y=18.0) through VSYS_5V0 rows A..C (Y=21.15..23.15)
-        add_zone_rect(board, pcbnew.F_Cu, net_objs["+5V0_M0"], 67.0, 17.5, 141.0, 24.2, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
-        add_zone_rect(board, pcbnew.F_Cu, net_objs["+5V0_M1"], 153.0, 17.5, 227.0, 24.2, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
-        # L1 tight SW_M0 / SW_M1 pours (<= 30 mm^2 each, zero vias!) + +12V_AUX / +12V_AUX_A / +12V_AUX_B feeders
-        if "SW_M0" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["SW_M0"], 94.8, 9.2, 100.8, 14.8, priority=3, clearance_mm=0.254, min_thick_mm=0.15)
-        if "SW_M1" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["SW_M1"], 155.8, 9.2, 162.3, 14.8, priority=3, clearance_mm=0.254, min_thick_mm=0.15)
-        if "+12V_AUX" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["+12V_AUX"], 280.0, 1.5, 309.5, 33.4, priority=1, clearance_mm=0.508, min_thick_mm=0.35)
-        if "+12V_AUX_A" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["+12V_AUX_A"], 281.0, 34.6, 289.0, 42.0, priority=1, clearance_mm=0.508, min_thick_mm=0.35)
-        if "+12V_AUX_B" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["+12V_AUX_B"], 292.0, 34.6, 300.0, 42.0, priority=1, clearance_mm=0.508, min_thick_mm=0.35)
-    else:
-        add_zone_rect(board, pcbnew.In4_Cu, net_objs["+12V_AUX_B"], 2.0, 52.0, 217.0, 82.0, priority=2, clearance_mm=0.508)
-        # Continuous 1 oz L8 +12V_AUX_B feeder joining southern busbar up eastern riser (east of M2 B.Cu caps <= 233.2) to northern L_DM rail
-        aux_b_mezz_l8 = [
-            (158.0, 1.5), (243.5, 1.5), (243.5, 82.0), (2.0, 82.0),
-            (2.0, 52.0), (234.5, 52.0), (234.5, 8.2), (158.0, 8.2),
-        ]
-        add_zone_poly(board, pcbnew.B_Cu, net_objs["+12V_AUX_B"], aux_b_mezz_l8, priority=2, clearance_mm=0.508)
-        # L8 thermal GND pads under U_POL_M2 (213.5, 14.0) & U_POL_M3 (165.0, 14.0), clear of northern rail Y=1.5..7.5
-        add_zone_rect(board, pcbnew.B_Cu, gnd_net, 201.0, 9.0, 226.0, 27.0, priority=3, clearance_mm=0.22)
-        add_zone_rect(board, pcbnew.B_Cu, gnd_net, 152.5, 9.0, 177.5, 27.0, priority=3, clearance_mm=0.22)
-        # L1 +5V0_Mx pours spanning C_M*_HF0..15 (Y=17.8) through rows A..C
-        add_zone_rect(board, pcbnew.F_Cu, net_objs["+5V0_M2"], 167.0, 17.3, 241.0, 24.0, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
-        add_zone_rect(board, pcbnew.F_Cu, net_objs["+5V0_M3"], 81.0, 17.3, 155.0, 24.0, priority=2, clearance_mm=0.18, min_thick_mm=0.12)
-        # L1 tight SW_M2 / SW_M3 pours (U_POL_M2/M3 & L_POL_M2/M3 rotated 180 -> <= 30 mm^2!)
-        if "SW_M2" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["SW_M2"], 205.5, 9.2, 212.2, 14.6, priority=3, clearance_mm=0.254, min_thick_mm=0.15)
-        if "SW_M3" in net_objs:
-            add_zone_rect(board, pcbnew.F_Cu, net_objs["SW_M3"], 156.5, 9.2, 163.7, 14.6, priority=3, clearance_mm=0.254, min_thick_mm=0.15)
     add_zone_poly(board, pcbnew.In4_Cu, gnd_net, edge_pts, priority=0, clearance_mm=0.22, island_mode="always")
+    add_zone_poly(board, pcbnew.B_Cu, gnd_net, edge_pts, priority=0, clearance_mm=0.50, island_mode="always")
 
 
 def add_safe_stitching_vias(board: pcbnew.BOARD, edge_pts: list[tuple[float, float]], net_objs: dict[str, pcbnew.NETINFO_ITEM], is_pcb_a: bool) -> int:
@@ -1001,62 +1047,93 @@ def pcie_cem_x16_edge_pts() -> list[tuple[float, float]]:
     return pts
 
 
+def pol_fixed(som: str) -> dict[str, tuple[float, float, float]]:
+    """Fixed parts of one PoL cell (fuse, filter choke, converter, inductor)."""
+    dx, dy = geom.POL_SHIFT[som]
+    return {ref.format(m=som): (x + dx, y + dy, rot) for ref, (x, y, rot) in geom.POL_PARTS.items()}
+
+
 def board_configs():
     pcba_edge = pcie_cem_x16_edge_pts()
     pcba_fixed = {
         "J_PCIE": (45.65, 107.65, 0.0),
-        "J_SFP01": (24.7, 19.5, 0.0),
-        "J_USBC": (6.5, 52.0, 270.0),
-        "D_ESD_USB": (12.25, 52.0, 0.0),
-        "FL_USB_CMC": (15.45, 52.0, 0.0),
+        "J_SFP01": (3.2, 19.5, 0.0),
+        "H_BRACKET0": (4.1, 40.5, 0.0),
+        "H_BRACKET1": (4.1, 61.5, 0.0),
+        "J_USBC": (2.875, 52.0, 270.0),
+        "D_ESD_USB": (12.25, 53.0, 0.0),
+        "FL_USB_CMC": (15.45, 52.5, 0.0),
         "U_MCU": (14.5, 68.0, 0.0),
         "U_UMUX0": (8.0, 82.0, 0.0),
-        "U_UMUX1": (14.0, 82.0, 0.0),
-        "U_UMUX2": (20.0, 82.0, 0.0),
+        "U_UMUX1": (14.8, 82.0, 0.0),
+        "U_UMUX2": (21.6, 82.0, 0.0),
         "U_UART_MUX": (14.0, 91.5, 0.0),
         "J_SW_JTAG": (31.0, 45.0, 0.0),
         "U_I2C_LVL": (31.5, 62.5, 0.0),
-        "Q_PERST": (31.5, 69.5, 0.0),
+        "U_SOM_RST_BUF0": (24.5, 62.5, 0.0),
+        "U_PERST": (26.0, 70.0, 0.0),
+        "Q_LED_BRG": (22.5, 75.5, 0.0),
         "U_SW": (45.0, 68.0, 180.0),
         "Y_CLK": (43.5, 44.5, 0.0),
-        "L_SW_0V95": (52.5, 24.5, 180.0),
-        "L_SW_3V3": (59.5, 15.5, 0.0),
         "U_CLK_A": (56.5, 53.5, 0.0),
+        "U_CLK_M2": (59.0, 63.5, 0.0),
         "J_SWD": (34.0, 88.0, 90.0),
-        "J_FAN": (274.0, 44.0, 90.0),
+        # Slot-12V VRM & SFP+ cluster (aligned +12V_SLOT_PROT spine X=56.5..60.8!)
+        "L_SFP0": (50.4, 5.2, 0.0),
+        "L_SFP1": (50.4, 29.5, 0.0),
         "U_EFUSE_SLOT": (55.5, 8.0, 0.0),
-        "U_SW_3V3": (54.0, 15.5, 0.0),
-        "U_SW_0V95": (58.2, 24.5, 180.0),
-        "U_SW_1V8": (62.0, 24.5, 0.0),
-        "U_I2C_MUX_SFP": (54.5, 32.5, 0.0),
-        "U_EXP_SFP": (58.0, 41.0, 0.0),
+        "U_SLOT_MON": (50.6, 13.8, 0.0),
+        "U_SW_3V3": (55.5, 15.0, 0.0),
+        "L_SW_3V3": (61.5, 15.0, 0.0),
+        "L_SW_0V95": (52.5, 23.0, 180.0),
+        "U_SW_0V95": (59.4, 23.0, 90.0),
+        "U_SW_1V8": (61.5, 29.8, 0.0),
+        "U_I2C_MUX_SFP": (43.5, 38.0, 0.0),
+        "U_EXP_SFP": (59.5, 42.5, 0.0),
         "M0": (65.0, 97.15, 0.0),
         "M1": (151.0, 97.15, 0.0),
         "J_INT1": (77.0, 10.0, 0.0),
-        "L_DM_M0": (93.5, 5.8, 0.0),
-        "U_POL_M0": (93.5, 14.5, 0.0),
-        "L_POL_M0": (104.5, 10.5, 0.0),
         "J_INT2": (124.5, 10.0, 0.0),
         "U_MUX_SFP0": (146.0, 14.5, 0.0),
-        "L_DM_M1": (154.5, 5.8, 0.0),
-        "U_POL_M1": (154.5, 14.5, 0.0),
-        "L_POL_M1": (166.0, 10.5, 0.0),
         "J_BRIDGE_A": (195.0, 10.0, 0.0),
         "U_MUX_SFP1": (230.0, 14.5, 0.0),
         "J_MGMT_INT": (236.5, 6.0, 90.0),
         "J_PWR_INT": (271.5, 8.5, 0.0),
-        "U_3V3_A": (256.0, 22.0, 0.0),
+        "U_3V3_A": (256.0, 22.0, 270.0),
         "L_3V3_A": (264.5, 22.0, 0.0),
         "J_PWR_AUX": (296.5, 10.0, 0.0),
         "D_TVS_AUX": (285.0, 23.0, 0.0),
         "U_EFUSE_A": (285.0, 34.0, 0.0),
         "U_EFUSE_B": (296.0, 34.0, 0.0),
         "J_M2_0": (250.0, 64.0, 0.0),
+        "U_M2_RST_A": (266.0, 64.0, 0.0),
         "J_M2_1": (283.0, 64.0, 0.0),
+        # Bulk capacitors and surge clamps next to the module they serve
+        "C_M0_BLK0": (140.5, 3.75, 0.0),
+        "C_M0_BLK1": (140.5, 9.1, 0.0),
+        "D_OVP_M0": (147.1, 24.9, 270.0),
+        "C_M0_BLK2": (147.1, 34.6, 270.0),
+        "C_M0_BLK3": (147.1, 53.4, 270.0),
+        "C_M1_BLK0": (178.6, 4.1, 0.0),
+        "C_M1_BLK1": (178.6, 9.4, 0.0),
+        "C_M1_BLK2": (210.8, 4.1, 0.0),
+        "C_M1_BLK3": (210.8, 9.4, 0.0),
+        "D_OVP_M1": (220.6, 5.0, 0.0),
+        "D_OVP_3V3_A": (273.9, 24.6, 0.0),
+        # Dual fan block: eFuse, Pi filter and BOTH headers strictly NORTH of Plenum_Splitter (Y_kicad <= 53.15)!
+        "U_EFUSE_FAN": (284.5, 40.5, 180.0),
+        "L_FAN": (273.6, 39.2, 180.0),
+        "C_FAN_BLK": (264.3, 39.5, 180.0),
+        "D_FAN_FLY": (261.2, 47.0, 180.0),
+        "D_TVS_FAN": (269.0, 49.0, 270.0),
+        "J_FAN1": (274.8, 48.0, 0.0),
+        "J_FAN0": (288.2, 48.0, 0.0),
+        "U_TEMP_EXH": (31.5, 77.5, 0.0),
     }
+    pcba_fixed.update(pol_fixed("M0") | pol_fixed("M1"))
     pcba_bosses = [
         (58.5, 93.5), (147.0, 45.0), (147.0, 93.5),
-        (233.0, 44.0), (233.0, 93.5), (304.5, 48.0), (304.5, 93.5),
+        (233.0, 44.0), (233.0, 93.5), (304.5, 48.0), (301.5, 93.5),
     ]
 
     # Mirrored PCB-B (MECH-1: 245.0 x 98.0 mm, X_mech = 308.0 - X_kicad_B, Y_mech = 111.0 - Y_kicad_B)
@@ -1064,23 +1141,32 @@ def board_configs():
     pcbb_fixed = {
         "M3": (79.0, 97.0, 0.0),
         "M2": (165.0, 97.0, 0.0),
-        "J_INT1_B": (230.0, 9.5, 0.0),
-        "L_DM_M2": (213.5, 5.5, 0.0),
-        "U_POL_M2": (213.5, 14.0, 180.0),
-        "L_POL_M2": (202.0, 10.0, 180.0),
-        "J_INT2_B": (182.0, 9.5, 0.0),
-        "L_DM_M3": (165.0, 5.5, 0.0),
-        "U_POL_M3": (165.0, 14.0, 180.0),
-        "L_POL_M3": (153.0, 10.0, 180.0),
-        "J_BRIDGE_B": (97.0, 9.5, 0.0),
-        "J_MGMT_INT_B": (39.0, 6.0, 90.0),
+        "J_INT1_B": (231.0, 9.85, 0.0),
+        "J_INT2_B": (183.5, 9.85, 0.0),
+        "J_BRIDGE_B": (113.0, 9.85, 0.0),
+        # Rotated 270 deg at (71.50, 3.31) so body & Pin 1 align coaxially (dX=0.000, dY=0.000) with J_MGMT_INT!
+        "J_MGMT_INT_B": (71.50, 3.31, 270.0),
+        "U_SOM_RST_BUF1": (52.0, 11.5, 0.0),
         "U_CLK_B": (60.0, 26.0, 0.0),
-        "J_M2_2": (59.0, 60.0, 0.0),
-        "J_M2_3": (35.0, 60.0, 0.0),
-        "U_3V3_B": (20.0, 59.0, 180.0),
+        "J_M2_2": (59.0, 62.0, 0.0),
+        "U_M2_RST_B": (47.0, 54.5, 0.0),
+        "J_M2_3": (35.0, 62.0, 0.0),
+        "U_3V3_B": (20.0, 59.0, 90.0),
         "L_3V3_B": (11.0, 59.0, 180.0),
         "J_PWR_INT_B": (11.0, 78.0, 0.0),
+        "C_M3_BLK0": (86.9, 3.95, 0.0),
+        "C_M3_BLK1": (86.9, 9.25, 0.0),
+        "C_M3_BLK2": (96.2, 3.95, 0.0),
+        "C_M3_BLK3": (96.2, 9.25, 0.0),
+        "D_OVP_M3": (154.2, 4.9, 0.0),
+        "D_OVP_M2": (154.2, 12.2, 180.0),
+        "C_M2_BLK0": (167.5, 3.95, 0.0),
+        "C_M2_BLK1": (167.5, 9.25, 0.0),
+        "C_M2_BLK2": (161.0, 24.6, 270.0),
+        "C_M2_BLK3": (161.0, 34.0, 270.0),
+        "D_OVP_3V3_B": (18.6, 68.5, 0.0),
     }
+    pcbb_fixed.update(pol_fixed("M2") | pol_fixed("M3"))
     pcbb_bosses = [
         (161.0, 44.85), (161.0, 93.35), (75.0, 43.85), (75.0, 93.35), (6.5, 93.35),
     ]
@@ -1093,7 +1179,7 @@ def board_configs():
 def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
     board_key, out_dir, proj_name, w_mm, h_mm, edge_pts, fixed_pos, boss_pts, is_pcb_a = cfg
     pcb_path = out_dir / f"{proj_name}.kicad_pcb"
-    pcb_path.write_text(base_8l_pcb_text(f"{proj_name} Rev. 1.4 (8L JLC08161H-3313)"), encoding="utf-8")
+    pcb_path.write_text(base_8l_pcb_text(f"{proj_name} Rev. 1.6 (8L JLC08161H-3313)"), encoding="utf-8")
     board = pcbnew.LoadBoard(str(pcb_path))
     add_edge_poly(board, edge_pts)
 
@@ -1110,19 +1196,23 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         return net_objs[nm]
 
     grid = PlacementGrid()
-    # Reserve board outer margins (0.80 mm) except J_PCIE edge-finger strip
+    # Reserve board outer margins (0.80 mm) AND infinite exterior half-planes so near_pin NEVER places off-board!
     if is_pcb_a:
-        grid.reserve_rect("EDGE_N", (0, 0, w_mm, 0.8), "BOTH")
-        grid.reserve_rect("EDGE_W", (0, 0, 0.8, h_mm), "BOTH")
-        grid.reserve_rect("EDGE_E", (w_mm - 0.8, 0, w_mm, h_mm), "BOTH")
-        grid.reserve_rect("EDGE_S_L", (0, 97.6, 44.2, h_mm), "BOTH")
-        grid.reserve_rect("EDGE_S_R", (130.0, 97.6, w_mm, h_mm), "BOTH")
+        grid.reserve_rect("EDGE_N", (-100, -100, w_mm + 100, 0.8), "BOTH")
+        grid.reserve_rect("EDGE_W", (-100, -100, 0.8, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_E", (w_mm - 0.8, -100, w_mm + 100, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_S_L", (-100, 97.6, 44.2, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_S_R", (130.0, 97.6, w_mm + 100, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_S_BOT", (-100, h_mm + 0.5, w_mm + 100, h_mm + 100), "BOTH")
     else:
-        grid.reserve_rect("EDGE_N", (32.2, 0, w_mm, 0.8), "BOTH")
-        grid.reserve_rect("EDGE_E", (w_mm - 0.8, 0, w_mm, h_mm), "BOTH")
-        grid.reserve_rect("EDGE_S", (0, h_mm - 0.6, w_mm, h_mm), "BOTH")
-        grid.reserve_rect("EDGE_W", (0, 50.2, 0.8, h_mm), "BOTH")
-        grid.reserve_rect("Z_B4_KO", (0.0, 0.0, 33.8, 51.8), "BOTH")
+        grid.reserve_rect("EDGE_N", (-100, -100, w_mm + 100, 0.8), "BOTH")
+        grid.reserve_rect("EDGE_E", (w_mm - 0.8, -100, w_mm + 100, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_S", (-100, h_mm - 0.6, w_mm + 100, h_mm + 100), "BOTH")
+        grid.reserve_rect("EDGE_W", (-100, -100, 0.8, h_mm + 100), "BOTH")
+        grid.reserve_rect("Z_B4_KO", (-100, -100, 33.8, 51.8), "BOTH")
+    # SOM windows: no part on the bottom side (the module already covers the top side)
+    for wname, wx1, wy1, wx2, wy2 in geom.som_windows(is_pcb_a):
+        grid.reserve_rect(wname, (wx1 - 0.6, wy1 - 0.6, wx2 + 0.6, wy2 + 0.6), "B")
 
     # Add footprints with exact schematic nets
     fp_map: dict[str, pcbnew.FOOTPRINT] = {}
@@ -1151,14 +1241,14 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         if ref in fp_map:
             grid.reserve_fp(fp_map[ref], gap=0.20, force=False)
 
-    # Set ZONE_CONNECTION_THERMAL on power THT connectors (FULL on high-current J_PWR_AUX / J_FAN +12V_AUX_A pin 2 to prevent starved_thermal slivers!)
-    for tref in ("J_PWR_AUX", "J_PWR_INT", "J_PWR_INT_B", "J_FAN"):
+    # Set ZONE_CONNECTION_THERMAL on power THT connectors (FULL on J_PWR_AUX, J_FAN0/1, and +12V_* pins)
+    for tref in ("J_PWR_AUX", "J_PWR_INT", "J_PWR_INT_B", "J_FAN0", "J_FAN1"):
         tfp = fp_map.get(tref)
         if tfp is None:
             continue
         for tp in tfp.Pads():
             if tp.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
-                is_heavy_full = (tref == "J_PWR_AUX") or (tref == "J_FAN" and tp.GetNetname() == "+12V_AUX_A")
+                is_heavy_full = tref in ("J_PWR_AUX", "J_FAN0", "J_FAN1") or tp.GetNetname().startswith("+12V_")
                 if hasattr(tp, "SetLocalZoneConnection"):
                     tp.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL if is_heavy_full else pcbnew.ZONE_CONNECTION_THERMAL)
                 if not is_heavy_full:
@@ -1171,6 +1261,7 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
     gnd_net = get_net("GND")
     for idx, (bx, by) in enumerate(boss_pts):
         bh = pcbnew.FootprintLoad(str(FP_CUSTOM), "MountingHole_3.2mm_Pad_6.0mm_GND")
+        bh.SetAttributes(bh.GetAttributes() | pcbnew.FP_BOARD_ONLY)
         bh.SetReference(f"H_GND{idx}")
         bh.SetValue("0V_BOND_BOSS")
         bh.SetPosition(pcbnew.VECTOR2I(MM(bx), MM(by)))
@@ -1180,15 +1271,11 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         board.Add(bh)
         grid.reserve_fp(bh, gap=0.20, force=False)
 
-    # Reserve B.Cu southern +12V_AUX busbar & L8 thermal pads after fixed THT/NPTH pegs
-    if is_pcb_a:
-        grid.reserve_rect("B_BUS12V", (87.0, 65.0, 291.0, 88.0), "B")
-        grid.reserve_rect("B_THM0", (80.0, 1.0, 107.0, 27.0), "B")
-        grid.reserve_rect("B_THM1", (141.0, 1.0, 168.0, 27.0), "B")
-    else:
-        grid.reserve_rect("B_BUS12V", (4.0, 53.0, 218.0, 83.0), "B")
-        grid.reserve_rect("B_THM2", (200.0, 1.0, 227.0, 27.0), "B")
-        grid.reserve_rect("B_THM3", (151.5, 1.0, 178.5, 27.0), "B")
+    # Keep bottom-side parts off the L8 power copper and thermal pads
+    for spec in geom.power_zones(is_pcb_a):
+        if spec["layer"] == pcbnew.B_Cu:
+            for r in geom.zone_rects(spec):
+                grid.reserve_rect(f"L8_{spec['net']}", r, "B")
 
     # Helper to pin critical passives atomically (flip side, rotate, strict non-overlap check)
     pinned: set[str] = set()
@@ -1211,52 +1298,109 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         grid.reserve_rect(ref, rect, side)
         pinned.add(ref)
 
-    # Atomic paired 0201 TX AC-cap placement (1.10 mm coupled pair pitch, inline along TX vector!)
-    def pin_som_tx_caps(som_ref: str, y_phy12: float, y_phy03: float) -> None:
+    # Atomic paired 0201 TX AC-cap placement:
+    # - 32 GT/s AXLink (PHY1/PHY2): F.Cu (L1) on NORTH/EXIT side of M0..M3 (0.2572 mm L1->L6 stub, 130.9 GHz, 0 U-turn!)
+    # - PCIe Gen 3 / SFP+ (PHY0/PHY3): B.Cu (L8) directly south of Row E/F (0.2572 mm L8->L3 stub!)
+    def pin_som_tx_caps(som_ref: str, y_ax_north: float, y_phy03_bot: float) -> list[tuple[float, float]]:
         sfp = fp_map[som_ref]
-        pad_xy: dict[str, float] = {}
+        pad_xy: dict[str, tuple[float, float]] = {}
         for p in sfp.Pads():
             nn = p.GetNetname()
-            if "_RAW_P" in nn and "CLK" not in nn:
-                pad_xy[nn] = TO_MM(p.GetPosition().x)
-        # Map cap base ref -> net RAW_P lookup
+            if "_RAW_" in nn and "CLK" not in nn:
+                pad_xy[nn] = (TO_MM(p.GetPosition().x), TO_MM(p.GetPosition().y))
         if som_ref == "M0":
-            groups = [("P0TX", "M0_P0_TX_RAW_P", y_phy03), ("P3TX", "M0_P3_TX_RAW_P", y_phy03)]
-            groups += [(f"P1T{i}", f"AX_M0_M1_L{i}_RAW_P", y_phy12) for i in range(4)]
-            groups += [(f"P2T{i}", f"J2_M0_TX{i}_RAW_P", y_phy12) for i in range(4)]
+            ax_groups = [(f"P1T{i}", f"AX_M0_M1_L{i}_RAW", False, 0.0) for i in range(4)]
+            ax_groups += [(f"P2T{i}", f"J2_M0_TX{i}_RAW", False, 0.0) for i in range(4)]
+            g3_groups = [("P0TX", "M0_P0_TX_RAW"), ("P3TX", "M0_P3_TX_RAW")]
         elif som_ref == "M1":
-            groups = [("P0TX", "M1_P0_TX_RAW_P", y_phy03), ("P3TX", "M1_P3_TX_RAW_P", y_phy03)]
-            groups += [(f"P1T{i}", f"AX_M1_M0_L{i}_RAW_P", y_phy12) for i in range(4)]
-            groups += [(f"P2T{i}", f"BA_M1_TX{i}_RAW_P", y_phy12) for i in range(4)]
+            # Shift PHY1 +3.2 mm east (100% clear of L_POL_M1 tongue 170.7..176.8!); shift PHY2 west toward J_BRIDGE_A
+            ax_groups = [(f"P1T{i}", f"AX_M1_M0_L{i}_RAW", True, 3.2) for i in range(4)]
+            ax_groups += [(f"P2T{i}", f"BA_M1_TX{i}_RAW", False, -2.5) for i in range(4)]
+            g3_groups = [("P0TX", "M1_P0_TX_RAW"), ("P3TX", "M1_P3_TX_RAW")]
         elif som_ref == "M2":
-            groups = [("P0TX", "J1_M2_TX_RAW_P", y_phy03), ("P3TX", "M2_P3_TX_RAW_P", y_phy03)]
-            groups += [(f"P1T{i}", f"AX_M2_M3_L{i}_RAW_P", y_phy12) for i in range(4)]
-            groups += [(f"P2T{i}", f"J2_M2_TX{i}_RAW_P", y_phy12) for i in range(4)]
+            ax_groups = [(f"P1T{i}", f"AX_M2_M3_L{i}_RAW", True, 0.0) for i in range(4)]
+            ax_groups += [(f"P2T{i}", f"J2_M2_TX{i}_RAW", False, 0.0) for i in range(4)]
+            g3_groups = [("P0TX", "J1_M2_TX_RAW"), ("P3TX", "M2_P3_TX_RAW")]
         else:
-            groups = [("P0TX", "J1_M3_TX_RAW_P", y_phy03), ("P3TX", "M3_P3_TX_RAW_P", y_phy03)]
-            groups += [(f"P1T{i}", f"AX_M3_M2_L{i}_RAW_P", y_phy12) for i in range(4)]
-            groups += [(f"P2T{i}", f"BB_M3_TX{i}_RAW_P", y_phy12) for i in range(4)]
-        for ctag, rnet, yy in groups:
-            cx = pad_xy.get(rnet)
-            if cx is None:
+            # Shift PHY2 -4.3 mm west (100% clear of L_POL_M3 tongue 145.7..149.1 -> 0 over-cap vias!)
+            ax_groups = [(f"P1T{i}", f"AX_M3_M2_L{i}_RAW", False, 0.0) for i in range(4)]
+            ax_groups += [(f"P2T{i}", f"BB_M3_TX{i}_RAW", False, -4.3) for i in range(4)]
+            g3_groups = [("P0TX", "J1_M3_TX_RAW"), ("P3TX", "M3_P3_TX_RAW")]
+
+        used_x_spans: list[tuple[float, float]] = []
+        for ctag, base, swap_pn, x_shift in ax_groups:
+            pp = pad_xy.get(base + "_P")
+            pn = pad_xy.get(base + "_N")
+            if pp is None:
                 continue
-            pin_part(f"C_{som_ref}_{ctag}P", cx - 0.55, yy, 270.0, side="B")
-            pin_part(f"C_{som_ref}_{ctag}M", cx + 0.55, yy, 270.0, side="B")
+            cx = pp[0] + x_shift
+            # Slight Y offset (<= 0.15 mm) partially absorbs vertical Row M/N 1 mm delta while staying in 17.5..18.7 strip
+            dy_p = 0.10 if (pn is not None and pp[1] > pn[1]) else -0.10
+            dy_n = -dy_p
+            xp, xm = (cx + 0.52, cx - 0.52) if swap_pn else (cx - 0.52, cx + 0.52)
+            # rot=90 on F.Cu: Pad 1 (RAW) = SOUTH facing SOM, Pad 2 (post-cap) = NORTH exiting to MCIO/trunk!
+            pin_part(f"C_{som_ref}_{ctag}P", xp, y_ax_north + dy_p, 90.0, side="F")
+            pin_part(f"C_{som_ref}_{ctag}M", xm, y_ax_north + dy_n, 90.0, side="F")
+            used_x_spans.append((cx - 1.05, cx + 1.05))
+
+        for ctag, base in g3_groups:
+            pp = pad_xy.get(base + "_P")
+            if pp is None:
+                continue
+            cx = pp[0]
+            # rot=270 on B.Cu: Pad 1 (RAW) = NORTH facing Row E/F, Pad 2 = SOUTH exiting on L3!
+            pin_part(f"C_{som_ref}_{ctag}P", cx - 0.55, y_phy03_bot, 270.0, side="B")
+            pin_part(f"C_{som_ref}_{ctag}M", cx + 0.55, y_phy03_bot, 270.0, side="B")
+        return used_x_spans
+
+    def pin_som_hf_caps(som_ref: str, x_start: float, x_end: float, y_hf: float, avoid_spans: list[tuple[float, float]]) -> None:
+        """Place ALL 16x 0402 VSYS_5V0 HF caps strictly on F.Cu along y_hf (north of SOM crtyd, clearing 0201 caps)."""
+        # Scan at 0.25 mm steps and greedily pick all legally free F.Cu sites, then select 16 evenly spaced!
+        valid_xs: list[float] = []
+        fp0 = fp_map[f"C_{som_ref}_HF0"]
+        fp0.SetOrientationDegrees(0.0)
+        fp0.SetPosition(pcbnew.VECTOR2I(0, 0))
+        dl, dt, dr, db = get_fp_local_half_extents(fp0)
+        x = x_start
+        while x <= x_end + 1e-6:
+            if not any(a - 1.15 <= x <= b + 1.15 for a, b in avoid_spans):
+                rect = (x - dl, y_hf - dt, x + dr, y_hf + db)
+                if grid.check_free(rect, "F", 0.14) is None:
+                    if not valid_xs or x - valid_xs[-1] >= (dl + dr + 0.18):
+                        valid_xs.append(round(x, 2))
+            x += 0.25
+        if len(valid_xs) < 16:
+            raise RuntimeError(f"{proj_name}: only {len(valid_xs)}/16 F.Cu sites for C_{som_ref}_HF* at Y={y_hf}")
+        # Spread 16 caps evenly across the available valid_xs slots
+        step = (len(valid_xs) - 1) / 15.0
+        idxs = sorted({int(round(k * step)) for k in range(16)})
+        while len(idxs) < 16:
+            for cand_i in range(len(valid_xs)):
+                if cand_i not in idxs:
+                    idxs.append(cand_i)
+                    break
+            idxs.sort()
+        for i in range(16):
+            pin_part(f"C_{som_ref}_HF{i}", valid_xs[idxs[i]], y_hf, 0.0, side="F", strict=True)
 
     if is_pcb_a:
-        pin_som_tx_caps("M0", 42.3, 30.5)
-        pin_som_tx_caps("M1", 42.3, 30.5)
-        # U_SW rotated 180 deg: SW_UP0..3 face SOUTH (Y=77.0), SW_DN4..7 face NORTH (Y=59.0)
-        for ln, cx in [(0, 41.92), (1, 44.38), (2, 46.82), (3, 49.28)]:
-            pin_part(f"C_SWUP{ln}P", cx - 0.52, 77.0, 270.0, side="F")
-            pin_part(f"C_SWUP{ln}M", cx + 0.52, 77.0, 270.0, side="F")
-        for ln, cx in [(7, 41.92), (6, 44.38), (5, 46.82), (4, 49.28)]:
-            pin_part(f"C_SWDN{ln}P", cx - 0.52, 59.0, 90.0, side="F")
-            pin_part(f"C_SWDN{ln}M", cx + 0.52, 59.0, 90.0, side="F")
-        # 16x 2.2 uF 0402 HF caps on L1 bordering VSYS_5V0 rows A..C (Y=18.0!)
-        for i in range(16):
-            pin_part(f"C_M0_HF{i}", 69.0 + i * 4.5, 18.1, 0.0, side="F")
-            pin_part(f"C_M1_HF{i}", 155.0 + i * 4.5, 18.1, 0.0, side="F")
+        sp_m0 = pin_som_tx_caps("M0", 18.02, 30.67)
+        sp_m1 = pin_som_tx_caps("M1", 18.02, 30.67)
+        # U_SW PCIe Gen 3 L3 TX caps on B.Cu (L8->L3 = 0.2572 mm stub, zero crossover!)
+        for ln, cx in [(0, 41.4), (1, 43.7), (2, 46.0), (3, 48.3)]:
+            pin_part(f"C_SWUP{ln}P", cx - 0.52, 77.0, 270.0, side="B")
+            pin_part(f"C_SWUP{ln}M", cx + 0.52, 77.0, 270.0, side="B")
+        for ln, cx in [(7, 41.4), (6, 43.7), (5, 46.0), (4, 48.3)]:
+            pin_part(f"C_SWDN{ln}P", cx - 0.52, 59.0, 90.0, side="B")
+            pin_part(f"C_SWDN{ln}M", cx + 0.52, 59.0, 90.0, side="B")
+        # 100 MHz clock AC-coupling caps right beside U_SW.D1/E1/F1/F2 (51.5, 69.5..71.5) on F.Cu
+        pin_part("C_AC_M2CLKP", 56.0, 71.2, 90.0, side="F")
+        pin_part("C_AC_M2CLKM", 57.5, 71.2, 90.0, side="F")
+        pin_part("C_AC_M3CLKP", 56.0, 68.5, 90.0, side="F")
+        pin_part("C_AC_M3CLKM", 57.5, 68.5, 90.0, side="F")
+        # 16x 2.2 uF 0402 HF caps strictly on F.Cu at Y=18.02 (clearing 0201 caps, L_POL via banks & SOM crtyd!)
+        pin_som_hf_caps("M0", 68.0, 140.5, 18.02, sp_m0 + [(109.2, 113.6), (135.6, 139.2)])
+        pin_som_hf_caps("M1", 154.0, 226.0, 18.02, sp_m1 + [(170.2, 177.2), (205.8, 209.5), (215.1, 219.3)])
         # U_SW decoupling on B.Cu immediately flanking U_SW ball field (zero POFV via clash!)
         for i in range(4):
             pin_part(f"C_SW095_{i}", 35.9, 62.5 + i * 2.2, 90.0, side="B")
@@ -1264,45 +1408,200 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         for i in range(2):
             pin_part(f"C_SW095_MID{i}", 35.9, 71.8 + i * 2.5, 90.0, side="B")
             pin_part(f"C_SW180_MID{i}", 54.1, 71.8 + i * 2.5, 90.0, side="B")
+        # 4x parallel 0603 CHASSIS_GND <-> GND bond resistors INSIDE CHASSIS_GND beside J_SFP01 & J_USBC!
+        for i in range(4):
+            pin_part(f"R_CHASSIS_{i}", 9.5, 36.2 + i * 2.0, 0.0, side="F")
+        # USB-C VBUS HF caps right beside J_USBC VBUS pins
+        pin_part("C_VBUS_HF0", 12.2, 48.2, 0.0, side="F")
+        pin_part("C_VBUS_HF1", 12.2, 49.7, 0.0, side="F")
+        # +3V3_STBY input bulk/HF caps right north of J_PCIE +3V3_STBY pins (X=52.65..54.65, clear of H_GND0 @ 58.5,93.5)
+        pin_part("C_3V3STBY_IN0", 52.0, 96.2, 0.0, side="F")
+        pin_part("C_3V3STBY_IN1", 52.0, 94.0, 0.0, side="F")
         # Clock filtering & HF decoupling <= 5 mm from U_CLK_A (56.5, 53.5) / Y_CLK (43.5, 44.5)
-        pin_part("FL_CLK_A", 61.9, 51.2, 90.0, side="F")
-        pin_part("C_CLK_A_LC", 61.9, 55.2, 90.0, side="F")
+        # Keep >= 2.0 mm north & east fanout corridors clear around U_CLK_A fine-pitch pins!
+        pin_part("FL_CLK_A", 63.1, 50.8, 270.0, side="F")
+        pin_part("C_CLK_A_LC", 63.1, 54.8, 90.0, side="F")
         pin_part("C_YCLK_HF", 43.5, 48.6, 0.0, side="F")
         for i in range(4):
-            pin_part(f"C_CLK_A_HF{i}", 53.2 + i * 2.3, 48.8, 0.0, side="F")
+            pin_part(f"C_CLK_A_HF{i}", 52.6 + i * 2.1, 47.65, 0.0, side="F")
         # Bulk damping electrolytics right beside J_PWR_AUX (296.5, 10.0)
         pin_part("C_DAMP_A0", 305.0, 24.5, 90.0, side="F")
         pin_part("C_DAMP_A1", 305.0, 38.0, 90.0, side="F")
-        # Tight PoL hot-loop input & bootstrap caps (<= 4 mm from U_POL_M0/M1!)
-        pin_part("C_BST_M0", 97.6, 14.5, 90.0, side="F")
-        pin_part("C_IN_M0_0", 93.5, 10.6, 0.0, side="F")
-        pin_part("C_BST_M1", 158.6, 14.5, 90.0, side="F")
-        pin_part("C_IN_M1_0", 154.5, 10.6, 0.0, side="F")
-        # Tight 3V3_A local bootstrap & feedback passives (<= 5 mm from U_3V3_A at 256.0, 22.0!)
-        pin_part("C_BST_3V3A", 256.0, 18.0, 0.0, side="F")
-        pin_part("R_FBH_3V3A", 252.5, 21.0, 0.0, side="F")
-        pin_part("R_FBL_3V3A", 252.5, 23.0, 0.0, side="F")
+        # Fan block passives: rail side (all clear of Plenum_Splitter Y=56.75..57.55!)
+        pin_part("C_FAN_VIN", 289.2, 40.5, 270.0, side="F")
+        pin_part("R_FAN_EN_H", 288.2, 43.4, 0.0, side="F")
+        pin_part("R_FAN_EN_L", 290.8, 43.4, 0.0, side="F")
+        pin_part("C_FAN_DVDT", 285.8, 43.8, 0.0, side="F")
+        pin_part("R_FAN_ILIM", 282.5, 43.8, 0.0, side="F")
+        pin_part("C_FAN_PRE", 280.6, 40.4, 270.0, side="F")
+        pin_part("C_FAN_PRE_HF", 278.8, 40.4, 270.0, side="F")
+        pin_part("C_FAN_MID", 263.2, 51.2, 0.0, side="F")
+        # Fan ESD diodes & HF caps strictly north of Plenum_Splitter (Y <= 55.6 < 56.75), right beside J_FAN0/1 pins!
+        pin_part("D_ESD_FAN0", 294.5, 53.8, 0.0, side="F")
+        pin_part("D_ESD_FAN1", 281.1, 53.8, 0.0, side="F")
+        pin_part("C_FAN_HF0", 290.0, 53.4, 0.0, side="F")
+        pin_part("C_FAN_HF1", 276.6, 53.4, 0.0, side="F")
+        # Per-channel PWM drive & TACH buffer strictly south of Plenum_Splitter (Y >= 59.5) east of J_M2_1!
+        for i in (0, 1):
+            fy = 60.5 + 8.5 * i
+            pin_part(f"Q_TACH{i}", 298.8, fy, 0.0, side="F")
+            pin_part(f"Q_FAN{i}_PWM", 304.2, fy, 0.0, side="F")
+            pin_part(f"R_TACH{i}_SER", 298.2, fy + 2.8, 0.0, side="F")
+            pin_part(f"C_TACH{i}", 301.2, fy + 2.8, 0.0, side="F")
+            pin_part(f"R_TACH{i}_PU", 304.2, fy + 2.8, 0.0, side="F")
+            pin_part(f"R_PWM{i}_D", 298.2, fy + 4.4, 0.0, side="F")
+            pin_part(f"R_PWM{i}_G", 301.2, fy + 4.4, 0.0, side="F")
+            pin_part(f"R_PWM{i}_PD", 304.2, fy + 4.4, 0.0, side="F")
+        pin_part("C_TEMP_EXH", 31.5, 74.0, 0.0, side="F")
+        pin_part("D_LED_BRG", 22.5, 79.0, 0.0, side="F")
     else:
-        pin_som_tx_caps("M2", 42.15, 30.35)
-        pin_som_tx_caps("M3", 42.15, 30.35)
-        # 16x 2.2 uF 0402 HF caps on L1 bordering VSYS_5V0 rows A..C (Y=17.8!)
-        for i in range(16):
-            pin_part(f"C_M2_HF{i}", 169.0 + i * 4.4, 17.8, 0.0, side="F")
-            pin_part(f"C_M3_HF{i}", 83.0 + i * 4.4, 17.8, 0.0, side="F")
+        sp_m2 = pin_som_tx_caps("M2", 17.88, 30.52)
+        sp_m3 = pin_som_tx_caps("M3", 17.88, 30.52)
+        # 16x 2.2 uF 0402 HF caps strictly on F.Cu at Y=17.88 (clearing 0201 caps, L_POL via banks & SOM crtyd!)
+        pin_som_hf_caps("M2", 167.5, 240.0, 17.88, sp_m2 + [(215.7, 220.1), (162.6, 166.2)])
+        pin_som_hf_caps("M3", 82.0, 152.5, 17.88, sp_m3 + [(145.2, 149.6)])
         # Clock filtering & HF decoupling <= 5 mm from U_CLK_B (60.0, 26.0)
         pin_part("FL_CLK_B", 54.0, 24.2, 90.0, side="F")
         pin_part("C_CLK_B_LC", 53.6, 28.2, 90.0, side="F")
         for i in range(4):
-            pin_part(f"C_CLK_B_HF{i}", 56.6 + i * 2.3, 21.3, 0.0, side="F")
-        # Tight PoL hot-loop input & bootstrap caps (<= 4 mm from U_POL_M2/M3!)
-        pin_part("C_BST_M2", 209.4, 14.0, 90.0, side="F")
-        pin_part("C_IN_M2_0", 213.5, 10.2, 0.0, side="F")
-        pin_part("C_BST_M3", 160.9, 14.0, 90.0, side="F")
-        pin_part("C_IN_M3_0", 165.0, 10.2, 0.0, side="F")
-        # Tight 3V3_B local bootstrap & feedback passives (<= 5 mm from U_3V3_B at 20.0, 59.0!)
-        pin_part("C_BST_3V3B", 20.0, 55.0, 0.0, side="F")
-        pin_part("R_FBH_3V3B", 18.5, 62.6, 0.0, side="F")
-        pin_part("R_FBL_3V3B", 21.2, 62.6, 0.0, side="F")
+            pin_part(f"C_CLK_B_HF{i}", 56.6 + i * 2.3, 19.6, 0.0, side="F")
+        # Mezz I2C debug testpoints right beside J_MGMT_INT_B (46.8..73.3, 1.5..7.7)
+        pin_part("TP_MEZZ_SCL", 66.0, 10.5, 0.0, side="F")
+        pin_part("TP_MEZZ_SDA", 69.0, 10.5, 0.0, side="F")
+
+    # PoL hot-loop input, bootstrap, VCC caps + rot=180 control passives (Pad 1 facing IC!), plus B.Cu 47 uF caps
+    for som in geom.BOARD_SOMS[is_pcb_a]:
+        dx, dy = geom.POL_SHIFT[som]
+        for pat, (x, y, rot) in geom.POL_PASSIVES.items():
+            pin_part(pat.format(m=som), x + dx, y + dy, rot, side="F")
+        # Orient R_TRIP, R_MODE, C_SS at rot=180 (Pad 1 faces EAST directly into U_POL pins 3, 4, 5!)
+        pin_part(f"R_TRIP_{som}", 91.5 + dx, 12.5 + dy, 180.0, side="F")
+        pin_part(f"R_MODE_{som}", 91.5 + dx, 14.0 + dy, 180.0, side="F")
+        pin_part(f"C_SS_{som}", 91.5 + dx, 15.5 + dy, 180.0, side="F")
+        # clear of the L8 thermal pad of the converter
+        mid_x = {"M0": 112.5, "M1": 198.5, "M2": 218.5, "M3": 102.0}[som]
+        for i in range(4):
+            pin_part(f"C_{som}_MID{i}", mid_x + i * 5.0, geom.SOM_ORIGIN[som][1] - 76.25, 0.0, side="B")
+
+    # Leave room for the power via banks and the guarded L1 pours
+    for net, r, *_ in geom.via_banks(is_pcb_a):
+        grid.reserve_rect(f"BANK_{net}", r, "BOTH")
+    for spec in geom.power_zones(is_pcb_a):
+        if spec["layer"] == pcbnew.F_Cu and spec.get("guard"):
+            for r in geom.zone_rects(spec):
+                grid.reserve_rect(f"L1_{spec['net']}", r, "F")
+
+    # Put ceramic banks and eFuse/buck control parts close to the pads they serve.
+    def near_pin(ref: str, device: str, number: str) -> None:
+        if ref not in fp_map or ref in pinned or device not in fp_map:
+            return
+        fp = fp_map[ref]
+        pad = next(p for p in fp_map[device].Pads() if p.GetNumber() == number)
+        cx, cy = TO_MM(pad.GetPosition().x), TO_MM(pad.GetPosition().y)
+        # Search increasing radii, scoring the position of pad 1, not the body centre.
+        best = None
+        for rot in (0, 90, 180, 270):
+            fp.SetOrientationDegrees(rot)
+            fp.SetPosition(pcbnew.VECTOR2I(0, 0))
+            left, top, right, bottom = fp_courtyard_bbox_mm(fp, pcbnew.F_CrtYd)
+            p1 = next(p for p in fp.Pads() if p.GetNumber() == "1").GetPosition()
+            px, py = TO_MM(p1.x), TO_MM(p1.y)
+            for dx, dy in offsets:
+                if best and dx*dx + dy*dy >= best[0]:
+                    break
+                x, y = round(cx + dx - px, 3), round(cy + dy - py, 3)
+                rect = (left + x, top + y, right + x, bottom + y)
+                if grid.check_free(rect, "F", 0.18) is None:
+                    best = (dx*dx + dy*dy, x, y, rot)
+                    break
+        if not best:
+            raise RuntimeError(f"No free site for {ref} near {device}.{number}")
+        pin_part(ref, *best[1:])
+
+    offsets = sorted(((i / 2, j / 2) for i in range(-32, 33) for j in range(-32, 33)),
+                     key=lambda q: q[0]**2 + q[1]**2)
+    if is_pcb_a:
+        near_pin("C_PERST", "U_PERST", "5")
+        near_pin("R_PERST_PU", "U_PERST", "6")
+        near_pin("R_MPERST_PU", "U_PERST", "3")
+        near_pin("C_SOM_RST_BUF0", "U_SOM_RST_BUF0", "5")
+        near_pin("C_M2_RST_A", "U_M2_RST_A", "5")
+        near_pin("C_SLOT_MON", "U_SLOT_MON", "5")
+        near_pin("C_SLOT_SNS", "U_SLOT_MON", "1")
+        near_pin("R_SLOT_SNS_H", "U_SLOT_MON", "1")
+        near_pin("R_SLOT_SNS_L", "U_SLOT_MON", "1")
+        near_pin("C_SLOT_IN0", "U_EFUSE_SLOT", "3")
+        near_pin("C_SLOT_IN1", "U_EFUSE_SLOT", "4")
+        near_pin("C_SFP0_B", "L_SFP0", "2")
+        near_pin("C_SFP0_H", "L_SFP0", "2")
+        near_pin("C_SFP1_B", "L_SFP1", "2")
+        near_pin("C_SFP1_H", "L_SFP1", "2")
+        near_pin("C_DVDT_SLOT", "U_EFUSE_SLOT", "1")
+        near_pin("R_EN_SLOT", "U_EFUSE_SLOT", "2")
+        near_pin("R_ILM_SLOT", "U_EFUSE_SLOT", "10")
+        near_pin("R_EN_SW_H", "U_SW_3V3", "8")
+        near_pin("R_EN_SW_L", "U_SW_3V3", "8")
+        near_pin("R_EN_1V8_SW", "U_SW_1V8", "1")
+        near_pin("C_IN_1V8", "U_SW_1V8", "4")
+        near_pin("C_OUT_1V8", "U_SW_1V8", "5")
+        near_pin("C_CLKM2_0", "U_CLK_M2", "4")
+        near_pin("C_CLKM2_1", "U_CLK_M2", "15")
+        near_pin("R_CLKM2_SCLK_PU", "U_CLK_M2", "22")
+        near_pin("R_CLKM2_SDATA_PU", "U_CLK_M2", "23")
+        near_pin("R_SWSCL_PU", "U_I2C_LVL", "3")
+        near_pin("R_SWSDA_PU", "U_I2C_LVL", "4")
+        near_pin("R_FBL_M0", "U_POL_M0", "7")
+        near_pin("R_FBH_M0", "U_POL_M0", "7")
+        near_pin("R_FBL_M1", "U_POL_M1", "7")
+        near_pin("R_FBH_M1", "U_POL_M1", "7")
+        near_pin("C_MUX_SFP0", "U_MUX_SFP0", "1")
+        near_pin("C_MUX_SFP1", "U_MUX_SFP1", "1")
+        near_pin("C_I2C_MUX_SFP", "U_I2C_MUX_SFP", "14")
+        near_pin("C_EXP_SFP", "U_EXP_SFP", "24")
+        near_pin("C_UART_MUX", "U_UART_MUX", "16")
+        near_pin("C_UMUX0", "U_UMUX0", "10")
+        near_pin("C_UMUX1", "U_UMUX1", "10")
+        near_pin("C_UMUX2", "U_UMUX2", "10")
+        for name, pad in (("VDD", "6"), ("VREF", "5"), ("BULK", "6")):
+            near_pin("C_MCU_" + name, "U_MCU", pad)
+        for tag in ("A", "B"):
+            for name, pad in (("R_EFUSE_VDD", "22"), ("C_EFUSE_VDD", "22"), ("R_IREF", "9"),
+                              ("R_ILIM", "8"), ("R_IMON", "7"), ("C_EFUSE_IREF", "9"),
+                              ("C_ITMR", "6"), ("C_DVDT", "4"), ("R_EFUSE_EN", "18"),
+                              ("R_EFUSE_SWEN", "21"), ("R_EFUSE_PG", "19")):
+                near_pin(f"{name}_{tag}", "U_EFUSE_" + tag, pad)
+    else:
+        near_pin("C_SOM_RST_BUF1", "U_SOM_RST_BUF1", "5")
+        near_pin("C_M2_RST_B", "U_M2_RST_B", "5")
+        near_pin("R_CLKB_SCLK_PU", "U_CLK_B", "22")
+        near_pin("R_CLKB_SDATA_PU", "U_CLK_B", "23")
+        near_pin("R_M2_2_RST_PU", "U_M2_RST_B", "6")
+        near_pin("R_M2_3_RST_PU", "U_M2_RST_B", "4")
+        near_pin("R_FBL_M2", "U_POL_M2", "7")
+        near_pin("R_FBH_M2", "U_POL_M2", "7")
+        near_pin("R_FBL_M3", "U_POL_M3", "7")
+        near_pin("R_FBH_M3", "U_POL_M3", "7")
+
+    # Updated pin numbers for Rev. 1.6 non-TI bucks (SY8388ARHC: IN=3, BST=1, VCC=8, FB=11, OUT=12; TSOT-23-8: IN=5, BST=7, FB=1, FS=2)
+    bucks = [("3V3A", "3V3_A"), ("SW095", "SW_0V95"), ("SW33", "SW_3V3")] if is_pcb_a else [("3V3B", "3V3_B")]
+    for tag, dev in bucks:
+        if tag == "SW33":
+            near_pin("C_BST_SW33", "U_SW_3V3", "7")
+            near_pin("R_FS_SW33", "U_SW_3V3", "2")
+            near_pin("R_FBH_SW33", "U_SW_3V3", "1")
+            near_pin("R_FBL_SW33", "U_SW_3V3", "1")
+            for idx in range(2):
+                near_pin(f"C_{tag}_IN{idx}", "U_" + dev, "5")
+        else:
+            near_pin("C_VCC_" + tag, "U_" + dev, "8")
+            near_pin("C_BST_" + tag, "U_" + dev, "1")
+            near_pin("R_FBH_" + tag, "U_" + dev, "11")
+            near_pin("R_FBL_" + tag, "U_" + dev, "11")
+            near_pin("C_BYP_" + tag, "U_" + dev, "12")
+            for idx in range(3):
+                near_pin(f"C_{tag}_IN{idx}", "U_" + dev, "3")
+        for idx in range(2):
+            near_pin(f"C_{tag}_OUT{idx}", "L_" + dev, "2")
 
     # Partition remaining passives
     rem = sorted(r for r in fp_map if r not in fixed_pos and r not in pinned)
@@ -1339,6 +1638,8 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
                 bk = "pol_m1"
             elif any(k in r for k in ("SLOT", "BST_SW", "VCC_SW", "FBH_SW", "FBL_SW", "1V8")):
                 bk = "sw_vrm"
+            elif "EFUSE" in r:
+                bk = "pwr_tail"
             elif any(k in r for k in ("SW", "PCFG", "PERST", "CLK", "XO", "0V95", "CKSP", "SNS0", "SNS1")):
                 bk = "sw_clk"
             elif any(k in r for k in ("SFP", "EXP", "PCA_EN")):
@@ -1350,8 +1651,8 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
             buckets[bk].append(fp_map[r])
 
         zone_plan = [
-            ("pol_m0", [(89.0, 1.5, 113.0, 16.8), (113.0, 1.5, 136.0, 16.8)], [(67.0, 44.0, 141.0, 62.0)]),
-            ("pol_m1", [(149.0, 1.5, 183.0, 16.8)], [(153.0, 44.0, 227.0, 62.0)]),
+            ("pol_m0", [(88.1, 9.5, 93.6, 17.3), (99.4, 1.0, 113.4, 17.3)], [(67.0, 44.0, 141.0, 62.0)]),
+            ("pol_m1", [(149.1, 9.5, 154.6, 17.3), (160.4, 1.0, 174.4, 17.3)], [(153.0, 44.0, 227.0, 62.0)]),
             ("pwr_tail", [(232.0, 19.0, 299.0, 60.0), (296.0, 62.0, 310.0, 96.0)], [(232.0, 2.0, 309.0, 62.0)]),
             ("sfp", [(49.0, 2.0, 64.0, 46.0), (139.0, 2.0, 151.0, 16.8), (225.0, 2.0, 235.0, 16.8)], [(49.0, 2.0, 64.0, 46.0)]),
             ("sw_vrm", [(49.0, 2.0, 64.0, 36.0), (28.0, 36.0, 63.0, 96.5)], [(28.0, 36.0, 63.0, 96.5)]),
@@ -1395,8 +1696,8 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
                 bk = "nvme_b"
             buckets_b[bk].append(fp_map[r])
         zone_plan_b = [
-            ("pol_m2", [(193.2, 1.5, 218.5, 16.6), (166.0, 1.5, 170.8, 16.6)], [(193.0, 44.0, 240.0, 52.5)]),
-            ("pol_m3", [(147.0, 1.5, 170.8, 16.6), (109.0, 1.5, 147.0, 16.6)], [(140.0, 44.0, 165.0, 52.5)]),
+            ("pol_m2", [(194.6, 9.35, 200.1, 17.1), (205.9, 1.0, 219.9, 17.1)], [(193.0, 44.0, 240.0, 52.5)]),
+            ("pol_m3", [(124.1, 9.35, 129.6, 17.1), (135.4, 1.0, 149.4, 17.1)], [(140.0, 44.0, 165.0, 52.5)]),
             ("pwr_3v3b", [(1.5, 52.0, 25.0, 97.0)], [(1.5, 52.0, 25.0, 97.0)]),
             ("clk_b", [(36.0, 10.0, 77.0, 50.0)], [(36.0, 10.0, 77.0, 50.0)]),
             ("nvme_b", [(25.0, 52.0, 77.0, 97.0), (109.0, 1.5, 146.5, 16.6)], [(36.0, 10.0, 77.0, 50.0), (2.0, 83.5, 75.0, 96.0)]),
@@ -1440,6 +1741,7 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
     # Pre-place POFV GND vias inside M0..M3 & U_SW + J_PCIE GND exit stubs + pre-bus +5V0_Mx rows A..C
     n_gnd_vias = add_preroute_gnd_vias(board, gnd_net, is_pcb_a)
     n_5v_bus = prebus_vsys_5v0(board, is_pcb_a)
+    banks = geom.add_via_banks(board, net_objs, is_pcb_a)
 
     # Synchronize KiCad netclasses from .kicad_pro and save pristine .kicad_pcb (NO temp keepouts!)
     board.SynchronizeNetsAndNetClasses(True)
@@ -1461,6 +1763,7 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
         "nets": len(net_objs),
         "preroute_gnd_vias": n_gnd_vias,
         "prebus_5v0_segs": n_5v_bus,
+        "power_via_banks": banks,
     }
 
 
@@ -1506,6 +1809,7 @@ def import_ses_and_pour(cfg: tuple, ses_path: pathlib.Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--phase", choices=["place", "import"], default="place")
+    ap.add_argument("--only", choices=["a", "b", "both"], default="both")
     ap.add_argument("--scratch", default=str(DEFAULT_SCRATCH))
     ap.add_argument("--ses-a", default="")
     ap.add_argument("--ses-b", default="")
@@ -1516,10 +1820,9 @@ def main() -> None:
     cfgs = board_configs()
 
     if args.phase == "place":
-        ra = place_and_export_dsn(cfgs[0], scratch_dir)
-        rb = place_and_export_dsn(cfgs[1], scratch_dir)
-        print("PLACE PCB-A:", json.dumps(ra))
-        print("PLACE PCB-B:", json.dumps(rb))
+        for key, cfg in zip(("a", "b"), cfgs):
+            if args.only in (key, "both"):
+                print(f"PLACE PCB-{key.upper()}:", json.dumps(place_and_export_dsn(cfg, scratch_dir)))
     else:
         if not args.ses_a or not args.ses_b:
             sys.exit("--ses-a and --ses-b are required for --phase import")

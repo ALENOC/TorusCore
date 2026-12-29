@@ -5,7 +5,7 @@
 - **Architettura:** carrier PCIe FHFL Dual-Slot a sandwich (`PCB-A` + `PCB-B`) per **4 moduli Axera A256S (AX8860P SOM)** con switch PCIe 3.1 Gen 3 zero-NDA **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (`DS43471`) e **Ring AXLink 1.0 a 32 GT/s** apribile su bordo superiore per accoppiare **2 schede insieme fino a 1 TB (`TorusCore-A8`)**.
 - **Stato:** baseline **Rev. 1.3** arbitrata dai **6 specialisti `pcb-pm`** (`D-01..D-18`, `pcb-emc` G2/G3 PASS, `pcb-dfm-ipc` G1/G2 PASS, `pcb-power` G1/G3 PASS); **NON rilasciata per fabbricazione PCB** (bloccata su Gate 0 Axera `AX-1..AX-5` incl. altezza socket `1.69 mm`, PDF pubblico `DS43471` `DI-1..DI-3` e quotazione fab 8L `FAB-1..FAB-2`).
 - **Master CAD/DRC/Stack-up:** `DESIGN_SPEC.md`. **BOM Carrier:** `docs/bom_carrier_a4.md` e `hardware/bom_toruscore_a4_rev1_3.csv`. **Verifiche numeriche:** `docs/calc/check_a4.py`.
-- **Sostituisce:** intera linea FPGA Agilex 5 (Rev. 5.2, 5.3, 6.0), archiviata in `old/`.
+- **Sostituisce:** intera linea FPGA Agilex 5 (Rev. 5.2, 5.3, 6.0), documentazione eliminata.
 - **Razionale decisioni:** `docs/decisions_a4.md`. **Verifiche numeriche:** `docs/calc/check_a4.py`. **Verifiche Gate 0:** `docs/gate0_vendor_checklist.md`.
 - **Convenzione `[VERIFY]`:** marca ogni parametro da confermare su datasheet primario (`DS43471` pubblico o doc Axera), su scheda di valutazione o in simulazione prima del freeze dello schematico. Chiudere un tag solo citando documento, revisione e pagina (o report di misura).
 
@@ -169,6 +169,8 @@ Per rispettare con ampio margine il budget di insertion loss a **32 GT/s (Nyquis
   - Ciclo chiuso risultante (8 nodi): **`M0_c0 - M1_c0 - M1_c1 - M0_c1 - M2_c1 - M3_c1 - M3_c0 - M2_c0 - M0_c0`** (ciclo hamiltoniano esatto su 8 nodi, diametro 4 hop, banda di bisezione `2 x 16 = 32 GB/s` per direzione tra le due schede).
 - **Rilevamento presenza ponte:** i pin `PRSNT_N` / `SB` di `J_BRIDGE_A` e `J_BRIDGE_B` informano l'MCU di gestione se e montato il loopback (1 scheda) o il bridge esterno (2 schede).
 
+> **Nota Rev. 1.6 (`D-30`, `D-31`):** il laminato e ora Nan Ya `NP-175F` e le finestre sotto i SOM sono approvate. Le due fasce Tier A/B e le lunghezze da `60 mm` qui sotto sono storiche: i valori attuali sono in `DESIGN_SPEC.md` 3.1 e 3.3.
+
 ### 4.2 Budget di Insertion Loss a 16 GHz (Link Piu Lungo: `M1_c0 <-> M1_c1` e `M3_c0 <-> M3_c1`, 60 mm PCB Totali)
 
 | Tratto | Tier A: `S1000-2M` (Rev-1 Low-Cost) | Tier B: `FR408HR` / `TU-872SLK` (Prod) | Note |
@@ -282,7 +284,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 
 Tutti i dettagli normativi sono bloccati in **`DESIGN_SPEC.md` (Sezioni 2, 3, 4)**:
 - **Unico stack-up 8-layer `JLC08161H-3313` condiviso da `PCB-A` e `PCB-B` (`1.574 mm` Cu+diel, PCB 100% piatto senza tasche fresate):** `L1 (1 oz) - L2 (GND1/0.5 oz) - L3 (Gen 3 + REFCLK + patch GND per 0201) - L4 (PWR1 + solid GND) - L5 (PWR2 + solid GND) - L6 (STUBLESS 32 GT/s PHY2 + planare PHY1 TX/RX + guardia 0.50 mm) - L7 (GND2/0.5 oz) - L8 (Bot GND + busbar +12V_AUX 1 oz sud)`.
-- **Laminato a due fasce (`D-17`):**
+- **Laminato a due fasce (`D-17`, superato da `D-30`: Nan Ya `NP-175F`):**
   - **Tier A (`S1000-2M` / `IT-180A`, pool standard JLCPCB 8L):** **SOLO prototipi Rev-1 con rischio accettato** (`-20.5 dB` nom / `-21.5 dB` WC @ 16 GHz, `+6.5..+7.5 dB` margine vs 28 dB C2C; `SDD11 = -20.5 dB` linea finita `+/-10%`; coupon VNA Delta-L obbligatorio).
   - **Tier B (`FR408HR` / `TU-872SLK`, `Dk ~ 3.68`):** **OBBLIGATORIO per produzione** (`-18.2..-18.7 dB`, `+9.3..+9.8 dB`). Stessa topologia ma **richiede ricalcolo larghezza piste (`W ~ 0.145..0.155 mm`) e nuovi Gerber**.
 - **Busbar `+12V_AUX` rinforzato su `L8` (`1 oz`, `>= 20..30 mm`, `Y = 20..55 mm`):** indispensabile sui `180 mm` (`L5 0.5 oz` da solo fa `202 mV` drop; `L8 + L5` fa `61 mV` pk / `0.43 W` cont lasciando `L5` 100% `GND` sotto `L6`).

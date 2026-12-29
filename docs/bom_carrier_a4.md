@@ -5,7 +5,8 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 
 - **Scope:** Single-card `TorusCore-A4` (`PCB-A` + `PCB-B` carrier electronics + bare 8-layer PCBs, qty 5 prototype pricing).
 - **Pricing Status:** `[MODEL][TO-VERIFY]` catalog estimates (DigiKey / Mouser / LCSC / JLCPCB) subject to live quotes at purchase.
-- **Target Rollup (Tier A `S1000-2M`):** **`$340.57 / card`** (`$333.65` with `LM5069MM-2` P5 eFuse alternate; Tier B `FR408HR`/`TU-872SLK` adds **`+$26..$40 / card`**).
+- **Rollup with `NP-175F` boards:** **`$377.77 / card`** (`$370.85` with the `LM5069MM-2` P5 eFuse alternate). The Rev. 1.4 figure was `$340.57`. The increase comes from real connector prices and from dated bare-board quotes. The `$300..$350` target is exceeded (`F-15`).
+- **Rev. 1.6 status:** the board, connector and total rows are updated to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
 
 ---
 
@@ -13,10 +14,10 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 
 | RefDes | Board | Qty | Selected MPN (Primary) | Alternate / P5 Option | Est. Unit (USD) | Est. Ext (USD) | Notes / Arbitrated Rule |
 | :--- | :---: | :---: | :--- | :--- | :---: | :---: | :--- |
-| `PCB_A`, `PCB_B` | A+B | 1 set | Unified 8L `JLC08161H-3313` Tier A (`S1000-2M`) | Tier B `FR408HR`/`TU-872SLK` (`+$26..$40`, **mandatory for prod**, W/S retune!) | `$60.00` | `$60.00` | `$44..$76/set` (5 sets). `1 oz` ext / `0.5 oz` int, FREE POFV, ENIG + `30 deg` bevel (rev-1) |
+| `PCB_A`, `PCB_B` | A+B | 1 set | Unified 8L `JLC08161H-3313`, Nan Ya `NP-175F` TG170 (`D-30`) | `S1000-2M` (`$98.40/set`) | `$76.46` | `$76.46` | JLCPCB online quote 2026-12-29, 5 sets `$382.28`, without shipping and VAT. `1 oz` ext / `0.5 oz` int, filled and capped vias, ENIG |
 | `U_SW` | A | 1 | Diodes `PI7C9X3G808GPCHFCEX` | None (active suffix `CHFCEX`, NOT EOL `BHFCEX`) | `$52.00` | `$52.00` | Zero NDA (`DS43471 Rev 7-2` verified), PCIe 3.1 Gen 3 `x4 + 4x1`, `196-HFCBGA`, `2.9 W` typ / `3.8 W` WC |
 | `HS_SW` | A | 1 | `15 x 15 x 10 mm` Al heatsink (anodized) | Equivalent clip-on / tape HS (`R_th,JA <= 9.4 C/W`) | `$0.80` | `$0.80` | Required (`61.2 C` exhaust: `88.4 C` typ / `93.5 C` WC vs `109.4 C` bare, `DS43471` Table 13-1) |
-| `J_M0..J_M3` | A+B | 4 | **HOLD `AX-5`:** `CMM5C1001001A` / `2513067-1` | Verify **`1.69 mm`** tall-profile MPN in Axera STEP | `$22.50` | `$90.00` | `JESD318` 644-pin (`1.00 x 1.38 mm`, `82 A`, `<= 0.61 mOhm`). Do NOT mill 8L pockets (`D-15`) |
+| `J_M0..J_M3` | A+B | 4 | **HOLD `AX-5`:** TE `2513069-1` (embedded in the Axera STEP) | `CMM5C1001001A` / `2513067-1`, not checked against the 666-position footprint | `$22.50` | `$90.00` | `JESD318` 644-pin (`1.00 x 1.38 mm`, `82 A`, `<= 0.61 mOhm`). Used with the carrier windows (`D-31`) |
 | `J_INT1/2`, `J_BRG` | A+B | 6 | Amphenol ICC **`G97R21312HR`** (RA MCIO 4i 38P) | Molex / TE SFF-TA-1016 RA (`~6.0 mm` mated Z) | `$6.00` | `$36.00` | `85 Ohm`, `30 uin` Au, `1.5 mm` peg, `5.0..6.0 mm` profile; `360-deg` shell bond, `<= 1.0 mm` vias (`D-16`) |
 | `U_POL_M0..M3` | A+B | 4 | TI **`TPS548B28RWWR`** (`20 A`, `RWW` `4x5 mm`) | `MP8796` (`$2.80`, `C3188858`) | `$1.50` | `$6.00` | Promoted primary Rev. 1.4 (`-$5.20`). Dual-side `25x25 mm` `L8` pad + gap pad to Al backplate (`T_J ~ 92.3 C`, `125 C` max) |
 | `L_POL_M0..M3` | A+B | 4 | Bourns **`SRP1038A-1R2M`** (`1.2 uH +/-20%`) | Coilcraft `XAL7070` / equiv `10x10 mm` | `$1.10` | `$4.40` | `I_sat = 33 A`, `I_rms = 17 A`, `DCR <= 3.8 mOhm`, `10 x 10 x 3.8 mm` shielded |
@@ -35,13 +36,13 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `FL_USB_CMC` | A | 1 | Murata **`DLW21SN900SQ2L`** (`0805`, `90 Ohm`) | Equiv `0805` `90..120 Ohm @ 100 MHz` CMC | `$0.40` | `$0.40` | `330 mA`, `350 mOhm` DCR; within `<= 10 mm` downstream of TVS |
 | `J_PWR_AUX` | A | 1 | Molex **`219116-1161`** (`12V-2x6` RA, `300 W`) | Amphenol Minitek 12V-2x6 RA THT | `$1.20` | `$1.20` | `SENSE0/1` are MCU inputs (`10 kOhm` PU to `3.3V_STBY`) |
 | `J_PWR_INT/B` | A+B | 1 set | Molex Micro-Fit+ **`215760-1006`** (6P RA THT) + harness | Molex Mega-Fit `0768250006` | `$3.50` | `$3.50` | `3.00 mm` pitch, `13 A/ckt` -> `3x +12V` = `39 A` (`40%` SF @ `15.5 A` pk) |
-| `J_M2_0..3` | A+B | 4 | M.2 Key-M `2230` receptacle | Standard low-profile SMD | `$0.75` | `$3.00` | ALL 4 preserved: `M0/M1` muxed w/ `SFP+`, `M2/M3` dedicated |
-| `J_USBC` | A | 1 set | `USB_C_16P_Bracket_RA` + `360-deg` EMI gasket | Bracket-mount SMD+THT | `$1.50` | `$1.50` | `0.80 mm` Row B pitch verified; `Z_T <= 5 mOhm` gasket |
+| `J_M2_0..3` | A+B | 4 sets | TE **`1-2199230-6`** (M.2 Key M, 67 pos) + Wurth **`9774025243R`** M2 standoff | Equivalent Key M `4.2 mm` class, only after a land pattern check | `$3.31` | `$13.24` | ALL 4 preserved: `M0/M1` muxed w/ `SFP+`, `M2/M3` dedicated (`D-32`) |
+| `J_USBC` | A | 1 set | GCT **`USB4105-GF-A`** + `360-deg` EMI gasket | None verified | `$1.50` | `$1.50` | 16 pin USB 2.0 receptacle, about `$0.80..$1.00` alone; `Z_T <= 5 mOhm` gasket (`D-32`) |
 | `C_BULK`, passives | A+B | 1 lot | `16x` KEMET **`T530X337M010AHE006`** + `0201`/`0402`/`0805` | `T530X337M010ATE010` (NO `6.3 V`!) | `$34.00` | `$34.00` | Case X (`7343`, `4.0 mm` max), `+125 C`; `4x`/SOM + `24x 0402` on `L1` |
 | `U_I2C_LVL`, `Q_PERST` | A | 1 set | TI `PCA9306DCU` + `2N7002` + pull-ups (`D-19`) | `TXS0102` | `$0.45` | `$0.45` | `3.3 V <-> 1.8 V` switch `I2C1` + open-drain `PERST_L` |
-| `J_SFP01`, muxes | A | 1 set | `1x2` RA `SFP+` cage + `2x TMUXHS4212RKS` + `TCA9543A` + `TCA9535` (`D-21`) | Molex/TE ganged `SFP+` cage | `$9.30` | `$9.30` | Dual `10GbE 10GBASE-R` sharing `M0/M1 PHY3` w/ `J_M2_0/1` |
+| `J_SFP01`, muxes | A | 1 set | Molex **`100113-0220`** `1x2` cage + 2x TE **`1888247-1`** + `2x TMUXHS4212RKS` + I2C mux and expander (`D-21`, `D-32`) | None verified | `$19.80` | `$19.80` | Cage about `$10.50`, connectors about `$2.00` each, electronics about `$5.30` `[MODEL]`. Dual `10GbE` sharing `M0/M1 PHY3` w/ `J_M2_0/1` |
 | `J_MGMT_INT/B` | A+B | 1 pair | `2x10` `2.54 mm` header pair | IDC ribbon harness | `$0.30` | `$0.30` | Inter-board `I2C1`/USB/UART/RST/PGOOD/`3V3_STBY` |
-| **TOTAL** | | | **Tier A Carrier Electronics + Bare 8L PCBs** | **(`$333.65` w/ `LM5069` alt)** | | **`$340.57`** | Target band `$300..$350/card` |
+| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$370.85` w/ `LM5069` alt)** | | **`$377.77`** | Above the `$300..$350/card` target (`F-15`) |
 
 ---
 

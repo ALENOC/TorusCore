@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Generate verified KiCad 10 symbol and footprint libraries for TorusCore-A4 Rev. 1.4.
+"""Generate verified KiCad 10 symbol and footprint libraries for TorusCore-A4 Rev. 1.6.
 
 All pin mappings trace directly to verified official datasheets:
 - Axera A256S (644-pin LPCAMM2): hardware/libraries/a256s_pinout_verified.json
 - Diodes PI7C9X3G808GPCHFCEX (196-HFCBGA, DS43471 Rev 7-2): pi7c9x3g808gp_pinout_verified.json
 - ST STM32G030C8T6 (LQFP-48, DS12991 Rev 6): stm32g030c8t6_pinout_verified.json
-- Diodes PI6CB33802ZLIEX (48-TQFN, DS41289 Rev 6-2, 85 Ohm LP-HCSL)
-- TI TPS259850RQPR, TPS259621DDA, TPS548B28RWWR, TPS566238RQF, TPS563201DDC,
-  TLV75718PDRV, TMUXHS4212RKS, TCA9543APW, TCA9535PW, PCA9306DCU,
-  TPD4E05U06DQA, TS3USB3000RSE, SN74CB3Q3253PW
+- Diodes PI6CB33802ZLIEX (48-TQFN, DS41289, 85 Ohm LP-HCSL) and PI6CB33401ZHEX (32-TQFN, Gen 5)
+- D-28 non-TI replacements (zero performance degradation): Toshiba TCKE812NA, Silergy SY8388ARHC,
+  Silergy SY8303AIC, Diodes AP7361C-18Y5-13, SGMicro SGM7227YMS10G/TR, Semtech RClamp0524P,
+  NXP PCA9306DC, NXP PCA9543APW, NXP PCA9535PW, NXP LM75BD, Nexperia 74CBTLV3253PW,
+  Nexperia 74LVC2G07GW, Nexperia PESD15VL2BT, onsemi BSS138.
+- Retained under D-28 owner lock (3 parts): TI TPS548B28RWWR (4x 20 A PoL),
+  TI TPS259850RQPR (2x 60 A 0.65 mOhm eFuse), TI TMUXHS4212RKSR (2x 16 Gbps 11 GHz mux).
 - Standard specs: SFF-TA-1016 (MCIO 4i 38P), SFF-8431 (SFP+ 20P x2), PCIe CEM x16 (164P),
   M.2 Key-M 2230 (75P), CEM 5.1 12V-2x6 (16P), Micro-Fit+ 6P, Abracon AK7HAF1 (3.3 V HCSL).
 """
 
 import json
+import math
 import pathlib
 import shutil
 
@@ -113,7 +117,7 @@ def build_a256s_symbol(pin_data: dict) -> str:
             "Axera_A256S_LPCAMM2",
             "U",
             "A256S_LPCAMM2_644P",
-            "Axera A256S (AX8860P SOM) 644-pin LPCAMM2 verified from AXERA-TECH/a256s-docs; HOLD AX-5 for 1.69 mm tall-profile socket MPN (D-15)",
+            "Axera A256S (AX8860P SOM) 644-pin LPCAMM2 verified from AXERA-TECH/a256s-docs; HOLD AX-5 for the socket MPN (1.00 mm body per official STEP)",
             "TorusCore_A4:Axera_A256S_LPCAMM2_644P",
         )
     ]
@@ -332,18 +336,41 @@ def build_passive_symbols() -> str:
         sym_header("LED", "D", "LED", "LED", "LED_SMD:LED_0603_1608Metric")
         + '\t\t(symbol "LED_1_1"\n'
         + '\t\t\t(polyline (pts (xy -1.27 1.27) (xy 1.27 1.27) (xy 0 -1.27) (xy -1.27 1.27)) (stroke (width 0.254) (type default)) (fill (type none)))\n'
-        + kpin("passive", 0.0, 3.81, 270, 2.54, "A", "1")
-        + kpin("passive", 0.0, -3.81, 90, 2.54, "K", "2")
+        + kpin("passive", 0.0, 3.81, 270, 2.54, "K", "1")
+        + kpin("passive", 0.0, -3.81, 90, 2.54, "A", "2")
         + '\t\t)\n\t)\n'
     )
-    # Q_NMOS (2N7002 / BSS138 SOT-23)
+    # Q_NMOS (BSS138 SOT-23)
     res.append(
-        sym_header("Q_NMOS", "Q", "2N7002", "N-Channel MOSFET SOT-23", "Package_TO_SOT_SMD:SOT-23")
+        sym_header("Q_NMOS", "Q", "BSS138", "N-Channel MOSFET SOT-23", "Package_TO_SOT_SMD:SOT-23")
         + '\t\t(symbol "Q_NMOS_1_1"\n'
         + '\t\t\t(rectangle (start -1.27 2.54) (end 1.27 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))\n'
         + kpin("input", -3.81, 0.0, 0, 2.54, "G", "1")
         + kpin("passive", 0.0, 5.08, 270, 2.54, "D", "3")
         + kpin("passive", 0.0, -5.08, 90, 2.54, "S", "2")
+        + '\t\t)\n\t)\n'
+    )
+    # F (one-time SMD fuse)
+    res.append(
+        sym_header("F", "F", "F", "SMD fuse", "Fuse:Fuse_Littelfuse-NANO2-451_453")
+        + '\t\t(symbol "F_1_1"\n'
+        + '\t\t\t(rectangle (start -0.762 2.54) (end 0.762 -2.54) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        + '\t\t\t(polyline (pts (xy 0 2.54) (xy 0 -2.54)) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        + kpin("passive", 0.0, 3.81, 270, 1.27, "~", "1")
+        + kpin("passive", 0.0, -3.81, 90, 1.27, "~", "2")
+        + '\t\t)\n\t)\n'
+    )
+    # Three-pin SOT-23 diode arrays: BAT54S (1 = A1, 2 = K2, 3 = K1/A2), PESD15VL2BT (1, 2 = K, 3 = common GND)
+    res.append(build_box_symbol("BAT54S", "D", "BAT54S", "Dual series Schottky, SOT-23", "Package_TO_SOT_SMD:SOT-23",
+                                [("A1", "1", "passive"), ("K2", "2", "passive")], [("K1A2", "3", "passive")], half_w=5.08))
+    res.append(build_box_symbol("PESD15VL2BT", "D", "PESD15VL2BT", "Nexperia 15 V dual bidirectional ESD diode, SOT-23 (12V-short immune)", "Package_TO_SOT_SMD:SOT-23",
+                                [("K1", "1", "passive"), ("K2", "2", "passive")], [("GND", "3", "passive")], half_w=5.08))
+    # MountingHole_Pad (M3 conductive boss for PCIe bracket / CHASSIS_GND ear bond)
+    res.append(
+        sym_header("MountingHole_Pad", "H", "M3_CHASSIS_PAD", "3.2 mm M3 mounting hole with 6.0 mm conductive ring", "TorusCore_A4:MountingHole_3.2mm_Pad_6.0mm_GND", in_bom="no")
+        + '\t\t(symbol "MountingHole_Pad_1_1"\n'
+        + '\t\t\t(circle (center 0 0) (radius 1.524) (stroke (width 0.254) (type default)) (fill (type none)))\n'
+        + kpin("passive", -3.81, 0.0, 0, 2.286, "1", "1")
         + '\t\t)\n\t)\n'
     )
     # TestPoint
@@ -440,17 +467,40 @@ def generate_symbol_lib() -> None:
         "TorusCore_A4:Diodes_TQFN-48_6x6mm_P0.4mm_EP", clk_l, clk_r, half_w=17.78
     ))
 
-    # AK7HAF1-100.0000T2 (3.3 V 100 MHz HCSL 7x5mm 6P XO)
+    # PI6CB33401ZHEX (32-TQFN 5x5 mm + EPAD, 0.50 mm pitch, PCIe Gen 5 1:4 LP-HCSL buffer)
+    clk4_l = [
+        ("BW_SEL_TRI","1","input"),("NC_2","2","no_connect"),("NC_3","3","no_connect"),
+        ("VDD_R","4","power_in"),("IN+","5","input"),("IN-","6","input"),
+        ("NC_7","7","no_connect"),("GND_DIG","8","power_in"),("SCLK","9","input"),
+        ("SDATA","10","bidirectional"),("VDD_DIG","11","power_in"),
+        ("VDDO_15","15","power_in"),("NC_16","16","no_connect"),("NC_20","20","no_connect"),
+        ("VDDA","21","power_in"),("VDDO_25","25","power_in"),("NC_26","26","no_connect"),
+        ("NC_30","30","no_connect"),("PD#","31","input"),("SADR_TRI","32","input"),
+        ("EPAD","33","power_in"),
+    ]
+    clk4_r = [
+        ("OE0#","12","input"),("Q0+","13","output"),("Q0-","14","output"),
+        ("Q1+","17","output"),("Q1-","18","output"),("OE1#","19","input"),
+        ("Q2+","22","output"),("Q2-","23","output"),("OE2#","24","input"),
+        ("Q3+","27","output"),("Q3-","28","output"),("OE3#","29","input"),
+    ]
+    parts.append(build_box_symbol(
+        "PI6CB33401ZHEX", "U", "PI6CB33401ZHEX",
+        "Diodes PI6CB33401 4-output PCIe Gen 5 LP-HCSL fanout buffer (TQFN-32 5x5 mm, SMBus 85/100 Ohm)",
+        "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm", clk4_l, clk4_r, half_w=17.78
+    ))
+
+    # AK7HAF1-100.0000T2 (3.3 V 100 MHz HCSL 7x5mm 6P XO; Pin 1 OE is active-HIGH!)
     parts.append(build_box_symbol(
         "AK7HAF1_100MHz_XO", "Y", "AK7HAF1-100.0000T2",
-        "Abracon ClearClock AK7HAF1 3.3 V 100 MHz HCSL XO (<= 80 fs RMS, SMD 7050-6P; NOTE: HAF=3.3V, NOT HBF=2.5V!)",
+        "Abracon ClearClock AK7HAF1 3.3 V 100 MHz HCSL XO (<= 80 fs RMS, SMD 7050-6P; Pin 1 OE active-HIGH to +3V3_CLK_A!)",
         "TorusCore_A4:Abracon_AK7HAF1_7050_6P",
-        [("OE_GND","1","input"),("NC","2","no_connect"),("GND","3","power_in")],
+        [("OE","1","input"),("NC","2","no_connect"),("GND","3","power_in")],
         [("VDD_3V3","6","power_in"),("OUT+","4","output"),("OUT-","5","output")],
         half_w=10.16,
     ))
 
-    # TPS259850RQPR (26-pin QFN, SLVSGG3A)
+    # TPS259850RQPR (26-pin QFN, SLVSGG3A, retained under D-28 owner lock)
     ef_l = [("IN_23","23","power_in"),("IN_24","24","power_in"),("IN_25","25","power_in"),("IN_26","26","power_in"),
             ("VDD","22","power_in"),("EN/UVLO","18","input"),("MODE","17","input"),("DVDT","4","passive"),
             ("ITIMER","6","passive"),("ILIM","8","passive"),("IREF","9","passive"),("CMPP","3","input"),("CMPM","2","input")]
@@ -459,64 +509,77 @@ def generate_symbol_lib() -> None:
             ("TEMP","5","output"),("CMPOUT","1","output"),("DNC_15","15","no_connect"),("DNC_16","16","no_connect"),("GND","14","power_in")]
     parts.append(build_box_symbol(
         "TPS259850RQPR", "U", "TPS259850RQPR",
-        "TI TPS259850 60 A eFuse (SLVSGG3A, 26-pin VQFN-HR RQP, 0.65 mOhm, 20 V abs max)",
+        "TI TPS259850 60 A eFuse (SLVSGG3A, 26-pin VQFN-HR RQP, 0.65 mOhm, 20 V abs max, D-28 retained)",
         "TorusCore_A4:TI_VQFN-HR-26_RQP_TPS259850", ef_l, ef_r, half_w=15.24
     ))
 
-    # TPS259621DDA (8-pin SOIC-EP, SLVSET8A)
+    # TCKE812NA (Toshiba WSON10B 3x3 mm, TCKE8xx datasheet Rev. 11.0.A): 18 V 5 A auto-retry eFuse (slot 12V & fan 12V rails)
     parts.append(build_box_symbol(
-        "TPS259621DDA", "U", "TPS259621DDA",
-        "TI TPS259621 2 A eFuse (SLVSET8A, SOIC-8 EP DDA)",
-        "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm",
-        [("IN","4","power_in"),("EN/UVLO","3","input"),("dVdt","2","passive"),("OVCSEL","8","input"),("GND","1","power_in")],
-        [("OUT","5","power_out"),("FLT","6","output"),("ILM","7","passive"),("EPAD","9","power_in")],
+        "TCKE812NA", "U", "TCKE812NA",
+        "Toshiba TCKE812NA 18 V 5 A eFuse, 28 mOhm, 15.1 V clamp, auto-retry (WSON10B 3x3 mm)",
+        "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm",
+        [("VIN","3","power_in"),("VIN","4","power_in"),("VIN","5","power_in"),("EN/UVLO","2","input"),("dV/dT","1","passive")],
+        [("VOUT","6","power_out"),("VOUT","7","passive"),("VOUT","8","passive"),("EFET","9","passive"),("ILIM","10","passive"),("GND","11","power_in")],
         half_w=12.70,
     ))
 
-    # TPS548B28RWWR (21-pin VQFN-HR RWW, SNVSBC5A - PRIMARY 20 A PoL!)
+    # LM75BD (NXP SO8, LM75B datasheet Rev. 6.1): I2C temperature sensor, 7-bit address 1001 A2 A1 A0
+    parts.append(build_box_symbol(
+        "LM75BD", "U", "LM75BD",
+        "NXP LM75BD I2C temperature sensor (SO8)",
+        "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        [("SDA","1","bidirectional"),("SCL","2","input"),("OS","3","passive"),("GND","4","power_in")],
+        [("VCC","8","power_in"),("A0","7","input"),("A1","6","input"),("A2","5","input")],
+        half_w=10.16,
+    ))
+
+    # TPS548B28RWWR (21-pin VQFN-HR RWW, SNVSBC5A - PRIMARY 20 A PoL, retained under D-28 owner waiver)
     pol_l = [("VIN_10","10","power_in"),("VIN_21","21","power_in"),("EN","8","input"),("MODE","4","input"),
              ("TRIP","3","passive"),("SS/REFIN","5","passive"),("VCC","19","power_out"),("AGND","2","power_in")]
     pol_r = [("SW","20","power_out"),("BOOT","1","passive"),("FB","7","input"),("VSNS-","6","input"),("PGOOD","9","output")] + [(f"PGND_{p}", str(p), "power_in") for p in range(11, 19)]
     parts.append(build_box_symbol(
         "TPS548B28RWWR", "U", "TPS548B28RWWR",
-        "TI TPS548B28 20 A synchronous buck (SNVSBC5A, 21-pin VQFN-HR RWW; requires 25x25 mm L8 pad + >=20 thermal vias)",
+        "TI TPS548B28 20 A synchronous buck (SNVSBC5A, 21-pin VQFN-HR RWW, D-28 waiver; requires 25x25 mm L8 pad + >=20 thermal vias)",
         "TorusCore_A4:TI_VQFN-HR-21_RWW_TPS548B28", pol_l, pol_r, half_w=15.24
     ))
 
-    # TPS566238P (9-pin RQF VQFN-HR, SLUSDQ7B, FCCM w/ PG!)
+    # Silergy SY8388ARHC (QFN2.5x2.5-16 + EP, 0.40 mm pitch, 4-24 V 8 A 600 kHz FCCM, V_REF=0.6 V)
     parts.append(build_box_symbol(
-        "TPS566238PRQF", "U", "TPS566238PRQF",
-        "TI TPS566238P 6 A FCCM synchronous buck w/ PG (SLUSDQ7B, 9-pin HotRod QFN RQF 1.5x2.0 mm)",
-        "TorusCore_A4:TI_HotRod_QFN-9_RQF_TPS566238",
-        [("VIN_5","5","power_in"),("VIN_6","6","power_in"),("EN","3","input"),("VCC","1","power_out"),("PGND","4","power_in")],
-        [("SW","8","power_out"),("BST","7","passive"),("FB","2","input"),("PG","9","output")],
+        "SY8388ARHC", "U", "SY8388ARHC",
+        "Silergy SY8388ARHC 4-24 V 8 A 600 kHz FCCM synchronous buck w/ PG (QFN2.5x2.5-16, V_REF=0.6 V)",
+        "TorusCore_A4:Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A",
+        [("IN_2","2","power_in"),("IN_3","3","power_in"),("IN_4","4","power_in"),
+         ("EN","9","input"),("MODE","8","input"),("ILMT","10","input"),("BYP","12","passive"),
+         ("VCC","13","power_out"),("GND_6","6","power_in"),("GND_14","14","power_in"),("EPAD","17","power_in")],
+        [("BS","1","passive"),("LX_5","5","power_out"),("LX_15","15","passive"),("LX_16","16","passive"),
+         ("FB","11","input"),("PG","7","open_collector")],
         half_w=12.70,
     ))
 
-    # TPS563201DDC (6-pin SOT-23-THN, SLVSD90B)
+    # Silergy SY8303AIC (TSOT23-8, 4.5-40 V 3 A, V_REF=0.6 V)
     parts.append(build_box_symbol(
-        "TPS563201DDC", "U", "TPS563201DDC",
-        "TI TPS563201 3 A synchronous buck (SLVSD90B, 6-pin DDC)",
-        "Package_TO_SOT_SMD:SOT-23-6",
-        [("VIN","3","power_in"),("EN","5","input"),("GND","1","power_in")],
-        [("SW","2","power_out"),("VBST","6","passive"),("VFB","4","input")],
+        "SY8303AIC", "U", "SY8303AIC",
+        "Silergy SY8303AIC 4.5-40 V 3 A synchronous buck (TSOT-23-8, V_REF=0.6 V)",
+        "Package_TO_SOT_SMD:TSOT-23-8",
+        [("IN","5","power_in"),("EN","8","input"),("FS","2","passive"),("GND_3","3","power_in"),("GND_4","4","power_in")],
+        [("LX","6","power_out"),("BS","7","passive"),("FB","1","input")],
         half_w=10.16,
     ))
 
-    # TLV75718PDRV (6-pin WSON DRV, SBVS322C)
+    # Diodes AP7361C-18Y5-13 (SOT-89-5, 1.8 V 1 A +/-1%, 75 dB PSRR, R_thJA ~60 C/W, thermal tab = pin 2 GND)
     parts.append(build_box_symbol(
-        "TLV75718PDRV", "U", "TLV75718PDRV",
-        "TI TLV75718P 1.8 V 1 A LDO (SBVS322C, 6-pin WSON DRV w/ EPAD)",
-        "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
-        [("IN","6","power_in"),("EN","4","input"),("GND","3","power_in"),("NC_2","2","no_connect")],
-        [("OUT","1","power_out"),("NC_5","5","no_connect"),("EPAD","7","power_in")],
+        "AP7361C_18Y5", "U", "AP7361C-18Y5-13",
+        "Diodes AP7361C-18Y5-13 1.8 V 1 A +/-1% 75 dB PSRR LDO (SOT-89-5 thermal tab; EN abs max VIN+0.3V)",
+        "TorusCore_A4:Diodes_SOT-89-5_AP7361C",
+        [("IN","4","power_in"),("EN","1","input"),("GND","2","power_in")],
+        [("OUT","5","power_out"),("NC","3","no_connect")],
         half_w=10.16,
     ))
 
-    # TMUXHS4212RKS (20-pin VQFN RKS, SLASEP7A, 13 GHz 2:1 diff mux)
+    # TI TMUXHS4212RKSR (20-pin VQFN RKS 2.5x4.5 mm, 16 Gbps 11 GHz 2:1 diff mux, retained under D-28 zero-degradation lock)
     parts.append(build_box_symbol(
-        "TMUXHS4212RKS", "U", "TMUXHS4212RKS",
-        "TI TMUXHS4212 10-16 Gbps 2-ch 2:1 passive diff mux (SLASEP7A, 20-pin VQFN RKS 2.5x4.5 mm; RSVD1/2 tied to VCC!)",
+        "TMUXHS4212RKS", "U", "TMUXHS4212RKSR",
+        "TI TMUXHS4212RKSR 16 Gbps 11 GHz 2-ch 2:1 passive diff mux (SLASEP7A, VQFN-20 RKS, D-28 retained; RSVD1/2 tied to VCC)",
         "TorusCore_A4:TI_VQFN-20_RKS_TMUXHS4212",
         [("A0p","3","bidirectional"),("A0n","4","bidirectional"),("A1p","7","bidirectional"),("A1n","8","bidirectional"),
          ("SEL","9","input"),("OEn","2","input"),("RSVD1","1","input"),("RSVD2","10","input"),("VCC","6","power_in")],
@@ -526,20 +589,20 @@ def generate_symbol_lib() -> None:
         half_w=12.70,
     ))
 
-    # TCA9543APW (14-pin TSSOP, SCPS206B)
+    # NXP PCA9543APW (14-pin TSSOP)
     parts.append(build_box_symbol(
-        "TCA9543APW", "U", "TCA9543APW",
-        "TI TCA9543A 2-ch I2C switch for dual fixed-0x50 SFP+ EEPROMs (SCPS206B, TSSOP-14)",
+        "PCA9543APW", "U", "PCA9543APW",
+        "NXP PCA9543A 2-ch I2C switch for dual fixed-0x50 SFP+ EEPROMs (TSSOP-14)",
         "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
         [("VCC","14","power_in"),("SCL","12","input"),("SDA","13","bidirectional"),("RESET","3","input"),("INT","11","output"),("A0","1","input"),("A1","2","input")],
         [("SC0","6","bidirectional"),("SD0","5","bidirectional"),("INT0","4","input"),("SC1","10","bidirectional"),("SD1","9","bidirectional"),("INT1","8","input"),("GND","7","power_in")],
         half_w=12.70,
     ))
 
-    # TCA9535PW (24-pin TSSOP, SCPS201F)
+    # NXP PCA9535PW (24-pin TSSOP)
     parts.append(build_box_symbol(
-        "TCA9535PW", "U", "TCA9535PW",
-        "TI TCA9535 16-bit I2C GPIO expander for SFP+ sideband & mux select (SCPS201F, TSSOP-24)",
+        "PCA9535PW", "U", "PCA9535PW",
+        "NXP PCA9535 16-bit I2C GPIO expander for SFP+ sideband & mux select (TSSOP-24)",
         "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm",
         [("VCC","24","power_in"),("SCL","22","input"),("SDA","23","bidirectional"),("INT","1","output"),("A0","21","input"),("A1","2","input"),("A2","3","input"),("GND","12","power_in")]
         + [(f"P0{i}", str(4+i), "bidirectional") for i in range(4)],
@@ -548,23 +611,33 @@ def generate_symbol_lib() -> None:
         half_w=12.70,
     ))
 
-    # PCA9306DCU (8-pin VSSOP, SCPS113O)
+    # Nexperia 74LVC2G07GW (SC-88 / SOT-363-6, dual open-drain 5.5 V tolerant I_OFF buffer)
     parts.append(build_box_symbol(
-        "PCA9306DCU", "U", "PCA9306DCU",
-        "TI PCA9306 1.8V <-> 3.3V dual bidirectional I2C translator (SCPS113O, VSSOP-8 DCU)",
-        "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
-        [("VREF1","2","power_in"),("SCL1","3","bidirectional"),("SDA1","4","bidirectional"),("GND","1","power_in")],
-        [("VREF2","7","power_in"),("EN","8","input"),("SCL2","6","bidirectional"),("SDA2","5","bidirectional")],
+        "74LVC2G07GW", "U", "74LVC2G07GW",
+        "Nexperia 74LVC2G07GW dual open-drain buffer (5.5 V tolerant, I_OFF partial-power-down, SC-88 / SOT-363-6)",
+        "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+        [("1A","1","input"),("2A","3","input"),("VCC","5","power_in"),("GND","2","power_in")],
+        [("1Y","6","open_collector"),("2Y","4","open_collector")],
         half_w=10.16,
     ))
 
-    # TPD4E05U06DQA (10-pin USON, SLVSBO7O)
+    # NXP PCA9306DC (8-pin VSSOP)
     parts.append(build_box_symbol(
-        "TPD4E05U06DQA", "D", "TPD4E05U06DQA",
-        "TI TPD4E05U06 4-ch ultra-low-C (<=0.5 pF) ESD array (SLVSBO7O, USON-10 DQA)",
+        "PCA9306DC", "U", "PCA9306DC",
+        "NXP PCA9306 1.8V <-> 3.3V dual bidirectional I2C translator (VSSOP-8)",
+        "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+        [("VREF1","2","power_in"),("SCL1","3","bidirectional"),("SDA1","4","bidirectional"),("GND","1","power_in")],
+        [("VREF2","7","passive"),("EN","8","input"),("SCL2","6","bidirectional"),("SDA2","5","bidirectional")],
+        half_w=10.16,
+    ))
+
+    # Semtech RClamp0524P (USON-10 / SLP2510P8, true flow-through ultra-low-C ESD array)
+    parts.append(build_box_symbol(
+        "RClamp0524P", "D", "RClamp0524P",
+        "Semtech RClamp0524P 4-ch ultra-low-C (0.3 pF) true flow-through ESD array (SLP2510P8 / USON-10)",
         "Package_SON:USON-10_2.5x1.0mm_P0.5mm",
-        [("D1+","1","passive"),("D1-","2","passive"),("D2+","4","passive"),("D2-","5","passive"),("GND_3","3","power_in")],
-        [("NC_6","6","no_connect"),("NC_7","7","no_connect"),("NC_9","9","no_connect"),("NC_10","10","no_connect"),("GND_8","8","power_in")],
+        [("IO1_IN","1","passive"),("IO2_IN","2","passive"),("IO3_IN","4","passive"),("IO4_IN","5","passive"),("GND_3","3","power_in")],
+        [("IO1_OUT","10","passive"),("IO2_OUT","9","passive"),("IO3_OUT","7","passive"),("IO4_OUT","6","passive"),("GND_8","8","power_in")],
         half_w=10.16,
     ))
 
@@ -578,20 +651,20 @@ def generate_symbol_lib() -> None:
         half_w=7.62,
     ))
 
-    # TS3USB3000RSE (10-pin UQFN, SCDS337F) + dual cascading gives 4:1 USB 2.0
+    # SGMicro SGM7227YMS10G/TR (MSOP-10, 2:1 USB 2.0 HS switch, pin-compatible with onsemi FSUSB42MUX; 3x for 4:1 tree)
     parts.append(build_box_symbol(
-        "TS3USB3000RSE", "U", "TS3USB3000RSE",
-        "TI TS3USB3000 2:1 USB 2.0 high-speed switch (SCDS337F, UQFN-10 RSE; pair 3x for 4:1 tree)",
-        "TorusCore_A4:TI_UQFN-10_RSE_TS3USB3000",
-        [("D+","8","bidirectional"),("D-","7","bidirectional"),("SEL","9","input"),("OE#","6","input"),("VCC","10","power_in")],
-        [("USB+","1","bidirectional"),("USB-","2","bidirectional"),("MHL+","3","bidirectional"),("MHL-","4","bidirectional"),("GND","5","power_in")],
+        "SGM7227YMS10G", "U", "SGM7227YMS10G/TR",
+        "SGMicro SGM7227YMS10G/TR 2:1 USB 2.0 high-speed switch (MSOP-10, pin-compatible with onsemi FSUSB42MUX)",
+        "Package_SO:MSOP-10_3x3mm_P0.5mm",
+        [("VCC","1","power_in"),("S","2","input"),("D+","3","bidirectional"),("D-","4","bidirectional"),("OE#","10","input")],
+        [("HSD1+","7","bidirectional"),("HSD1-","6","bidirectional"),("HSD2+","9","bidirectional"),("HSD2-","8","bidirectional"),("GND","5","power_in")],
         half_w=10.16,
     ))
 
-    # SN74CB3Q3253PW (16-pin TSSOP, SCDS145D - Dual 4:1 UART Mux!)
+    # Nexperia 74CBTLV3253PW (16-pin TSSOP - Dual 4:1 UART Mux!)
     parts.append(build_box_symbol(
-        "SN74CB3Q3253PW", "U", "SN74CB3Q3253PW",
-        "TI SN74CB3Q3253 dual 4:1 FET bus switch for 4x SOM UART0 mux (SCDS145D, TSSOP-16)",
+        "74CBTLV3253PW", "U", "74CBTLV3253PW",
+        "Nexperia 74CBTLV3253PW dual 4:1 FET bus switch for 4x SOM UART0 mux (TSSOP-16)",
         "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
         [("VCC","16","power_in"),("S0","14","input"),("S1","2","input"),("1OE#","1","input"),("2OE#","15","input"),("1A","7","bidirectional"),("2A","9","bidirectional"),("GND","8","power_in")],
         [("1B1","6","bidirectional"),("1B2","5","bidirectional"),("1B3","4","bidirectional"),("1B4","3","bidirectional"),
@@ -625,18 +698,18 @@ def generate_symbol_lib() -> None:
     sfp_l = [(f"P0_{n}", f"A{p}", t) for n, p, t in sfp_names] + [("CAGE_SHIELD","SH","power_in")]
     sfp_r = [(f"P1_{n}", f"B{p}", t) for n, p, t in sfp_names]
     parts.append(build_box_symbol(
-        "SFP_Plus_1x2_40P_SFF8431", "J", "TE_2198230-1_1x2_SFP+",
-        "SFF-8431 1x2 ganged SFP+ 10GbE optical cage + 2x 20P connectors (press-fit CHASSIS_GND cage)",
-        "TorusCore_A4:SFP_Plus_1x2_Ganged_Cage_40P", sfp_l, sfp_r, half_w=15.24
+        "SFP_Plus_1x2_40P_SFF8431", "J", "100113-0220+2x1888247-1",
+        "SFF-8431 1x2 ganged SFP+ 10GbE: Molex 100113-0220 press-fit cage (CHASSIS_GND) + 2x TE 1888247-1 20P SMT connectors",
+        "TorusCore_A4:SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", sfp_l, sfp_r, half_w=15.24
     ))
 
-    # 12V-2x6 CEM 5.1 (Molex 219116-1161) - passive multi-pin power contacts (PWR_FLAG drives rail)
+    # 12V-2x6 CEM 5.1 (Molex 219116-1161) - passive multi-pin power contacts; S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1
     parts.append(build_box_symbol(
         "Conn_12V_2x6_219116_1161", "J", "219116-1161",
-        "Molex 12V-2x6 RA 300 W AUX power connector. SENSE0/SENSE1 are INPUTS pulled up to +3V3_STBY (P1 safety)!",
+        "Molex 12V-2x6 RA 300 W AUX power connector (CEM 5.1: S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1).",
         "TorusCore_A4:Molex_12V-2x6_RA_219116-1161",
-        [(f"+12V_{i}", str(i), "passive") for i in range(1, 7)] + [("SENSE0","S1","output"),("SENSE1","S2","output")],
-        [(f"GND_{i}", str(i+6), "passive") for i in range(1, 7)] + [("SENSE2_RSVD","S3","passive"),("SENSE3_RSVD","S4","passive")],
+        [(f"+12V_{i}", str(i), "passive") for i in range(1, 7)] + [("CARD_PWR_STABLE","S1","passive"),("CARD_CBL_PRES#","S2","passive")],
+        [(f"GND_{i}", str(i+6), "passive") for i in range(1, 7)] + [("SENSE0","S3","output"),("SENSE1","S4","output")],
         half_w=12.70,
     ))
 
@@ -650,19 +723,20 @@ def generate_symbol_lib() -> None:
         half_w=10.16,
     ))
 
-    # M.2 Key-M 2230 (PCIe x1 subset + key pins verified)
+    # M.2 Key-M socket 3 (PCIe x1 used, every GND and 3.3 V contact bonded, MP = solder pegs + SMT standoff)
     m2_l = [("GND_1","1","power_in"),("3V3_2","2","power_in"),("GND_3","3","power_in"),("3V3_4","4","power_in"),
             ("3V3_12","12","power_in"),("3V3_14","14","power_in"),("3V3_16","16","power_in"),("3V3_18","18","power_in"),
+            ("GND_9","9","power_in"),("GND_15","15","power_in"),("GND_21","21","power_in"),("GND_27","27","power_in"),("GND_33","33","power_in"),
             ("GND_39","39","power_in"),("PERn0","41","output"),("PERp0","43","output"),("GND_45","45","power_in"),
             ("PETn0","47","input"),("PETp0","49","input"),("GND_51","51","power_in")]
     m2_r = [("PERST#","50","input"),("CLKREQ#","52","passive"),("PEWAKE#","54","output"),
             ("REFCLKn","53","input"),("REFCLKp","55","input"),("GND_57","57","power_in"),
             ("3V3_70","70","power_in"),("3V3_72","72","power_in"),("3V3_74","74","power_in"),
-            ("GND_71","71","power_in"),("GND_73","73","power_in"),("GND_75","75","power_in"),("PEDET","69","output")]
+            ("GND_71","71","power_in"),("GND_73","73","power_in"),("GND_75","75","power_in"),("PEDET","69","output"),("MOUNT","MP","power_in")]
     parts.append(build_box_symbol(
-        "M2_KeyM_2230_NVMe", "J", "M2_KeyM_2230",
-        "M.2 Key-M 2230 NVMe SSD receptacle (PCIe 3.0 x1 on A256S PHY3)",
-        "TorusCore_A4:M2_KeyM_2230", m2_l, m2_r, half_w=12.70
+        "M2_KeyM_2230_NVMe", "J", "1-2199230-6",
+        "TE 1-2199230-6 M.2 Key-M receptacle 67P H4.2 + Wurth 9774025243R M2x2.5 SMT standoff at 2230 (PCIe 3.0 x1 on A256S PHY3)",
+        "TorusCore_A4:TE_1-2199230-6_M.2_KeyM_2230", m2_l, m2_r, half_w=12.70
     ))
 
     # PCIe CEM x16 Edge Finger (x4 host upstream + isolated +12V_SLOT + +3V3_AUX + REFCLK + PERST#)
@@ -692,11 +766,11 @@ def generate_symbol_lib() -> None:
 
     # Unit 1: PHY0 (PCIe Gen 3 x1 EP used on lane 0; lanes 1..3 NC) - snap REFCLK
     parts.append(build_box_symbol(
-        "USB_C_Debug_16P", "J", "USB_C_16P_RA",
-        "USB Type-C 16P debug receptacle (USB 2.0 + 5.1k CC1/CC2 + 360-deg EMI gasket to CHASSIS_GND)",
-        "TorusCore_A4:USB_C_16P_Bracket_RA",
-        [("GND_A1","A1","power_in"),("VBUS_A4","A4","passive"),("CC1","A5","bidirectional"),("D+_A6","A6","bidirectional"),("D-_A7","A7","bidirectional"),("GND_A12","A12","power_in")],
-        [("GND_B1","B1","power_in"),("VBUS_B4","B4","passive"),("CC2","B5","bidirectional"),("D+_B6","B6","bidirectional"),("D-_B7","B7","bidirectional"),("SHIELD","SH","power_in")],
+        "USB_C_Debug_16P", "J", "USB4105-GF-A",
+        "GCT USB4105-GF-A USB Type-C 16P debug receptacle (USB 2.0 + 5.1k CC1/CC2, shell to CHASSIS_GND)",
+        "TorusCore_A4:GCT_USB4105-GF-A_16P",
+        [("GND_A1","A1","power_in"),("VBUS_A4","A4","passive"),("CC1","A5","bidirectional"),("D+_A6","A6","bidirectional"),("D-_A7","A7","bidirectional"),("SBU1","A8","bidirectional"),("VBUS_A9","A9","passive"),("GND_A12","A12","power_in")],
+        [("GND_B1","B1","power_in"),("VBUS_B4","B4","passive"),("CC2","B5","bidirectional"),("D+_B6","B6","bidirectional"),("D-_B7","B7","bidirectional"),("SBU2","B8","bidirectional"),("VBUS_B9","B9","passive"),("GND_B12","B12","power_in"),("SHIELD","SH","power_in")],
         half_w=10.16,
     ))
 
@@ -738,10 +812,62 @@ def pad_npth(num: str, x: float, y: float, drill: float) -> str:
     return f'\t(pad "{num}" np_thru_hole circle (at {x:.3f} {y:.3f}) (size {drill:.3f} {drill:.3f}) (drill {drill:.3f}) (layers "*.Cu" "*.Mask"))\n'
 
 
-def write_fp(name: str, body: str) -> None:
+def pad_epad_crosshatch(num: str, w: float, h: float, nx: int, ny: int, fill_ratio: float = 0.60) -> str:
+    """Exposed pad with full F.Cu/F.Mask plus nx x ny cross-hatched F.Paste panes (~60% coverage)."""
+    out = [pad_smd(num, 0.0, 0.0, w, h, '"F.Cu" "F.Mask"', "rect")]
+    scale = math.sqrt(fill_ratio)
+    cell_w = w / nx
+    cell_h = h / ny
+    pw = round(cell_w * scale, 3)
+    ph = round(cell_h * scale, 3)
+    for ix in range(nx):
+        cx = -w / 2.0 + (ix + 0.5) * cell_w
+        for iy in range(ny):
+            cy = -h / 2.0 + (iy + 0.5) * cell_h
+            out.append(pad_smd("", cx, cy, pw, ph, '"F.Paste"', "rect"))
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# A256S SOM geometry, measured on the official Axera model 3D_8860SOM_3106B_202612181730.step (MIT).
+# Frame: SOM bottom-left corner = (0, 0), X right, Y up, mm. The five M3 holes match within 0.005 mm.
+# ---------------------------------------------------------------------------
+SOM_SOCKET_H = 1.00  # LPCAMM2 socket body height, carrier top to SOM bottom
+SOM_PCB_H = 1.60
+SOM_COL_X = [round(5.766 + 1.38 * i, 3) for i in range(23)] + [round(72.229 - 1.38 * (22 - i), 3) for i in range(23)]
+SOM_ROW_Y = {r: round(73.98 - i, 2) for i, r in enumerate(["A", "B", "C", "D", "E", "F", "G", "_1", "_2", "H", "J", "K", "L", "M", "N", "P"]) if r[0] != "_"}
+SOM_NC_CONTACTS = {
+    66.98: [5.766, 8.526, 19.566, 22.326, 33.366, 36.126, 41.869, 44.629, 55.669, 58.429, 69.469, 72.229],
+    65.98: [5.766, 7.146, 18.186, 20.946, 34.746, 43.249, 57.049, 59.809, 70.849, 72.229],
+}
+SOM_M3_HOLES = [(2.64, 66.48), (39.00, 66.48), (75.36, 66.48), (3.50, 3.50), (74.50, 3.50)]
+# Socket alignment posts (dia 1.92, 1.80, 2.30): same clearance holes as the SOM board
+SOM_POST_HOLES = [(2.637, 59.279, 2.05), (38.497, 73.679, 2.05), (75.357, 59.279, 2.45)]
+SOM_WINDOW_R = 1.0
+# (tag, x1, y1, x2, y2): body outline of the bottom part plus 0.6 mm per side
+SOM_WINDOWS = [
+    ("DRAM_SW", 7.68, 12.77, 21.28, 28.97),
+    ("DRAM_NW", 7.68, 32.72, 21.28, 48.92),
+    ("DRAM_SE", 57.43, 12.77, 71.03, 28.97),
+    ("DRAM_NE", 57.43, 32.72, 71.03, 48.92),
+    ("SOT23_8", 38.78, 47.79, 41.58, 51.99),
+    ("WSON8", 44.66, 1.97, 53.86, 9.17),
+    # Four banks of C1206 parts extend 0.575 mm below the STEP socket face.
+    ("C1206_SW", 25.29, 16.50, 35.03, 21.71),
+    ("C1206_NW", 25.29, 40.00, 35.03, 45.24),
+    ("C1206_SE", 43.71, 16.50, 53.43, 21.71),
+    ("C1206_NE", 43.71, 40.00, 53.43, 45.24),
+]
+# STEP frame: SOM bottom face at Z = -1.637, five M3 holes fitted by least squares
+SOM_STEP_OFFSET = (18.297, 60.979, 2.650)  # Seat the STEP socket base on copper
+
+
+def write_fp(name: str, body: str, model: str | None = None,
+             offset: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> None:
+    ox, oy, oz = offset
     model_blk = (
-        f'\t(model "${{KIPRJMOD}}/../libraries/TorusCore_A4.3dshapes/{name}.step"\n'
-        f'\t\t(offset (xyz 0 0 0))\n'
+        f'\t(model "${{KIPRJMOD}}/../libraries/TorusCore_A4.3dshapes/{model or name}.step"\n'
+        f'\t\t(offset (xyz {ox:g} {oy:g} {oz:g}))\n'
         f'\t\t(scale (xyz 1 1 1))\n'
         f'\t\t(rotate (xyz 0 0 0))\n'
         f'\t)\n'
@@ -749,40 +875,51 @@ def write_fp(name: str, body: str) -> None:
     (FP_DIR / f"{name}.kicad_mod").write_text(body + model_blk + ")\n", encoding="utf-8")
 
 
+def fp_round_window(x1: float, y1: float, x2: float, y2: float, r: float) -> str:
+    """Closed rounded rectangle on Edge.Cuts (KiCad Y-down coordinates)."""
+    k = r * (1.0 - math.sqrt(0.5))
+    st = '(stroke (width 0.05) (type solid)) (layer "Edge.Cuts")'
+    out = []
+    for ax, ay, bx, by in ((x1 + r, y1, x2 - r, y1), (x2, y1 + r, x2, y2 - r), (x2 - r, y2, x1 + r, y2), (x1, y2 - r, x1, y1 + r)):
+        out.append(f'\t(fp_line (start {ax:.3f} {ay:.3f}) (end {bx:.3f} {by:.3f}) {st})\n')
+    for (sx, sy), (mx, my), (ex, ey) in (
+        ((x2 - r, y1), (x2 - k, y1 + k), (x2, y1 + r)),
+        ((x2, y2 - r), (x2 - k, y2 - k), (x2 - r, y2)),
+        ((x1 + r, y2), (x1 + k, y2 - k), (x1, y2 - r)),
+        ((x1, y1 + r), (x1 + k, y1 + k), (x1 + r, y1)),
+    ):
+        out.append(f'\t(fp_arc (start {sx:.3f} {sy:.3f}) (mid {mx:.3f} {my:.3f}) (end {ex:.3f} {ey:.3f}) {st})\n')
+    return "".join(out)
+
+
 def generate_footprints() -> None:
     if FP_DIR.exists():
         shutil.rmtree(FP_DIR)
     FP_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Axera A256S LPCAMM2 644-pin (78x78 mm, 1.00 x 1.38 mm pitch, ZERO F.Paste, 5x 3.20 mm NPTH)
+    # 1. Axera A256S LPCAMM2 644-pin (78x78 mm), measured on the official Axera STEP (see SOM_* tables above).
     # Origin at SOM bottom-left (0, 0) in KiCad coords (Y grows DOWN -> top edge at y=-78, bottom at y=0)
-    rows_top = ["A","B","C","D","E","F","G"]
-    rows_bot = ["H","J","K","L","M","N","P"]
-    body = [fp_hdr("Axera_A256S_LPCAMM2_644P", "Axera A256S 78x78 mm 644-pin LPCAMM2 compression footprint (NO F.Paste! HOLD AX-5 1.69 mm socket)")]
+    body = [fp_hdr("Axera_A256S_LPCAMM2_644P", "Axera A256S 78x78 mm 644-pin LPCAMM2 compression footprint, 1.00 mm socket, carrier windows for bottom parts (NO F.Paste!)")]
     body.append(fp_rect(0.0, -78.0, 78.0, 0.0, "F.CrtYd", 0.05))
     body.append(fp_rect(0.0, -78.0, 78.0, 0.0, "F.Fab", 0.12))
-    # Connector band at top edge: cols 1..46 at 1.38 mm X pitch, 1.00 mm Y pitch
-    # 7.0 mm blank band between G (-70.0) and H (-63.0) centers the 3.20 mm TC NPTH hole at y=-66.48
-    x_start = 7.95
-    y_top_a = -76.0
-    for ri, r in enumerate(rows_top):
-        for c in range(1, 47):
-            x = x_start + (c - 1) * 1.38
-            y = y_top_a + ri * 1.00
-            body.append(pad_smd(f"{r}{c}", x, y, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
-    y_bot_h = -63.0
-    for ri, r in enumerate(rows_bot):
-        for c in range(1, 47):
-            x = x_start + (c - 1) * 1.38
-            y = y_bot_h + ri * 1.00
-            body.append(pad_smd(f"{r}{c}", x, y, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
-    # 5x M3 mounting holes from mechanical_drawing.png (3.50 bottom, 66.48 top; 36.36/36.36 top, 71.00 bot)
-    for hx, hy, tag in [(2.64, -66.48, "TL"), (39.00, -66.48, "TC"), (75.36, -66.48, "TR"), (3.50, -3.50, "BL"), (74.50, -3.50, "BR")]:
-        body.append(pad_npth("", hx, hy, 3.20))
-    # Keepout comments for 4x bottom LPDDR5X (1.13 mm)
-    body.append(fp_rect(8.0, -52.0, 22.0, -18.0, "Cmts.User", 0.12))
-    body.append(fp_rect(56.0, -52.0, 70.0, -18.0, "Cmts.User", 0.12))
-    write_fp("Axera_A256S_LPCAMM2_644P", "".join(body))
+    for r, ry in SOM_ROW_Y.items():
+        for c, cx in enumerate(SOM_COL_X, start=1):
+            body.append(pad_smd(f"{r}{c}", cx, -ry, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
+    # 22 socket contacts in the two NC rows: function undocumented, so they land on isolated unnumbered pads
+    for ry, xs in SOM_NC_CONTACTS.items():
+        for cx in xs:
+            body.append(pad_smd("", cx, -ry, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
+    for hx, hy in SOM_M3_HOLES:
+        body.append(pad_npth("", hx, -hy, 3.20))
+    for hx, hy, hd in SOM_POST_HOLES:
+        body.append(pad_npth("", hx, -hy, hd))
+    # Through windows (Edge.Cuts) for bottom parts that do not fit under the 1.00 mm socket height
+    for _tag, x1, y1, x2, y2 in SOM_WINDOWS:
+        body.append(fp_round_window(x1, -y2, x2, -y1, SOM_WINDOW_R))
+    write_fp(
+        "Axera_A256S_LPCAMM2_644P", "".join(body),
+        model="Axera_A256S_Official_3106B", offset=SOM_STEP_OFFSET,
+    )
 
     # 2. Diodes PI7C9X3G808GP 196-HFCBGA (15x15 mm, 14x14, 1.00 mm pitch, DS43471 Fig 14-1: 0.63 Cu / 0.48 mask!)
     rows14 = ["A","B","C","D","E","F","G","H","J","K","L","M","N","P"]
@@ -798,8 +935,8 @@ def generate_footprints() -> None:
             body.append(pad_smd(f"{r}{c}", x, y, 0.63, 0.63, '"F.Cu" "F.Paste" "F.Mask"', "circle", " (solder_mask_margin -0.075)"))
     write_fp("Diodes_HFCBGA-196_15x15mm_14x14_P1.0mm", "".join(body))
 
-    # 3. Diodes PI6CB33802 48-TQFN (6x6 mm, 0.4 mm pitch, EPAD)
-    body = [fp_hdr("Diodes_TQFN-48_6x6mm_P0.4mm_EP", "Diodes 48-TQFN 6x6 mm 0.4 mm pitch w/ exposed pad (DS41289)")]
+    # 3. Diodes PI6CB33802 48-TQFN (6x6 mm, 0.4 mm pitch, EPAD with 3x3 cross-hatch 60% paste)
+    body = [fp_hdr("Diodes_TQFN-48_6x6mm_P0.4mm_EP", "Diodes 48-TQFN 6x6 mm 0.4 mm pitch w/ 3x3 60% cross-hatch EPAD paste (DS41289)")]
     body.append(fp_rect(-3.4, -3.4, 3.4, 3.4, "F.CrtYd", 0.05))
     body.append(fp_rect(-3.0, -3.0, 3.0, 3.0, "F.Fab", 0.12))
     for i in range(12):
@@ -808,7 +945,7 @@ def generate_footprints() -> None:
         body.append(pad_smd(str(13 + i), off, 2.95, 0.22, 0.80))
         body.append(pad_smd(str(25 + i), 2.95, -off, 0.80, 0.22))
         body.append(pad_smd(str(37 + i), -off, -2.95, 0.22, 0.80))
-    body.append(pad_smd("49", 0.0, 0.0, 4.1, 4.1, '"F.Cu" "F.Paste" "F.Mask"', "rect", " (solder_paste_margin_ratio -0.2)"))
+    body.append(pad_epad_crosshatch("49", 4.10, 4.10, 3, 3, 0.60))
     write_fp("Diodes_TQFN-48_6x6mm_P0.4mm_EP", "".join(body))
 
     # 4. Amphenol G97R21312HR Right-Angle MCIO 4i 38-pin (0.60 mm pitch, 19x2 rows + 360-deg shell bond)
@@ -826,22 +963,28 @@ def generate_footprints() -> None:
     body.append(pad_npth("", 7.0, 4.8, 1.10))
     write_fp("Amphenol_MCIO_4i_RA_G97R21312HR", "".join(body))
 
-    # 5. SFP+ 1x2 Ganged Cage + 2x 20P SFF-8431 (29.5 x 46.5 mm, press-fit CHASSIS_GND cage)
-    body = [fp_hdr("SFP_Plus_1x2_Ganged_Cage_40P", "1x2 Ganged SFP+ 10GbE Cage + 2x 20P SFF-8431 (TE 2198230-1 class)", "through_hole")]
-    body.append(fp_rect(-23.5, -15.0, 23.5, 15.0, "F.CrtYd", 0.05))
-    body.append(fp_rect(-23.0, -14.7, 23.0, 14.7, "F.Fab", 0.12))
+    # 5. Molex 100113-0220 1x2 SFP+ press-fit cage (drawing 1001130220 PSD rev B1) + 2x TE 1888247-1 (SFF-8083 pads).
+    # Origin = drawing datum A (board edge side of the cage) at x = 0, middle ground column at y = 0. Bezel faces -X.
+    # Bezel rear face sits 3.50 +/- 0.30 mm in front of datum A.
+    body = [fp_hdr("SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", "Molex 100113-0220 1x2 SFP+ press-fit cage + 2x TE 1888247-1 20P SMT connectors", "through_hole")]
+    body.append(fp_rect(-7.25, -15.35, 43.25, 15.35, "F.CrtYd", 0.05))
+    body.append(fp_rect(-7.0, -14.7, 42.0, 14.7, "F.Fab", 0.12))
     for port, py in (("A", -7.125), ("B", 7.125)):
-        # 2x10 SMD fingers at rear of cage (x = +14.5 / +17.5, 0.80 mm pitch)
         for i in range(10):
-            yo = py - 3.6 + i * 0.80
-            body.append(pad_smd(f"{port}{i+1}", 14.2, yo, 1.50, 0.50))
-            body.append(pad_smd(f"{port}{20-i}", 18.0, yo, 1.50, 0.50))
-    # Press-fit CHASSIS_GND perimeter cage pins
-    for px in (-21.0, -14.0, -7.0, 0.0, 7.0, 14.0, 21.0):
-        body.append(pad_thru("SH", px, -14.25, 1.35, 1.35, 0.95))
-        body.append(pad_thru("SH", px, 0.0, 1.35, 1.35, 0.95))
-        body.append(pad_thru("SH", px, 14.25, 1.35, 1.35, 0.95))
-    write_fp("SFP_Plus_1x2_Ganged_Cage_40P", "".join(body))
+            body.append(pad_smd(f"{port}{i+1}", 31.3, py - 3.4 + i * 0.80, 2.00, 0.50))
+            body.append(pad_smd(f"{port}{i+11}", 39.5, py + 3.4 - i * 0.80, 2.00, 0.50))
+        for yo in (-4.8, 4.8):
+            body.append(pad_npth("", 35.4, py + yo, 1.55))
+            body.append(pad_thru("SH", 41.6, py + yo, 1.50, 1.50, 0.95))
+        body.append(pad_thru("SH", 41.6, py, 1.50, 1.50, 0.95))
+        # Belly spring landing (chassis copper, no paste)
+        body.append(pad_smd("SH", 22.6, py, 2.00, 12.05, '"F.Cu" "F.Mask"', "rect"))
+    for cy_, big, small in ((-14.25, (4.5, 14.5, 24.5), (27.3, 32.0, 37.0)), (0.0, (), (9.5, 19.5, 29.5, 39.5)), (14.25, (9.5, 19.5, 29.5, 39.5), (27.3,))):
+        for px in big:
+            body.append(pad_thru("SH", px, cy_, 2.00, 2.00, 1.05, "rect"))
+        for px in small:
+            body.append(pad_thru("SH", px, cy_, 1.50, 1.50, 0.95))
+    write_fp("SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", "".join(body))
 
     # 6. PCIe CEM x16 Edge Finger (164P, 1.00 mm pitch, A on B.Cu, B on F.Cu, exact Pin A1/B1 origin)
     short_b = {17, 31, 48, 81}
@@ -858,15 +1001,15 @@ def generate_footprints() -> None:
         body.append(pad_smd(f"A{pin}", x, ay, 0.70, ah, '"B.Cu" "B.Mask"', "rect"))
     write_fp("PCIe_CEM_x16_EdgeFinger", "".join(body))
 
-    # 7. Molex 12V-2x6 RA (219116-1161, 12 power THT + 4 sense)
-    body = [fp_hdr("Molex_12V-2x6_RA_219116-1161", "Molex 12V-2x6 RA 300 W THT", "through_hole")]
+    # 7. Molex 12V-2x6 RA (219116-1161, 12 power THT + 4 sideband S1..S4 per Molex 2191160001-SD [MODEL][TO-VERIFY])
+    body = [fp_hdr("Molex_12V-2x6_RA_219116-1161", "Molex 12V-2x6 RA 300 W THT (sideband S1..S4 0.61 mm drill / 1.14 mm pad [MODEL][TO-VERIFY])", "through_hole")]
     body.append(fp_rect(-12.5, -7.5, 12.5, 7.5, "F.CrtYd", 0.05))
     for i in range(6):
         x = -7.5 + i * 3.00
         body.append(pad_thru(str(i + 1), x, -1.5, 2.20, 2.20, 1.30))
         body.append(pad_thru(str(i + 7), x, 1.5, 2.20, 2.20, 1.30))
     for i in range(4):
-        body.append(pad_thru(f"S{i+1}", -3.0 + i * 2.0, -4.8, 1.20, 1.20, 0.75))
+        body.append(pad_thru(f"S{i+1}", -3.0 + i * 2.0, -4.8, 1.14, 1.14, 0.61))
     body.append(pad_npth("", -10.5, 0.0, 3.00))
     body.append(pad_npth("", 10.5, 0.0, 3.00))
     write_fp("Molex_12V-2x6_RA_219116-1161", "".join(body))
@@ -880,31 +1023,27 @@ def generate_footprints() -> None:
         body.append(pad_thru(str(i + 4), x, 1.5, 2.10, 2.10, 1.20))
     write_fp("Molex_MicroFitPlus_6P_RA_215760-1006", "".join(body))
 
-    # 9. TI TPS259850RQPR (26-pin VQFN-HR RQP0026A, SLVSGG3A p.68 land pattern; smm=0.025 -> dam >= 0.067 mm)
+    # 9. TI TPS259850RQPR (26-pin VQFN-HR RQP0026A, SLVSGG3A p.68 land pattern; smm=0.025 -> dam >= 0.067 mm; D-28 retained)
     smm = " (solder_mask_margin 0.025)"
-    body = [fp_hdr("TI_VQFN-HR-26_RQP_TPS259850", "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68)")]
+    body = [fp_hdr("TI_VQFN-HR-26_RQP_TPS259850", "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68, D-28 retained)")]
     body.append(fp_rect(-2.8, -2.8, 2.8, 2.8, "F.CrtYd", 0.05))
     body.append(fp_rect(-2.25, -2.5, 2.25, 2.5, "F.Fab", 0.12))
-    # Left column: pin 1 corner, pins 2..8 (0.40 mm pitch), pin 9 corner
     body.append(pad_smd("1", -2.175, -1.70, 0.70, 0.40, extra=smm))
     for i in range(7):
         body.append(pad_smd(str(2 + i), -2.175, -1.20 + i * 0.40, 0.70, 0.20, extra=smm))
     body.append(pad_smd("9", -2.175, 1.70, 0.70, 0.40, extra=smm))
-    # Bottom interleaved OUT power bars: pins 10..13
     for i, px in enumerate((-1.5825, -0.6775, 0.2275, 1.1325)):
         body.append(pad_smd(str(10 + i), px, 1.125, 0.25, 2.65, extra=smm))
-    # Right column (bottom to top): pin 14 corner, pins 15..21 (0.40 mm pitch), pin 22 corner
     body.append(pad_smd("14", 2.175, 1.70, 0.70, 0.40, extra=smm))
     for i in range(7):
         body.append(pad_smd(str(15 + i), 2.175, 1.20 - i * 0.40, 0.70, 0.20, extra=smm))
     body.append(pad_smd("22", 2.175, -1.70, 0.70, 0.40, extra=smm))
-    # Top interleaved IN power bars: pins 26..23 (left to right)
     for pnum, px in ((26, -1.1325), (25, -0.2275), (24, 0.6775), (23, 1.5825)):
         body.append(pad_smd(str(pnum), px, -1.125, 0.25, 2.65, extra=smm))
     write_fp("TI_VQFN-HR-26_RQP_TPS259850", "".join(body))
 
-    # 10. TI TPS548B28RWWR (21-pin VQFN-HR 4.0x4.0 mm)
-    body = [fp_hdr("TI_VQFN-HR-21_RWW_TPS548B28", "TI 21-pin VQFN-HR RWW (SNVSBC5A)")]
+    # 10. TI TPS548B28RWWR (21-pin VQFN-HR 4.0x4.0 mm, retained under D-28 waiver)
+    body = [fp_hdr("TI_VQFN-HR-21_RWW_TPS548B28", "TI 21-pin VQFN-HR RWW (SNVSBC5A, D-28 waiver)")]
     body.append(fp_rect(-2.5, -2.5, 2.5, 2.5, "F.CrtYd", 0.05))
     for i in range(9):
         body.append(pad_smd(str(i + 1), -1.8, -1.6 + i * 0.40, 0.65, 0.22))
@@ -916,50 +1055,75 @@ def generate_footprints() -> None:
         body.append(pad_smd(str(p), -0.9 + (i % 4) * 0.55, 1.2 + (i // 4) * 0.55, 0.40, 0.40))
     write_fp("TI_VQFN-HR-21_RWW_TPS548B28", "".join(body))
 
-    # 11. TI TPS566238PRQF (9-pin HotRod QFN 1.5x2.0 mm)
-    body = [fp_hdr("TI_HotRod_QFN-9_RQF_TPS566238", "TI 9-pin HotRod QFN RQF 1.5x2.0 mm (SLUSDQ7B)")]
-    body.append(fp_rect(-1.2, -1.4, 1.2, 1.4, "F.CrtYd", 0.05))
-    for p, x, y, w, h in [
-        ("1",-0.65,-0.75,0.40,0.25),("2",-0.65,-0.25,0.40,0.25),("3",-0.65,0.25,0.40,0.25),
-        ("4",-0.65,0.75,0.50,0.30),("5",0.0,0.75,0.45,0.35),("6",0.65,0.75,0.45,0.35),
-        ("7",0.65,0.15,0.40,0.25),("8",0.65,-0.35,0.50,0.40),("9",0.65,-0.80,0.35,0.22),
-    ]:
-        body.append(pad_smd(p, x, y, w, h))
-    write_fp("TI_HotRod_QFN-9_RQF_TPS566238", "".join(body))
+    # 11. Silergy SY8388ARHC (QFN2.5x2.5-16, 0.40 mm pitch + 2x2 60% cross-hatch EPAD paste)
+    body = [fp_hdr("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "Silergy QFN2.5x2.5-16 0.40 mm pitch w/ 2x2 60% cross-hatch EPAD paste")]
+    body.append(fp_rect(-1.6, -1.6, 1.6, 1.6, "F.CrtYd", 0.05))
+    body.append(fp_rect(-1.25, -1.25, 1.25, 1.25, "F.Fab", 0.12))
+    for i in range(4):
+        off = -0.60 + i * 0.40
+        body.append(pad_smd(str(1 + i), -1.20, off, 0.55, 0.20, extra=smm))
+        body.append(pad_smd(str(5 + i), off, 1.20, 0.20, 0.55, extra=smm))
+        body.append(pad_smd(str(9 + i), 1.20, -off, 0.55, 0.20, extra=smm))
+        body.append(pad_smd(str(13 + i), -off, -1.20, 0.20, 0.55, extra=smm))
+    body.append(pad_epad_crosshatch("17", 1.20, 1.20, 2, 2, 0.60))
+    write_fp("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "".join(body))
 
-    # 12. TI TMUXHS4212RKS (20-pin VQFN 2.5x4.5 mm, 0.5 mm pitch)
-    body = [fp_hdr("TI_VQFN-20_RKS_TMUXHS4212", "TI 20-pin VQFN RKS 2.5x4.5 mm (SLASEP7A)")]
+    # 12. TI TMUXHS4212RKSR (20-pin VQFN RKS 2.5x4.5 mm, 0.5 mm pitch + 2x4 60% cross-hatch EPAD paste; D-28 retained)
+    body = [fp_hdr("TI_VQFN-20_RKS_TMUXHS4212", "TI 20-pin VQFN RKS 2.5x4.5 mm w/ 2x4 60% cross-hatch EPAD paste (SLASEP7A, D-28 retained)")]
     body.append(fp_rect(-1.6, -2.6, 1.6, 2.6, "F.CrtYd", 0.05))
+    body.append(fp_rect(-1.25, -2.25, 1.25, 2.25, "F.Fab", 0.12))
     for i in range(9):
         y = -2.0 + i * 0.50
         body.append(pad_smd(str(i + 2), -1.15, y, 0.60, 0.25))
         body.append(pad_smd(str(19 - i), 1.15, y, 0.60, 0.25))
     body.append(pad_smd("1", 0.0, -2.15, 0.30, 0.60))
     body.append(pad_smd("20", 0.0, 2.15, 0.30, 0.60))
-    body.append(pad_smd("21", 0.0, 0.0, 1.1, 3.0))
+    body.append(pad_epad_crosshatch("21", 1.10, 3.00, 2, 4, 0.60))
     write_fp("TI_VQFN-20_RKS_TMUXHS4212", "".join(body))
 
-    # 13. TI TS3USB3000RSE (10-pin UQFN 1.5x2.0 mm)
-    body = [fp_hdr("TI_UQFN-10_RSE_TS3USB3000", "TI 10-pin UQFN RSE 1.5x2.0 mm (SCDS337F)")]
-    body.append(fp_rect(-1.1, -1.3, 1.1, 1.3, "F.CrtYd", 0.05))
-    for i in range(4):
-        body.append(pad_smd(str(i + 1), -0.65, -0.75 + i * 0.50, 0.45, 0.22))
-        body.append(pad_smd(str(10 - i), 0.65, -0.75 + i * 0.50, 0.45, 0.22))
-    body.append(pad_smd("5", 0.0, 0.90, 0.25, 0.45))
-    body.append(pad_smd("6", 0.0, -0.90, 0.25, 0.45))
-    write_fp("TI_UQFN-10_RSE_TS3USB3000", "".join(body))
+    # 13. Diodes AP7361C-18Y5-13 SOT-89-5 (exact KiCad 10 SOT-89-5 pad geometry + thermal tab pad 2 + custom B-Rep STEP)
+    body = [fp_hdr("Diodes_SOT-89-5_AP7361C", "Diodes AP7361C-18Y5-13 SOT-89-5 1 A LDO (pad 2 thermal tab GND, exact KiCad SOT-89-5 pads)")]
+    body.append(fp_rect(-2.85, -2.50, 2.85, 2.50, "F.CrtYd", 0.05))
+    body.append(fp_rect(-1.25, -2.25, 1.25, 2.25, "F.Fab", 0.12))
+    body.append(pad_smd("1", -1.85, -1.50, 1.50, 0.70))
+    body.append(
+        '\t(pad "2" smd custom (at 0.000 0.000) (size 0.800 2.000) (layers "F.Cu" "F.Mask" "F.Paste")\n'
+        '\t\t(zone_connect 2) (thermal_bridge_angle 45)\n'
+        '\t\t(options (clearance outline) (anchor rect))\n'
+        '\t\t(primitives (gr_poly (pts (xy 0.9 -0.5) (xy 2.6 -0.5) (xy 2.6 0.5) (xy 0.9 0.5) (xy 0.4 1.0) '
+        '(xy -0.4 1.0) (xy -0.9 0.5) (xy -2.6 0.5) (xy -2.6 -0.5) (xy -0.9 -0.5) (xy -0.4 -1.0) (xy 0.4 -1.0)) '
+        '(width 0) (fill yes)))\n'
+        '\t)\n'
+    )
+    body.append(pad_smd("3", -1.85, 1.50, 1.50, 0.70))
+    body.append(pad_smd("4", 1.85, 1.50, 1.50, 0.70))
+    body.append(pad_smd("5", 1.85, -1.50, 1.50, 0.70))
+    write_fp("Diodes_SOT-89-5_AP7361C", "".join(body))
 
-    # 14. M.2 Key-M 2230 (22x30 mm, 0.5 mm pitch subset)
-    body = [fp_hdr("M2_KeyM_2230", "M.2 Key-M 2230 NVMe SSD receptacle + standoff")]
-    body.append(fp_rect(-11.5, -2.5, 11.5, 31.5, "F.CrtYd", 0.05))
-    body.append(fp_rect(-11.0, 0.0, 11.0, 30.0, "F.Fab", 0.12))
-    m2_pins = ["1","2","3","4","12","14","16","18","39","41","43","45","47","49","51","50","52","54","53","55","57","69","70","71","72","73","74","75"]
-    for i, p in enumerate(m2_pins):
-        side = i % 2
-        idx = i // 2
-        body.append(pad_smd(p, -8.75 + idx * 1.25, -1.2 if side == 0 else 1.2, 0.40, 1.40))
-    body.append(pad_npth("", 0.0, 30.0, 2.20))
-    write_fp("M2_KeyM_2230", "".join(body))
+    # 14. TE 1-2199230-6 M.2 Key-M H4.2 (drawing C-2199230 rev B3 sheet 3) + Wurth 9774025243R standoff at 2230
+    body = [fp_hdr("TE_1-2199230-6_M.2_KeyM_2230", "TE 1-2199230-6 M.2 Key-M 67P 0.5 mm H4.2 + Wurth 9774025243R M2x2.5 mm SMT standoff, 2230 module")]
+    body.append(fp_rect(-11.25, -4.80, 11.25, 32.65, "F.CrtYd", 0.05))
+    body.append(fp_rect(-10.95, -4.25, 10.95, 3.50, "F.Fab", 0.12))
+    body.append(fp_rect(-11.0, -0.25, 11.0, 29.75, "F.Fab", 0.12))
+    for n in range(1, 76):
+        if 59 <= n <= 66:
+            continue  # Key M notch
+        if n % 2:
+            body.append(pad_smd(str(n), -9.25 + (n - 1) * 0.25, -3.775, 0.30, 1.55, shape="rect"))
+        else:
+            body.append(pad_smd(str(n), -9.0 + (n - 2) * 0.25, 3.775, 0.30, 1.55, shape="rect"))
+    body.append(pad_smd("MP", -10.35, -3.0, 1.20, 2.75, shape="rect"))
+    body.append(pad_smd("MP", 10.35, -3.0, 1.20, 2.75, shape="rect"))
+    body.append(pad_npth("", -10.0, 1.5, 1.10))
+    body.append(pad_npth("", 10.0, 1.5, 1.60))
+    for k in range(4):  # solder ring of the standoff (OD 5.30 mm, 0.25 mm clear of 3.0 mm NPTH)
+        a0 = math.radians(45 + 90 * k)
+        px, py = 2.20 * math.cos(a0), 29.75 + 2.20 * math.sin(a0)
+        body.append(pad_smd("MP", px, py, 0.90, 2.10, shape="roundrect").replace(
+            f"(at {px:.3f} {py:.3f})",
+            f"(at {px:.3f} {py:.3f} {-(45 + 90 * k) % 180})"))
+    body.append(pad_npth("", 0.0, 29.75, 3.00))
+    write_fp("TE_1-2199230-6_M.2_KeyM_2230", "".join(body))
 
     # 15. Bourns SRP1038A / SRP7028A / KEMET CaseX 7343 / Abracon AK7HAF1 / Murata DLW21SN / USB-C / TestPoint
     for nm, sx, sy, px, pw, ph, desc in [
@@ -981,14 +1145,17 @@ def generate_footprints() -> None:
         b.append(pad_smd(p, x, y, 0.60, 0.45))
     write_fp("Murata_DLW21SN_0805_4P", "".join(b))
 
-    b = [fp_hdr("USB_C_16P_Bracket_RA", "USB-C 16P RA debug receptacle w/ bracket EMI shield pads"), fp_rect(-5.0, -4.5, 5.0, 4.5, "F.CrtYd", 0.05)]
-    for p, x in [("A1",-2.0),("A4",-1.2),("A5",-0.4),("A6",0.4),("A7",1.2),("A12",2.0)]:
-        b.append(pad_smd(p, x, -2.8, 0.35, 1.0))
-    for p, x in [("B1",-1.6),("B4",-0.8),("B5",0.0),("B6",0.8),("B7",1.6)]:
-        b.append(pad_smd(p, x, -1.4, 0.35, 1.0))
-    for sx, sy in [(-4.3,-2.5),(4.3,-2.5),(-4.3,1.5),(4.3,1.5)]:
-        b.append(pad_thru("SH", sx, sy, 1.4, 2.0, 0.85))
-    write_fp("USB_C_16P_Bracket_RA", "".join(b))
+    # GCT USB4105-GF-A (drawing USB4105 rev B4). Receptacle mouth at y = +3.675, contacts at y = -3.71 (-0.03 mm within +/-0.05 mm tol for >=0.205 mm NPTH clearance)
+    b = [fp_hdr("GCT_USB4105-GF-A_16P", "GCT USB4105-GF-A USB-C 16P USB 2.0 top-mount receptacle", "smd"), fp_rect(-5.3, -4.6, 5.3, 4.2, "F.CrtYd", 0.05), fp_rect(-4.47, -3.675, 4.47, 3.675, "F.Fab", 0.12)]
+    for ps, x, w in [(("A1", "B12"), -3.2, 0.6), (("A4", "B9"), -2.4, 0.6), (("B8",), -1.75, 0.3), (("A5",), -1.25, 0.3), (("B7",), -0.75, 0.3), (("A6",), -0.25, 0.3),
+                     (("A7",), 0.25, 0.3), (("B6",), 0.75, 0.3), (("A8",), 1.25, 0.3), (("B5",), 1.75, 0.3), (("B4", "A9"), 2.4, 0.6), (("B1", "A12"), 3.2, 0.6)]:
+        for p in ps:
+            b.append(pad_smd(p, x, -3.71, w, 1.15, shape="rect"))
+    for sx in (-4.32, 4.32):
+        b.append(f'\t(pad "SH" thru_hole oval (at {sx:.3f} -3.105) (size 1.000 2.100) (drill oval 0.600 1.700) (layers "*.Cu" "*.Mask"))\n')
+        b.append(f'\t(pad "SH" thru_hole oval (at {sx:.3f} 1.075) (size 1.000 1.800) (drill oval 0.600 1.400) (layers "*.Cu" "*.Mask"))\n')
+        b.append(pad_npth("", math.copysign(2.89, sx), -2.605, 0.65))
+    write_fp("GCT_USB4105-GF-A_16P", "".join(b))
 
     write_fp("TestPoint_Pad_1.0mm", fp_hdr("TestPoint_Pad_1.0mm", "1.0 mm test pad") + pad_smd("1", 0, 0, 1.0, 1.0, '"F.Cu" "F.Mask"', "circle"))
     write_fp("MountingHole_3.2mm_Pad_6.0mm_GND",
@@ -1000,15 +1167,19 @@ def write_fp_lib_tables() -> None:
     content = (
         '(fp_lib_table\n'
         '  (version 7)\n'
-        '  (lib (name "TorusCore_A4")(type "KiCad")(uri "${KIPRJMOD}/../libraries/TorusCore_A4.pretty")(options "")(descr "TorusCore-A4 Rev 1.4 verified footprints"))\n'
+        '  (lib (name "TorusCore_A4")(type "KiCad")(uri "${KIPRJMOD}/../libraries/TorusCore_A4.pretty")(options "")(descr "TorusCore-A4 Rev 1.6 verified footprints"))\n'
         '  (lib (name "Capacitor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Capacitor_SMD.pretty")(options "")(descr ""))\n'
         '  (lib (name "Resistor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Resistor_SMD.pretty")(options "")(descr ""))\n'
+        '  (lib (name "Inductor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Inductor_SMD.pretty")(options "")(descr ""))\n'
         '  (lib (name "Diode_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Diode_SMD.pretty")(options "")(descr ""))\n'
         '  (lib (name "LED_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/LED_SMD.pretty")(options "")(descr ""))\n'
+        '  (lib (name "Package_DFN_QFN")(type "KiCad")(uri "/usr/share/kicad/footprints/Package_DFN_QFN.pretty")(options "")(descr ""))\n'
         '  (lib (name "Package_QFP")(type "KiCad")(uri "/usr/share/kicad/footprints/Package_QFP.pretty")(options "")(descr ""))\n'
         '  (lib (name "Package_SO")(type "KiCad")(uri "/usr/share/kicad/footprints/Package_SO.pretty")(options "")(descr ""))\n'
         '  (lib (name "Package_SON")(type "KiCad")(uri "/usr/share/kicad/footprints/Package_SON.pretty")(options "")(descr ""))\n'
         '  (lib (name "Package_TO_SOT_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty")(options "")(descr ""))\n'
+        '  (lib (name "Fuse")(type "KiCad")(uri "/usr/share/kicad/footprints/Fuse.pretty")(options "")(descr ""))\n'
+        '  (lib (name "Connector")(type "KiCad")(uri "/usr/share/kicad/footprints/Connector.pretty")(options "")(descr ""))\n'
         '  (lib (name "Connector_PinHeader_2.54mm")(type "KiCad")(uri "/usr/share/kicad/footprints/Connector_PinHeader_2.54mm.pretty")(options "")(descr ""))\n'
         ')\n'
     )

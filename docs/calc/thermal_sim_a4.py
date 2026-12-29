@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
 """Coupled thermodynamic, 1D axial airflow, acoustic, and quiet PWM transient simulation
-for TorusCore-A4 Rev. 1.4.
+for TorusCore-A4 Rev. 1.6 D-29 (sealed tapered duct estimates, THM-1 open).
 
 Models (all empirical/estimated inputs tagged [MODEL][TO-VERIFY]):
-  1. Coupled Fan PQ vs 42-fin C1100 Cu VC heatsink impedance solver for 5+ verified PWM fans
-     (Noctua NF-A4x20, Arctic S4028-6K, Arctic S4028-15K, 2x Sanyo Denki San Ace 40 9GA0412P3J01,
-     1x Sanyo Denki San Ace B97 9BMB12P2S01, plus 2x San Ace 38 9GA0312P3J001 reference).
+  1. Coupled Fan PQ vs 44-fin 13.40 mm C1100 Cu VC heatsink impedance solver for 6 verified PWM fans
+     (Noctua NF-A4x20, Arctic S4028-6K, Arctic S4028-15K, Mode B1 2x San Ace 40 9GA0412P3J01,
+     Mode B2 1x San Ace B97 9BMB12P2S01, and Mode B1-A8 2x San Ace 38 9GA0312P3J001).
   2. 50-control-volume 1D axial streamwise thermodynamic-fluid solver (X = 312 -> 0 mm)
      capturing rear M.2/bypass entry, upstream M1/M3 vs downstream M0/M2 heating, finite VC
-     axial spreading vs solid C1100 Cu, and front exhaust mixing over PI7C9X3G808GP & 1x2 SFP+.
-  3. Closed-loop STM32G030C8T6 25 kHz quiet PWM fan controller (asymmetric 3 C hysteresis,
+     axial spreading (2x 1.20 mm Cu VC) vs solid C1100 Cu, and front exhaust mixing over
+     PI7C9X3G808GP & 1x2 SFP+.
+  3. Retuned closed-loop STM32G030C8T6 25 kHz quiet PWM fan controller (asymmetric 3 C hysteresis,
      +6%/s / -2.5%/s slew limit, fail-safe 100% pull-up, tach-fault escalation) over a 900 s
      multi-phase AI workload transient (Idle -> LLM Decode -> Sustained 215 W -> 233 W Burst -> Cooldown).
   4. High-DPI diagnostic PNG charts rendered via numpy + Pillow (2x supersampling, zero matplotlib).
@@ -20,6 +21,7 @@ import argparse
 import math
 import pathlib
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -29,19 +31,35 @@ THIS_DIR = pathlib.Path(__file__).resolve().parent
 if str(THIS_DIR) not in sys.path:
     sys.path.insert(0, str(THIS_DIR))
 
-from thermal_a4 import air_props, check, eval_vc_heatsink_ntu  # noqa: E402
-
-DEFAULT_PLOTS_DIR = pathlib.Path(
-    "/tmp/toruscore/thermal_sim"
+from thermal_a4 import (  # noqa: E402
+    BYPASS_CORE_FRAC_DEFAULT,
+    DUCT_LOSS_MULT_DEFAULT,
+    FIN_HEIGHT_MM,
+    L_FIN_DEFAULT,
+    N_FIN_DEFAULT,
+    POCKET_FRAC_W_DEFAULT,
+    T_FIN_DEFAULT,
+    VC_MM,
+    W_FIN_DEFAULT,
+    air_props,
+    check,
+    eval_vc_heatsink_ntu,
 )
 
-# Locked Rev. 1.4 Pareto-optimal quiet heatsink core
-N_FIN = 42
-T_FIN_MM = 0.15
-W_FIN_MM = 80.0
-L_FIN_MM = 176.0
-H_FIN_MM = 14.80
-BYPASS_CORE_FRAC = 0.76  # ~76% routed through fin core, ~24% over VRMs / M.2 / exhaust plenum
+DEFAULT_PLOTS_DIR = pathlib.Path(tempfile.gettempdir()) / "tca4" / "thermal_sim"
+
+# Rev. 1.6 D-29 quiet laminar fin core (1.20 mm VC plates + 44x 13.40 mm fins, 0 shallow pockets)
+N_FIN = N_FIN_DEFAULT
+T_FIN_MM = T_FIN_DEFAULT
+W_FIN_MM = W_FIN_DEFAULT
+L_FIN_MM = L_FIN_DEFAULT
+H_FIN_MM = FIN_HEIGHT_MM
+POCKET_FRAC_W = POCKET_FRAC_W_DEFAULT
+# [MODEL][TO-VERIFY] Sealed tapered-duct budget. Confirm flow split and losses on assembled card.
+BYPASS_CORE_FRAC = BYPASS_CORE_FRAC_DEFAULT  # remaining 12% serves VRMs, M.2, backplates & exhaust
+DUCT_LOSS_MULT = DUCT_LOSS_MULT_DEFAULT      # bellmouth + smooth tapered XZ ramps + 15-deg diffuser
+AXIAL_TOTAL_CFM = 25.0
+C_VC_JK = 165.0  # [MODEL][TO-VERIFY] ~428 g C1100 Cu (2x 1.20 mm VC + 44x 13.40 mm fins); re-sync w/ SolidCraft
 R_TIM_TOTAL_SOM = 0.048  # C/W conservative die-to-coldplate per SOM (PTM7950 + TTP flatness)
 P_HS_WC = 215.0
 P_HS_NOM = 200.0
@@ -117,8 +135,8 @@ FANS = [
     },
     {
         "id": "sanace_38_9ga_x2",
-        "label": "2x San Ace 38 9GA0312P3J001 (38x28) [Alt]",
-        "short": "2x 9GA0312P3J001",
+        "label": "2x San Ace 38 9GA0312P3J001 (38x28) [B1-A8]",
+        "short": "2x 9GA0312P3J001 [B1-A8]",
         "q_max_cfm": 40.20,
         "dp_max_mmh2o": 73.42,  # 720 Pa
         "spl_max_dba": 60.5,    # 57.5 dBA ea + 3 dB pair
@@ -159,6 +177,9 @@ def hs_eval(q_core_cfm: float, t_in_c: float, p_hs_w: float) -> dict:
         w_fin_mm=W_FIN_MM,
         l_fin_mm=L_FIN_MM,
         h_fin_mm=H_FIN_MM,
+        t_base_mm=VC_MM,
+        pocket_frac_w=POCKET_FRAC_W,
+        duct_loss_mult=DUCT_LOSS_MULT,
     )
 
 
@@ -259,7 +280,7 @@ def solve_1d_axial(
     # T_air[i+1] = T_air[i] + eps_cv * (T_vc[i] - T_air[i]) = (1 - eps_cv)*T_air[i] + eps_cv*T_vc[i]
     # Express T_air_in[i] as linear function of T_vc: T_air_in[i] = t_in_c + sum_{j<i} alpha^(i-1-j) * eps_cv * (T_vc[j] - t_in_c)
     alpha = 1.0 - eps_cv
-    a_vc_x = 2.0 * 1.50e-3 * (W_FIN_MM * 1e-3)  # two 1.50 mm C1100 VC plates
+    a_vc_x = 2.0 * (VC_MM * 1e-3) * (W_FIN_MM * 1e-3)  # two 1.20 mm sintered-wick C1100 VC plates
     g_ax = k_eff_vc * a_vc_x / dx_core_m
 
     mat = np.zeros((n_core, n_core))
@@ -352,7 +373,7 @@ def solve_1d_axial(
         t_byp[idx] = t_cur_ex
         ap = air_props(t_cur_ex)
         rho_arr[idx] = ap["rho"]
-        v_arr[idx] = (q_core_m3s + q_byp_m3s) / (W_FIN_MM * 1e-3 * 17.0e-3)
+        v_arr[idx] = (q_core_m3s + q_byp_m3s) / 1366e-6  # expanded Rev. 1.6 exhaust nozzle exit (1366 mm^2)
         re_arr[idx] = ap["rho"] * v_arr[idx] * d_h / ap["mu"]
         h_arr[idx] = r_bulk["h_conv"] * 0.45
         p_cum[idx] = p_acc + 0.35 * (k + 1) / n_front  # front grille minor loss
@@ -396,9 +417,9 @@ def solve_1d_axial(
 
 
 def quiet_pwm_target(t_max_c: float) -> float:
-    """STM32G030C8T6 quiet 25 kHz PWM piecewise-linear curve (Mode B1 2x 9GA0412P3J01)."""
-    pts_t = [45.0, 60.0, 72.0, 78.0, 82.0]
-    pts_d = [0.24, 0.36, 0.55, 0.80, 1.00]
+    """Retuned STM32G030C8T6 quiet 25 kHz PWM piecewise-linear curve (Rev. 1.6 D-29 Mode B1)."""
+    pts_t = [45.0, 60.0, 70.0, 76.0, 80.0]
+    pts_d = [0.24, 0.36, 0.52, 0.78, 1.00]
     return float(np.interp(t_max_c, pts_t, pts_d))
 
 
@@ -407,7 +428,7 @@ def simulate_transient_900s(fan: dict, t_amb_c: float = 30.0) -> dict:
 
     Nodes:
       - T_die (4x A256S TTP lump, C_die = 42 J/K, R_tim_eff = R_TIM_TOTAL_SOM / 4 = 0.012 C/W)
-      - T_vc  (C1100 Cu VC + zipper fins, C_vc = 366 J/K [~950 g Cu * 385 J/(kg*K)])
+      - T_vc  (C1100 Cu VC + zipper fins, C_vc = 165 J/K [MODEL], 1.20 mm VC + 44x 13.40 mm fins)
       - T_sec (SOM PCB + Al backplates/shroud thermal mass, C_sec = 478 J/K, R_vc_sec = 0.14 C/W)
     """
     dt = 1.0
@@ -427,8 +448,8 @@ def simulate_transient_900s(fan: dict, t_amb_c: float = 30.0) -> dict:
             p_load[k] = 45.0       # Cooldown
 
     c_die = 42.0
-    c_vc = 200.0   # Exact SolidCraft CAD mass: 520.4 g C1100 Cu * 385 J/(kg*K) = 200.4 J/K
-    c_sec = 478.0  # SOM PCBs + Al backplates (239 g) + shroud thermal mass [MODEL]
+    c_vc = C_VC_JK  # [MODEL][TO-VERIFY] Re-sync from SolidCraft B-Rep mass once Step 1 runs
+    c_sec = 478.0   # SOM PCBs + Al backplates + shroud thermal mass [MODEL]
     r_die_vc = R_TIM_TOTAL_SOM / 4.0  # 0.012 C/W (4 parallel SOMs)
     r_vc_sec = 0.14
     r_sec_amb = 1.60  # natural/bypass convection from backplates & PCB
@@ -624,9 +645,9 @@ def plot_pq_and_acoustics(out_path: pathlib.Path) -> None:
     _draw_axes(
         draw, box_l, 0, 50, 0, 75,
         [0, 10, 20, 30, 40, 50], [0, 15, 30, 45, 60, 75],
-        "Total Card Airflow Q_tot [CFM]  (76% fin core / 24% bypass)",
+        "Total Card Airflow Q_tot [CFM]  (88% fin core / 12% bypass)",
         "Static Pressure dP [mmH2O]",
-        "Fan PQ Curves vs 42-Fin Cu VC Core (80x176x14.8 mm)",
+        f"Fan PQ Curves vs {N_FIN}-Fin Cu VC Core (80x176x{H_FIN_MM:.1f} mm)",
     )
     # Heatsink impedance curve
     qs = np.linspace(3.0, 44.0, 80)
@@ -658,7 +679,7 @@ def plot_pq_and_acoustics(out_path: pathlib.Path) -> None:
     lx0, ly0 = 730, 152
     draw.rectangle([lx0, ly0, 1285, ly0 + 236], fill=(255, 255, 255), outline=(170, 180, 195), width=2)
     draw.line([(lx0 + 16, ly0 + 24), (lx0 + 58, ly0 + 24)], fill=(25, 25, 30), width=6)
-    draw.text((lx0 + 70, ly0 + 12), "42-fin Cu VC core impedance", fill=(20, 25, 35), font=f_leg)
+    draw.text((lx0 + 70, ly0 + 12), f"{N_FIN}-fin Cu VC core impedance", fill=(20, 25, 35), font=f_leg)
     for idx, fan in enumerate(FANS):
         yy = ly0 + 54 + idx * 29
         draw.line([(lx0 + 16, yy), (lx0 + 58, yy)], fill=fan["color"], width=5)
@@ -748,7 +769,7 @@ def plot_axial_profile_1d(res_vc: dict, res_cu: dict, out_path: pathlib.Path) ->
         [0, 77, 161, 253, 312], [35, 45, 55, 65, 75, 85, 95],
         "Streamwise Distance From Tail Inlet  s = 312 - X  [mm]  (0 = Tail, 312 = Bracket)",
         "Temperature [C]",
-        "1D Axial 50-CV Profile @ 45 C Inlet, 215 W WC, 22.0 CFM Core (Mode A / B1 80% PWM)",
+        "1D Axial 50-CV Profile @ 45 C Inlet, 215 W WC, 22.0 CFM Core (25 CFM total)",
         xfmt="{:.0f}",
         right_axis={"min": 0, "max": 30, "ticks": [0, 6, 12, 18, 24, 30], "label": "Cumulative dP [mmH2O]", "color": (125, 55, 165)},
     )
@@ -894,52 +915,84 @@ def main() -> None:
     ap.add_argument("--no-plots", action="store_true")
     args = ap.parse_args()
 
-    print("1. Coupled Fan PQ vs 42-Fin 0.15 mm Cu VC Heatsink (45 C ambient, 215 W WC, 100% PWM)")
-    print("  Fan Option                               | Q_tot(CFM) | dP(mmH2O) | R_th,sa | T_TTP(45C) | SPL(dBA) | Status")
+    print(f"1. Coupled Fan PQ vs {N_FIN}-Fin {T_FIN_MM:.2f} mm x {H_FIN_MM:.2f} mm Cu VC Heatsink "
+          f"(45 C ambient, 215 W WC, 100% PWM, pk={POCKET_FRAC_W:.2f}, duct={DUCT_LOSS_MULT:.2f}x)")
+    print("  Fan Option                                  | Q_tot(CFM) | dP(mmH2O) | R_th,sa | T_TTP(45C) | SPL(dBA) | Status")
     fan_results = {}
     for fan in FANS:
         op = solve_operating_point(fan, 1.0, 45.0, P_HS_WC)
         fan_results[fan["id"]] = op
         status = "PASS" if op["t_ttp_c"] <= 80.0 else "FAIL"
         print(
-            f"  {fan['label']:40s} | {op['q_tot_cfm']:10.1f} | {op['dp_mmh2o']:9.2f} |"
+            f"  {fan['label']:43s} | {op['q_tot_cfm']:10.1f} | {op['dp_mmh2o']:9.2f} |"
             f" {op['r_sa']:7.4f} | {op['t_ttp_c']:9.1f}C | {op['spl_dba']:8.1f} | {status}"
         )
     check("Noctua NF-A4x20 pair stalls/overheats (> 150 C)", fan_results["noctua_4020_x2"]["t_ttp_c"] > 150.0)
     check("Arctic S4028-6K pair overheats (> 110 C)", fan_results["arctic_s4028_6k_x2"]["t_ttp_c"] > 110.0)
     check("Arctic S4028-15K pair fails 45 C / 215 W (> 80 C)", fan_results["arctic_s4028_15k_x2"]["t_ttp_c"] > 80.0)
-    check("Mode B1 2x 9GA0412P3J01 passes 45 C / 215 W (<= 77 C)", fan_results["sanace_40_9ga_x2"]["t_ttp_c"] <= 77.0)
-    check("Mode B2 1x 9BMB12P2S01 passes 45 C / 215 W (<= 78 C)", fan_results["sanace_b97_s01"]["t_ttp_c"] <= 78.0)
+    check("Mode B1 2x 9GA0412P3J01 passes 45 C / 215 W (<= 75 C)", fan_results["sanace_40_9ga_x2"]["t_ttp_c"] <= 75.0)
+    check("Mode B1-A8 2x 9GA0312P3J001 passes 45 C / 215 W (<= 75 C)", fan_results["sanace_38_9ga_x2"]["t_ttp_c"] <= 75.0)
+    check("Mode B2 1x 9BMB12P2S01 passes 45 C / 215 W (<= 75 C)", fan_results["sanace_b97_s01"]["t_ttp_c"] <= 75.0)
 
-    print("\n2. Quiet PWM Operating Matrix (Mode B1: 2x San Ace 40 9GA0412P3J01, T_TTP <= 80 C)")
+    print("\n2. Quiet PWM Operating Matrix (Rev. 1.6 D-29 Mode B1: 2x San Ace 40 9GA0412P3J01, T_TTP <= 77 C)")
     b1 = FAN_BY_ID["sanace_40_9ga_x2"]
+    b1_a8 = FAN_BY_ID["sanace_38_9ga_x2"]
+    b2 = FAN_BY_ID["sanace_b97_s01"]
     scenarios = [
         ("Idle",          45.0,  25.0, 0.26),
         ("LLM Decode",    120.0, 30.0, 0.40),
-        ("Full AI (30C)", 200.0, 30.0, 0.54),
-        ("WC Sust (35C)", 215.0, 35.0, 0.62),
-        ("Hot Amb (45C)", 215.0, 45.0, 0.80),
+        ("Full AI (30C)", 200.0, 30.0, 0.52),
+        ("WC Sust (35C)", 215.0, 35.0, 0.64),
+        ("Hot Amb (45C)", 215.0, 45.0, 0.85),
         ("Emergency",     233.0, 45.0, 1.00),
     ]
-    print("  Scenario       | Load(W) | T_amb | PWM  | Q_tot(CFM) | dP(mmH2O) | T_TTP(C) | SPL(dBA) | P_fan(W)")
+    print("  Scenario       | Load(W) | T_amb | PWM  | Q_tot(CFM) | dP(mmH2O) | Re_Dh | T_TTP(C) | SPL(dBA) | P_fan(W)")
     scen_map = {}
     for name, pw, tamb, d in scenarios:
         op = solve_operating_point(b1, d, tamb, pw)
         scen_map[name] = op
         print(
             f"  {name:14s} | {pw:7.1f} | {tamb:4.0f}C | {int(d*100):3d}% | {op['q_tot_cfm']:10.1f} |"
-            f" {op['dp_mmh2o']:9.2f} | {op['t_ttp_c']:8.1f} | {op['spl_dba']:8.1f} | {op['p_fan_w']:8.2f}"
+            f" {op['dp_mmh2o']:9.2f} | {op['re_dh']:5.0f} | {op['t_ttp_c']:8.1f} | {op['spl_dba']:8.1f} | {op['p_fan_w']:8.2f}"
         )
-    check("Quiet Idle <= 30 dBA & T_TTP <= 60 C", scen_map["Idle"]["spl_dba"] <= 30.0 and scen_map["Idle"]["t_ttp_c"] <= 60.0)
-    check("Quiet LLM Decode <= 40 dBA & T_TTP <= 72 C", scen_map["LLM Decode"]["spl_dba"] <= 40.0 and scen_map["LLM Decode"]["t_ttp_c"] <= 72.0)
-    check("Quiet Full AI (200 W, 30 C) <= 46 dBA & T_TTP <= 76 C", scen_map["Full AI (30C)"]["spl_dba"] <= 46.0 and scen_map["Full AI (30C)"]["t_ttp_c"] <= 76.0)
-    check("WC Sustained (215 W, 35 C) <= 48 dBA & T_TTP <= 78 C", scen_map["WC Sust (35C)"]["spl_dba"] <= 48.0 and scen_map["WC Sust (35C)"]["t_ttp_c"] <= 78.0)
-    check("Hot Ambient (215 W, 45 C @ 80% PWM) <= 80.0 C", scen_map["Hot Amb (45C)"]["t_ttp_c"] <= 80.0)
-    check("Emergency (233 W, 45 C @ 100% PWM) <= 80.0 C", scen_map["Emergency"]["t_ttp_c"] <= 80.0)
+    check("Quiet Idle <= 30 dBA & T_TTP <= 55 C", scen_map["Idle"]["spl_dba"] <= 30.0 and scen_map["Idle"]["t_ttp_c"] <= 55.0)
+    check("Quiet LLM Decode <= 38 dBA & T_TTP <= 68 C", scen_map["LLM Decode"]["spl_dba"] <= 38.0 and scen_map["LLM Decode"]["t_ttp_c"] <= 68.0)
+    check("Quiet Full AI (200 W, 30 C) <= 44 dBA & T_TTP <= 75 C", scen_map["Full AI (30C)"]["spl_dba"] <= 44.0 and scen_map["Full AI (30C)"]["t_ttp_c"] <= 75.0)
+    check("WC Sustained (215 W, 35 C) <= 47.5 dBA & T_TTP <= 75.5 C", scen_map["WC Sust (35C)"]["spl_dba"] <= 47.5 and scen_map["WC Sust (35C)"]["t_ttp_c"] <= 75.5)
+    check("Hot Ambient (215 W, 45 C @ 85% PWM, 15% reserve) <= 77.5 C", scen_map["Hot Amb (45C)"]["t_ttp_c"] <= 77.5)
+    check("Emergency (233 W, 45 C @ 100% PWM) <= 77.0 C", scen_map["Emergency"]["t_ttp_c"] <= 77.0)
 
-    print("\n3. 1D Axial Streamwise 50-CV Thermodynamic-Fluid Solver (X = 312 -> 0 mm, 29 CFM total / 22 CFM core)")
-    res_vc = solve_1d_axial(29.0, 45.0, P_HS_WC, k_eff_vc=9000.0)
-    res_cu = solve_1d_axial(29.0, 45.0, P_HS_WC, k_eff_vc=385.0)
+    print("\n  Mode B1 vs Mode B1-A8 vs Mode B2 Acoustic & Envelope Comparison (matched iso-T targets):")
+    def min_duty_for_t(fan: dict, tamb: float, pw: float, target_t: float) -> dict:
+        lo, hi = 0.20, 1.00
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            if solve_operating_point(fan, mid, tamb, pw)["t_ttp_c"] <= target_t:
+                hi = mid
+            else:
+                lo = mid
+        return solve_operating_point(fan, hi, tamb, pw)
+
+    print("  Active Kit (Z / A8 gap / Max RPM)              | Decode 65C   | 215W/35C 75C  | 215W/45C 77C  | 233W/45C 100%")
+    for lbl, fobj in [
+        ("B1    2x 9GA0412P3J01  (40mm / 0.64mm / 18k)", b1),
+        ("B1-A8 2x 9GA0312P3J001 (38mm / 2.64mm / 23.5k)", b1_a8),
+        ("B2    1x 9BMB12P2S01   (33mm / 7.64mm / 5.25k)", b2),
+    ]:
+        rd = min_duty_for_t(fobj, 30.0, 120.0, 65.0)
+        r35 = min_duty_for_t(fobj, 35.0, 215.0, 75.0)
+        r45 = min_duty_for_t(fobj, 45.0, 215.0, 77.0)
+        rem = solve_operating_point(fobj, 1.00, 45.0, 233.0)
+        print(
+            f"  {lbl:46s} | {rd['spl_dba']:4.1f}dBA({rd['duty']*100:2.0f}%) |"
+            f" {r35['spl_dba']:4.1f}dBA({r35['duty']*100:2.0f}%)  |"
+            f" {r45['spl_dba']:4.1f}dBA({r45['duty']*100:2.0f}%)  |"
+            f" {rem['t_ttp_c']:5.2f}C ({rem['spl_dba']:4.1f}dBA)"
+        )
+
+    print(f"\n3. 1D Axial Streamwise 50-CV Thermodynamic-Fluid Solver (X = 312 -> 0 mm, {AXIAL_TOTAL_CFM:.0f} CFM total / {AXIAL_TOTAL_CFM*BYPASS_CORE_FRAC:.0f} CFM core)")
+    res_vc = solve_1d_axial(AXIAL_TOTAL_CFM, 45.0, P_HS_WC, k_eff_vc=9000.0)
+    res_cu = solve_1d_axial(AXIAL_TOTAL_CFM, 45.0, P_HS_WC, k_eff_vc=385.0)
     print(f"  Sintered Cu VC (k_eff=9000): M1/M3 T_VC={res_vc['t_vc_m13_c']:.1f} C / T_TTP={res_vc['t_ttp_m13_c']:.1f} C | "
           f"M0/M2 T_VC={res_vc['t_vc_m02_c']:.1f} C / T_TTP={res_vc['t_ttp_m02_c']:.1f} C | dT_SOM={res_vc['dt_som_c']:.2f} C")
     print(f"  Solid C1100 Cu (k=385 ref):  M1/M3 T_VC={res_cu['t_vc_m13_c']:.1f} C | M0/M2 T_VC={res_cu['t_vc_m02_c']:.1f} C | dT_SOM={res_cu['dt_som_c']:.2f} C")
@@ -948,24 +1001,30 @@ def main() -> None:
     check("1D core energy balance residual < 0.1%", res_vc["res_core"] < 1e-3)
     check("1D total card energy balance residual < 0.1%", res_vc["res_total"] < 1e-3)
     check("VC keeps upstream/downstream dT_SOM <= 4.0 C (beats solid Cu)", res_vc["dt_som_c"] <= 4.0 and res_vc["dt_som_c"] < res_cu["dt_som_c"])
-    check("Downstream M0/M2 T_TTP @ 45 C, 215 W <= 80.0 C", res_vc["t_ttp_m02_c"] <= 80.0, f"{res_vc['t_ttp_m02_c']:.1f} C")
+    check("Downstream M0/M2 T_TTP @ 45 C, 215 W <= 77.0 C", res_vc["t_ttp_m02_c"] <= 77.0, f"{res_vc['t_ttp_m02_c']:.1f} C")
 
-    print("\n4. Closed-Loop STM32G030C8T6 Quiet PWM Controller & 900 s Transient Simulation")
+    print("\n4. Retuned Closed-Loop STM32G030C8T6 Quiet PWM Controller & 900 s Transient Simulation")
     sim30 = simulate_transient_900s(b1, t_amb_c=30.0)
     sim35 = simulate_transient_900s(b1, t_amb_c=35.0)
+    sim45 = simulate_transient_900s(b1, t_amb_c=45.0)
     idx_dec = slice(260, 355)
     idx_ai = slice(500, 595)
-    print(f"  30 C nom: decode T_TTP={sim30['t_die'][idx_dec].mean():.1f} C / SPL={sim30['spl'][idx_dec].mean():.1f} dBA | "
-          f"215 W T_TTP={sim30['t_die'][idx_ai].mean():.1f} C / SPL={sim30['spl'][idx_ai].mean():.1f} dBA | "
-          f"peak T_TTP={sim30['t_die'].max():.1f} C | max slew={sim30['max_slew']*100:.2f}%/s")
-    print(f"  35 C WC:  decode T_TTP={sim35['t_die'][idx_dec].mean():.1f} C / SPL={sim35['spl'][idx_dec].mean():.1f} dBA | "
-          f"215 W T_TTP={sim35['t_die'][idx_ai].mean():.1f} C / SPL={sim35['spl'][idx_ai].mean():.1f} dBA | "
-          f"peak T_TTP={sim35['t_die'].max():.1f} C | max slew={sim35['max_slew']*100:.2f}%/s")
-    check("30 C transient peak T_TTP <= 80.0 C", sim30["t_die"].max() <= 80.0, f"{sim30['t_die'].max():.1f} C")
-    check("35 C WC transient peak T_TTP <= 80.0 C", sim35["t_die"].max() <= 80.0, f"{sim35['t_die'].max():.1f} C")
-    check("PWM slew <= 6.0%/s (no acoustic hunting)", sim30["max_slew"] <= 0.0601 and sim35["max_slew"] <= 0.0601)
-    check("30 C LLM decode SPL <= 40.0 dBA", sim30["spl"][idx_dec].mean() <= 40.0)
-    check("30 C sustained 215 W SPL <= 48.0 dBA", sim30["spl"][idx_ai].mean() <= 48.0)
+    for lbl, sim in [("30 C nom", sim30), ("35 C WC ", sim35), ("45 C hot", sim45)]:
+        print(
+            f"  {lbl}: decode T_TTP={sim['t_die'][idx_dec].mean():.1f} C / SPL={sim['spl'][idx_dec].mean():.1f} dBA | "
+            f"215 W T_TTP={sim['t_die'][idx_ai].mean():.1f} C / PWM={sim['duty'][idx_ai].mean()*100:.0f}% / SPL={sim['spl'][idx_ai].mean():.1f} dBA | "
+            f"peak T_TTP={sim['t_die'].max():.1f} C | max slew={sim['max_slew']*100:.2f}%/s"
+        )
+    check("30 C transient peak T_TTP <= 75.0 C", sim30["t_die"].max() <= 75.0, f"{sim30['t_die'].max():.1f} C")
+    check("35 C WC transient peak T_TTP <= 76.0 C", sim35["t_die"].max() <= 76.0, f"{sim35['t_die'].max():.1f} C")
+    check("45 C hot transient peak T_TTP <= 78.0 C", sim45["t_die"].max() <= 78.0, f"{sim45['t_die'].max():.1f} C")
+    check("45 C sustained 215 W keeps >= 15% emergency PWM reserve (duty <= 85%)",
+          sim45["duty"][idx_ai].mean() <= 0.855, f"{sim45['duty'][idx_ai].mean()*100:.1f}%")
+    check("PWM slew <= 6.0%/s (no acoustic hunting)",
+          sim30["max_slew"] <= 0.0601 and sim35["max_slew"] <= 0.0601 and sim45["max_slew"] <= 0.0601)
+    check("30 C LLM decode SPL <= 38.0 dBA", sim30["spl"][idx_dec].mean() <= 38.0)
+    check("30 C sustained 215 W SPL <= 45.0 dBA", sim30["spl"][idx_ai].mean() <= 45.0)
+    check("35 C sustained 215 W SPL <= 47.5 dBA", sim35["spl"][idx_ai].mean() <= 47.5)
 
     if not args.no_plots:
         args.plots_dir.mkdir(parents=True, exist_ok=True)
@@ -979,7 +1038,7 @@ def main() -> None:
         for p in (p1, p2, p3):
             print(f"  {p.name}: {p.stat().st_size} bytes")
 
-    print("\nALL THERMODYNAMIC SIMULATIONS PASSED.")
+    print("\nModel regressions passed. THM-1 remains open for measured flow and thermal validation.")
 
 
 if __name__ == "__main__":

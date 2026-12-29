@@ -2,10 +2,11 @@
   "kisi_config": 1,
   "board": "TorusCore_A4_Base.kicad_pcb",
   "notes": [
-    "TorusCore-A4 Rev. 1.4 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 (S1000-2M Tier A rev-1 proto only).",
-    "Layer dielectrics: 3313 prepreg/core er=4.1, Df=0.018; Tg170 core er=4.6, Df=0.020 (nominal 1-10 GHz [MODEL][TO-VERIFY on FAB-1/2]).",
-    "Power tree loads represent continuous max design budget (~227.1 W total card, ~111.6 W PCB-A + ~115.5 W PCB-B via J_PWR_INT); efficiencies and package thermal resistances marked [MODEL][TO-VERIFY] unless datasheet-cited.",
-    "HOLD before fabrication: AX-1..AX-5 (1.69 mm tall-profile LPCAMM2 socket MPN), FAB-1/2 live W/S & coupons, THM-1."
+    "TorusCore-A4 Rev. 1.6 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 thicknesses on the low-cost standard laminate Nan Ya NP-175F (TG170), D-30.",
+    "Layer dielectrics: 3313 prepreg and thin cores er=4.1, Df=0.016; thick cores er=4.3, Df=0.015 at 10 GHz (supplier table, exact JLC08161H-3313 thicknesses [MODEL][TO-VERIFY on FAB-1/2]).",
+    "D-28 BOM: 10 TI MPNs replaced with equal/higher-performance non-TI parts (TCKE812NA, SY8388ARHC, SY8303AIC, AP7361C-18Y5-13, SGM7227YMS10G/TR, RClamp0524P, PCA9306DC, PCA9543APW, PCA9535PW, 74CBTLV3253PW, 74LVC2G07GW, PI6CB33401ZHEX); only TPS548B28RWWR, TPS259850RQPR, and TMUXHS4212RKSR retained.",
+    "Mode B1 continuous loads with two fans at rated current. Nominal input, no inrush or cable loss. Efficiencies and package thermal resistances are [MODEL][TO-VERIFY] unless datasheet-cited.",
+    "HOLD before fabrication: AX-1..AX-5 (LPCAMM2 socket MPN and actual standoff), D-27 CNC SOM cutouts, FAB-1/2 live W/S & coupons, THM-1."
   ],
   "stackup": {
     "solder_mask": {
@@ -19,71 +20,71 @@
       {
         "index": 0,
         "epsilon_r": 4.1,
-        "loss_tangent": 0.018,
+        "loss_tangent": 0.016,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D1 0.0994 mm 3313 prepreg, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D1 0.0994 mm 3313 prepreg, 10 GHz Dk=4.1, Df=0.016 (fab stack-up Dk of 3313) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 1,
         "epsilon_r": 4.1,
-        "loss_tangent": 0.018,
+        "loss_tangent": 0.016,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D2 0.1000 mm 3313 core, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D2 0.1000 mm 3313 core, 10 GHz Dk=4.1, Df=0.016 (fab stack-up Dk of 3313) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 2,
-        "epsilon_r": 4.6,
-        "loss_tangent": 0.02,
+        "epsilon_r": 4.3,
+        "loss_tangent": 0.015,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D3 0.3568 mm Tg170 core, typical mid-band [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D3 0.3568 mm core, 10 GHz Dk=4.3, Df=0.015 (2116/7628 constructions) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 3,
-        "epsilon_r": 4.6,
-        "loss_tangent": 0.02,
+        "epsilon_r": 4.3,
+        "loss_tangent": 0.015,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D4 0.3664 mm Tg170 center core, matches board .kicad_pcb stackup [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D4 0.3664 mm center core, 10 GHz Dk=4.3, Df=0.015 (2116/7628 constructions) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 4,
-        "epsilon_r": 4.6,
-        "loss_tangent": 0.02,
+        "epsilon_r": 4.3,
+        "loss_tangent": 0.015,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D5 0.3568 mm Tg170 core, mirrors D3 [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D5 0.3568 mm core, mirrors D3, 10 GHz Dk=4.3, Df=0.015 (2116/7628 constructions) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 5,
         "epsilon_r": 4.1,
-        "loss_tangent": 0.018,
+        "loss_tangent": 0.016,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D6 0.1000 mm 3313 core, mirrors D2 [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D6 0.1000 mm 3313 core, mirrors D2, 10 GHz Dk=4.1, Df=0.016 (fab stack-up Dk of 3313) [MODEL][TO-VERIFY on FAB-1]"
         }
       },
       {
         "index": 6,
         "epsilon_r": 4.1,
-        "loss_tangent": 0.018,
+        "loss_tangent": 0.016,
         "source": {
-          "kind": "estimate",
-          "document": "Shengyi S1000-2M / JLC08161H-3313",
-          "note": "D7 0.0994 mm 3313 prepreg, mirrors D1 [MODEL][TO-VERIFY on FAB-1]"
+          "kind": "datasheet",
+          "document": "Nan Ya NP-175F electrical table (JLC08161H-3313 thicknesses)",
+          "note": "D7 0.0994 mm 3313 prepreg, mirrors D1, 10 GHz Dk=4.1, Df=0.016 (fab stack-up Dk of 3313) [MODEL][TO-VERIFY on FAB-1]"
         }
       }
     ]
@@ -136,7 +137,7 @@
       "source": {
         "kind": "design",
         "document": "DESIGN_SPEC.md Sec. 2 / D-18",
-        "note": "PI6CB33802ZLIEX native 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
+        "note": "PI6CB33802ZLIEX and PI6CB33401ZHEX 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
       }
     },
     "NC_USB2_90D": {
@@ -160,228 +161,834 @@
       }
     }
   },
+  "gaps": {
+    "dismissed": [
+      {
+        "gap": "rails-without-voltage",
+        "items": [
+          "M0_VDDIO_G0",
+          "M0_VDDIO_G3",
+          "M0_VDDIO_G4",
+          "M1_VDDIO_G0",
+          "M1_VDDIO_G3",
+          "M1_VDDIO_G4"
+        ],
+        "reason": "Internal SOM reference pins used only for local pull-up anti-backfeed references or test points, not board power distribution rails",
+        "source": {
+          "kind": "design",
+          "document": "a256s_pinout_verified.json",
+          "note": "Zero DC load current (<0.5 mA pull-up bias)"
+        }
+      },
+      {
+        "gap": "rails-without-voltage",
+        "items": [
+          "USBC_VBUS",
+          "VCC_M0",
+          "VCC_M1",
+          "VCC_SW095",
+          "VDD_EFUSE_A",
+          "VDD_EFUSE_B"
+        ],
+        "reason": "Local IC internal LDO bypass caps (VCC_M0/M1/SW095), eFuse local RC bias (VDD_EFUSE_A/B), and unpowered debug USB-C VBUS sense",
+        "source": {
+          "kind": "design",
+          "document": "build_schematics.py",
+          "note": "Local decoupling/bias nodes with negligible DC current"
+        }
+      }
+    ]
+  },
   "fields": [
     {
       "ref": "J_PWR_AUX",
       "name": "PI_REG",
       "value": "+12V_AUX@12V input",
-      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "12V-2x6 CEM 5.1 300 W auxiliary supply input" }
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 1.1",
+        "note": "12V-2x6 CEM 5.1 300 W auxiliary supply input"
+      }
     },
     {
       "ref": "J_PCIE",
       "name": "PI_REG",
       "value": "+12V_SLOT@12V input; +3V3_STBY@3.3V input",
-      "source": { "kind": "standard", "document": "PCIe CEM 5.1", "note": "Isolated slot +12V_SLOT and +3V3_AUX (+3V3_STBY) inputs" }
+      "source": {
+        "kind": "standard",
+        "document": "PCIe CEM 5.1",
+        "note": "Isolated slot +12V_SLOT and main +3V3 (A9, A10, B8 to +3V3_STBY) inputs"
+      }
     },
     {
       "ref": "U_EFUSE_A",
       "name": "PI_REG",
       "value": "+12V_AUX > +12V_AUX_A pass r=0.00065",
-      "source": { "kind": "datasheet", "document": "TI TPS259850RQPR SLVSGG3A", "note": "0.65 mOhm typical Ron integrated eFuse" }
+      "source": {
+        "kind": "datasheet",
+        "document": "TI TPS259850RQPR SLVSGG3A",
+        "note": "0.65 mOhm typical Ron integrated eFuse (D-28 retained)"
+      }
     },
     {
       "ref": "U_EFUSE_B",
       "name": "PI_REG",
       "value": "+12V_AUX > +12V_AUX_B pass r=0.00065",
-      "source": { "kind": "datasheet", "document": "TI TPS259850RQPR SLVSGG3A", "note": "0.65 mOhm typical Ron integrated eFuse feeding J_PWR_INT" }
+      "source": {
+        "kind": "datasheet",
+        "document": "TI TPS259850RQPR SLVSGG3A",
+        "note": "0.65 mOhm typical Ron integrated eFuse feeding J_PWR_INT (D-28 retained)"
+      }
     },
     {
       "ref": "U_EFUSE_SLOT",
       "name": "PI_REG",
-      "value": "+12V_SLOT > +12V_SLOT_PROT pass r=0.032",
-      "source": { "kind": "estimate", "document": "TI TPS259621DDA", "note": "Estimated Ron 32 mOhm typical [MODEL][TO-VERIFY]" }
+      "value": "+12V_SLOT > +12V_SLOT_PROT pass r=0.028",
+      "source": {
+        "kind": "datasheet",
+        "document": "Toshiba TCKE812NA, section 11.3",
+        "note": "28 mOhm typical at 1.5 A and 25 C; R_ILIM=56.2k (1.94 A), V_UVLO=9.13 V."
+      }
+    },
+    {
+      "ref": "F_M0",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +12V_AUX_A_M0_FUSE pass r=0.0056",
+      "source": {
+        "kind": "datasheet",
+        "document": "Littelfuse 0453010",
+        "note": "453 series, nominal cold resistance 5.6 mOhm. Check hot resistance and clearing curve."
+      }
     },
     {
       "ref": "L_DM_M0",
       "name": "PI_REG",
-      "value": "+12V_AUX_A > +12V_AUX_A_M0_F pass r=0.006",
-      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke, ~6 mOhm DCR [MODEL][TO-VERIFY]" }
+      "value": "+12V_AUX_A_M0_FUSE > +12V_AUX_A_M0_F pass r=0.0042",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-R47M",
+        "note": "0.47 uH DM choke, maximum DCR 4.2 mOhm at 25 C."
+      }
     },
     {
       "ref": "L_DM_M0",
       "name": "PI_SERIES",
-      "value": "l=0.47u dcr=6m",
-      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke inductance and DCR estimate [MODEL][TO-VERIFY]" }
+      "value": "l=0.47u dcr=4.2m",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-R47M",
+        "note": "0.47 uH DM choke, maximum DCR 4.2 mOhm at 25 C."
+      }
+    },
+    {
+      "ref": "F_M1",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +12V_AUX_A_M1_FUSE pass r=0.0056",
+      "source": {
+        "kind": "datasheet",
+        "document": "Littelfuse 0453010",
+        "note": "453 series, nominal cold resistance 5.6 mOhm. Check hot resistance and clearing curve."
+      }
     },
     {
       "ref": "L_DM_M1",
       "name": "PI_REG",
-      "value": "+12V_AUX_A > +12V_AUX_A_M1_F pass r=0.006",
-      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "0.47 uH DM input choke, ~6 mOhm DCR [MODEL][TO-VERIFY]" }
+      "value": "+12V_AUX_A_M1_FUSE > +12V_AUX_A_M1_F pass r=0.0042",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-R47M",
+        "note": "0.47 uH DM choke, maximum DCR 4.2 mOhm at 25 C."
+      }
     },
     {
       "ref": "L_DM_M1",
       "name": "PI_SERIES",
-      "value": "l=0.47u dcr=6m",
-      "source": { "kind": "estimate", "document": "Bourns SRP7028A-R47M", "note": "DM choke inductance and DCR estimate [MODEL][TO-VERIFY]" }
+      "value": "l=0.47u dcr=4.2m",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-R47M",
+        "note": "0.47 uH DM choke, maximum DCR 4.2 mOhm at 25 C."
+      }
     },
     {
       "ref": "U_POL_M0",
       "name": "PI_REG",
       "value": "+12V_AUX_A_M0_F > +5V0_M0@5V buck 93% 20A out=L_POL_M0",
-      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff at 10A [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS548B28RWWR SNVSBC5A",
+        "note": "12V->5V 20A buck, ~93% eff at 10A (D-28 waiver) [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_POL_M1",
       "name": "PI_REG",
       "value": "+12V_AUX_A_M1_F > +5V0_M1@5V buck 93% 20A out=L_POL_M1",
-      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR SNVSBC5A", "note": "12V->5V 20A buck, ~93% eff at 10A [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS548B28RWWR SNVSBC5A",
+        "note": "12V->5V 20A buck, ~93% eff at 10A (D-28 waiver) [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "L_POL_M0",
       "name": "PI_SERIES",
       "value": "l=1.2u dcr=5.5m",
-      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Bourns SRP1038A-1R2M",
+        "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "L_POL_M1",
       "name": "PI_SERIES",
       "value": "l=1.2u dcr=5.5m",
-      "source": { "kind": "estimate", "document": "Bourns SRP1038A-1R2M", "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Bourns SRP1038A-1R2M",
+        "note": "1.2 uH shielded buck inductor [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_3V3_A",
       "name": "PI_REG",
-      "value": "+12V_AUX_A > +3V3_A@3.3V buck 90% 6A out=L_3V3_A",
-      "source": { "kind": "estimate", "document": "TI TPS566238PRQF SLUSDQ7B", "note": "12V->3.3V 6A FCCM buck [MODEL][TO-VERIFY]" }
+      "value": "+12V_AUX_A > +3V3_A@3.3V buck 91% 8A out=L_3V3_A",
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8388ARHC",
+        "note": "12V->3.3V 8A 600 kHz FCCM buck with BYP to +3V3_A [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "L_3V3_A",
+      "name": "PI_SERIES",
+      "value": "l=2.2u dcr=20m",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-2R2M",
+        "note": "2.2 uH shielded buck inductor, maximum DCR 20 mOhm at 25 C."
+      }
     },
     {
       "ref": "U_SW_0V95",
       "name": "PI_REG",
-      "value": "+12V_SLOT_PROT > +0V95_SW@0.95V buck 82% 6A out=L_SW_0V95",
-      "source": { "kind": "estimate", "document": "TI TPS566238PRQF SLUSDQ7B", "note": "12V->0.95V 6A FCCM switch core buck [MODEL][TO-VERIFY]" }
+      "value": "+12V_SLOT_PROT > +0V95_SW@0.95V buck 84% 8A out=L_SW_0V95",
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8388ARHC",
+        "note": "12V->0.95V 8A 600 kHz FCCM switch core buck [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "L_SW_0V95",
+      "name": "PI_SERIES",
+      "value": "l=1.0u dcr=8m",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-1R0M",
+        "note": "1.0 uH shielded buck inductor, maximum DCR 8 mOhm at 25 C."
+      }
     },
     {
       "ref": "U_SW_3V3",
       "name": "PI_REG",
       "value": "+12V_SLOT_PROT > +3V3_SW@3.3V buck 88% 3A out=L_SW_3V3",
-      "source": { "kind": "estimate", "document": "TI TPS563201DDC", "note": "12V->3.3V 3A buck feeding U_SW_1V8 [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8303AIC",
+        "note": "12V->3.3V 3A ~583 kHz buck feeding U_SW_1V8 [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "L_SW_3V3",
+      "name": "PI_SERIES",
+      "value": "l=4.7u dcr=65m",
+      "source": {
+        "kind": "estimate",
+        "document": "4.7 uH 3015 molded power inductor",
+        "note": "3015 shielded inductor I_sat >= 2.5 A, DCR ~65 mOhm [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_SW_1V8",
       "name": "PI_REG",
-      "value": "+3V3_SW > +1V8_SW@1.8V ldo 1A iq=0.05mA",
-      "source": { "kind": "estimate", "document": "TI TLV75718PDRV", "note": "1.8V 1A LDO for PI7C9X3G808GP I/O [MODEL][TO-VERIFY]" }
+      "value": "+3V3_SW > +1V8_SW@1.8V ldo 1A iq=0.06mA",
+      "source": {
+        "kind": "datasheet",
+        "document": "Diodes AP7361C-18Y5-13",
+        "note": "1.8V 1A +/-1% 75 dB PSRR LDO in SOT-89-5 thermal tab for PI7C9X3G808GP I/O"
+      }
     },
     {
       "ref": "FL_CLK_A",
       "name": "PI_REG",
       "value": "+3V3_A > +3V3_CLK_A@3.3V pass r=0.30",
-      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock filter bead DCR ~0.30 Ohm [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Ferrite 600R@100MHz 0603",
+        "note": "Clock filter bead DCR ~0.30 Ohm [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "FL_CLK_A",
       "name": "PI_SERIES",
       "value": "z100=600 rdc=0.30",
-      "source": { "kind": "estimate", "document": "Ferrite 600R@100MHz 0603", "note": "Clock domain supply bead [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Ferrite 600R@100MHz 0603",
+        "note": "Clock domain supply bead [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "L_SFP0",
       "name": "PI_REG",
-      "value": "+3V3_A > +3V3_SFP0@3.3V pass r=0.12",
-      "source": { "kind": "estimate", "document": "4.7 uH 0805 SFP+ Pi inductor", "note": "SFF-8431 Pi filter inductor DCR estimate [MODEL][TO-VERIFY]" }
+      "value": "+3V3_A > +3V3_SFP0@3.3V pass r=0.065",
+      "source": {
+        "kind": "estimate",
+        "document": "4.7 uH 3015 molded power inductor",
+        "note": "SFF-8431 Pi filter inductor I_sat >= 2.5 A DCR estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "L_SFP0",
+      "name": "PI_SERIES",
+      "value": "l=4.7u dcr=65m",
+      "source": {
+        "kind": "estimate",
+        "document": "4.7 uH 3015 molded power inductor",
+        "note": "SFF-8431 Pi filter inductor [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "L_SFP1",
       "name": "PI_REG",
-      "value": "+3V3_A > +3V3_SFP1@3.3V pass r=0.12",
-      "source": { "kind": "estimate", "document": "4.7 uH 0805 SFP+ Pi inductor", "note": "SFF-8431 Pi filter inductor DCR estimate [MODEL][TO-VERIFY]" }
+      "value": "+3V3_A > +3V3_SFP1@3.3V pass r=0.065",
+      "source": {
+        "kind": "estimate",
+        "document": "4.7 uH 3015 molded power inductor",
+        "note": "SFF-8431 Pi filter inductor I_sat >= 2.5 A DCR estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "L_SFP1",
+      "name": "PI_SERIES",
+      "value": "l=4.7u dcr=65m",
+      "source": {
+        "kind": "estimate",
+        "document": "4.7 uH 3015 molded power inductor",
+        "note": "SFF-8431 Pi filter inductor [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "M0",
       "name": "PI_LOAD",
       "value": "+5V0_M0=10A",
-      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4",
+        "note": "A256S SOM 50 W continuous design max (15 A peak)"
+      }
     },
     {
       "ref": "M1",
       "name": "PI_LOAD",
       "value": "+5V0_M1=10A",
-      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4", "note": "A256S SOM 50 W continuous design max (15 A peak)" }
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 1.1 / 3.4",
+        "note": "A256S SOM 50 W continuous design max (15 A peak)"
+      }
     },
     {
       "ref": "J_PWR_INT",
       "name": "PI_LOAD",
       "value": "+12V_AUX_B=9.6A",
-      "source": { "kind": "design", "document": "DESIGN_SPEC.md Sec. 1.1", "note": "PCB-B continuous load (~115.5 W at 12 V)" }
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 1.1",
+        "note": "PCB-B continuous load (~115.5 W at 12 V)"
+      }
     },
     {
       "ref": "U_SW",
       "name": "PI_LOAD",
       "value": "+0V95_SW=2.6A, +1V8_SW=0.25A",
-      "source": { "kind": "design", "document": "Diodes PI7C9X3G808GP DS43471 / D-19", "note": "~2.9 W typ total switch power [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "design",
+        "document": "Diodes PI7C9X3G808GP DS43471 / D-19",
+        "note": "~2.9 W typ total switch power [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_CLK_A",
       "name": "PI_LOAD",
       "value": "+3V3_CLK_A=0.18A",
-      "source": { "kind": "estimate", "document": "Diodes PI6CB33802ZLIEX", "note": "LP-HCSL 1:8 buffer active outputs estimate [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Diodes PI6CB33802ZLIEX",
+        "note": "LP-HCSL 1:8 buffer active outputs estimate [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "Y_CLK",
       "name": "PI_LOAD",
       "value": "+3V3_CLK_A=0.05A",
-      "source": { "kind": "estimate", "document": "Abracon AK7HAF1-100.0000T2", "note": "3.3 V HCSL XO typical current estimate [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Abracon AK7HAF1-100.0000T2",
+        "note": "3.3 V HCSL XO typical current estimate [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "J_M2_0",
       "name": "PI_LOAD",
       "value": "+3V3_A=0.9A",
-      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "M.2 2230 NVMe SSD",
+        "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "J_M2_1",
       "name": "PI_LOAD",
       "value": "+3V3_A=0.9A",
-      "source": { "kind": "estimate", "document": "M.2 2230 NVMe SSD", "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "M.2 2230 NVMe SSD",
+        "note": "3 W active NVMe rail load [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_MUX_SFP0",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.005A",
+      "source": {
+        "kind": "estimate",
+        "document": "TI TMUXHS4212RKSR SLASEP7A",
+        "note": "Active mux supply current estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_MUX_SFP1",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.005A",
+      "source": {
+        "kind": "estimate",
+        "document": "TI TMUXHS4212RKSR SLASEP7A",
+        "note": "Active mux supply current estimate [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "J_SFP01",
       "name": "PI_LOAD",
       "value": "+3V3_SFP0=0.45A, +3V3_SFP1=0.45A",
-      "source": { "kind": "standard", "document": "SFF-8431 Class I", "note": "1.5 W max per SFP+ optical transceiver module" }
+      "source": {
+        "kind": "standard",
+        "document": "SFF-8431 Class I",
+        "note": "1.5 W max per SFP+ optical transceiver module"
+      }
     },
     {
-      "ref": "J_FAN",
+      "ref": "U_EFUSE_FAN",
+      "name": "PI_REG",
+      "value": "+12V_AUX_A > +12V_FAN_RAW pass r=0.028",
+      "source": {
+        "kind": "datasheet",
+        "document": "Toshiba TCKE812NA, section 11.3",
+        "note": "28 mOhm typical at 1.5 A and 25 C."
+      }
+    },
+    {
+      "ref": "L_FAN",
+      "name": "PI_REG",
+      "value": "+12V_FAN_RAW > +12V_FAN pass r=0.020",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-2R2M",
+        "note": "2.2 uH filter, maximum DCR 20 mOhm at 25 C."
+      }
+    },
+    {
+      "ref": "L_FAN",
+      "name": "PI_SERIES",
+      "value": "l=2.2u dcr=20m",
+      "source": {
+        "kind": "datasheet",
+        "document": "Bourns SRP7028A-2R2M",
+        "note": "2.2 uH filter, maximum DCR 20 mOhm at 25 C."
+      }
+    },
+    {
+      "ref": "J_FAN0",
       "name": "PI_LOAD",
-      "value": "+12V_AUX_A=0.5A",
-      "source": { "kind": "design", "document": "docs/thermal_cooling_design_a4.md", "note": "Nominal PWM cooling fan draw (2x 9GA0412P3J01 partial PWM)" }
+      "value": "+12V_FAN=0.49A",
+      "source": {
+        "kind": "datasheet",
+        "document": "Sanyo Denki 9GA0412P3J01",
+        "note": "Rated current at 12 V. Inrush to be measured."
+      }
+    },
+    {
+      "ref": "J_FAN1",
+      "name": "PI_LOAD",
+      "value": "+12V_FAN=0.49A",
+      "source": {
+        "kind": "datasheet",
+        "document": "Sanyo Denki 9GA0412P3J01",
+        "note": "Rated current at 12 V. Inrush to be measured."
+      }
     },
     {
       "ref": "U_MCU",
       "name": "PI_LOAD",
       "value": "+3V3_STBY=0.025A",
-      "source": { "kind": "estimate", "document": "ST STM32G030C8T6 DS12991", "note": "64 MHz active supervisor + ADC/PWM [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "ST STM32G030C8T6 DS12991",
+        "note": "64 MHz active supervisor + ADC/PWM [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_EXP_SFP",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.005A",
+      "source": {
+        "kind": "estimate",
+        "document": "NXP PCA9535PW",
+        "note": "I2C GPIO expander active supply current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_I2C_MUX_SFP",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.002A",
+      "source": {
+        "kind": "estimate",
+        "document": "NXP PCA9543APW",
+        "note": "I2C 2-ch mux active supply current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_UMUX0",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "SGMicro SGM7227YMS10G/TR",
+        "note": "USB 2.0 2:1 switch quiescent current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_UMUX1",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "SGMicro SGM7227YMS10G/TR",
+        "note": "USB 2.0 2:1 switch quiescent current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_UMUX2",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "SGMicro SGM7227YMS10G/TR",
+        "note": "USB 2.0 2:1 switch quiescent current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_UART_MUX",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.002A",
+      "source": {
+        "kind": "estimate",
+        "document": "Nexperia 74CBTLV3253PW",
+        "note": "Dual 4:1 FET bus switch active current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_TEMP_EXH",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "datasheet",
+        "document": "NXP LM75BD Rev 6.1",
+        "note": "I2C temperature sensor active supply current (< 1 mA)"
+      }
+    },
+    {
+      "ref": "U_PERST",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "Nexperia 74LVC2G07GW",
+        "note": "Dual open-drain reset buffer supply current [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_POL_M0",
       "name": "PI_THERMAL",
       "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
-      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS548B28RWWR VQFN-HR-21",
+        "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_POL_M1",
       "name": "PI_THERMAL",
       "value": "theta_jb=12.0 theta_jc=20.0 tj_max=125",
-      "source": { "kind": "estimate", "document": "TI TPS548B28RWWR VQFN-HR-21", "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS548B28RWWR VQFN-HR-21",
+        "note": "Package thermal estimate pending datasheet table check [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_3V3_A",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=18.0 theta_jc=22.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8388ARHC QFN2.5x2.5-16",
+        "note": "QFN-16 EPAD thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_SW_0V95",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=18.0 theta_jc=22.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8388ARHC QFN2.5x2.5-16",
+        "note": "QFN-16 EPAD thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_SW_3V3",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=45.0 theta_jc=35.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Silergy SY8303AIC TSOT-23-8",
+        "note": "TSOT-23-8 thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_SW_1V8",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=20.0 theta_jc=15.0 tj_max=125",
+      "source": {
+        "kind": "datasheet",
+        "document": "Diodes AP7361C-18Y5-13 SOT-89-5",
+        "note": "SOT-89-5 thermal tab R_thJA ~60 C/W on 2s2p PCB, T_J ~82 C at 0.40 W"
+      }
     },
     {
       "ref": "U_SW",
       "name": "PI_THERMAL",
       "value": "theta_jb=10.5 theta_jc=14.0 tj_max=125",
-      "source": { "kind": "estimate", "document": "Diodes PI7C9X3G808GP 196-HFCBGA", "note": "15x15 HFCBGA estimate w/ 15x15x10 mm heatsink [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "Diodes PI7C9X3G808GP 196-HFCBGA",
+        "note": "15x15 HFCBGA estimate w/ 15x15x10 mm heatsink [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_EFUSE_A",
       "name": "PI_THERMAL",
       "value": "theta_jb=14.0 theta_jc=18.0 tj_max=125",
-      "source": { "kind": "estimate", "document": "TI TPS259850RQPR VQFN-HR-26", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS259850RQPR VQFN-HR-26",
+        "note": "Package thermal estimate [MODEL][TO-VERIFY]"
+      }
     },
     {
       "ref": "U_EFUSE_B",
       "name": "PI_THERMAL",
       "value": "theta_jb=14.0 theta_jc=18.0 tj_max=125",
-      "source": { "kind": "estimate", "document": "TI TPS259850RQPR VQFN-HR-26", "note": "Package thermal estimate [MODEL][TO-VERIFY]" }
+      "source": {
+        "kind": "estimate",
+        "document": "TI TPS259850RQPR VQFN-HR-26",
+        "note": "Package thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_CLK_A",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=15.0 theta_jc=18.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Diodes PI6CB33802ZLIEX TQFN-48",
+        "note": "TQFN-48 EPAD thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "Y_CLK",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=40.0 theta_jc=30.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "Abracon AK7HAF1-100.0000T2 7050",
+        "note": "Ceramic 7050 XO thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "F_M0",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=45.0 theta_jc=40.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Littelfuse 0453010.MR NANO2",
+        "note": "10 A SMD fuse thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "F_M1",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=45.0 theta_jc=40.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Littelfuse 0453010.MR NANO2",
+        "note": "10 A SMD fuse thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "M0",
+      "name": "PI_THERMAL",
+      "value": "p=2.0 theta_jb=8.0 theta_jc=2.0 tj_max=105",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 4 / D-29",
+        "note": "Primary 48 W removed via top cold plate / vapor chamber; ~2 W PCB-conducted [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "M1",
+      "name": "PI_THERMAL",
+      "value": "p=2.0 theta_jb=8.0 theta_jc=2.0 tj_max=105",
+      "source": {
+        "kind": "design",
+        "document": "DESIGN_SPEC.md Sec. 4 / D-29",
+        "note": "Primary 48 W removed via top cold plate / vapor chamber; ~2 W PCB-conducted [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_PWR_INT",
+      "name": "PI_THERMAL",
+      "value": "p=0.40 theta_jb=25.0 theta_jc=25.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "Molex 215760-1006 Micro-Fit+",
+        "note": "Power leaves board to PCB-B; ~0.40 W contact loss at 9.6 A [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_FAN0",
+      "name": "PI_THERMAL",
+      "value": "p=0.05 theta_jb=35.0 theta_jc=35.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "Molex 47053-1000 4-pin Fan Header",
+        "note": "Fan motor power dissipated off-board; ~0.05 W header contact loss [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_FAN1",
+      "name": "PI_THERMAL",
+      "value": "p=0.05 theta_jb=35.0 theta_jc=35.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "Molex 47053-1000 4-pin Fan Header",
+        "note": "Fan motor power dissipated off-board; ~0.05 W header contact loss [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_M2_0",
+      "name": "PI_THERMAL",
+      "value": "p=0.30 theta_jb=25.0 theta_jc=20.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "M.2 Key-M 2230 NVMe Receptacle",
+        "note": "NVMe SSD cooled by airflow; ~0.30 W connector/standoff conduction [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_M2_1",
+      "name": "PI_THERMAL",
+      "value": "p=0.30 theta_jb=25.0 theta_jc=20.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "M.2 Key-M 2230 NVMe Receptacle",
+        "note": "NVMe SSD cooled by airflow; ~0.30 W connector/standoff conduction [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "J_SFP01",
+      "name": "PI_THERMAL",
+      "value": "p=0.50 theta_jb=20.0 theta_jc=15.0 tj_max=105",
+      "source": {
+        "kind": "estimate",
+        "document": "SFF-8431 1x2 Ganged SFP+ Cage",
+        "note": "Transceivers cooled in front intake airflow; ~0.50 W cage conduction [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_CLK_M2",
+      "name": "PI_LOAD",
+      "value": "+3V3_CLK_A=0.065A",
+      "source": {
+        "kind": "estimate",
+        "document": "Diodes PI6CB33401AZEEX",
+        "note": "LP-HCSL 1:4 NVMe clock buffer (2 active outputs) estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_CLK_M2",
+      "name": "PI_THERMAL",
+      "value": "theta_jb=18.0 theta_jc=22.0 tj_max=125",
+      "source": {
+        "kind": "estimate",
+        "document": "Diodes PI6CB33401AZEEX QFN-32",
+        "note": "QFN-32 EPAD thermal estimate [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_SLOT_MON",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "Nexperia 74LVC2G07GW",
+        "note": "Dual open-drain slot voltage monitor buffer supply current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_SOM_RST_BUF0",
+      "name": "PI_LOAD",
+      "value": "+3V3_STBY=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "Nexperia 74LVC2G07GW",
+        "note": "Dual open-drain SOM reset anti-backfeed buffer supply current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_M2_RST_A",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.001A",
+      "source": {
+        "kind": "estimate",
+        "document": "Nexperia 74LVC2G07GW",
+        "note": "Dual open-drain M.2 PERST# buffer supply current [MODEL][TO-VERIFY]"
+      }
     }
   ]
 }

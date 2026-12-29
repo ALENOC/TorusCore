@@ -1,6 +1,6 @@
 (footprint "TI_VQFN-HR-26_RQP_TPS259850" (version 20240108) (generator "toruscore_a4_build_libraries")
 	(layer "F.Cu")
-	(descr "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68)")
+	(descr "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68, D-28 retained)")
 	(attr smd)
 	(property "Reference" "REF**" (at 0 -2 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
 	(property "Value" "TI_VQFN-HR-26_RQP_TPS259850" (at 0 2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))

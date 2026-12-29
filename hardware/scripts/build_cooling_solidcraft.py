@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Generate parametric SolidCraft v0.47.0 3D CAD assemblies for TorusCore-A4 Rev. 1.4.
+"""Generate parametric SolidCraft v0.47.0 3D CAD assemblies for TorusCore-A4 Rev. 1.6.
+
+Rev. 1.6 D-29 cooling & sealed aero duct assembly:
+  - Central C1100 Cu VC (2x 1.20 mm plates) + 44x 13.40 mm x 0.15 mm skived/zipper fins
+    (15.80 mm total core Z = 8.34..24.14 mm, shrunk 17.5x8.6x3.60 mm deep pockets only, 0 shallow pockets)
+  - Official 3106B A256S SOM Z-stack (1.013 mm socket, 1.600 mm SOM PCB, 3.967 mm SoC, 0.120 mm PTM7950 TIM)
+    -> Z_PCBB = 30.84..32.48 mm, Al_Backplate_B = 32.54..33.88 mm (<= 34.79 mm CEM, +0.91 mm margin)
+  - Real Rev. 1.6 connector envelopes & bracket cutouts:
+    Molex 100113-0220 1x2 SFP+ (9.98 mm H, 29.70x10.40 bezel cut), GCT USB4105-GF-A,
+    4x TE 1-2199230-6 M.2 Key-M 2230 + Wurth 9774025243R standoffs, dual J_FAN0/1 headers
+  - 100% sealed aero duct per aero_duct_mechanical_spec.md:
+    DualSlot_Bracket_Shroud + EPDM perimeter seals, Intake_Plenum_Shroud (dual San Ace 40 40x28 fans,
+    3-stage bellmouth, Z_B4_KO canopy, anti-swirl splitter, convergent floor/roof guides),
+    Exhaust_Nozzle_Duct (expanded front exhaust + dedicated SW_HS cooling sub-duct)
 
 Outputs in hardware/mechanical/:
   - toruscore_a4_cooling.{json,sc,step}        (cooling hardware + ref electronics envelope)
@@ -13,93 +26,115 @@ Also runs native SolidCraft B-Rep verification:
 Coordinate convention (right-handed mm):
   +X: PCIe bracket (0.0) -> card tail (312.0)
   +Y: PCIe bottom edge (0.0) -> top MCIO edge (111.15)  [Y_mech = 111.15 - Y_kicad]
-  +Z: PCB-A secondary face (0.0) -> PCB-A primary (1.57) -> Central VC HS (6.86..24.66)
-      -> PCB-B (29.95..31.52) -> Backplate_PCB_B outer face (33.32 <= 34.79 CEM)
+  +Z: PCB-A secondary face (0.0) -> PCB-A primary (1.64) -> Central VC HS (8.34..24.14)
+      -> PCB-B (30.84..32.48) -> Backplate_PCB_B outer face (33.88 <= 34.79 CEM)
 """
 
 import argparse
+import gzip
 import json
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MECH_DIR = ROOT / "hardware" / "mechanical"
 PCBA_STEP = ROOT / "hardware" / "TorusCore_A4_Base" / "TorusCore_A4_Base.step"
 PCBB_STEP = ROOT / "hardware" / "TorusCore_A4_Mezz" / "TorusCore_A4_Mezz.step"
-SCRATCH_RENDER = pathlib.Path(
-    "/tmp/toruscore/cooling_renders"
-)
+SCRATCH_RENDER = pathlib.Path(tempfile.gettempdir()) / "tca4" / "cooling_renders"
 
-# Locked Rev. 1.4 dimensions (PCIe CEM 4.0/5.0/5.1 x16, DESIGN_SPEC.md, thermal_a4.py, build_pcbs.py)
+# Locked Rev. 1.6 D-29 dimensions (PCIe CEM 4.0/5.0/5.1 x16, thermal_a4.py, official 3106B STEP)
 PCB_A_L = 312.00
 PCB_A_W = 111.15
-PCB_A_T = 1.57
+PCB_A_T = 1.640  # 1.57 mm nominal dielectric + 0.07 mm outer Cu/mask in KiCad STEP
 
 PCB_B_X0 = 63.00
 PCB_B_Y0 = 13.00
 PCB_B_L = 245.00
 PCB_B_W = 98.00
-PCB_B_T = 1.57
+PCB_B_T = 1.640
 # Z_B4_KO cutout clearing J_PWR_AUX (12V-2x6)
 PCB_B_KO_X0 = PCB_B_X0 + 212.00  # 275.00
 PCB_B_KO_Y0 = 60.00              # 111.00 - 51.00
 
 SOM_SIZE = 78.00
-SOM_SOCK_H = 1.69  # HOLD AX-5: tall-profile LPCAMM2 socket (clears 1.13 mm bottom LPDDR5X)
-SOM_PCB_T = 1.60
-SOC_H = 2.00
+SOM_SOCK_H = 1.013   # Official 3106B STEP socket height (owner-approved carrier windows clear bottom DRAM)
+SOM_PCB_T = 1.600
+SOC_H = 3.967        # Official 3106B STEP AX8860P top above SOM top
+SOC_TIM = 0.120      # Compressed PTM7950 TIM
 SOC_W = 35.00
-IND_484_H = 4.84
-IND_280_H = 2.80
+IND_695_H = 6.950    # Official 3106B STEP DRMOS riser inductors L1/L2 (only tall parts > SoC!)
 
-# Z-stack exact planes (1.57 mm dielectric + 0.065 mm outer Cu/mask in KiCad STEP exports)
-Z_CU_STEP_OFF = 0.070
-Z_BP_A_BOT = -2.55
-Z_LINER_A_BOT = -1.55
-Z_PCBA_BOT = 0.00
-Z_PCBA_TOP = PCB_A_T                                        # 1.57 (STEP F.Cu = 1.64)
-Z_SOM_A_BOT = Z_PCBA_TOP + SOM_SOCK_H                       # 3.26
-Z_SOM_A_TOP = Z_SOM_A_BOT + SOM_PCB_T                       # 4.86
-Z_HS_BOT = Z_SOM_A_TOP + SOC_H + Z_CU_STEP_OFF              # 6.93 (clears STEP SoC top 6.925!)
-Z_HS_H = 17.80
-Z_VC_T = 1.50
-Z_FIN_H = Z_HS_H - 2.0 * Z_VC_T                             # 14.80
-Z_HS_TOP = Z_HS_BOT + Z_HS_H                                # 24.73
-Z_SOM_B_BOT = Z_HS_TOP + SOC_H + Z_CU_STEP_OFF              # 26.80 (clears STEP SoC bot 24.735!)
-Z_SOM_B_TOP = Z_SOM_B_BOT + SOM_PCB_T                       # 28.40
-Z_PCBB_BOT = Z_SOM_B_TOP + SOM_SOCK_H                       # 30.09
-Z_PCBB_TOP = Z_PCBB_BOT + PCB_B_T                           # 31.66
-Z_BP_B_T = 1.80
-Z_BP_B_TOP = Z_PCBB_TOP + Z_BP_B_T                          # 33.46 (<= 34.79 CEM, 1.33 mm margin!)
+# Z-stack exact planes (synced 1:1 with docs/calc/thermal_a4.py Rev. 1.6 D-29)
+Z_BP_A_BOT = -2.550
+Z_LINER_A_BOT = -1.550
+Z_PCBA_BOT = 0.000
+Z_PCBA_TOP = PCB_A_T                                        # 1.640
+Z_SOM_A_BOT = Z_PCBA_TOP + SOM_SOCK_H                       # 2.653
+Z_SOM_A_TOP = Z_SOM_A_BOT + SOM_PCB_T                       # 4.253
+Z_HS_BOT = Z_SOM_A_TOP + SOC_H + SOC_TIM                    # 8.340
+Z_VC_T = 1.200
+Z_FIN_H = 13.400
+Z_HS_H = 2.0 * Z_VC_T + Z_FIN_H                             # 15.800
+Z_HS_TOP = Z_HS_BOT + Z_HS_H                                # 24.140
+Z_SOM_B_BOT = Z_HS_TOP + SOC_TIM + SOC_H                    # 28.227
+Z_SOM_B_TOP = Z_SOM_B_BOT + SOM_PCB_T                       # 29.827
+Z_PCBB_BOT = Z_SOM_B_TOP + SOM_SOCK_H                       # 30.840
+Z_PCBB_TOP = Z_PCBB_BOT + PCB_B_T                           # 32.480
+Z_BP_B_GAP = 0.060
+Z_BP_B_T = 1.340                                            # 1.400 incl. 0.060 gap -> 33.880 mm
+Z_BP_B_TOP = Z_PCBB_TOP + Z_BP_B_GAP + Z_BP_B_T             # 33.880 (<= 34.79 CEM, +0.910 mm margin!)
 
-# Central vapor-chamber + zipper/skived C1100 Cu fin core (D-16 Rev. 1.4 / D-22, PCIe CEM compliant)
+# Central vapor-chamber + zipper/skived C1100 Cu fin core (Rev. 1.6 D-29: 44x 0.15 mm x 13.40 mm)
 HS_X0 = 59.00
 HS_L = 176.00
 HS_Y0 = 13.80   # Clears PCIe CEM 12.75 mm bottom step (Y_kicad = 98.40) by 1.05 mm
 HS_W = 80.00    # Y_mech = 13.80..93.80 / Y_kicad = 17.35..97.35 (clears ALL 6 RA MCIO 4i courtyards!)
-FIN_N = 42
-FIN_T = 0.15
-FIN_PITCH = (HS_W - FIN_N * FIN_T) / (FIN_N - 1) + FIN_T    # 1.948 mm pitch (1.798 mm gap, Pareto quiet core)
-POCKET_DEEP = 3.85
-POCKET_SHALLOW = 1.80
+FIN_N = 44
+FIN_T = 0.150
+FIN_PITCH = (HS_W - FIN_N * FIN_T) / (FIN_N - 1) + FIN_T    # 1.857 mm pitch (1.707 mm gap, laminar quiet core)
+POCKET_DEEP = 3.600
+POCKET_WALL = 0.800
 
 # Exact coaxial SOM positions (X0, Y0 in mechanical coords, matching build_pcbs.py to 0.000 mm!)
 SOM_A = [("M0", 65.00, 14.00), ("M1", 151.00, 14.00)]
 SOM_B = [("M2", 65.00, 14.00), ("M3", 151.00, 14.00)]
 
-# SOM internal local coords from a256s_mechanical_drawing.png (origin = SOM bottom-left)
-SOC_LX, SOC_LY = 21.5, 13.5
-IND484_L = [(7.0, 62.5, 4.6, 4.6), (17.0, 62.5, 4.6, 4.6)]
-IND280_L = [(42.5, 60.5, 6.8, 7.3), (53.5, 60.5, 6.8, 7.3)]
-P_DEEP_LOCAL = (5.0, 56.0, 23.0, 17.5)
-P_SHALLOW_LOCAL = (40.5, 58.0, 22.0, 12.5)
-# Mirrored X for PCB-B SOMs (MECH-1: flipped 180 deg face-down -> deep sits opposite shallow! 12.15 mm core!)
+# SOM internal local coords from official 3106B STEP audit (origin = SOM bottom-left)
+SOC_LX, SOC_LY = 21.86, 13.34
+IND695_L = [(6.94, 60.67, 5.30, 5.50), (16.08, 60.67, 5.30, 5.50)]
+# Shrunk deep pocket ONLY (17.5 x 8.6 mm clearing 6.94..21.38 x 60.67..66.17 by >=1.5 mm; 0 shallow pockets!)
+P_DEEP_LOCAL = (5.40, 59.10, 17.50, 8.60)
+# Mirrored X for PCB-B SOMs (MECH-1: flipped 180 deg face-down -> opposing pockets do not overlap!)
 P_DEEP_LOCAL_B = (SOM_SIZE - P_DEEP_LOCAL[0] - P_DEEP_LOCAL[2], P_DEEP_LOCAL[1], P_DEEP_LOCAL[2], P_DEEP_LOCAL[3])
-P_SHALLOW_LOCAL_B = (SOM_SIZE - P_SHALLOW_LOCAL[0] - P_SHALLOW_LOCAL[2], P_SHALLOW_LOCAL[1], P_SHALLOW_LOCAL[2], P_SHALLOW_LOCAL[3])
 
 # Coaxial conductive 0V bosses inside Central_VC_Heatsink (matching pcba_bosses & pcbb_bosses in build_pcbs.py)
 BOSS_0V_COORDS = [(147.0, 17.65), (147.0, 66.15), (233.0, 17.65), (233.0, 67.15)]
+
+# Through-hole pin rows on PCB-A in mechanical coordinates: name, X min, X max, Y min, Y max (from the routed board)
+THT_TAILS_A = [
+    ("J_FAN1", 274.80, 282.42, 63.15, 63.15),
+    ("J_FAN0", 288.20, 295.82, 63.15, 63.15),
+    ("J_MGMT_INT", 236.50, 259.36, 105.15, 107.69),
+    ("J_PWR_INT", 268.50, 274.50, 101.15, 104.15),
+    ("J_PWR_AUX", 289.00, 304.00, 99.65, 105.95),
+    ("J_SW_JTAG", 31.00, 31.00, 53.45, 66.15),
+]
+# Through windows of the PCB-B backplate: name, X, Y, length, width
+BP_B_WINDOWS = [
+    ("MGMT", 234.70, 103.40, 26.50, 6.10),
+    ("PWR", 292.20, 29.70, 9.60, 6.60),
+    ("CAP_L", 72.70, 89.00, 18.60, 2.40),
+    ("CAP_R", 189.20, 89.00, 18.60, 2.40),
+]
+# Official 3106B STEP socket alignment post tips on PCB-B (mech coords: X=308-Xk, Y=111-Yk)
+PCBB_SOM_POSTS = [
+    (226.36, 73.28), (190.50, 87.68), (153.64, 73.28),
+    (140.36, 73.28), (104.50, 87.68), (67.64, 73.28),
+]
 
 
 def box_cmd(name: str, x: float, y: float, z: float, dx: float, dy: float, dz: float,
@@ -139,23 +174,24 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         {"command": "document.units", "params": {"units": "mm"}},
         {"command": "parameters.add", "params": {"name": "HS_L", "expression": f"{HS_L} mm", "comment": "Central VC fin core length"}},
         {"command": "parameters.add", "params": {"name": "HS_W", "expression": f"{HS_W} mm", "comment": "PCIe-CEM-clear width (MCIO + 12.75 mm step)"}},
-        {"command": "parameters.add", "params": {"name": "HS_H", "expression": f"{Z_HS_H} mm", "comment": "Total central VC+fin height"}},
-        {"command": "parameters.add", "params": {"name": "VC_T", "expression": f"{Z_VC_T} mm", "comment": "Cu vapor chamber plate thickness"}},
+        {"command": "parameters.add", "params": {"name": "HS_H", "expression": f"{Z_HS_H} mm", "comment": "Total central VC+fin height (Rev 1.6 D-29)"}},
+        {"command": "parameters.add", "params": {"name": "VC_T", "expression": f"{Z_VC_T} mm", "comment": "Thin sintered-wick Cu VC plate thickness"}},
         {"command": "parameters.add", "params": {"name": "FIN_H", "expression": f"{Z_FIN_H} mm", "comment": "Skived/zipper fin height"}},
         {"command": "parameters.add", "params": {"name": "FIN_T", "expression": f"{FIN_T} mm", "comment": "C1100 Cu fin thickness"}},
-        {"command": "parameters.add", "params": {"name": "POCKET_DEEP", "expression": f"{POCKET_DEEP} mm", "comment": "CNC pocket for 4.84 mm ind"}},
-        {"command": "parameters.add", "params": {"name": "POCKET_SHALLOW", "expression": f"{POCKET_SHALLOW} mm", "comment": "CNC pocket for 2.80 mm ind"}},
+        {"command": "parameters.add", "params": {"name": "POCKET_DEEP", "expression": f"{POCKET_DEEP} mm", "comment": "Shrunk CNC pocket for 6.95 mm DRMOS ind"}},
         {"command": "parameters.add", "params": {"name": "Z_TOTAL", "expression": f"{Z_BP_B_TOP} mm", "comment": "Dual-Slot primary Z (<= 34.79 CEM)"}},
         {"command": "material.create", "params": {"name": "Copper_C1100", "density_g_cm3": 8.96, "color": "#d4834b", "pbr": {"metallic": 0.95, "roughness": 0.28, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Aluminum_6061_T6", "density_g_cm3": 2.70, "color": "#aeb6bf", "pbr": {"metallic": 0.90, "roughness": 0.34, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Anodized_Al_Black", "density_g_cm3": 2.70, "color": "#2f3640", "pbr": {"metallic": 0.55, "roughness": 0.42, "dielectric_ior": 1.5}}},
+        {"command": "material.create", "params": {"name": "PA12_GF_Shroud", "density_g_cm3": 1.22, "color": "#2a2f38", "pbr": {"metallic": 0.05, "roughness": 0.62, "dielectric_ior": 1.5}}},
+        {"command": "material.create", "params": {"name": "EPDM_Seal_Foam", "density_g_cm3": 0.25, "color": "#1a1d22", "pbr": {"metallic": 0.02, "roughness": 0.85, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "FR4_PCB", "density_g_cm3": 1.85, "color": "#1e6f4c", "pbr": {"metallic": 0.05, "roughness": 0.55, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Kapton_Liner", "density_g_cm3": 1.42, "color": "#c98b1e", "pbr": {"metallic": 0.02, "roughness": 0.45, "dielectric_ior": 1.6}}},
         {"command": "material.create", "params": {"name": "Silicon_IC", "density_g_cm3": 2.33, "color": "#3d4043", "pbr": {"metallic": 0.20, "roughness": 0.35, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Plastic_Conn", "density_g_cm3": 1.35, "color": "#22252a", "pbr": {"metallic": 0.02, "roughness": 0.60, "dielectric_ior": 1.5}}},
     ]
 
-    # 1. Central_VC_Heatsink (17.80 mm Z, 80.0 mm W, 176.0 mm L, 44 fins, opposing pockets)
+    # 1. Central_VC_Heatsink (15.80 mm Z, 80.0 mm W, 176.0 mm L, 44x 0.15 mm fins, shrunk deep pockets only)
     cmds.append({"command": "component.create", "params": {"name": "Central_VC_Heatsink", "activate": True, "grounded": True}})
     vc_bodies = ["VC_Bot_Plate", "VC_Top_Plate"]
     cmds.append(box_cmd("VC_Bot_Plate", HS_X0, HS_Y0, Z_HS_BOT, HS_L, HS_W, Z_VC_T))
@@ -165,40 +201,24 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     for idx, (_, sx, sy) in enumerate(SOM_A):
         px, py, pdx, pdy = sx + P_DEEP_LOCAL[0], sy + P_DEEP_LOCAL[1], P_DEEP_LOCAL[2], P_DEEP_LOCAL[3]
         bname = f"VC_PocketWall_A_{idx}"
-        cmds.append(box_cmd(bname, px - 1.0, py - 1.0, Z_HS_BOT + POCKET_DEEP, pdx + 2.0, pdy + 2.0, 1.00))
+        cmds.append(box_cmd(bname, px - 0.8, py - 0.8, Z_HS_BOT + POCKET_DEEP, pdx + 1.6, pdy + 1.6, POCKET_WALL))
         pocket_boss_bodies.append(bname)
     for idx, (_, sx, sy) in enumerate(SOM_B):
         px, py, pdx, pdy = sx + P_DEEP_LOCAL_B[0], sy + P_DEEP_LOCAL_B[1], P_DEEP_LOCAL_B[2], P_DEEP_LOCAL_B[3]
         bname = f"VC_PocketWall_B_{idx}"
-        cmds.append(box_cmd(bname, px - 1.0, py - 1.0, Z_HS_TOP - POCKET_DEEP - 1.00, pdx + 2.0, pdy + 2.0, 1.00))
-        pocket_boss_bodies.append(bname)
-    for idx, (_, sx, sy) in enumerate(SOM_A):
-        px, py, pdx, pdy = sx + P_SHALLOW_LOCAL[0], sy + P_SHALLOW_LOCAL[1], P_SHALLOW_LOCAL[2], P_SHALLOW_LOCAL[3]
-        bname = f"VC_ShalFloor_A_{idx}"
-        cmds.append(box_cmd(bname, px - 0.5, py - 0.5, Z_HS_BOT + POCKET_SHALLOW, pdx + 1.0, pdy + 1.0, 0.40))
-        pocket_boss_bodies.append(bname)
-    for idx, (_, sx, sy) in enumerate(SOM_B):
-        px, py, pdx, pdy = sx + P_SHALLOW_LOCAL_B[0], sy + P_SHALLOW_LOCAL_B[1], P_SHALLOW_LOCAL_B[2], P_SHALLOW_LOCAL_B[3]
-        bname = f"VC_ShalFloor_B_{idx}"
-        cmds.append(box_cmd(bname, px - 0.5, py - 0.5, Z_HS_TOP - POCKET_SHALLOW - 0.40, pdx + 1.0, pdy + 1.0, 0.40))
+        cmds.append(box_cmd(bname, px - 0.8, py - 0.8, Z_HS_TOP - POCKET_DEEP - POCKET_WALL, pdx + 1.6, pdy + 1.6, POCKET_WALL))
         pocket_boss_bodies.append(bname)
 
-    deep_rects_a = [(sx + P_DEEP_LOCAL[0] - 1.0, sy + P_DEEP_LOCAL[1] - 1.0,
-                     sx + P_DEEP_LOCAL[0] + P_DEEP_LOCAL[2] + 1.0, sy + P_DEEP_LOCAL[1] + P_DEEP_LOCAL[3] + 1.0)
+    deep_rects_a = [(sx + P_DEEP_LOCAL[0] - 0.8, sy + P_DEEP_LOCAL[1] - 0.8,
+                     sx + P_DEEP_LOCAL[0] + P_DEEP_LOCAL[2] + 0.8, sy + P_DEEP_LOCAL[1] + P_DEEP_LOCAL[3] + 0.8)
                     for _, sx, sy in SOM_A]
-    deep_rects_b = [(sx + P_DEEP_LOCAL_B[0] - 1.0, sy + P_DEEP_LOCAL_B[1] - 1.0,
-                     sx + P_DEEP_LOCAL_B[0] + P_DEEP_LOCAL_B[2] + 1.0, sy + P_DEEP_LOCAL_B[1] + P_DEEP_LOCAL_B[3] + 1.0)
-                    for _, sx, sy in SOM_B]
-    shal_rects_a = [(sx + P_SHALLOW_LOCAL[0] - 0.5, sy + P_SHALLOW_LOCAL[1] - 0.5,
-                     sx + P_SHALLOW_LOCAL[0] + P_SHALLOW_LOCAL[2] + 0.5, sy + P_SHALLOW_LOCAL[1] + P_SHALLOW_LOCAL[3] + 0.5)
-                    for _, sx, sy in SOM_A]
-    shal_rects_b = [(sx + P_SHALLOW_LOCAL_B[0] - 0.5, sy + P_SHALLOW_LOCAL_B[1] - 0.5,
-                     sx + P_SHALLOW_LOCAL_B[0] + P_SHALLOW_LOCAL_B[2] + 0.5, sy + P_SHALLOW_LOCAL_B[1] + P_SHALLOW_LOCAL_B[3] + 0.5)
+    deep_rects_b = [(sx + P_DEEP_LOCAL_B[0] - 0.8, sy + P_DEEP_LOCAL_B[1] - 0.8,
+                     sx + P_DEEP_LOCAL_B[0] + P_DEEP_LOCAL_B[2] + 0.8, sy + P_DEEP_LOCAL_B[1] + P_DEEP_LOCAL_B[3] + 0.8)
                     for _, sx, sy in SOM_B]
 
     def fin_segments_in_x(fy0: float, fy1: float) -> list[tuple[float, float, float, float]]:
         xs = {HS_X0, HS_X0 + HS_L}
-        for rlist in (deep_rects_a, deep_rects_b, shal_rects_a, shal_rects_b):
+        for rlist in (deep_rects_a, deep_rects_b):
             for rx0, ry0, rx1, ry1 in rlist:
                 if fy1 > ry0 and fy0 < ry1:
                     xs.add(max(HS_X0, rx0))
@@ -213,25 +233,19 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
             z1 = Z_HS_TOP - Z_VC_T
             for rx0, ry0, rx1, ry1 in deep_rects_a:
                 if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z0 = max(z0, Z_HS_BOT + POCKET_DEEP + 1.00)
-            for rx0, ry0, rx1, ry1 in shal_rects_a:
-                if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z0 = max(z0, Z_HS_BOT + POCKET_SHALLOW + 0.40)
+                    z0 = max(z0, Z_HS_BOT + POCKET_DEEP + POCKET_WALL)
             for rx0, ry0, rx1, ry1 in deep_rects_b:
                 if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z1 = min(z1, Z_HS_TOP - POCKET_DEEP - 1.00)
-            for rx0, ry0, rx1, ry1 in shal_rects_b:
-                if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z1 = min(z1, Z_HS_TOP - POCKET_SHALLOW - 0.40)
+                    z1 = min(z1, Z_HS_TOP - POCKET_DEEP - POCKET_WALL)
             if z1 - z0 >= 0.5:
                 segs.append((a, b, z0, z1))
         return segs
 
     cu_bodies = list(vc_bodies) + pocket_boss_bodies
-    for rx0, ry0, rx1, ry1 in deep_rects_a + shal_rects_a:
+    for rx0, ry0, rx1, ry1 in deep_rects_a:
         cmds.append(box_cmd("cut_bot", rx0, ry0, Z_HS_BOT - 0.05, rx1 - rx0, ry1 - ry0, Z_VC_T + 0.10,
                             op="cut", targets=["VC_Bot_Plate"]))
-    for rx0, ry0, rx1, ry1 in deep_rects_b + shal_rects_b:
+    for rx0, ry0, rx1, ry1 in deep_rects_b:
         cmds.append(box_cmd("cut_top", rx0, ry0, Z_HS_TOP - Z_VC_T - 0.05, rx1 - rx0, ry1 - ry0, Z_VC_T + 0.10,
                             op="cut", targets=["VC_Top_Plate"]))
 
@@ -266,7 +280,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Cut_CDAMP_A1", 232.4, 81.8, Z_HS_BOT - 0.1, 3.5, 9.6, Z_VC_T + 0.2,
                         op="cut", targets=["VC_Bot_Plate"]))
 
-    # Coaxial conductive 0V bosses (clear of KiCad outer copper + 0.04 mm visual MountingHole gold ring)
+    # Coaxial conductive 0V bosses (clear of KiCad outer copper + MountingHole gold ring)
     for i, (gx, gy) in enumerate(BOSS_0V_COORDS):
         cmds.append(cyl_cmd(f"Hole_0V_Bot_{i}", gx, gy, Z_HS_BOT - 0.1, 2.85, Z_VC_T + 0.2,
                             op="cut", targets=["VC_Bot_Plate"]))
@@ -278,7 +292,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 
     cmds.append({"command": "material.assign", "params": {"bodies": cu_bodies, "material": "Copper_C1100"}})
 
-    # 2. Backplate_PCB_A (1.00 mm Al + 0.10 mm Kapton @ Z=-2.40..-1.30, <= 2.67 mm CEM, clears B.Cu SMDs + THT pins)
+    # 2. Backplate_PCB_A (1.00 mm Al + 0.10 mm Kapton @ Z=-2.55..-1.45, <= 2.67 mm CEM, clears B.Cu SMDs + SFP+ press-fit legs)
     cmds.append({"command": "component.create", "params": {"name": "Backplate_PCB_A", "parent": 0, "activate": True}})
     cmds.append(box_cmd("Kapton_Liner_A", 2.0, 13.0, Z_LINER_A_BOT, PCB_A_L - 4.0, 96.5, 0.10))
     cmds.append(box_cmd("Al_Backplate_A", 2.0, 13.0, Z_BP_A_BOT, PCB_A_L - 4.0, 96.5, 1.00))
@@ -287,57 +301,174 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
                         op="cut", targets=["Kapton_Liner_A"]))
     cmds.append(box_cmd("Cut_SWD_A", 30.0, 16.0, Z_BP_A_BOT - 0.05, 8.0, 14.5, 1.10,
                         op="cut", targets=["Al_Backplate_A"]))
+    # Through windows around every through-hole pin row on PCB-A (>= 1.5 mm from pin centre to metal, 12 V tails included)
+    for nm, x0, x1, y0, y1 in THT_TAILS_A:
+        for body, z, dz in (("Kapton_Liner_A", Z_LINER_A_BOT, 0.10), ("Al_Backplate_A", Z_BP_A_BOT, 1.00)):
+            cmds.append(box_cmd(f"Cut_{nm}_{body[:2]}", x0 - 1.8, y0 - 1.8, z - 0.05, x1 - x0 + 3.6, y1 - y0 + 3.6, dz + 0.10,
+                                op="cut", targets=[body]))
     cmds.append({"command": "material.assign", "params": {"bodies": ["Kapton_Liner_A"], "material": "Kapton_Liner"}})
     cmds.append({"command": "material.assign", "params": {"bodies": ["Al_Backplate_A"], "material": "Aluminum_6061_T6"}})
 
-    # 3. Backplate_PCB_B (1.80 mm 6061-T6 outer plate w/ Z_B4_KO cutout + inner 1.35 mm CNC SMD relief pocket)
+    # 3. Backplate_PCB_B (1.34 mm 6061-T6 outer plate @ Z=32.54..33.88 w/ Z_B4_KO, SMD pockets & SOM post reliefs)
     cmds.append({"command": "component.create", "params": {"name": "Backplate_PCB_B", "parent": 0, "activate": True}})
-    cmds.append(box_cmd("Al_Backplate_B", PCB_B_X0, PCB_B_Y0, Z_PCBB_TOP + 0.06, PCB_B_L, PCB_B_W, Z_BP_B_T - 0.06))
-    cmds.append(box_cmd("BP_B_KO_Cut", PCB_B_KO_X0, PCB_B_KO_Y0, Z_PCBB_TOP - 0.1, 34.0, 52.0, Z_BP_B_T + 0.2,
+    cmds.append(box_cmd("Al_Backplate_B", PCB_B_X0, PCB_B_Y0, Z_PCBB_TOP + Z_BP_B_GAP, PCB_B_L, PCB_B_W, Z_BP_B_T))
+    cmds.append(box_cmd("BP_B_KO_Cut", PCB_B_KO_X0, PCB_B_KO_Y0, Z_PCBB_TOP - 0.1, 34.0, 52.0, Z_BP_B_T + 0.3,
                         op="cut", targets=["Al_Backplate_B"]))
-    # Inner CNC SMD relief pocket clearing PCB-B B.Cu 0201/0402/0805 passive row (X=66..231, Y=64..72, leaves 0.45 mm Al skin)
-    cmds.append(box_cmd("BP_B_SMD_Pocket", 66.0, 64.0, Z_PCBB_TOP - 0.02, 165.0, 8.5, 1.35,
+    # Inner CNC SMD relief pockets clearing PCB-B B.Cu passives (leaving >= 0.44 mm Al skin)
+    cmds.append(box_cmd("BP_B_SMD_Pocket", 66.0, 64.0, Z_PCBB_TOP, 165.0, 8.5, 0.96,
                         op="cut", targets=["Al_Backplate_B"]))
-    # Second shallow CNC relief pocket clearing 8x C_0201_0603Metric TX AC-coupling caps at Y_mech=80.7, X_mech=76.5..203.7 (leaves 0.95 mm skin)
-    cmds.append(box_cmd("BP_B_SMD_Pocket_2", 72.0, 78.5, Z_PCBB_TOP - 0.02, 136.0, 4.5, 0.85,
+    cmds.append(box_cmd("BP_B_SMD_Pocket_2", 72.0, 78.5, Z_PCBB_TOP, 136.0, 4.5, 0.85,
                         op="cut", targets=["Al_Backplate_B"]))
-    # Through-hole access window clearing J_MGMT_INT_B (2x10 header tails) + shallow pocket for J_PWR_INT_B (Micro-Fit+ tails)
-    cmds.append(box_cmd("BP_B_MGMT_Cut", 244.5, 103.5, Z_PCBB_TOP - 0.1, 26.3, 5.8, Z_BP_B_T + 0.2,
-                        op="cut", targets=["Al_Backplate_B"]))
-    cmds.append(box_cmd("BP_B_PWR_Cut", 292.0, 29.5, Z_PCBB_TOP - 0.02, 10.0, 7.0, 0.85,
-                        op="cut", targets=["Al_Backplate_B"]))
+    # Through windows: J_MGMT_INT_B and J_PWR_INT_B pin tails, two rows of 0805 capacitors on B.Cu (1.29 mm tall, 1.34 mm plate)
+    for nm, x0, y0, dx, dy in BP_B_WINDOWS:
+        cmds.append(box_cmd(f"BP_B_{nm}_Cut", x0, y0, Z_PCBB_TOP - 0.1, dx, dy, Z_BP_B_T + 0.3,
+                            op="cut", targets=["Al_Backplate_B"]))
+    # 6x tiny 0.45 mm relief dimples clearing official 3106B STEP socket alignment post tips (Z=32.64 mm)
+    for pi, (px, py) in enumerate(PCBB_SOM_POSTS):
+        cmds.append(cyl_cmd(f"BP_B_Post_{pi}", px, py, Z_PCBB_TOP, 1.80, 0.50, op="cut", targets=["Al_Backplate_B"]))
     cmds.append({"command": "material.assign", "params": {"bodies": ["Al_Backplate_B"], "material": "Aluminum_6061_T6"}})
 
     # 4. Switch_Heatsink_U_SW (15 x 15 x 10 mm anodized Al finned heatsink over PI7C9X3G808GP)
     sw_cx, sw_cy = 45.0, PCB_A_W - 68.0
     cmds.append({"command": "component.create", "params": {"name": "Switch_Heatsink_U_SW", "parent": 0, "activate": True}})
     sw_bodies = ["SW_HS_Base"]
-    cmds.append(box_cmd("SW_HS_Base", sw_cx - 7.5, sw_cy - 7.5, Z_PCBA_TOP + 1.87, 15.0, 15.0, 2.0))
+    cmds.append(box_cmd("SW_HS_Base", sw_cx - 7.5, sw_cy - 7.5, Z_PCBA_TOP + 1.80, 15.0, 15.0, 2.0))
     for k in range(7):
         fn = f"SW_HS_Fin_{k}"
-        cmds.append(box_cmd(fn, sw_cx - 7.5, sw_cy - 7.5 + k * 2.33, Z_PCBA_TOP + 3.87, 15.0, 1.0, 8.0))
+        cmds.append(box_cmd(fn, sw_cx - 7.5, sw_cy - 7.5 + k * 2.33, Z_PCBA_TOP + 3.80, 15.0, 1.0, 8.0))
         sw_bodies.append(fn)
     cmds.append({"command": "material.assign", "params": {"bodies": sw_bodies, "material": "Anodized_Al_Black"}})
 
-    # 5. DualSlot_Bracket_Shroud (PCIe faceplate w/ Slot 1 SFP+/USBC cutouts + Slot 2 open exhaust + Dual-4028 tail kit)
+    # 5. DualSlot_Bracket_Shroud (PCIe faceplate w/ real Molex SFP+ & GCT USB4105 cuts + core side walls + EPDM seals)
     cmds.append({"command": "component.create", "params": {"name": "DualSlot_Bracket_Shroud", "parent": 0, "activate": True}})
-    cmds.append(box_cmd("PCIe_DualSlot_Bracket", -1.5, -2.0, Z_BP_A_BOT - 0.5, 1.2, 118.0, 36.2))
-    cmds.append(box_cmd("Cut_SFP01", -2.0, 76.0, 1.6, 2.5, 31.2, 12.6, op="cut", targets=["PCIe_DualSlot_Bracket"]))
-    cmds.append(box_cmd("Cut_USBC", -2.0, 54.0, 1.6, 2.5, 10.5, 4.4, op="cut", targets=["PCIe_DualSlot_Bracket"]))
-    cmds.append(box_cmd("Cut_Exhaust", -2.0, 13.5, 7.5, 2.5, 80.5, 17.0, op="cut", targets=["PCIe_DualSlot_Bracket"]))
-    cmds.append(box_cmd("Shroud_Bot_Strip", HS_X0, 12.80, Z_HS_BOT + Z_VC_T, HS_L, 0.8, Z_FIN_H))
-    cmds.append(box_cmd("Shroud_Top_Strip", HS_X0, 94.00, Z_HS_BOT + Z_VC_T, HS_L, 0.8, Z_FIN_H))
-    # Optional Mode B1 ATX Workstation removable tail fan kit: 2x Sanyo Denki San Ace 40 9GA0412P3J01 (40x40x28 mm)
-    # 40.0 mm Z fits 40.64 mm Dual-Slot pitch with 0.64 mm inter-slot clearance; bare card remains 33.32 <= 34.79 mm CEM.
-    cmds.append(box_cmd("Fan_4028_Bot", 313.0, 13.5, -2.0, 28.0, 40.0, 40.0))
-    cmds.append(box_cmd("Fan_4028_Top", 313.0, 54.5, -2.0, 28.0, 40.0, 40.0))
-    cmds.append(cyl_cmd("Fan_Hole_Bot", 312.5, 33.5, 18.0, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Bot"]))
-    cmds.append(cyl_cmd("Fan_Hole_Top", 312.5, 74.5, 18.0, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Top"]))
-    cmds.append({"command": "material.assign", "params": {"bodies": ["PCIe_DualSlot_Bracket", "Shroud_Bot_Strip", "Shroud_Top_Strip"], "material": "Aluminum_6061_T6"}})
-    cmds.append({"command": "material.assign", "params": {"bodies": ["Fan_4028_Bot", "Fan_4028_Top"], "material": "Anodized_Al_Black"}})
+    cmds.append(box_cmd("PCIe_DualSlot_Bracket", -1.50, -2.00, Z_BP_A_BOT - 0.50, 1.20, 118.00, 36.93))
+    # Molex 100113-0220 bezel opening: 29.70 x 10.40 mm (+0.10/side B-Rep clearance), bottom 0.09 mm below PCB top
+    cmds.append(box_cmd("Cut_SFP01", -2.0, 76.70, 1.48, 2.5, 29.90, 10.40, op="cut", targets=["PCIe_DualSlot_Bracket"]))
+    # GCT USB4105-GF-A bezel opening: clears 8.94 x 3.31 mm shell at Y=54.68..63.62, Z=1.64..4.95
+    cmds.append(box_cmd("Cut_USBC", -2.0, 54.00, 1.50, 2.5, 10.30, 4.40, op="cut", targets=["PCIe_DualSlot_Bracket"]))
+    # Front exhaust openings (Main + SFP+ upper bay leaving 1.6 mm EMI bezel bar + SW_HS sub-duct exit)
+    cmds.append(box_cmd("Cut_Exh_Main", -2.0, 13.50, 10.50, 2.5, 61.30, 17.50, op="cut", targets=["PCIe_DualSlot_Bracket"]))
+    cmds.append(box_cmd("Cut_Exh_SFP", -2.0, 75.20, 13.50, 2.5, 18.80, 14.50, op="cut", targets=["PCIe_DualSlot_Bracket"]))
+    cmds.append(box_cmd("Cut_Exh_SW", -2.0, 34.60, 4.20, 2.5, 16.80, 6.60, op="cut", targets=["PCIe_DualSlot_Bracket"]))
+    # Fin-core side closures (Al 6061-T6)
+    cmds.append(box_cmd("Core_Side_Bot", HS_X0, 12.80, Z_HS_BOT, HS_L, 0.95, Z_HS_H))
+    cmds.append(box_cmd("Core_Side_Top", HS_X0, 93.85, Z_HS_BOT + 0.50, HS_L, 0.80, Z_HS_H - 1.00))
+    # Perimeter EPDM seals closing bypass leaks between core, PCB-A and PCB-B
+    epdm_bodies = [
+        "Seal_Core_Bot_A", "Seal_Core_Bot_B",
+        "Seal_Core_Top_A", "Seal_Core_Top_B",
+        "Seal_Rear_Z_A_Lo", "Seal_Rear_Z_A_Hi", "Seal_Rear_Z_B",
+    ]
+    cmds.append(box_cmd("Seal_Core_Bot_A", HS_X0, 12.80, Z_PCBA_TOP + 0.10, HS_L, 0.95, Z_HS_BOT - Z_PCBA_TOP - 0.15))
+    cmds.append(box_cmd("Seal_Core_Bot_B", PCB_B_X0, 12.80, Z_HS_TOP + 0.05, HS_L - 4.0, 0.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
+    cmds.append(box_cmd("Seal_Core_Top_A", HS_X0, 92.55, Z_PCBA_TOP + 0.70, 173.20, 1.20, Z_HS_BOT - Z_PCBA_TOP - 0.75))
+    cmds.append(box_cmd("Seal_Core_Top_B", PCB_B_X0, 92.20, Z_HS_TOP + 0.05, 172.00, 1.55, Z_PCBB_BOT - Z_HS_TOP - 0.70))  # clears the 0402/0201 row
+    cmds.append(box_cmd("Seal_Rear_Z_A_Lo", 236.00, 13.80, Z_PCBA_TOP + 0.18, 1.40, 71.70, Z_HS_BOT - Z_PCBA_TOP - 0.25))
+    cmds.append(box_cmd("Seal_Rear_Z_A_Hi", 236.00, 91.20, Z_PCBA_TOP + 0.60, 1.40, 2.55, Z_HS_BOT - Z_PCBA_TOP - 0.67))
+    cmds.append(box_cmd("Seal_Rear_Z_B", 236.00, 13.80, Z_HS_TOP + 0.05, 1.40, 79.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
+    cmds.append({"command": "material.assign", "params": {"bodies": ["PCIe_DualSlot_Bracket", "Core_Side_Bot", "Core_Side_Top"], "material": "Aluminum_6061_T6"}})
+    cmds.append({"command": "material.assign", "params": {"bodies": epdm_bodies, "material": "EPDM_Seal_Foam"}})
+
+    # 6. Intake_Plenum_Shroud (Dual San Ace 40 40x28 fans + 3-stage bellmouth + sealed plenum + splitter + Z_B4_KO canopy)
+    cmds.append({"command": "component.create", "params": {"name": "Intake_Plenum_Shroud", "parent": 0, "activate": True}})
+    fan_bodies = ["Fan_4028_Bot", "Fan_4028_Top"]
+    cmds.append(box_cmd("Fan_4028_Bot", 313.00, 13.50, -2.55, 28.00, 40.00, 40.00))
+    cmds.append(box_cmd("Fan_4028_Top", 313.00, 54.50, -2.55, 28.00, 40.00, 40.00))
+    cmds.append(cyl_cmd("Fan_Hole_Bot", 312.50, 33.50, 17.45, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Bot"]))
+    cmds.append(cyl_cmd("Fan_Hole_Top", 312.50, 74.50, 17.45, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Top"]))
+
+    pa12_in = [
+        "Fan_Bridge_Mid", "Intake_Bellmouth",
+        "Plenum_Collar_BotZ", "Plenum_Collar_TopZ", "Plenum_Collar_BotSide",
+        "Plenum_Wall_Bot", "Plenum_Wall_Bot_Hi",
+        "Plenum_Wall_Top_F", "Plenum_Wall_Top_Step", "Plenum_Wall_Top_R",
+        "Plenum_KO_Canopy", "Plenum_KO_FrontLip", "Plenum_Tail_TopCap",
+        "Plenum_Splitter",
+        "Plenum_Floor_BotCh", "Plenum_Floor_TopCh_F", "Plenum_Floor_TopCh_S", "Plenum_Floor_TopCh_R",
+        "Plenum_Roof_BotCh", "Plenum_Roof_TopCh_F", "Plenum_Roof_TopCh_S1", "Plenum_Roof_TopCh_M",
+        "Plenum_Roof_TopCh_S2", "Plenum_Roof_TopCh_R",
+    ]
+    cmds.append(box_cmd("Fan_Bridge_Mid", 313.00, 53.55, -2.55, 28.00, 0.90, 40.00))
+    cmds.append(box_cmd("Intake_Bellmouth", 341.05, 13.50, -2.55, 3.00, 81.00, 40.00))
+    for fy_idx, fy in enumerate((33.50, 74.50)):
+        cmds.append(cyl_cmd(f"Bell_S0_{fy_idx}", 340.90, fy, 17.45, 18.0, 3.3, axis="X", op="cut", targets=["Intake_Bellmouth"]))
+        cmds.append(cyl_cmd(f"Bell_S1_{fy_idx}", 342.00, fy, 17.45, 18.7, 2.2, axis="X", op="cut", targets=["Intake_Bellmouth"]))
+        cmds.append(cyl_cmd(f"Bell_S2_{fy_idx}", 343.00, fy, 17.45, 19.4, 1.2, axis="X", op="cut", targets=["Intake_Bellmouth"]))
+
+    # Perimeter collars & walls
+    cmds.append(box_cmd("Plenum_Collar_BotZ", 312.10, 12.80, -2.55, 0.85, 81.70, 4.20))
+    cmds.append(box_cmd("Plenum_Collar_TopZ", 308.10, 12.80, Z_BP_B_TOP + 0.05, 4.85, 81.70, 37.45 - Z_BP_B_TOP - 0.05))
+    cmds.append(box_cmd("Plenum_Collar_BotSide", 312.10, 12.80, 1.70, 0.85, 0.95, Z_BP_B_TOP - 1.70))
+    cmds.append(box_cmd("Plenum_Wall_Bot", 235.05, 12.80, Z_PCBA_TOP + 0.12, 77.00, 0.95, Z_PCBB_BOT - Z_PCBA_TOP - 0.22))
+    cmds.append(box_cmd("Plenum_Wall_Bot_Hi", 308.10, 12.80, Z_PCBB_BOT, 3.95, 0.95, Z_BP_B_TOP - Z_PCBB_BOT))
+    cmds.append(box_cmd("Plenum_Wall_Top_F", 235.05, 93.85, 2.30, 47.60, 0.80, 23.20))
+    # Notches over three 0805 capacitors on PCB-A
+    for i, xc in enumerate((252.3, 260.8, 267.3)):
+        cmds.append(box_cmd(f"Cut_Wall_Top_F_{i}", xc - 1.6, 93.75, 2.20, 3.2, 1.00, 1.00, op="cut", targets=["Plenum_Wall_Top_F"]))
+    cmds.append(box_cmd("Plenum_Wall_Top_Step", 282.70, 92.65, 2.30, 0.80, 2.00, 23.20))
+    cmds.append(box_cmd("Plenum_Wall_Top_R", 283.55, 92.65, 2.30, 29.40, 0.80, Z_BP_B_TOP - 2.35))
+    # Z_B4_KO canopy flush with Al_Backplate_B top (33.88 mm), keeping 12V-2x6 (Y>=93.65) fully accessible
+    cmds.append(box_cmd("Plenum_KO_Canopy", 275.10, 60.10, Z_BP_B_TOP - 1.00, 37.85, 32.50, 1.00))
+    cmds.append(box_cmd("Plenum_KO_FrontLip", 275.10, 60.10, Z_PCBB_BOT + 0.05, 0.85, 32.50, Z_BP_B_TOP - Z_PCBB_BOT - 1.10))
+    cmds.append(box_cmd("Plenum_Tail_TopCap", 308.10, 13.80, Z_BP_B_TOP - 1.00, 4.85, 46.25, 1.00))
+    # Anti-swirl splitter & stepped guides aligned to the core (8.34..24.14 mm); steps clear the 6.3 mm and 8 mm electrolytics
+    cmds.append(box_cmd("Plenum_Splitter", 236.00, 53.60, Z_HS_BOT + Z_VC_T + 0.05, 76.95, 0.80, Z_FIN_H - 0.10))
+    cmds.append(box_cmd("Plenum_Floor_BotCh", 236.00, 13.80, Z_HS_BOT, 72.00, 39.75, Z_VC_T))
+    cmds.append(box_cmd("Plenum_Floor_TopCh_F", 236.00, 54.45, Z_HS_BOT, 22.55, 39.35, Z_VC_T))
+    cmds.append(box_cmd("Plenum_Floor_TopCh_S", 258.60, 54.45, Z_HS_BOT, 0.85, 39.35, 13.50 - Z_HS_BOT))
+    cmds.append(box_cmd("Plenum_Floor_TopCh_R", 259.50, 54.45, 12.60, 53.45, 38.15, 0.90))
+    # Dual J_FAN0/J_FAN1 header plug cutout (X=274.8 & 288.2, Y_mech=63.15)
+    cmds.append(box_cmd("Cut_J_FAN01", 271.50, 60.50, 12.40, 22.50, 6.00, 1.30, op="cut", targets=["Plenum_Floor_TopCh_R"]))
+    cmds.append(box_cmd("Plenum_Roof_BotCh", 236.00, 13.80, Z_HS_TOP - Z_VC_T, 50.60, 39.75, Z_VC_T))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_F", 236.00, 54.45, Z_HS_TOP - Z_VC_T, 24.00, 39.35, Z_VC_T))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_S1", 260.05, 54.45, Z_HS_TOP - Z_VC_T, 0.85, 38.15, 25.50 - (Z_HS_TOP - Z_VC_T)))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_M", 260.95, 54.45, 24.60, 22.55, 38.15, 0.90))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_S2", 283.55, 54.45, 24.60, 0.85, 38.15, 2.30))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_R", 284.45, 54.45, 26.00, 28.50, 38.15, 0.90))
+    cmds.append({"command": "material.assign", "params": {"bodies": fan_bodies, "material": "Anodized_Al_Black"}})
+    cmds.append({"command": "material.assign", "params": {"bodies": pa12_in, "material": "PA12_GF_Shroud"}})
+
+    # 7. Exhaust_Nozzle_Duct (Sealed front exhaust expanding over real 9.98 mm Molex SFP+ + SW_HS sub-duct)
+    cmds.append({"command": "component.create", "params": {"name": "Exhaust_Nozzle_Duct", "parent": 0, "activate": True}})
+    pa12_ex = [
+        "Exh_Roof_Rear", "Exh_Roof_Step", "Exh_Roof_Front",
+        "Exh_Wall_Bot_Rear", "Exh_Wall_Bot_Mid", "Exh_Wall_Bot_Front",
+        "Exh_Wall_Top_Rear", "Exh_Wall_Top_Front",
+        "Exh_Floor_SFP", "Exh_Floor_SFP_Step", "Exh_Floor_SFP_Rear", "Exh_Floor_SFP_YWall",
+        "Exh_Floor_Lo_Bot", "Exh_Floor_Mid_BotS", "Exh_Floor_Mid_Bot",
+        "Exh_Floor_Lo_Top", "Exh_Floor_Mid_TopS", "Exh_Floor_Mid_Top",
+        "Exh_SW_Skirt_Bot", "Exh_SW_Skirt_Top", "Exh_SW_Floor_Front", "Exh_SW_Floor_Rear",
+    ]
+    z_roof_rear = Z_HS_TOP - Z_VC_T  # 22.94
+    cmds.append(box_cmd("Exh_Roof_Rear", 49.20, 12.80, z_roof_rear, 9.75, 81.85, Z_VC_T))
+    cmds.append(box_cmd("Exh_Roof_Step", 48.30, 12.80, z_roof_rear, 0.85, 81.85, 29.00 - z_roof_rear))
+    cmds.append(box_cmd("Exh_Roof_Front", -0.25, 12.80, 28.00, 48.50, 81.85, 1.00))
+    cmds.append(box_cmd("Exh_Wall_Bot_Rear", 49.20, 12.80, Z_HS_BOT, 9.75, 0.95, z_roof_rear - Z_HS_BOT - 0.05))
+    cmds.append(box_cmd("Exh_Wall_Bot_Mid", 48.30, 12.80, Z_HS_BOT, 0.85, 0.95, z_roof_rear - Z_HS_BOT - 0.05))
+    cmds.append(box_cmd("Exh_Wall_Bot_Front", -0.25, 12.80, 10.50, 48.50, 0.95, 17.45))
+    cmds.append(box_cmd("Exh_Wall_Top_Rear", 48.30, 93.85, Z_HS_BOT + 0.50, 10.65, 0.80, z_roof_rear - Z_HS_BOT - 0.55))
+    cmds.append(box_cmd("Exh_Wall_Top_Front", -0.25, 93.85, 12.60, 48.50, 0.80, 15.35))
+    # Stepped SFP+ floor at Z=12.60 (clears real 9.98 mm Molex 100113-0220 cage top Z=11.62 by 0.98 mm!)
+    cmds.append(box_cmd("Exh_Floor_SFP", -0.25, 74.50, 12.60, 49.75, 19.30, 0.90))
+    cmds.append(box_cmd("Exh_Floor_SFP_Step", 49.55, 74.50, Z_HS_BOT, 0.85, 19.30, 13.50 - Z_HS_BOT))
+    cmds.append(box_cmd("Exh_Floor_SFP_Rear", 50.45, 74.50, Z_HS_BOT, 8.50, 19.30, 0.90))
+    cmds.append(box_cmd("Exh_Floor_SFP_YWall", -0.25, 74.50, 10.50, 49.75, 0.85, 2.05))
+    # Main lower floor at Z=10.50 (clears J_SW_JTAG & J_SWD Z<=10.19)
+    cmds.append(box_cmd("Exh_Floor_Lo_Bot", -0.25, 13.80, 10.50, 43.75, 20.15, 0.90))
+    cmds.append(box_cmd("Exh_Floor_Mid_BotS", 43.55, 13.80, Z_HS_BOT, 0.85, 20.15, 11.40 - Z_HS_BOT))
+    cmds.append(box_cmd("Exh_Floor_Mid_Bot", 44.45, 13.80, Z_HS_BOT, 14.50, 20.15, 0.90))
+    cmds.append(box_cmd("Exh_Floor_Lo_Top", -0.25, 52.05, 10.50, 36.75, 22.40, 0.90))
+    cmds.append(box_cmd("Exh_Floor_Mid_TopS", 36.55, 52.05, Z_HS_BOT, 0.85, 22.40, 11.40 - Z_HS_BOT))
+    cmds.append(box_cmd("Exh_Floor_Mid_Top", 37.45, 52.05, Z_HS_BOT, 21.50, 22.40, 0.90))
+    # Sealed SW_HS cooling sub-duct
+    cmds.append(box_cmd("Exh_SW_Skirt_Bot", -0.25, 33.95, 3.70, 59.20, 0.80, 6.75))
+    cmds.append(box_cmd("Exh_SW_Skirt_Top", -0.25, 51.20, 3.40, 59.20, 0.80, 7.05))
+    cmds.append(box_cmd("Exh_SW_Floor_Front", -0.25, 34.80, 3.70, 37.20, 16.35, 0.80))
+    cmds.append(box_cmd("Exh_SW_Floor_Rear", 53.00, 34.80, 3.40, 5.95, 16.35, 0.80))
+    cmds.append({"command": "material.assign", "params": {"bodies": pa12_ex, "material": "PA12_GF_Shroud"}})
 
     if include_full_pcbs:
-        # Insert real full-component KiCad STEP exports aligned to exact mechanical datums!
+        # Insert real full-component KiCad STEP exports aligned to exact Rev. 1.6 mechanical datums!
         cmds.append({"command": "component.activate", "params": {"component": 0}})
         cmds.append({
             "command": "file.insert_step",
@@ -361,7 +492,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         })
         return cmds
 
-    # 6. Reference_Electronics (lightweight envelope for cooling-only CAD)
+    # 8. Reference_Electronics (lightweight envelope for cooling-only CAD)
     cmds.append({"command": "component.create", "params": {"name": "Reference_Electronics", "parent": 0, "activate": True}})
     pcb_bodies = ["PCB_A", "PCB_B"]
     cmds.append(box_cmd("PCB_A", 0.0, 12.75, Z_PCBA_BOT, PCB_A_L, PCB_A_W - 12.75, PCB_A_T))
@@ -382,34 +513,28 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("U_SW_Pkg", sw_cx - 7.5, sw_cy - 7.5, Z_PCBA_TOP, 15.0, 15.0, 1.75))
     for slabel, sx, sy in SOM_A:
         dn = f"SoC_{slabel}"
-        cmds.append(box_cmd(dn, sx + SOC_LX, sy + SOC_LY, Z_SOM_A_TOP, SOC_W, SOC_W, SOC_H - 0.02))
+        cmds.append(box_cmd(dn, sx + SOC_LX, sy + SOC_LY, Z_SOM_A_TOP, SOC_W, SOC_W, SOC_H))
         ic_bodies.append(dn)
-        for k, (lx, ly, lw, lh) in enumerate(IND484_L):
-            bn = f"Ind484_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + lx, sy + ly, Z_SOM_A_TOP, lw, lh, IND_484_H))
-            ic_bodies.append(bn)
-        for k, (lx, ly, lw, lh) in enumerate(IND280_L):
-            bn = f"Ind280_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + lx, sy + ly, Z_SOM_A_TOP, lw, lh, IND_280_H))
+        for k, (lx, ly, lw, lh) in enumerate(IND695_L):
+            bn = f"Ind695_{slabel}_{k}"
+            cmds.append(box_cmd(bn, sx + lx, sy + ly, Z_SOM_A_TOP, lw, lh, IND_695_H))
             ic_bodies.append(bn)
     for slabel, sx, sy in SOM_B:
         dn = f"SoC_{slabel}"
-        cmds.append(box_cmd(dn, sx + (SOM_SIZE - SOC_LX - SOC_W), sy + SOC_LY, Z_SOM_B_BOT - SOC_H + 0.02, SOC_W, SOC_W, SOC_H - 0.02))
+        cmds.append(box_cmd(dn, sx + (SOM_SIZE - SOC_LX - SOC_W), sy + SOC_LY, Z_SOM_B_BOT - SOC_H, SOC_W, SOC_W, SOC_H))
         ic_bodies.append(dn)
-        for k, (lx, ly, lw, lh) in enumerate(IND484_L):
-            bn = f"Ind484_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + (SOM_SIZE - lx - lw), sy + ly, Z_SOM_B_BOT - IND_484_H, lw, lh, IND_484_H))
-            ic_bodies.append(bn)
-        for k, (lx, ly, lw, lh) in enumerate(IND280_L):
-            bn = f"Ind280_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + (SOM_SIZE - lx - lw), sy + ly, Z_SOM_B_BOT - IND_280_H, lw, lh, IND_280_H))
+        for k, (lx, ly, lw, lh) in enumerate(IND695_L):
+            bn = f"Ind695_{slabel}_{k}"
+            cmds.append(box_cmd(bn, sx + (SOM_SIZE - lx - lw), sy + ly, Z_SOM_B_BOT - IND_695_H, lw, lh, IND_695_H))
             ic_bodies.append(bn)
     cmds.append({"command": "material.assign", "params": {"bodies": ic_bodies, "material": "Silicon_IC"}})
 
     conn_bodies = []
     conns = [
-        ("J_SFP01", 1.2, PCB_A_W - 34.5, Z_PCBA_TOP, 47.0, 30.0, 12.2),
-        ("J_USBC", 2.8, PCB_A_W - 56.5, Z_PCBA_TOP, 7.35, 8.94, 3.26),
+        # Real Molex 100113-0220 1x2 SFP+ (49.0 x 29.4 x 9.98 mm, X=-3.8..45.2, Y=76.95..106.35)
+        ("J_SFP01", -3.80, 76.95, Z_PCBA_TOP, 49.00, 29.40, 9.98),
+        # Real GCT USB4105-GF-A (7.35 x 8.94 x 3.31 mm, X=-0.80..6.55, Y=54.68..63.62)
+        ("J_USBC", -0.80, 54.68, Z_PCBA_TOP, 7.35, 8.94, 3.31),
         ("J_INT1", 66.0, PCB_A_W - 17.0, Z_PCBA_TOP, 22.0, 14.0, 6.0),
         ("J_INT2", 113.5, PCB_A_W - 17.0, Z_PCBA_TOP, 22.0, 14.0, 6.0),
         ("J_BRIDGE_A", 184.0, PCB_A_W - 17.0, Z_PCBA_TOP, 22.0, 14.0, 6.0),
@@ -417,10 +542,11 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         ("J_INT2_B", PCB_B_X0 + 52.0, 111.0 - 16.5, Z_PCBB_BOT - 6.0, 22.0, 14.0, 6.0),
         ("J_BRIDGE_B", PCB_B_X0 + 137.0, 111.0 - 16.5, Z_PCBB_BOT - 6.0, 22.0, 14.0, 6.0),
         ("J_PWR_AUX", 284.0, PCB_A_W - 17.5, Z_PCBA_TOP, 25.0, 15.0, 14.0),
-        ("J_M2_0", 239.0, PCB_A_W - 95.5, Z_PCBA_TOP, 22.0, 34.0, 4.4),
-        ("J_M2_1", 272.0, PCB_A_W - 95.5, Z_PCBA_TOP, 22.0, 34.0, 4.4),
-        ("J_M2_2", 238.0, 111.0 - 91.5, Z_PCBB_BOT - 4.4, 22.0, 34.0, 4.4),
-        ("J_M2_3", 262.0, 111.0 - 91.5, Z_PCBB_BOT - 4.4, 22.0, 34.0, 4.4),
+        # Real TE 1-2199230-6 M.2 Key-M 2230 + SSD envelopes (H 4.30 mm)
+        ("J_M2_0", 239.0, 17.40, Z_PCBA_TOP, 22.0, 34.0, 4.30),
+        ("J_M2_1", 272.0, 17.40, Z_PCBA_TOP, 22.0, 34.0, 4.30),
+        ("J_M2_2", 238.0, 19.25, Z_PCBB_BOT - 4.30, 22.0, 34.0, 4.30),
+        ("J_M2_3", 262.0, 19.25, Z_PCBB_BOT - 4.30, 22.0, 34.0, 4.30),
     ]
     for cname, cx, cy, cz, cdx, cdy, cdz in conns:
         cmds.append(box_cmd(cname, cx, cy, cz, cdx, cdy, cdz))
@@ -429,6 +555,39 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 
     cmds.append({"command": "component.activate", "params": {"component": 0}})
     return cmds
+
+
+def check_full_assembly() -> tuple[int, int]:
+    """Clash check of the cooling parts against both routed boards.
+
+    The boards are exported again without the A256S models: each official SOM model has thousands of
+    bodies, which exceeds the pair limit of one interference call. The SOM heights are covered by the
+    envelopes of the cooling-only assembly.
+    """
+    def is_step(cmd: dict) -> bool:
+        return cmd["command"] == "file.insert_step"
+
+    full = build_commands(include_full_pcbs=True)
+    cmds = [c for c in full if not is_step(c)]
+    for cmd in (c for c in full if is_step(c)):
+        pcb = pathlib.Path(cmd["params"]["path"]).with_suffix(".kicad_pcb")
+        refs = re.findall(r'\(property "Reference" "([^"]+)"', pcb.read_text(encoding="utf-8"))
+        keep = ",".join(sorted({r for r in refs if r not in ("M0", "M1", "M2", "M3")}))
+        light = SCRATCH_RENDER / f"{pcb.stem}_no_som.step"
+        subprocess.run(["kicad-cli", "pcb", "export", "step", "--subst-models", "--force",
+                        "--component-filter", keep, "-o", str(light), str(pcb)], check=True, capture_output=True)
+        cmds.append({"command": "file.insert_step", "params": {**cmd["params"], "path": str(light)}})
+    own = [["PCB_A_Full", "PCB_A_Full"], ["PCB_B_Full", "PCB_B_Full"]]  # part-to-pad contacts inside a board
+    cmds.append({"command": "inspect.interference", "params": {"exclude_pairs": own}})
+    cmd_json, out_json = SCRATCH_RENDER / "sc_clash.json", SCRATCH_RENDER / "sc_clash_out.json"
+    cmd_json.write_text(json.dumps(cmds), encoding="utf-8")
+    subprocess.run(["solidcraft-cli", "run", str(cmd_json), "--validation", "off", "--results",
+                    "--json-out", str(out_json), "--quiet"], check=True, capture_output=True)
+    res = json.loads(out_json.read_text(encoding="utf-8"))[-1]
+    for h in res["interferences"][:30]:
+        print(f"  CLASH: {h['a'][:70]} <-> {h['b'][:70]} vol={h['volume_mm3']:.3f} mm3")
+    print(f"  checked {res['checked']} bodies")
+    return res["count"], len(res["unchecked"]) + res["skipped_pairs"]
 
 
 def run_build(stem: str, include_full_pcbs: bool) -> dict:
@@ -457,6 +616,14 @@ def run_build(stem: str, include_full_pcbs: bool) -> dict:
         sys.exit(res.returncode)
     print(f"[{stem}] Saved {sc_path} ({sc_path.stat().st_size} bytes)")
     print(f"[{stem}] Saved {step_path} ({step_path.stat().st_size} bytes)")
+
+    if include_full_pcbs:
+        n_hits, n_open = check_full_assembly()
+        print(f"[{stem}] clashes against both boards: {n_hits}, pairs not checked: {n_open}")
+        with step_path.open("rb") as src, gzip.open(f"{step_path}.gz", "wb", 6) as dst:
+            shutil.copyfileobj(src, dst)  # the plain STEP is above the 100 MB limit of common git hosts
+        step_path.unlink()
+        return {"interf": n_hits, "unchecked": n_open}
 
     check_json = SCRATCH_RENDER / f"sc_checks_{stem}.json"
     check_out = SCRATCH_RENDER / f"sc_checks_out_{stem}.json"
