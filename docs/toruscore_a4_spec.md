@@ -15,7 +15,7 @@
 
 Una scheda **`TorusCore-A4`** integra **4 moduli Axera A256S** (`M0..M3`) in un formato **PCIe CEM FHFL Dual-Slot (`312.00 x 111.15 x 34.8 mm`)** mediante una struttura a **sandwich a 2 PCB tutti dal lato primario** (`PCB-A` e `PCB-B`), con dissipatore condiviso al centro.
 
-- **Piano dati Host / Control Plane:** uno switch PCIe 3.1 Gen 3 **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (8 porte / 8 lane: `x4` upstream + `4x x1` downstream, `196-HFCBGA 15 x 15 mm`, `2.9 W` tip., `0.95 V + 1.8 V`, buffer clock Gen 3 integrato, datasheet pubblico **`DS43471`**, **ZERO NDA**, ~$50-$55 in stock su DigiKey) collega lo slot PCIe della scheda madre ai 4 moduli (`PHY0`, `4 x1` downstream). La scheda funziona **plug-and-play su qualsiasi PC o server**, incluse schede madri datate prive di PCIe bifurcation e con slot PCIe 3.0 x4 (es. Gigabyte Z370P D3 `PCIEX4_1` / `PCIEX4_2`), **senza penalizzare l'inferenza**.
+- **Piano dati Host / Control Plane:** uno switch PCIe 3.1 Gen 3 **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (8 porte / 8 lane: `x4` upstream + `4x x1` downstream, `196-HFCBGA 15 x 15 mm`, `2.9 W` tip., `0.95 V + 1.8 V`, buffer clock Gen 3 integrato, datasheet pubblico **`DS43471`**, **ZERO NDA**, ~$50-$55 in stock su DigiKey) collega lo slot PCIe della scheda madre ai 4 moduli (`PHY0`, `4 x1` downstream). La scheda funziona **plug-and-play su qualsiasi PC o server**, incluse schede madri datate prive di PCIe bifurcation e con slot PCIe 3.0 x4 (es. chipset Intel Z370), **senza penalizzare l'inferenza**.
 - **Piano dati Inter-Nodo (Inferenza TP):** i moduli comunicano direttamente tra loro tramite **AXLink 1.0 a 32 GT/s/lane (`128 Gbps` = `16 GB/s` unidirezionali per porta x4)** su `PHY1` e `PHY2`, **senza attraversare lo switch PCIe ne il bus della scheda madre**.
 - **Espansione a 1 TB (`TorusCore-A8`):** due porte `MCIO 4i` sul bordo superiore (`J_BRIDGE_A` su `PCB-A` e `J_BRIDGE_B` su `PCB-B`) espongono i due capi aperti del Ring. Con 1 scheda un jumper passivo (`TorusLoop-A4`) chiude il Ring a 4 nodi; con 2 schede due cavi/bridge passivi (`TorusBridge-A8`) le uniscono in un **Ring continuo a 8 nodi (1 TB)**, con **zero mux attivi** sul percorso a 32 GT/s.
 
@@ -58,7 +58,7 @@ Stime analitiche (`batch = 1`, contesto medio 4k-16k, efficienza memoria conserv
 | Denso 70B (W4) | ~42 GB | ~18 - 22 tok/s / ~1.400 - 1.800 tok/s | ~32 - 40 tok/s / ~2.500 - 3.200 tok/s |
 | Denso 405B (W4) | ~230 GB | ~3.5 - 4.0 tok/s / ~250 - 350 tok/s | ~6.5 - 7.5 tok/s / ~450 - 600 tok/s |
 
-**Impatto di schede madri datate (es. Gigabyte Z370P D3, slot PCIe 3.0 x4) e switch `PI7C9X3G808GP`:** in inferenza (prefill e decode) il degrado e **0%** su Ring AXLink 1.0 a 32 GT/s. Anche nel piano B (`2x TP=4` su AXLink + `PP=2` via PCIe 3.0 x1/x4 tra due schede), il trasferimento di un vettore di attivazioni (`14 KB`/token FP16) richiede `~16 us` (**`< 0.2%`** del tempo di decode) e in prefill 8k (`117 MB` su `x4` `3.4 GB/s`) richiede `~34 ms` (**`< 1.5%`**). Il solo impatto riguarda il caricamento iniziale dei pesi da disco host (`~3.4 GB/s`), azzerabile usando gli SSD NVMe locali sui moduli (`PHY3`).
+**Impatto di schede madri datate (es. chipset Z370, slot PCIe 3.0 x4) e switch `PI7C9X3G808GP`:** in inferenza (prefill e decode) il degrado e **0%** su Ring AXLink 1.0 a 32 GT/s. Anche nel piano B (`2x TP=4` su AXLink + `PP=2` via PCIe 3.0 x1/x4 tra due schede), il trasferimento di un vettore di attivazioni (`14 KB`/token FP16) richiede `~16 us` (**`< 0.2%`** del tempo di decode) e in prefill 8k (`117 MB` su `x4` `3.4 GB/s`) richiede `~34 ms` (**`< 1.5%`**). Il solo impatto riguarda il caricamento iniziale dei pesi da disco host (`~3.4 GB/s`), azzerabile usando gli SSD NVMe locali sui moduli (`PHY3`).
 
 ---
 
@@ -128,7 +128,7 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 
 | Porta / Funzione | Lane (`PI7C9X3G808GPCHFCEX`) | Note |
 | :--- | :---: | :--- |
-| **Upstream Host** (edge finger PCIe x16) | **4** (`Lanes 0..3`, `~3.4..3.5 GB/s`) | Satura al 100% `PCIEX4_1` / `PCIEX4_2` su Gigabyte Z370P D3 |
+| **Upstream Host** (edge finger PCIe x16) | **4** (`Lanes 0..3`, `~3.4..3.5 GB/s`) | Satura al 100% uno slot PCIe 3.0 x4 del chipset |
 | **Downstream `M0.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
 | **Downstream `M1.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
 | **Downstream `M2.PHY0`** (`PCB-B`, via `J_INT1` MCIO 4i) | **1** | PCIe Gen 3 x1 su cavo MCIO 4i (~70 mm, 2 lane spare) |
@@ -139,8 +139,8 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 
 - **Configurazione e debug:** interfaccia **`I2C/SMBus/SPI/JTAG`** (`[VERIFY strapping/EEPROM esatti dal PDF pubblico DS43471]`).
 - **Alimentazione:** piccoli buck sincroni locali da `+12V_SLOT` per **`0.95 V` core + `1.8 V` I/O** (`~2.9 W` tipici, `~6.0 W` cont / `~9.0 W` pk totali inclusi clock/MCU; protetti da eFuse `2 A / 4 A`, nessun dissipatore alto da 25 mm necessario).
-- **Compatibilita con host datati (riferimento test: Gigabyte Z370P D3, i9-9900K):**
-  - Negli slot **`PCIEX4_1` (slot 4-5)** e **`PCIEX4_2` (slot 6-7)** (PCIe 3.0 x4 dal chipset Z370, passo esatto `40.64 mm`): lo switch fa training automatico a **PCIe 3.0 x4** ed enumera tutti i 4 moduli A256S senza bifurcation dal BIOS.
+- **Compatibilita con host datati (riferimento test: PC con chipset Z370):**
+  - In due slot PCIe 3.0 x4 dal chipset Z370, al passo esatto di `40.64 mm`: lo switch fa training automatico a **PCIe 3.0 x4** ed enumera tutti i 4 moduli A256S senza bifurcation dal BIOS.
 
 ---
 
@@ -311,11 +311,11 @@ Nessun PCB viene mandato in fabbricazione prima di chiudere **G0, G1 e G2**.
 | :--- | :--- |
 | **G0 Vendor & Fab** | Risposte scritte da Axera (`AX-1..AX-4` + verifica quota STEP LPCAMM2 e prezzo A256S), ingestion PDF pubblico **`DS43471`** (`PI7C9X3G808GPCHFCEX`) e quotazione 8L `JLC08161H-3313` (`FAB-1/FAB-2`). *(`MC-1..MC-5` Microchip chiusi/superati da `D-12`.)* |
 | **G1 Eval A256S** | Test su 1-2 devkit Axera A256S: misura banda LPDDR5X, test boot 128 GB, verifica AXLink 1.0 tra 2 (e idealmente 4) moduli, validazione stime decode/prefill |
-| **G2 Eval Switch Gen 3** | Test di una scheda eval **`PI7C9X3G808GP`** su **Gigabyte Z370P D3** (`PCIEX4_1`) e su un host PCIe Gen 4/5: enumerazione 4 endpoint e misura DMA/P2P |
+| **G2 Eval Switch Gen 3** | Test di una scheda eval **`PI7C9X3G808GP`** su un host con chipset Z370 (slot PCIe 3.0 x4) e su un host PCIe Gen 4/5: enumerazione 4 endpoint e misura DMA/P2P |
 | **G3 Freeze Schemi & PCB** | ERC/DRC a 0 errori su `PCB-A` e `PCB-B` (8L unificato), tutti i tag `[VERIFY]` chiusi, simulazione SI canali 32 GT/s (IBIS-AMI `S1000-2M` vs `FR408HR`) e termica Dual-Slot a `~220 W`, DFM fab approvato |
 | **G4 Bring-Up `PCB-A`** | Avvio `PCB-A` da solo con 2 moduli (`M0, M1`, 256 GB): stabilita 5 V sotto carico 15 A, enumerazione `PI7C9X3G808GP`, AXLink `M0<->M1` error-free 24 h |
 | **G5 Prototipo `TorusCore-A4`** | Assieme sandwich completo (`PCB-A` + `PCB-B` + `TorusLoop-A4`, 4 moduli, 512 GB): test termico 24 h (`T_TTP <= 80 C`), benchmark LLM 512 GB |
-| **G6 Sistema `TorusCore-A8`** | 2 schede accoppiate con `TorusBridge-A8` (8 moduli, 1 TB) su Z370P D3 e su workstation Gen 4/5: validazione 1 TB continuo (Ring 8 nodi o `2x TP=4 + PP=2`) |
+| **G6 Sistema `TorusCore-A8`** | 2 schede accoppiate con `TorusBridge-A8` (8 moduli, 1 TB) su un host Z370 e su workstation Gen 4/5: validazione 1 TB continuo (Ring 8 nodi o `2x TP=4 + PP=2`) |
 
 ### 10.1 Rischi Principali e Mitigazioni
 

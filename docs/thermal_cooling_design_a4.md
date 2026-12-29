@@ -26,11 +26,11 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
 | `PCB-B` | `30.84` | `32.48` | With `Z_B4_KO` cutout |
 | Backplate `PCB-B`, Al `1.34 mm` | `32.54` | `33.88` | `0.91 mm` margin to the `34.79 mm` CEM limit |
 
-- **Sealed duct:** intake plenum with two `40 x 40 x 28 mm` fans, bellmouth and splitter; EPDM seals along the fin core; exhaust duct with a separate channel for the PCIe switch heatsink.
-- **Bracket:** SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
+- **Sealed duct:** intake plenum with two San Ace 40 `9GA0412P3J01` fans (`40 x 40 x 28 mm`, `32 mm` mounting holes, hub and seven blades), bellmouth and splitter; EPDM seals along the fin core; exhaust duct with a separate channel for the PCIe switch heatsink.
+- **Bracket:** dual-slot PCIe CEM face, `38.74 mm` wide, `0.86 mm` sheet, chassis ear `11.43 mm` with two `4.42 mm` screw holes, and a bottom tongue. SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
 - **Backplate windows:** both plates have through windows around the pin tails of through-hole connectors, at least `1.5 mm` from pin centre to metal. Plate B also has two windows over the rows of 0805 capacitors, because the capacitors are almost as tall as the plate is thick. Cover all windows with Kapton.
 - **Upper seal on `PCB-B`** stops `0.65 mm` below the board to clear the row of 0402 and 0201 parts. The gap is part of the `12%` bypass assumed in the simulation `[MODEL][TO-VERIFY on THM-1]`.
-- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`202` bodies), `0` between cooling parts and both routed boards (`1262` bodies), and `0` for each of the four official SOM models against the cooling parts and its own board. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
+- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`218` bodies), `0` between cooling parts and both routed boards (`1278` bodies), and `0` for each of the four official SOM models against the cooling parts and its own board. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
 - **SOM socket against the board:** the exact solid check of this one pair does not finish, so it was checked from the STEP vertices of `M1`. The three guide pegs fit their holes with `0.06` to `0.12 mm` radial clearance. The `666` spring contacts reach `0.28 mm` below the board surface because the model shows them uncompressed. The module uses `644` of them. No copper track, via or pour lies within `0.25 mm` of the `22` unused contacts on any of the four sites.
 - **How to repeat:** `hardware/scripts/build_cooling_solidcraft.py --mode both` rebuilds the files and checks cooling parts against both boards. The boards must first be exported with `kicad-cli pcb export step --subst-models`. Run KiCad STEP exports one at a time in the same folder, because they share one temporary file name.
 
@@ -40,11 +40,11 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
 | Backplate `PCB-A` | `82.6` |
 | Backplate `PCB-B` | `74.9` |
 | PCIe switch heatsink | `3.5` |
-| Bracket and seals | `22.6` |
-| Intake plenum | `117.0` |
+| Bracket and seals | `34.7` |
+| Intake plenum | `78.0` |
 | Exhaust duct | `14.3` |
 | Bare boards, SOM envelopes and other reference parts | `345.3` |
-| **Total** | **1119.7** |
+| **Total** | **1092.8** |
 
 Simulation with this geometry: SoC case `74.2 C` at 215 W and 45 C inlet (1D axial model), transient peak `77.2 C`, limit `80 C`. These are model values; 3D CFD (`THM-1`) remains open.
 

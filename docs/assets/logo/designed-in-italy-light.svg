@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 36" width="280" height="36" role="img" aria-label="Designed in Italy">
+  <title>Designed in Italy</title>
+  <rect x="0.5" y="6.5" width="34" height="23" rx="2" fill="none" stroke="#C5CDD6" stroke-width="1"/>
+  <rect x="1" y="7" width="11" height="22" fill="#009246"/>
+  <rect x="12" y="7" width="12" height="22" fill="#FFFFFF"/>
+  <rect x="24" y="7" width="11" height="22" fill="#CE2B37"/>
+  <text x="46" y="23.5" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="1.4" fill="#101C2C">DESIGNED IN ITALY</text>
+</svg>

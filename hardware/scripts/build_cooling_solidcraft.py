@@ -10,8 +10,11 @@ Rev. 1.6 D-29 cooling & sealed aero duct assembly:
   - Real Rev. 1.6 connector envelopes & bracket cutouts:
     Molex 100113-0220 1x2 SFP+ (9.98 mm H, 29.70x10.40 bezel cut), GCT USB4105-GF-A,
     4x TE 1-2199230-6 M.2 Key-M 2230 + Wurth 9774025243R standoffs, dual J_FAN0/1 headers
+  - Dual-slot PCIe CEM I/O bracket: 38.74 mm wide, 112.93 mm flat, 0.86 mm sheet,
+    chassis ear 11.43 mm with two 4.42 mm screw holes, bottom tongue into the slot
   - 100% sealed aero duct per aero_duct_mechanical_spec.md:
-    DualSlot_Bracket_Shroud + EPDM perimeter seals, Intake_Plenum_Shroud (dual San Ace 40 40x28 fans,
+    DualSlot_Bracket_Shroud + EPDM perimeter seals, Intake_Plenum_Shroud (dual San Ace 40
+    9GA0412P3J01 40x40x28 mm fans with frame, 32 mm mounting holes, hub and 7 blades,
     3-stage bellmouth, Z_B4_KO canopy, anti-swirl splitter, convergent floor/roof guides),
     Exhaust_Nozzle_Duct (expanded front exhaust + dedicated SW_HS cooling sub-duct)
 
@@ -169,6 +172,84 @@ def cyl_cmd(name: str, x: float, y: float, z: float, r: float, h: float,
     return {"command": "solid.cylinder", "params": p}
 
 
+# Dual-slot PCIe CEM I/O bracket (PCI-SIG CEM Fig. 73): sheet 0.86 mm, width 38.74 mm,
+# flat height 112.93 mm, chassis ear 11.43 mm, two 4.42 mm screw holes.
+BRK_T = 0.86
+BRK_W = 38.74
+BRK_H = 112.93
+# Face top sits just above the 111.15 mm card, so the chassis ear clears PCB-A.
+BRK_Y0 = 111.30 - BRK_H  # -1.63
+BRK_Z0 = -3.955
+BRK_X0 = -1.50
+BRK_EAR = 11.43
+
+# San Ace 40 9GA0412P3J01: 40 x 40 x 28 mm, mounting holes 32 mm, 4 x 3.5 mm.
+FAN_X0 = 313.00
+FAN_T = 28.00
+FAN_S = 40.00
+FAN_HOLE_PITCH = 32.00
+FAN_HOLE_R = 1.75
+FAN_BORE_R = 18.00
+FAN_HUB_R = 9.60
+
+
+def bracket_commands() -> list[dict]:
+    """Face plate, chassis ear with screw holes, and bottom tongue, as one body."""
+    cmds: list[dict] = []
+    cmds.append(box_cmd("PCIe_DualSlot_Bracket", BRK_X0, BRK_Y0, BRK_Z0, BRK_T, BRK_H, BRK_W))
+    cmds.append(box_cmd("Bracket_Ear", BRK_X0, BRK_Y0 + BRK_H, BRK_Z0, BRK_EAR, BRK_T, BRK_W,
+                        op="join", targets=["PCIe_DualSlot_Bracket"]))
+    cmds.append(box_cmd("Bracket_Tongue", BRK_X0, BRK_Y0 - 3.18, BRK_Z0 + BRK_W / 2.0 - 6.0,
+                        BRK_T, 3.18, 12.0, op="join", targets=["PCIe_DualSlot_Bracket"]))
+    # Chassis screws through the ear (axis Y).
+    y_hole = BRK_Y0 + BRK_H - 0.20
+    for i, zc in enumerate((BRK_Z0 + BRK_W * 0.28, BRK_Z0 + BRK_W * 0.72)):
+        cmds.append(cyl_cmd(f"Bracket_Screw_{i}", BRK_X0 + BRK_EAR * 0.55, y_hole, zc,
+                            2.21, BRK_T + 0.40, axis="Y", op="cut",
+                            targets=["PCIe_DualSlot_Bracket"]))
+    return cmds
+
+
+def fan_commands(name: str, y0: float, z0: float) -> tuple[list[dict], list[str]]:
+    """One San Ace 40 frame with hub and seven blades. Returns commands and body names."""
+    cy = y0 + FAN_S / 2.0
+    cz = z0 + FAN_S / 2.0
+    cmds: list[dict] = []
+    cmds.append(box_cmd(name, FAN_X0, y0, z0, FAN_T, FAN_S, FAN_S))
+    cmds.append(cyl_cmd(f"{name}_Bore", FAN_X0 - 0.50, cy, cz, FAN_BORE_R, FAN_T + 1.0,
+                        axis="X", op="cut", targets=[name]))
+    inset = (FAN_S - FAN_HOLE_PITCH) / 2.0
+    for i, (yy, zz) in enumerate((
+        (y0 + inset, z0 + inset),
+        (y0 + inset, z0 + FAN_S - inset),
+        (y0 + FAN_S - inset, z0 + inset),
+        (y0 + FAN_S - inset, z0 + FAN_S - inset),
+    )):
+        cmds.append(cyl_cmd(f"{name}_Hole_{i}", FAN_X0 - 0.50, yy, zz, FAN_HOLE_R, FAN_T + 1.0,
+                            axis="X", op="cut", targets=[name]))
+    hub = f"{name}_Hub"
+    cmds.append(cyl_cmd(hub, FAN_X0 + 7.0, cy, cz, FAN_HUB_R, 14.0, axis="X"))
+    blade = f"{name}_Blade"
+    sketch = f"{name}_BladeSk"
+    # YZ sketch: sketch x = world Y, sketch y = world Z. Blade sits just outside the hub.
+    cmds.append({"command": "sketch.create", "params": {
+        "plane": "YZ", "offset": FAN_X0 + 5.0, "name": sketch}})
+    cmds.append({"command": "sketch.rectangle.two_point", "params": {
+        "p0": [round(cy + FAN_HUB_R + 0.15, 3), round(cz - 0.90, 3)],
+        "p1": [round(cy + FAN_BORE_R - 0.70, 3), round(cz + 0.90, 3)]}})
+    cmds.append({"command": "sketch.finish", "params": {}})
+    cmds.append({"command": "solid.extrude", "params": {
+        "sketch": sketch, "distance": 12.0, "operation": "new",
+        "body_name": blade, "name": blade}})
+    cmds.append({"command": "solid.pattern.circular", "params": {
+        "bodies": [blade],
+        "axis": {"origin": [FAN_X0 + 14.0, cy, cz], "dir": [1, 0, 0]},
+        "count": 7,
+        "name": f"{name}_Blades"}})
+    bodies = [name, hub, blade] + [f"{blade} ({k})" for k in range(2, 8)]
+    return cmds, bodies
+
+
 def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds: list[dict] = [
         {"command": "document.units", "params": {"units": "mm"}},
@@ -189,6 +270,8 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         {"command": "material.create", "params": {"name": "Kapton_Liner", "density_g_cm3": 1.42, "color": "#c98b1e", "pbr": {"metallic": 0.02, "roughness": 0.45, "dielectric_ior": 1.6}}},
         {"command": "material.create", "params": {"name": "Silicon_IC", "density_g_cm3": 2.33, "color": "#3d4043", "pbr": {"metallic": 0.20, "roughness": 0.35, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Plastic_Conn", "density_g_cm3": 1.35, "color": "#22252a", "pbr": {"metallic": 0.02, "roughness": 0.60, "dielectric_ior": 1.5}}},
+        {"command": "material.create", "params": {"name": "Steel_Zinc", "density_g_cm3": 7.85, "color": "#c5c8cc", "pbr": {"metallic": 0.85, "roughness": 0.32, "dielectric_ior": 1.5}}},
+        {"command": "material.create", "params": {"name": "Plastic_Fan", "density_g_cm3": 1.20, "color": "#1a1d22", "pbr": {"metallic": 0.04, "roughness": 0.45, "dielectric_ior": 1.5}}},
     ]
 
     # 1. Central_VC_Heatsink (15.80 mm Z, 80.0 mm W, 176.0 mm L, 44x 0.15 mm fins, shrunk deep pockets only)
@@ -341,7 +424,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 
     # 5. DualSlot_Bracket_Shroud (PCIe faceplate w/ real Molex SFP+ & GCT USB4105 cuts + core side walls + EPDM seals)
     cmds.append({"command": "component.create", "params": {"name": "DualSlot_Bracket_Shroud", "parent": 0, "activate": True}})
-    cmds.append(box_cmd("PCIe_DualSlot_Bracket", -1.50, -2.00, Z_BP_A_BOT - 0.50, 1.20, 118.00, 36.93))
+    cmds.extend(bracket_commands())
     # Molex 100113-0220 bezel opening: 29.70 x 10.40 mm (+0.10/side B-Rep clearance), bottom 0.09 mm below PCB top
     cmds.append(box_cmd("Cut_SFP01", -2.0, 76.70, 1.48, 2.5, 29.90, 10.40, op="cut", targets=["PCIe_DualSlot_Bracket"]))
     # GCT USB4105-GF-A bezel opening: clears 8.94 x 3.31 mm shell at Y=54.68..63.62, Z=1.64..4.95
@@ -366,16 +449,17 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Seal_Rear_Z_A_Lo", 236.00, 13.80, Z_PCBA_TOP + 0.18, 1.40, 71.70, Z_HS_BOT - Z_PCBA_TOP - 0.25))
     cmds.append(box_cmd("Seal_Rear_Z_A_Hi", 236.00, 91.20, Z_PCBA_TOP + 0.60, 1.40, 2.55, Z_HS_BOT - Z_PCBA_TOP - 0.67))
     cmds.append(box_cmd("Seal_Rear_Z_B", 236.00, 13.80, Z_HS_TOP + 0.05, 1.40, 79.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
-    cmds.append({"command": "material.assign", "params": {"bodies": ["PCIe_DualSlot_Bracket", "Core_Side_Bot", "Core_Side_Top"], "material": "Aluminum_6061_T6"}})
+    cmds.append({"command": "material.assign", "params": {"bodies": ["PCIe_DualSlot_Bracket"], "material": "Steel_Zinc"}})
+    cmds.append({"command": "material.assign", "params": {"bodies": ["Core_Side_Bot", "Core_Side_Top"], "material": "Aluminum_6061_T6"}})
     cmds.append({"command": "material.assign", "params": {"bodies": epdm_bodies, "material": "EPDM_Seal_Foam"}})
 
     # 6. Intake_Plenum_Shroud (Dual San Ace 40 40x28 fans + 3-stage bellmouth + sealed plenum + splitter + Z_B4_KO canopy)
     cmds.append({"command": "component.create", "params": {"name": "Intake_Plenum_Shroud", "parent": 0, "activate": True}})
-    fan_bodies = ["Fan_4028_Bot", "Fan_4028_Top"]
-    cmds.append(box_cmd("Fan_4028_Bot", 313.00, 13.50, -2.55, 28.00, 40.00, 40.00))
-    cmds.append(box_cmd("Fan_4028_Top", 313.00, 54.50, -2.55, 28.00, 40.00, 40.00))
-    cmds.append(cyl_cmd("Fan_Hole_Bot", 312.50, 33.50, 17.45, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Bot"]))
-    cmds.append(cyl_cmd("Fan_Hole_Top", 312.50, 74.50, 17.45, 18.0, 29.0, axis="X", op="cut", targets=["Fan_4028_Top"]))
+    fan_bodies: list[str] = []
+    for fan_name, fan_y in (("Fan_4028_Bot", 13.50), ("Fan_4028_Top", 54.50)):
+        fan_cmds, fan_names = fan_commands(fan_name, fan_y, -2.55)
+        cmds.extend(fan_cmds)
+        fan_bodies.extend(fan_names)
 
     pa12_in = [
         "Fan_Bridge_Mid", "Intake_Bellmouth",
@@ -425,7 +509,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Plenum_Roof_TopCh_M", 260.95, 54.45, 24.60, 22.55, 38.15, 0.90))
     cmds.append(box_cmd("Plenum_Roof_TopCh_S2", 283.55, 54.45, 24.60, 0.85, 38.15, 2.30))
     cmds.append(box_cmd("Plenum_Roof_TopCh_R", 284.45, 54.45, 26.00, 28.50, 38.15, 0.90))
-    cmds.append({"command": "material.assign", "params": {"bodies": fan_bodies, "material": "Anodized_Al_Black"}})
+    cmds.append({"command": "material.assign", "params": {"bodies": fan_bodies, "material": "Plastic_Fan"}})
     cmds.append({"command": "material.assign", "params": {"bodies": pa12_in, "material": "PA12_GF_Shroud"}})
 
     # 7. Exhaust_Nozzle_Duct (Sealed front exhaust expanding over real 9.98 mm Molex SFP+ + SW_HS sub-duct)
@@ -473,7 +557,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         cmds.append({
             "command": "file.insert_step",
             "params": {
-                "path": str(PCBA_STEP),
+                "path": PCBA_STEP.relative_to(ROOT).as_posix(),
                 "name": "PCB_A_Full",
                 "matrix": [1.0, 0.0, 0.0, 0.0,
                            0.0, 1.0, 0.0, 111.15,
@@ -483,7 +567,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         cmds.append({
             "command": "file.insert_step",
             "params": {
-                "path": str(PCBB_STEP),
+                "path": PCBB_STEP.relative_to(ROOT).as_posix(),
                 "name": "PCB_B_Full",
                 "matrix": [-1.0, 0.0, 0.0, 308.0,
                            0.0, 1.0, 0.0, 111.0,
@@ -608,7 +692,7 @@ def run_build(stem: str, include_full_pcbs: bool) -> dict:
             "--out", str(step_path),
             "--quiet",
         ],
-        capture_output=True, text=True,
+        capture_output=True, text=True, cwd=ROOT,  # STEP paths in the JSON are relative to the repository
     )
     if res.returncode != 0:
         print("STDOUT:", res.stdout[-2500:])

@@ -25,8 +25,8 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 
 | Pair of parts | Bodies | Clashes |
 | :--- | ---: | ---: |
-| Cooling parts with each other | 202 | 0 |
-| Cooling parts with both boards | 1,262 | 0 |
+| Cooling parts with each other | 218 | 0 |
+| Cooling parts with both boards | 1,278 | 0 |
 | Module M0 with cooling and board | 5,509 | 0 |
 | Module M1 with cooling and board | 5,509 | 0 |
 | Module M2 with cooling and board | 5,028 | 0 |

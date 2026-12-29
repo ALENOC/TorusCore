@@ -187,6 +187,32 @@
     }
   },
   {
+    "command": "material.create",
+    "params": {
+      "name": "Steel_Zinc",
+      "density_g_cm3": 7.85,
+      "color": "#c5c8cc",
+      "pbr": {
+        "metallic": 0.85,
+        "roughness": 0.32,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
+      "name": "Plastic_Fan",
+      "density_g_cm3": 1.2,
+      "color": "#1a1d22",
+      "pbr": {
+        "metallic": 0.04,
+        "roughness": 0.45,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
     "command": "component.create",
     "params": {
       "name": "Central_VC_Heatsink",
@@ -2725,16 +2751,84 @@
   {
     "command": "solid.box",
     "params": {
-      "length": 1.2,
-      "width": 118.0,
-      "height": 36.93,
+      "length": 0.86,
+      "width": 112.93,
+      "height": 38.74,
       "corner": [
         -1.5,
-        -2.0,
-        -3.05
+        -1.63,
+        -3.955
       ],
       "operation": "new",
       "body_name": "PCIe_DualSlot_Bracket"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 11.43,
+      "width": 0.86,
+      "height": 38.74,
+      "corner": [
+        -1.5,
+        111.3,
+        -3.955
+      ],
+      "operation": "join",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 0.86,
+      "width": 3.18,
+      "height": 12.0,
+      "corner": [
+        -1.5,
+        -4.81,
+        9.415
+      ],
+      "operation": "join",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.21,
+      "height": 1.26,
+      "base": [
+        4.787,
+        111.1,
+        6.892
+      ],
+      "axis": "Y",
+      "operation": "cut",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 2.21,
+      "height": 1.26,
+      "base": [
+        4.787,
+        111.1,
+        23.938
+      ],
+      "axis": "Y",
+      "operation": "cut",
+      "targets": [
+        "PCIe_DualSlot_Bracket"
+      ]
     }
   },
   {
@@ -2961,7 +3055,15 @@
     "command": "material.assign",
     "params": {
       "bodies": [
-        "PCIe_DualSlot_Bracket",
+        "PCIe_DualSlot_Bracket"
+      ],
+      "material": "Steel_Zinc"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
         "Core_Side_Bot",
         "Core_Side_Top"
       ],
@@ -3007,6 +3109,163 @@
     }
   },
   {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 18.0,
+      "height": 29.0,
+      "base": [
+        312.5,
+        33.5,
+        17.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        17.5,
+        1.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        17.5,
+        33.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        49.5,
+        1.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        49.5,
+        33.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Bot"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 9.6,
+      "height": 14.0,
+      "base": [
+        320.0,
+        33.5,
+        17.45
+      ],
+      "axis": "X",
+      "operation": "new",
+      "body_name": "Fan_4028_Bot_Hub"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "YZ",
+      "offset": 318.0,
+      "name": "Fan_4028_Bot_BladeSk"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        43.25,
+        16.55
+      ],
+      "p1": [
+        50.8,
+        18.35
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "Fan_4028_Bot_BladeSk",
+      "distance": 12.0,
+      "operation": "new",
+      "body_name": "Fan_4028_Bot_Blade",
+      "name": "Fan_4028_Bot_Blade"
+    }
+  },
+  {
+    "command": "solid.pattern.circular",
+    "params": {
+      "bodies": [
+        "Fan_4028_Bot_Blade"
+      ],
+      "axis": {
+        "origin": [
+          327.0,
+          33.5,
+          17.45
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "count": 7,
+      "name": "Fan_4028_Bot_Blades"
+    }
+  },
+  {
     "command": "solid.box",
     "params": {
       "length": 28.0,
@@ -3028,23 +3287,6 @@
       "height": 29.0,
       "base": [
         312.5,
-        33.5,
-        17.45
-      ],
-      "axis": "X",
-      "operation": "cut",
-      "targets": [
-        "Fan_4028_Bot"
-      ]
-    }
-  },
-  {
-    "command": "solid.cylinder",
-    "params": {
-      "radius": 18.0,
-      "height": 29.0,
-      "base": [
-        312.5,
         74.5,
         17.45
       ],
@@ -3053,6 +3295,146 @@
       "targets": [
         "Fan_4028_Top"
       ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        58.5,
+        1.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Top"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        58.5,
+        33.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Top"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        90.5,
+        1.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Top"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 1.75,
+      "height": 29.0,
+      "base": [
+        312.5,
+        90.5,
+        33.45
+      ],
+      "axis": "X",
+      "operation": "cut",
+      "targets": [
+        "Fan_4028_Top"
+      ]
+    }
+  },
+  {
+    "command": "solid.cylinder",
+    "params": {
+      "radius": 9.6,
+      "height": 14.0,
+      "base": [
+        320.0,
+        74.5,
+        17.45
+      ],
+      "axis": "X",
+      "operation": "new",
+      "body_name": "Fan_4028_Top_Hub"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": "YZ",
+      "offset": 318.0,
+      "name": "Fan_4028_Top_BladeSk"
+    }
+  },
+  {
+    "command": "sketch.rectangle.two_point",
+    "params": {
+      "p0": [
+        84.25,
+        16.55
+      ],
+      "p1": [
+        91.8,
+        18.35
+      ]
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.extrude",
+    "params": {
+      "sketch": "Fan_4028_Top_BladeSk",
+      "distance": 12.0,
+      "operation": "new",
+      "body_name": "Fan_4028_Top_Blade",
+      "name": "Fan_4028_Top_Blade"
+    }
+  },
+  {
+    "command": "solid.pattern.circular",
+    "params": {
+      "bodies": [
+        "Fan_4028_Top_Blade"
+      ],
+      "axis": {
+        "origin": [
+          327.0,
+          74.5,
+          17.45
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ]
+      },
+      "count": 7,
+      "name": "Fan_4028_Top_Blades"
     }
   },
   {
@@ -3590,9 +3972,25 @@
     "params": {
       "bodies": [
         "Fan_4028_Bot",
-        "Fan_4028_Top"
+        "Fan_4028_Bot_Hub",
+        "Fan_4028_Bot_Blade",
+        "Fan_4028_Bot_Blade (2)",
+        "Fan_4028_Bot_Blade (3)",
+        "Fan_4028_Bot_Blade (4)",
+        "Fan_4028_Bot_Blade (5)",
+        "Fan_4028_Bot_Blade (6)",
+        "Fan_4028_Bot_Blade (7)",
+        "Fan_4028_Top",
+        "Fan_4028_Top_Hub",
+        "Fan_4028_Top_Blade",
+        "Fan_4028_Top_Blade (2)",
+        "Fan_4028_Top_Blade (3)",
+        "Fan_4028_Top_Blade (4)",
+        "Fan_4028_Top_Blade (5)",
+        "Fan_4028_Top_Blade (6)",
+        "Fan_4028_Top_Blade (7)"
       ],
-      "material": "Anodized_Al_Black"
+      "material": "Plastic_Fan"
     }
   },
   {

@@ -14,15 +14,15 @@ The boards are a routed Rev. 1.6 draft on fabrication HOLD. Read [../docs/contin
 - `TorusCore_A4_Base/` (`PCB-A`): Unified 8L `JLC08161H-3313` (`D4 = 0.3664 mm`, `312.00 x 111.15 mm` PCI-SIG PCIe CEM x16 outline). Fully routed: DRC 0 violations and 0 unconnected items with all custom rules active, ERC 0. The `.step` file is the Rev. 1.6 export.
 - `TorusCore_A4_Mezz/` (`PCB-B`): Unified 8L `JLC08161H-3313` (`D4 = 0.3664 mm`, `245.00 x 98.00 mm` with `Z_B4_KO` cutout). Fully routed: DRC 0 violations and 0 unconnected items with all custom rules active, ERC 0. The `.step` file is the Rev. 1.6 export.
 - `mechanical/`: SolidCraft v0.47.0 Dual-Slot cooling and full-system CAD, rebuilt for Rev. 1.6 with the sealed duct and the real connectors.
-  - `toruscore_a4_cooling.{json,sc,step}`: Cooling-only parametric assembly (`80 x 176 x 15.80 mm` C1100 Cu core, `44` fins `0.15 mm`, `2x 40x40x28 mm` tail fans, duct, seals, backplates). `202` bodies, `0` clashes.
-  - `toruscore_a4_full_assembly.{json,sc,step.gz}`: Full assembly with the Rev. 1.6 board exports. `0` clashes between cooling parts and both boards. The STEP file is compressed because it is larger than 100 MB.
+  - `toruscore_a4_cooling.{json,sc,step}`: Cooling-only parametric assembly (`80 x 176 x 15.80 mm` C1100 Cu core, `44` fins `0.15 mm`, dual-slot PCIe bracket with chassis ear, `2x` San Ace 40 `40x40x28 mm` fans with hub and blades, duct, seals, backplates). `218` bodies, `0` clashes.
+  - `toruscore_a4_full_assembly.{json,sc,step.gz}`: Full assembly with the Rev. 1.6 board exports. `1278` bodies checked, `0` clashes between cooling parts and both boards. The STEP file is compressed because it is larger than 100 MB.
 - `scripts/`:
   - `build_toruscore_a4.py`: Full end-to-end Rev. 1.4 pipeline runner.
   - `build_3d_models.py`, `build_libraries.py`, `build_schematics.py`, `build_pcbs.py`, `route_astar.py`, `build_cooling_solidcraft.py`.
 
 ## Gate 0 / Pre-Fabrication Holds (DO NOT FABRICATE)
 
-- `AX-1..AX-5` (Axera): the official STEP uses a `1.00 mm` socket body. The Rev. 1.6 working tree adds carrier windows under bottom SOM parts. The owner approved them on 2026-12-29 (`D-31`). `AX-5` stays open.
+- `AX-1..AX-5` (Axera): the official STEP uses a `1.00 mm` socket body. The Rev. 1.6 working tree adds carrier windows under bottom SOM parts. They are part of the design since 2026-12-29 (`D-31`). `AX-5` stays open.
 - `FAB-1..FAB-2`: JLCPCB online quotes of 2026-12-29 are in `DESIGN_SPEC.md` Section 3.1. Still open: confirmation of the `NP-175F` stack-up and of `85 Ohm +/-10%` by the fabricator, with a TDR and Delta-L coupon.
 - `MECH-1`: **CLOSED locally (Rev. 1.4)** - `PCB-B` mirrored in X (`X_new = 245.0 - X_old`) across PCBs & SolidCraft CAD; re-confirm pin-1 against `AX-5` STEP before G5.
 - `THM-1`: 3D conjugate CFD sign-off using `mechanical/toruscore_a4_full_assembly.step.gz`.

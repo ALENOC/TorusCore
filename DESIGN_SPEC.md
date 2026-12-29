@@ -19,7 +19,7 @@
 
 | Parameter | Requirement | Source / Tag |
 | :--- | :--- | :--- |
-| Host interface | PCIe CEM x16 edge finger; **Diodes Incorporated `PI7C9X3G808GPCHFCEX`** (PCIe 3.1 Gen 3, 8-port / 8-lane: `x4` upstream `~3.5 GB/s`, `196-HFCBGA 15 x 15 mm`, `2.9 W` typ @ `80 C`, `0.95 V` + `1.8 V`, integrated Gen 3 clock buffer, `I2C/SMBus/SPI/JTAG`, `< 150 ns` latency, ECC/AER/DPC, public datasheet **`DS43471`**, **ZERO NDA**, active suffix `CHFCEX` [do not use EOL `BHFCEX`], ~$50..$55 in stock DigiKey). Auto-negotiates without host bifurcation (saturates Z370P D3 `PCIEX4_1` / `PCIEX4_2` at 100%). | `D-12`; `DS43471` `[VERIFY FROM DS43471 PDF]` |
+| Host interface | PCIe CEM x16 edge finger; **Diodes Incorporated `PI7C9X3G808GPCHFCEX`** (PCIe 3.1 Gen 3, 8-port / 8-lane: `x4` upstream `~3.5 GB/s`, `196-HFCBGA 15 x 15 mm`, `2.9 W` typ @ `80 C`, `0.95 V` + `1.8 V`, integrated Gen 3 clock buffer, `I2C/SMBus/SPI/JTAG`, `< 150 ns` latency, ECC/AER/DPC, public datasheet **`DS43471`**, **ZERO NDA**, active suffix `CHFCEX` [do not use EOL `BHFCEX`], ~$50..$55 in stock DigiKey). Auto-negotiates without host bifurcation (saturates a chipset PCIe 3.0 x4 slot at 100%). | `D-12`; `DS43471` `[VERIFY FROM DS43471 PDF]` |
 | Downstream host lanes | **4x PCIe Gen 3 x1** (`~900 MB/s` each) to `M0..M3 PHY0` (`8/8` lanes used: `4 up + 4x1 down`). Zero inference penalty because All-Reduce runs on AXLink 1.0 32 GT/s; in `PP=2` fallback, decode overhead `~20 us` (`< 0.2%`), prefill 8k `~34 ms` (`< 1.5%`). Optional switch-attached M.2 2280 aux removed. | `D-12`; `docs/calc/check_a4.py`; `[MODEL][TO-VERIFY]` AX-2 |
 | Inter-node fabric | AXLink 1.0 x4 at 32 GT/s/lane (`16.0 GHz` Nyquist, `UI = 31.25 ps`, `16 GB/s/dir`) on `PHY1` and `PHY2`; 0 active muxes; `<= 2` **Right-Angle MCIO 4i** mates max; **`NP-175F` (`D-30`), routed copper:** worst cross-board `-24.1 dB` nom / `-25.9 dB` WC @ 16 GHz (`+3.9 / +2.1 dB` margin to 28 dB C2C) | `D-14, D-16, D-17`; `pcb-highspeed`; `[MODEL][TO-VERIFY]` AX-1, AX-4 |
 | Local boot / weight storage | 4x M.2 2230 Key-M NVMe on `M0..M3 PHY3` (PCIe 3.0 x1, ~900 MB/s each) for 128 GB SOM variant (no eMMC) | `docs/toruscore_a4_spec.md` Sec. 6.2; `[MODEL][TO-VERIFY]` AX-3 |
@@ -51,7 +51,7 @@
 
 ### 1.3 Written "It Works" Criteria
 
-1. **Stage 1 (`PCB-A` Standalone Bring-Up, 2x A256S `M0, M1`):** All power rails within `+/-3%` DC and `< 50 mVpp` ripple under `0..15 A` step load; eFuse inrush controlled; `< 0.1 V` backfeed on unpowered SOM `VDDIO_*` pins; `12V-2x6` cable-sense inhibits startup on `< 300 W` cables. Gigabyte Z370P D3 (`PCIEX4_1`, PCIe 3.0 x4) and Gen 4 host enumerate `PI7C9X3G808GP`, `M0`, `M1` with zero AER errors. `M0 <-> M1` AXLink 1.0 trains at 32 GT/s x4 error-free for 24 h. 128 GB SOM boots from `PHY3` M.2 2230 NVMe (or confirmed G0 fallback).
+1. **Stage 1 (`PCB-A` Standalone Bring-Up, 2x A256S `M0, M1`):** All power rails within `+/-3%` DC and `< 50 mVpp` ripple under `0..15 A` step load; eFuse inrush controlled; `< 0.1 V` backfeed on unpowered SOM `VDDIO_*` pins; `12V-2x6` cable-sense inhibits startup on `< 300 W` cables. A Z370 host (PCIe 3.0 x4 slot) and a Gen 4 host enumerate `PI7C9X3G808GP`, `M0`, `M1` with zero AER errors. `M0 <-> M1` AXLink 1.0 trains at 32 GT/s x4 error-free for 24 h. 128 GB SOM boots from `PHY3` M.2 2230 NVMe (or confirmed G0 fallback).
 2. **Stage 2 (`TorusCore-A4` Sandwich, 4x A256S `M0..M3` + `TorusLoop-A4`):** 4-node Ring (`M0-M1-M3-M2-M0`) trains at 32 GT/s x4 across `J_INT2` and `TorusLoop-A4` with zero downgrades; all 4 SOMs enumerate via `PI7C9X3G808GP` (`J_INT1` MCIO 4i). Continuous 24 h `~220 W` soak holds `T_TTP <= 80 C` (`T_j < 100 C`) and `PI7C9X3G808GP` within `80 C` operating junction budget. Achieves `>= 85%` of analytical LLM decode/prefill targets.
 3. **Stage 3 (`TorusCore-A8` Dual Card, 8x A256S + `TorusBridge-A8`, 1 TB):** Two Dual-Slot cards mount at `40.64 mm (1600.0 mil)` pitch without interference; 1 TB model runs continuously via 8-node AXLink Ring (`TP=8`) or guaranteed fallback (`2x TP=4 + PP=2`).
 
@@ -99,7 +99,7 @@
 
 ### 1.5 EMC Control Plan - Part I (Standards, Margins, Threat Matrix)
 
-Target **Class B** composite limits (covers both residential ATX workstations like Z370P D3 and 4U servers):
+Target **Class B** composite limits (covers both residential ATX workstations and 4U servers):
 
 | Domain | Standard | Band | Class B Limit | Target Margin |
 | :--- | :--- | :--- | :--- | :--- |
@@ -280,7 +280,7 @@ Online quotes of 2026-12-29 for 5 pieces, 8 layers, 1.6 mm, ENIG, filled and cap
 ### 4.4 Placement/Routing Order & Staged Bring-Up
 - **Placement order:** (1) Fixed mechanical/edge/LPCAMM2/MCIO/`12V-2x6`/M.2 -> (2) USB-C ESD + eFuses + TVS -> (3) `PI7C9X3G808GP` + clock buffers/XO -> (4) 4x 20 A + 2x 6 A PoLs & hot loops -> (5) `220 nF 0201` TX caps + decoupling -> (6) MCU, muxes, `I2C/SPI/JTAG`, `VDDIO_*` straps, LEDs, test points -> (7) 3D STEP clash check.
 - **Routing order:** Foundation (`NC_GND`, PWR islands) -> `NC_AXLINK_32G` (`L6` stubless + `L3` `PHY1` RX) -> `NC_PCIE_G3_8G_HOST` (`L3`) -> `NC_PCIE_G3_8G` (`L3`) -> `NC_CLK_100M_HCSL` (`L3`) -> `NC_USB2_90D` / `NC_QSPI_50SE` -> `NC_SW_NODE` + Kelvin sense -> `NC_CTRL_DEFAULT` -> repour GND + DRC.
-- **Bring-Up Stages:** (0) Bare DMM/X-ray/isolation (`> 10 MOhm` `+12V_AUX` vs `+12V_SLOT`) -> (1) `PCB-A` unpopulated bench power (`0->15 A` step, `< 0.1 V` `VDDIO_*` backfeed check, `PI7C9X3G808GP` `I2C/SPI/JTAG`) -> (2) `PCB-A` standalone 2x 32 GB SOM (`M0+M1`, Z370P D3 + Gen 4 host, 24 h AXLink) -> (3) `PCB-B` bench power -> (4) `TorusCore-A4` sandwich + 24 h `~220 W` thermal soak (`T_TTP <= 80 C`) -> (5) `TorusCore-A8` 1 TB dual-card stress.
+- **Bring-Up Stages:** (0) Bare DMM/X-ray/isolation (`> 10 MOhm` `+12V_AUX` vs `+12V_SLOT`) -> (1) `PCB-A` unpopulated bench power (`0->15 A` step, `< 0.1 V` `VDDIO_*` backfeed check, `PI7C9X3G808GP` `I2C/SPI/JTAG`) -> (2) `PCB-A` standalone 2x 32 GB SOM (`M0+M1`, Z370 + Gen 4 host, 24 h AXLink) -> (3) `PCB-B` bench power -> (4) `TorusCore-A4` sandwich + 24 h `~220 W` thermal soak (`T_TTP <= 80 C`) -> (5) `TorusCore-A8` 1 TB dual-card stress.
 
 ---
 
@@ -302,7 +302,7 @@ Online quotes of 2026-12-29 for 5 pieces, 8 layers, 1.6 mm, ENIG, filled and cap
 | ID | Gate | Conflict / Topic | Priority | Decision / Resolution | Override |
 | :---: | :---: | :--- | :---: | :--- | :---: |
 | **D-01** | Kick-off | Domain scoping (`pcb-rf`) | Process | `pcb-rf` = N/A; `power`, `emc`, `highspeed` promoted to mandatory. | None |
-| **D-02** | Kick-off | Legacy host compatibility (Z370P D3, no bifurcation) vs zero-switch cost | P4 / P5 | Mandate Microchip `PM40028B1-F3EI` (`x8` up) with pin-compatible `PM40036B1-F3EI` (`x16` up) PCB routing. | Owner directive |
+| **D-02** | Kick-off | Legacy host compatibility (Z370 chipset, no bifurcation) vs zero-switch cost | P4 / P5 | Mandate Microchip `PM40028B1-F3EI` (`x8` up) with pin-compatible `PM40036B1-F3EI` (`x16` up) PCB routing. | Owner directive |
 | **D-03** | G1 | `12V-2x6` `SENSE0/SENSE1` hard-tied to GND vs cable-sense safety | **P1** | Treat `SENSE0/SENSE1` as MCU-read inputs (`10 kOhm` pull-up to `3.3V_STBY`); inhibit eFuses unless `>= 300 W` cable sensed. | None |
 | **D-04** | G1 | `TPS25982` (15 A) & 4-pin `J_PWR_INT` vs `11.04 V` (-8% CEM) peak current (`15.88 A`) | **P1 / P4** | Replace with `>= 25 A` eFuses per branch (+ `4 A` eFuse on `+12V_SLOT`); upgrade `J_PWR_INT` to 6-pin `>= 25 A`; add 2x `3.3 V 6 A` bucks, `SMDJ15A` TVS, damped bulk caps, `180 deg` interleaving, `>= 4 oz` Cu entry. | None |
 | **D-05** | G1 | Missing regulatory suite, EMC Control Plan, and `PCB-A` thickness tolerance | **P1 / P2 / P3** | Lock FCC/CISPR 32 Class B (`>= 6 dB` margin), IEC 61000-4-2, IEC 62368-1 PS3 (UL 94V-0), unified `0V/GND` plane, multipoint heatsink/backplate bonding, `PCB-A` thickness **`1.57 +/- 0.13 mm`**. | None |
