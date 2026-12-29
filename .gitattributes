@@ -1,0 +1,6 @@
+# KiCad files are data, so GitHub leaves them out of the language bar unless they are marked detectable.
+*.kicad_pcb linguist-detectable
+*.kicad_mod linguist-detectable
+*.kicad_sch linguist-detectable
+*.kicad_sym linguist-detectable
+fp-lib-table linguist-detectable
