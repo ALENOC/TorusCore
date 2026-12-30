@@ -36,7 +36,7 @@
 > [!WARNING]
 > **原型从未制造过。请不要下单或制造这些电路板。** 设计阶段，版本 1.7。所有电路板都已完成布线，但还没有任何实物卡。这些页面上的每个数字都是计算结果，不是实测值；图片都是计算机绘图。见[项目状态](#project-status)。
 
-TorusCore 是一张开源硬件载板卡，可以在普通 PC 上运行大语言模型。它装有四个 Axera A256S 模块，用环形链路把它们连接起来，并在标准双槽 PCIe 卡的空间内为它们散热。
+TorusCore 是一张开源硬件载板卡，可以在普通 PC 上运行大语言模型。它装有四个 [Axera A256S 模块](https://www.axera-tech.com/en/product/3296.html)，用环形链路把它们连接起来，并在标准双槽 PCIe 卡的空间内为它们散热。
 
 <p align="center">
   <a href="#the-card">整卡</a> &nbsp;·&nbsp;
