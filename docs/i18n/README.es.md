@@ -96,13 +96,13 @@ Una tarjeta ocupa dos ranuras de una caja ATX normal. Necesita su propio cable d
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="PC abierto con dos tarjetas TorusCore, fuente de alimentación, placa base, memoria y cables"></p>
 
-Las dos tarjetas van en ranuras vecinas. Cada una tiene su propio puente, su propio anillo de cuatro módulos y su propio cable de alimentación. El PC reparte las peticiones entre las dos tarjetas.
+Las dos tarjetas van en ranuras vecinas. Cada una tiene su propio puente, su propio anillo de cuatro módulos y su propio cable de alimentación. El PC reparte las peticiones entre las dos tarjetas. Las imágenes muestran las dos tarjetas unidas por el puente A8 propuesto, vea la nota de abajo.
 
 > [!NOTE]
 > **TorusCore-A8 es una propuesta, pendiente de la aprobación de Axera.** Un puente alto uniría las dos tarjetas en un solo anillo de ocho módulos. Los documentos públicos de Axera solo describen sistemas de dos y cuatro módulos: no construya este puente antes de que Axera confirme el anillo más grande. Las placas portadoras ya están preparadas para él.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Las dos tarjetas y sus puentes, vista de cerca"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Las dos tarjetas unidas por el puente A8 propuesto, vista de cerca"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Parte trasera del PC con las dos chapas ventiladas"></a>
 </p>
 

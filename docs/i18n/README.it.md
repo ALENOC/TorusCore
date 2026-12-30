@@ -96,13 +96,13 @@ Una scheda occupa due slot di un normale case ATX. Ha bisogno di un proprio cavo
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="PC aperto con due schede TorusCore, alimentatore, scheda madre, memoria e cavi"></p>
 
-Le due schede stanno in slot vicini. Ognuna ha il proprio ponticello, il proprio anello di quattro moduli e il proprio cavo di alimentazione. Il PC divide le richieste tra le due schede.
+Le due schede stanno in slot vicini. Ognuna ha il proprio ponticello, il proprio anello di quattro moduli e il proprio cavo di alimentazione. Il PC divide le richieste tra le due schede. Le immagini mostrano le due schede unite dal ponticello A8 proposto, vedi la nota qui sotto.
 
 > [!NOTE]
 > **TorusCore-A8 è una proposta, in attesa dell'approvazione di Axera.** Un solo ponticello alto unirebbe le due schede in un unico anello di otto moduli. I documenti pubblici di Axera descrivono solo sistemi da due e quattro moduli: non costruire questo ponticello prima che Axera confermi l'anello più grande. Le schede carrier sono già predisposte.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Le due schede e i loro ponticello, vista ravvicinata"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Le due schede unite dal ponticello A8 proposto, vista ravvicinata"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Retro del PC con le due staffe forate"></a>
 </p>
 

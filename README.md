@@ -90,13 +90,13 @@ One card takes two slots of a normal ATX case. It needs its own power cable from
 
 <p><img src="docs/assets/renders/pc-two-cards.webp" width="100%" alt="Open PC with two TorusCore cards, power supply, motherboard, memory and cables"></p>
 
-Two cards sit in neighbouring slots. Each one has its own bridge, its own ring of four modules and its own power cable. The PC shares the requests between the two cards.
+Two cards sit in neighbouring slots. Each one has its own bridge, its own ring of four modules and its own power cable. The PC shares the requests between the two cards. The pictures show the two cards joined by the proposed A8 bridge, see the note below.
 
 > [!NOTE]
 > **TorusCore-A8 is a proposal, pending Axera approval.** One tall bridge would join the two cards into a single ring of eight modules. The public Axera documents describe only systems of two and four modules, so do not build this bridge before Axera confirms the larger ring. The carrier boards are already prepared for it.
 
 <p align="center">
-  <a href="docs/assets/renders/pc-cards.webp"><img src="docs/assets/renders/pc-cards.webp" width="400" alt="The two cards and their bridges, close view"></a>
+  <a href="docs/assets/renders/pc-cards.webp"><img src="docs/assets/renders/pc-cards.webp" width="400" alt="The two cards joined by the proposed A8 bridge, close view"></a>
   <a href="docs/assets/renders/pc-rear.webp"><img src="docs/assets/renders/pc-rear.webp" width="400" alt="Back of the PC with the two ventilated brackets"></a>
 </p>
 

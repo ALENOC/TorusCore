@@ -96,13 +96,13 @@ LPDDR5X は DDR5 メモリの低消費電力タイプです。メモリ、帯域
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="TorusCore カード二枚、電源、マザーボード、メモリ、ケーブルが入った開いた PC"></p>
 
-二枚のカードは隣り合うスロットに挿します。それぞれが自分のブリッジ、四モジュールのリング、電源ケーブルを持ちます。PC がリクエストを二枚に振り分けます。
+二枚のカードは隣り合うスロットに挿します。それぞれが自分のブリッジ、四モジュールのリング、電源ケーブルを持ちます。PC がリクエストを二枚に振り分けます。画像は、提案中の A8 ブリッジで二枚のカードをつないだ状態です（下の注を参照）。
 
 > [!NOTE]
 > **TorusCore-A8 は提案段階で、Axera の承認待ちです。** 背の高いブリッジ一枚で二枚のカードをつなぎ、八モジュールの一つのリングにする案です。Axera の公開資料に記載されているのは二モジュールと四モジュールのシステムだけです。Axera が大きいリングを確認するまで、このブリッジを製作しないでください。キャリア基板はすでに対応できるように準備してあります。
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="二枚のカードとブリッジの拡大図"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="提案中の A8 ブリッジでつないだ二枚のカードの拡大図"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="通気孔付きブラケットが二つある PC の背面"></a>
 </p>
 

@@ -96,13 +96,13 @@ LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, �
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="TorusCore 카드 두 장, 전원 공급 장치, 메인보드, 메모리, 케이블이 있는 열린 PC"></p>
 
-카드 두 장은 이웃한 슬롯에 장착합니다. 각 카드는 자체 브리지, 모듈 네 개의 자체 링, 자체 전원 케이블을 가집니다. PC가 요청을 두 카드에 나눠 보냅니다.
+카드 두 장은 이웃한 슬롯에 장착합니다. 각 카드는 자체 브리지, 모듈 네 개의 자체 링, 자체 전원 케이블을 가집니다. PC가 요청을 두 카드에 나눠 보냅니다. 이미지는 제안 단계인 A8 브리지로 두 카드를 연결한 모습입니다(아래 참고).
 
 > [!NOTE]
 > **TorusCore-A8은 제안 단계이며 Axera의 승인을 기다리고 있습니다.** 높은 브리지 하나로 두 카드를 연결해 모듈 여덟 개의 단일 링을 만드는 방안입니다. Axera의 공개 문서는 모듈 두 개와 네 개로 된 시스템만 설명합니다. Axera가 더 큰 링을 확인하기 전에는 이 브리지를 제작하지 마십시오. 캐리어 기판은 이미 이를 위한 준비가 되어 있습니다.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="두 카드와 브리지의 근접 모습"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="제안 단계인 A8 브리지로 연결한 두 카드의 근접 모습"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="통풍구가 있는 브래킷 두 개가 보이는 PC 뒷면"></a>
 </p>
 

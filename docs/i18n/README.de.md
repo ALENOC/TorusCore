@@ -96,13 +96,13 @@ Eine Karte belegt zwei Slots in einem normalen ATX-Gehäuse. Sie braucht ein eig
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="Offener PC mit zwei TorusCore-Karten, Netzteil, Mainboard, Arbeitsspeicher und Kabeln"></p>
 
-Zwei Karten sitzen in benachbarten Steckplätzen. Jede hat ihre eigene Brücke, ihren eigenen Ring aus vier Modulen und ihr eigenes Stromkabel. Der PC verteilt die Anfragen auf die beiden Karten.
+Zwei Karten sitzen in benachbarten Steckplätzen. Jede hat ihre eigene Brücke, ihren eigenen Ring aus vier Modulen und ihr eigenes Stromkabel. Der PC verteilt die Anfragen auf die beiden Karten. Die Bilder zeigen die zwei Karten mit der vorgeschlagenen A8-Brücke, siehe Hinweis unten.
 
 > [!NOTE]
 > **TorusCore-A8 ist ein Vorschlag, die Zustimmung von Axera steht noch aus.** Eine hohe Brücke würde die beiden Karten zu einem einzigen Ring aus acht Modulen verbinden. Die öffentlichen Axera-Dokumente beschreiben nur Systeme mit zwei und vier Modulen. Baue diese Brücke nicht, bevor Axera den größeren Ring bestätigt. Die Trägerplatinen sind schon dafür vorbereitet.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Die zwei Karten und ihre Brücken aus der Nähe"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Die zwei Karten mit der vorgeschlagenen A8-Brücke aus der Nähe"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Rückseite des PCs mit den zwei belüfteten Slotblechen"></a>
 </p>
 

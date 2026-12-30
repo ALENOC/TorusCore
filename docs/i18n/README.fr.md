@@ -96,13 +96,13 @@ Une carte occupe deux slots d'un boîtier ATX normal. Elle a besoin de son propr
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="PC ouvert avec deux cartes TorusCore, alimentation, carte mère, mémoire et câbles"></p>
 
-Les deux cartes occupent des slots voisins. Chacune a son propre pont, son propre anneau de quatre modules et son propre câble d'alimentation. Le PC répartit les requêtes entre les deux cartes.
+Les deux cartes occupent des slots voisins. Chacune a son propre pont, son propre anneau de quatre modules et son propre câble d'alimentation. Le PC répartit les requêtes entre les deux cartes. Les images montrent les deux cartes réunies par le pont A8 proposé, voir la note ci-dessous.
 
 > [!NOTE]
 > **TorusCore-A8 est une proposition, en attente de l'approbation d'Axera.** Un seul pont haut réunirait les deux cartes en un anneau unique de huit modules. Les documents publics d'Axera ne décrivent que des systèmes de deux et quatre modules : ne construisez pas ce pont avant qu'Axera ne confirme le grand anneau. Les cartes porteuses sont déjà prévues pour lui.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Les deux cartes et leurs ponts, vue rapprochée"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="Les deux cartes réunies par le pont A8 proposé, vue rapprochée"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Arrière du PC avec les deux équerres ajourées"></a>
 </p>
 

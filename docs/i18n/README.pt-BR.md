@@ -96,13 +96,13 @@ Uma placa ocupa dois slots de um gabinete ATX comum. Ela precisa de um cabo de e
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="PC aberto com duas placas TorusCore, fonte, placa-mãe, memória e cabos"></p>
 
-Duas placas ficam em slots vizinhos. Cada uma tem sua própria ponte, seu próprio anel de quatro módulos e seu próprio cabo de energia. O PC divide as requisições entre as duas placas.
+Duas placas ficam em slots vizinhos. Cada uma tem sua própria ponte, seu próprio anel de quatro módulos e seu próprio cabo de energia. O PC divide as requisições entre as duas placas. As imagens mostram as duas placas unidas pela ponte A8 proposta, veja a nota abaixo.
 
 > [!NOTE]
 > **TorusCore-A8 é uma proposta, aguardando aprovação da Axera.** Uma ponte alta uniria as duas placas em um único anel de oito módulos. Os documentos públicos da Axera descrevem apenas sistemas de dois e quatro módulos: não monte essa ponte antes que a Axera confirme o anel maior. As placas portadoras já estão preparadas para ela.
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="As duas placas e suas pontes, vista aproximada"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="As duas placas unidas pela ponte A8 proposta, vista aproximada"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Traseira do PC com os dois suportes ventilados"></a>
 </p>
 

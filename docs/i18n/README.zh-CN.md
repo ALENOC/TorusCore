@@ -96,13 +96,13 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 <p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="打开的 PC，内有两张 TorusCore 卡、电源、主板、内存和线缆"></p>
 
-两张卡插在相邻的插槽中。每张卡有自己的桥接板、自己的四模块环路和自己的电源线。PC 把请求分配给两张卡。
+两张卡插在相邻的插槽中。每张卡有自己的桥接板、自己的四模块环路和自己的电源线。PC 把请求分配给两张卡。图片显示的是用提案中的 A8 桥接板连接的两张卡，见下方说明。
 
 > [!NOTE]
 > **TorusCore-A8 只是一个提案，尚待 Axera 批准。** 一块加高的桥接板将把两张卡连成一个八模块的单一环路。Axera 的公开文档只描述了两个和四个模块的系统，因此在 Axera 确认更大的环路之前，请勿制作这块桥接板。载板已经为它做好了准备。
 
 <p align="center">
-  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="两张卡及其桥接板的近景"></a>
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="用提案中的 A8 桥接板连接的两张卡的近景"></a>
   <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="PC 背面和两块带通风孔的挡板"></a>
 </p>
 
