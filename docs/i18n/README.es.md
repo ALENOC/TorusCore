@@ -118,7 +118,7 @@ Dos placas portadoras están enfrentadas, con el disipador entre ellas. Una terc
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A con sus componentes, sin módulos"></p>
 
-**PCB-A, placa inferior.** 312 x 111 mm, 449 componentes. Sitios para los módulos M0 y M1, conector de borde PCIe y switch, entrada de 12 V, SFP+, USB-C.
+**PCB-A, placa inferior.** 312 x 111 mm, 471 componentes. Sitios para los módulos M0 y M1, conector de borde PCIe y switch, entrada de 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B con sus componentes, sin módulos"></p>
 
@@ -192,7 +192,7 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 | Errores de reglas de la placa (DRC y ERC) | 0 | 0 |
 | Colisiones entre componentes en 3D | 0 | 0 |
 
-Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su límite: con el material en el peor caso, algunos carriles rápidos pierden demasiada señal. En el anillo propuesto de dos tarjetas, un carril supera el límite también con valores nominales. A 10 Gb/s, los dos puertos SFP+ superan su límite en el modelo: el primero ligeramente, el segundo claramente. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su límite: con el material en el peor caso, algunos carriles rápidos pierden demasiada señal. En el anillo propuesto de dos tarjetas, un carril supera el límite también con valores nominales. A 10 Gb/s, dos tramos de cobre siguen por encima del límite de 8,2 dB en NP-175F: la transmisión del puerto 0, y la recepción del puerto 1 desde la jaula hasta el retimer. Los dos pasan con cobre liso. Los demás tramos del puerto 1 quedan bajo el límite. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
 
 <p>
 <picture>

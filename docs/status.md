@@ -7,10 +7,10 @@
 
 | Board | DRC | Missing connections | ERC | SHA-256 of the PCB file |
 | :--- | ---: | ---: | ---: | :--- |
-| `TorusCore_A4_Base` | 0 | 0 | 0 | `a3bc9f66454362b6...` |
-| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `e2ec817723a3760e...` |
-| `TorusBridge_A4` | 0 | 0 | 0 | `5775607e08725e8f...` |
-| `TorusBridge_A8` (proposal) | 0 | 0 | 0 | `38bf30ebbb64b12d...` |
+| `TorusCore_A4_Base` | 0 | 0 | 0 | `3ee2c02bfc15034a...` |
+| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `74a0bb336e56d210...` |
+| `TorusBridge_A4` | 0 | 0 | 0 | `079004d102eaa8f2...` |
+| `TorusBridge_A8` (proposal) | 0 | 0 | 0 | `05031d2a33cc23c1...` |
 
 KiCad 10.0.9, all severities, with the project rules of every board. The `lib_footprint_mismatch` test is switched off on purpose, because the silkscreen of small parts was moved to the fabrication layer. A separate comparison shows all pads equal to the library.
 
@@ -65,7 +65,7 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 
 1. **32 GT/s sign-off (`F-14`).** With a low-loss bridge (0.050 dB/mm) and standard carriers of at most 0.090 dB/mm, all 16 lanes of the A4 card are under 28 dB in the [model](simulations/signal-integrity.md#lowest-cost-qualification-path) (`D-46`). Still needed: confirmation and price from the board makers, coupons, 3D models of vias and sockets, and vendor models (IBIS-AMI). A8 remains a proposal, pending Axera approval.
 2. **Bridge.** The socket TE `2327679-1` is specified for a card edge of 1.57 mm. Board thickness, recess tolerance and hard gold on the contacts must be agreed with the board maker. The bridge must never be plugged or removed under power.
-3. **SFP+ ports (`F-17`).** Port 0 loses up to 8.7 dB at 10.3125 Gb/s, limit 8.2 dB, and passes with smooth copper (HVLP). Port 1 needs a [retimer](sfp1_retimer.md). The part and the circuit are chosen (`D-47`), but they are not yet in the schematic or on PCB-A.
+3. **SFP+ ports (`F-17`).** The [retimer](sfp1_retimer.md) of port 1 is on the schematic and on PCB-A (`D-47`). On NP-175F two paths are still over the 8.2 dB limit: port 0 transmit at 8.57 dB, and port 1 receive from the cage to the retimer at 8.38 dB. Both pass with smooth copper (HVLP). The other port 1 paths are under the limit.
 4. **Carrier windows.** The Axera drawing asks to keep the board intact under the memory chips. This design has windows there, because the raised blocks pass through them. Axera must confirm this (`AX-5`).
 5. **Module fixing.** Torque, standoff height and support behind the connector need the confirmation of Axera and TE (`AX-5`).
 6. **Module height (`F-16`).** The Axera 3D model and the Axera drawing differ by 1.97 mm on the main chip. The heatsink follows the 3D model. Confirm before ordering the heatsink. The boards are not affected.
@@ -77,11 +77,11 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 
 ## Repeat the checks
 
-From the main folder. The layout check of PCB-A takes about 4 minutes.
+From the main folder. The layout check of PCB-A takes about 6 minutes.
 
 ```bash
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
-  kicad-cli pcb drc --severity-all --schematic-parity --format json -o /tmp/drc_$f.json hardware/$f/$f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --format json -o /tmp/drc_$f.json hardware/$f/$f.kicad_pcb
   kicad-cli sch erc --severity-all --format json -o /tmp/erc_$f.json hardware/$f/$f.kicad_sch
 done
 python3 docs/calc/check_bridge17.py

@@ -118,7 +118,7 @@ Due circuiti stampati carrier si fronteggiano, con il dissipatore in mezzo. Un t
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A con i componenti, senza moduli"></p>
 
-**PCB-A, scheda inferiore.** 312 x 111 mm, 449 componenti. Sedi per i moduli M0 e M1, connettore a pettine PCIe e switch, ingresso 12 V, SFP+, USB-C.
+**PCB-A, scheda inferiore.** 312 x 111 mm, 471 componenti. Sedi per i moduli M0 e M1, connettore a pettine PCIe e switch, ingresso 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B con i componenti, senza moduli"></p>
 
@@ -192,7 +192,7 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 | Errori sulle regole del circuito (DRC e ERC) | 0 | 0 |
 | Interferenze tra componenti in 3D | 0 | 0 |
 
-Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera il limite: con il materiale nel caso peggiore alcune lane veloci perdono troppo segnale. Nell'anello proposto di due schede una lane supera il limite anche con i valori nominali. A 10 Gb/s entrambe le porte SFP+ superano il limite nel modello: la prima di poco, la seconda nettamente. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
+Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera il limite: con il materiale nel caso peggiore alcune lane veloci perdono troppo segnale. Nell'anello proposto di due schede una lane supera il limite anche con i valori nominali. A 10 Gb/s due tratti di rame restano oltre il limite di 8,2 dB su NP-175F: la trasmissione della porta 0, e la ricezione della porta 1 dalla gabbia al retimer. Entrambi passano con il rame liscio. Gli altri tratti della porta 1 restano sotto il limite. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
 
 <p>
 <picture>

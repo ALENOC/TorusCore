@@ -118,7 +118,7 @@ Zwei Trägerplatinen liegen sich gegenüber, dazwischen sitzt der Kühlkörper. 
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A mit Bauteilen, ohne Module"></p>
 
-**PCB-A, untere Platine.** 312 x 111 mm, 449 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
+**PCB-A, untere Platine.** 312 x 111 mm, 471 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B mit Bauteilen, ohne Module"></p>
 
@@ -192,7 +192,7 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
-Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen im Modell beide SFP+-Ports über ihrem Grenzwert: der erste leicht, der zweite deutlich. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen auf NP-175F noch zwei Kupferwege über dem Grenzwert von 8,2 dB: das Senden von Port 0, und der Empfang von Port 1 vom Käfig zum Retimer. Beide bestehen mit glattem Kupfer. Die anderen Wege von Port 1 liegen unter dem Grenzwert. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
 
 <p>
 <picture>

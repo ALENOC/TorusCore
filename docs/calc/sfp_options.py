@@ -17,15 +17,22 @@ import skrf as rf
 
 BOARD = Path(__file__).resolve().parents[2] / 'hardware' / 'TorusCore_A4_Base'
 NYQUIST = 5.15625e9
-ALLOWANCE = 1.3  # dB, connector and mux together [MODEL]
+ALLOWANCE = 0.65  # dB each for the connector and for the switch chip [MODEL]
 LIMIT = 8.2      # project screen at Nyquist, dB
 
 
 def paths():
-    for port in range(2):
-        host = f'M{port}_P3'
-        yield f'SFP{port}_RD_P', [f'{host}_RX_P']
-        yield f'SFP{port}_TD_P', [f'{host}_TX_P', f'{host}_TX_RAW_P']
+    """Section, copper on the cage side, copper on the module side, allowance in dB.
+
+    Port 0 is one path. The retimer divides each direction of port 1 into two (D-47).
+    """
+    host = 'M{}_P3_{}_P'.format
+    yield 'SFP0_RD', ['SFP0_RD_P'], [host(0, 'RX')], 2 * ALLOWANCE
+    yield 'SFP0_TD', ['SFP0_TD_P'], [host(0, 'TX'), host(0, 'TX_RAW')], 2 * ALLOWANCE
+    yield 'SFP1_RD_cage', ['SFP1_RD_P'], [], ALLOWANCE
+    yield 'SFP1_RD_module', [], ['SFP1_RD_MUX_P', host(1, 'RX')], ALLOWANCE
+    yield 'SFP1_TD_cage', ['SFP1_TD_P'], [], ALLOWANCE
+    yield 'SFP1_TD_module', [], ['SFP1_TD_MUX_P', host(1, 'TX'), host(1, 'TX_RAW')], ALLOWANCE
 
 
 def extract(directory, material, foil):
@@ -41,8 +48,8 @@ def extract(directory, material, foil):
             for layer in data['stackup']['dielectrics']:
                 layer.update(epsilon_r=material[0], loss_tangent=material[1])
             config.write_text(json.dumps(data))
-        for net, host in paths():
-            for name in [net, *host]:
+        for _, cage, module, _ in paths():
+            for name in cage + module:
                 subprocess.run(['kisi', 'net', pcb, name, *options, '--s4p', directory / (name + '.s4p')],
                                check=True, stdout=subprocess.DEVNULL)
 
@@ -65,20 +72,19 @@ def main():
     parser.add_argument('--extract', action='store_true')
     args = parser.parse_args()
     out = csv.writer(sys.stdout, lineterminator='\n')
-    out.writerow(['material', 'section', 'cage_to_mux_dB', 'host_copper_dB',
+    out.writerow(['material', 'section', 'cage_side_dB', 'module_side_dB',
                   'connector_mux_dB', 'total_dB', 'margin_dB', 'copper_at_625MHz_dB'])
     for folder, label, material in [('rf', 'NP-175F', None), ('foil', 'NP-175F-HVLP', None),
                                     ('midrf', 'M-HVLP', (3.68, .0074)), ('ll', 'L-HVLP', (3.34, .0037))]:
         directory = args.scratch / folder
         if args.extract:
             extract(directory, material, folder != 'rf')
-        for net, host in paths():
-            long_run = loss(directory, net)
-            short_run = sum(loss(directory, name) for name in host)
-            total = long_run[0] + short_run[0] + ALLOWANCE
-            out.writerow([label, net[:-2], *(f'{x:.3f}' for x in
-                          (long_run[0], short_run[0], ALLOWANCE, total, LIMIT - total,
-                           long_run[1] + short_run[1]))])
+        for section, cage, module, allowance in paths():
+            side = [sum((loss(directory, name) for name in names), np.zeros(2)) for names in (cage, module)]
+            total = side[0][0] + side[1][0] + allowance
+            out.writerow([label, section, *(f'{x:.3f}' for x in
+                          (side[0][0], side[1][0], allowance, total, LIMIT - total,
+                           side[0][1] + side[1][1]))])
 
 
 if __name__ == '__main__':

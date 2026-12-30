@@ -118,7 +118,7 @@ Deux cartes porteuses se font face, avec le dissipateur entre elles. Un troisiè
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A avec ses composants, sans les modules"></p>
 
-**PCB-A, carte inférieure.** 312 x 111 mm, 449 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
+**PCB-A, carte inférieure.** 312 x 111 mm, 471 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B avec ses composants, sans les modules"></p>
 
@@ -192,7 +192,7 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 | Erreurs de règles du circuit (DRC et ERC) | 0 | 0 |
 | Collisions entre pièces en 3D | 0 | 0 |
 
-Aucune revue indépendante n'a encore été faite. Une ligne du tableau dépasse sa limite : avec le matériau dans le pire cas, certaines lignes rapides perdent trop de signal. Dans l'anneau proposé de deux cartes, une ligne dépasse la limite aussi avec les valeurs nominales. À 10 Gb/s, les deux ports SFP+ dépassent leur limite dans le modèle : le premier légèrement, le second nettement. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
+Aucune revue indépendante n'a encore été faite. Une ligne du tableau dépasse sa limite : avec le matériau dans le pire cas, certaines lignes rapides perdent trop de signal. Dans l'anneau proposé de deux cartes, une ligne dépasse la limite aussi avec les valeurs nominales. À 10 Gb/s, deux trajets de cuivre restent au-dessus de la limite de 8,2 dB sur NP-175F : l'émission du port 0, et la réception du port 1 de la cage jusqu'au retimer. Les deux passent avec du cuivre lisse. Les autres trajets du port 1 restent sous la limite. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
 
 <p>
 <picture>

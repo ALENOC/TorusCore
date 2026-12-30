@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Retimer for SFP+ port 1
 
-Port 1 loses up to 13.0 dB at 10.3125 Gb/s. The limit is 8.2 dB. A better laminate or a new route is not enough ([calculation](simulations/signal-integrity.md#sfp-at-103125-gbs)). The project therefore uses a retimer (`D-47`). A retimer receives the weak signal, recovers the clock and sends a new clean signal.
+Before the retimer, port 1 lost up to 13.0 dB at 10.3125 Gb/s. The limit is 8.2 dB. A better laminate or a new route was not enough ([calculation](simulations/signal-integrity.md#sfp-at-103125-gbs)). The project therefore uses a retimer (`D-47`). A retimer receives the weak signal, recovers the clock and sends a new clean signal.
 
-> **Status: chosen and specified, not yet in the schematic or on PCB-A.** The board files of Rev. 1.7 do not contain this part. Until it is added, port 1 is for 1 Gb/s only, if the module supports it. **G6 FAB HOLD.**
+> **Status: on the schematic and on PCB-A.** `U_RT_SFP1` sits beside the bridge notch, between the cage and `U_MUX_SFP1`. PCB-A DRC, missing connections, schematic parity and ERC are 0. Two copper paths are still over 8.2 dB on NP-175F and pass with smooth copper. **G6 FAB HOLD.**
 
 ## Part
 
@@ -21,14 +21,18 @@ Data: [TI SNLS461A](https://www.ti.com/lit/ds/symlink/ds110df111.pdf).
 
 ## Position and loss
 
-The chip goes on the port side of `U_MUX_SFP1`, close to it. The SSD path does not pass through it.
+The chip is at X = 189.2 mm, Y = 13.9 mm, rotated 90 degrees. The oscillator is at X = 184.1 mm, Y = 11.2 mm. The SSD path does not pass through the retimer.
 
-| Direction | Before the retimer | After the retimer |
+Each row is one copper path plus 0.65 dB for the connector or for the switch chip. The values are the NP-175F rows of [sfp_options.csv](simulations/data/sfp_options.csv). `[MODEL][TO-VERIFY]`
+
+| Path | NP-175F | NP-175F, smooth copper |
 | :--- | ---: | ---: |
-| Receive, cage to module | 11.2 dB, within the 34 dB of the equalizer | 1.8 dB |
-| Transmit, module to cage | 2.5 dB | 7.6 dB, under the limit of 8.2 dB |
+| Receive, cage to retimer | **8.38** | 7.51 |
+| Receive, retimer to module | 5.11 | 4.76 |
+| Transmit, module to retimer | 4.02 | 3.69 |
+| Transmit, retimer to cage | 6.75 | 6.04 |
 
-The values are from the NP-175F row of [sfp_options.csv](simulations/data/sfp_options.csv). The 1.3 dB for connector and switch chip is divided equally. `[MODEL][TO-VERIFY]`
+The receive path from the cage is 0.18 dB over the 8.2 dB screen on NP-175F. The equalizer of the retimer accepts that input. With smooth copper the same path is 7.51 dB.
 
 ## Circuit
 
@@ -41,18 +45,17 @@ The values are from the NP-175F row of [sfp_options.csv](simulations/data/sfp_op
 | `VIN` (15) | `+3V3_A`, 1 uF |
 | `VDD` (21, 22) | Internal 2.5 V output, 2 x 0.22 uF. Do not connect it to a supply |
 | `LPF_CP/REF_A` (2, 1) and `_B` (17, 18) | 22 nF between the two pins of each channel |
-| `REFCLK_IN` (14) | 25 MHz oscillator, 3.3 V, +/-100 ppm |
-| `ENSMB` (3) | 1 k to GND: settings by resistors, no software |
+| `REFCLK_IN` (14) | 25 MHz oscillator `ECS-2520MV-250-CN-TR`, 3.3 V |
+| `ENSMB` (3) and `DEMA` (4) | Tied together, 499 ohm to GND: settings by resistors, no software |
 | `LBK` (6) | 1 k to 3.3 V: A to A, B to B |
-| `DEMA`, `DEMB`, `VODA`, `VODB` (4, 5, 9, 10) | Resistor options, final values on the first board |
+| `DEMB` (5) | Left open |
+| `VODA`, `VODB` (9, 10) | Tied together, 10 k to GND |
 | `LOCK` (16) | Test point |
 | `LOS` (13) | 10 k to 3.3 V, test point |
-| Pad | GND, at least 4 vias |
+| Pad | GND |
 
-## Work on the board
+## Board checks
 
-1. Free the area at the right of `U_MUX_SFP1` (X = 232 to 251 mm, Y = 11 to 19 mm). About fifteen slow control signals cross it on layer 1 and must move.
-2. Add the chip, the oscillator and the small parts. Make four short 100 Ω pairs.
-3. Repeat DRC, ERC and `docs/calc/sfp_options.py`.
+Zones were refilled. DRC with all severities, missing connections and schematic parity are 0. ERC is 0. The four `SW_*` pours are still one island each.
 
-Added cost: about $26 per card, for one piece.
+Added cost: about $26 per card, for one piece. This amount is now in the carrier rollup.

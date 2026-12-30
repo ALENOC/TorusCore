@@ -108,7 +108,7 @@ Two carrier boards face each other with the heatsink between them. A third, smal
 
 <p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with its parts, without modules"></p>
 
-**PCB-A, lower board.** 312 x 111 mm, 449 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
+**PCB-A, lower board.** 312 x 111 mm, 471 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
 
 <p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with its parts, without modules"></p>
 
@@ -172,7 +172,7 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |
 
-No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. At 10 Gb/s both SFP+ ports are over their limit in the model: the first slightly, the second clearly. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. At 10 Gb/s two copper paths are still over the 8.2 dB limit on NP-175F: port 0 transmit, and port 1 receive from the cage to the retimer. Both pass with smooth copper. The other port 1 paths are under the limit. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
 
 <p>
 <picture>

@@ -5,7 +5,7 @@ The boards are a routed Rev. 1.7 draft on fabrication HOLD. Read [../docs/status
 
 ## Contents
 
-- `bom_toruscore_a4_rev1_4.csv`: Machine-readable Rev. 1.4 parts list, kept for reference. The current Rev. 1.7 total is `$345.13/card` with bare boards, without the bridge. See [../docs/bom_carrier_a4.md](../docs/bom_carrier_a4.md).
+- `bom_toruscore_a4_rev1_4.csv`: Machine-readable Rev. 1.4 parts list, kept for reference. The current Rev. 1.7 total is `$371.13/card` with bare boards, without the bridge. See [../docs/bom_carrier_a4.md](../docs/bom_carrier_a4.md).
 - `libraries/`:
   - `a256s_pinout_verified.json`: Verified 644-pin A256S LPCAMM2 pinout (`AXERA-TECH/a256s-docs`).
   - `pi7c9x3g808gp_pinout_verified.json`: Verified 196-ball `PI7C9X3G808GPCHFCEX` pinout (`DS43471 Rev 7-2`).

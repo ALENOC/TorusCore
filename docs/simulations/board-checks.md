@@ -13,7 +13,7 @@ These checks compare the boards with their rules, their schematics and the mecha
 | Missing connections | 0 | 0 |
 | Schematic errors (ERC) | 0 | 0 |
 | Pads that differ from the schematic | 0 | 0 |
-| Parts equal to the library | 449 of 449 | 190 of 190 |
+| Parts equal to the library | 471 of 471 | 190 of 190 |
 
 All severities are on, together with 13 project rules for each board. The library test inside KiCad is switched off, because some silkscreen text was moved. A separate comparison of all pads replaces it.
 
@@ -64,13 +64,13 @@ The margin is 0.91 mm, and 0.56 mm with normal production tolerances. If every t
 
 ## Repeat it
 
-The layout check of PCB-A takes about 4 minutes.
+The layout check of PCB-A takes about 6 minutes.
 
 ```bash
 for b in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   f=hardware/$b/$b
   kicad-cli sch erc --severity-all --exit-code-violations $f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations $f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --schematic-parity --severity-all --exit-code-violations $f.kicad_pcb
 done
 python3 hardware/scripts/build_cooling_solidcraft.py --mode both
 ```

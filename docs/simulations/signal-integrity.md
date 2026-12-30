@@ -78,20 +78,22 @@ The loss changes by less than 0.1 dB, because the two wires of a pair carry the 
 
 ### SFP+ at 10.3125 Gb/s
 
-Copper from the cage to the switch chip and from there to the module, plus 1.3 dB for the connector and the switch chip. The project limit is 8.2 dB at 5.156 GHz. [All values](data/sfp_options.csv).
+Port 0 is copper from the cage to the switch chip and from there to the module, plus 1.3 dB for the connector and the switch chip. The retimer divides each direction of port 1 into two paths. Each of those paths has 0.65 dB for the connector or for the switch chip. The project limit is 8.2 dB at 5.156 GHz. [All values](data/sfp_options.csv).
 
 | Path | NP-175F | NP-175F, smooth copper | Low-loss laminate, smooth copper |
 | :--- | ---: | ---: | ---: |
 | Port 0, receive | 7.44 | 6.73 | 4.30 |
-| Port 0, transmit | **8.70** | 8.04 | 5.18 |
-| Port 1, receive | **12.96** | **11.72** | **11.52** |
-| Port 1, transmit | **10.04** | **8.94** | 5.39 |
+| Port 0, transmit | **8.57** | 7.91 | 5.10 |
+| Port 1, receive, cage to retimer | **8.38** | 7.51 | **12.47** |
+| Port 1, receive, retimer to module | 5.11 | 4.76 | 2.99 |
+| Port 1, transmit, module to retimer | 4.02 | 3.69 | 2.48 |
+| Port 1, transmit, retimer to cage | 6.75 | 6.04 | 3.47 |
 
 - The older value of 8.5 dB for port 1 was wrong. It came from the screen below, which uses 6.25 Gb/s.
-- Port 0 passes only with smooth copper (HVLP), and with 0.16 dB of margin.
-- The receive pair of port 1 changes layer many times: 17 vias on each wire. The transmit pair has two. The reflections of the vias are the reason why a better laminate does not help.
-- A new route does not solve port 1. The best path found keeps the other traces in place, needs 7 layer changes and is about 260 mm long. At 0.033 dB/mm its copper alone loses about 8.7 dB. The boards were not changed.
-- Free option: use port 1 at 1 Gb/s, if the module supports it. The copper of the worst path loses 1.85 dB at 0.625 GHz. For 10 Gb/s port 1 gets a [retimer](../sfp1_retimer.md) (`D-47`). It is chosen but not yet on the board.
+- Port 0 transmit passes only with smooth copper (HVLP), with 0.29 dB of margin.
+- The receive path from the port 1 cage to the retimer is 8.38 dB on NP-175F, 0.18 dB over the screen, and 7.51 dB with smooth copper. The equalizer of the retimer accepts that input.
+- The low-loss laminate row is worse on that cage path. The prototype laminate stays NP-175F.
+- The [retimer](../sfp1_retimer.md) (`D-47`) is on the schematic and on PCB-A.
 
 ## Length match inside the pairs
 

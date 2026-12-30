@@ -256,36 +256,38 @@ bom_items = [
     0.45,  # D-19: PCA9306DCU + 2N7002 + pull-ups
     19.80,  # D-21/D-32: Molex 100113-0220 + 2x TE 1888247-1 + 2x TMUXHS4212 + I2C mux and expander
     3.30, 0.10,  # D-43: 2x PCA9543APW, D-42: 2x BSS138 + resistors
+    26.00,  # D-47: SFP+ port 1 retimer, oscillator and small parts
 ]
 bom_total = sum(bom_items)
 bom_p5_alt = bom_total - 6.92  # LM5069MM-2 alt eFuse
 print(f"  Primary BOM total (incl. Dual SFP+ & 4x M.2): ${bom_total:.2f}/card (P5 alts: ${bom_p5_alt:.2f}/card)")
 print(f"  NOTE F-15: {bom_total - 350.0:+.2f} USD against the upper end of the $300-$350 target (accepted by the owner on 2026-12-29)")
-check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 345.13) < 0.01)
+check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 371.13) < 0.01)
 check("P5 alternate BOM stays below primary", bom_p5_alt < bom_total)
 
 print("\n11. D-21 Dual Optical SFP+ 10GbE (10GBASE-R @ 5.16 GHz, L3 Stripline, Zero BD)")
 with (data / "sfp_options.csv").open() as f:
     sfp = [r for r in csv.DictReader(f) if r["material"] == "NP-175F"]
 check("Both directions and ports at 5.15625 GHz",
-      len(sfp) == 4 and {r["section"] for r in sfp} == {"SFP0_RD", "SFP0_TD", "SFP1_RD", "SFP1_TD"})
+      len(sfp) == 6 and {r["section"] for r in sfp} == {
+          "SFP0_RD", "SFP0_TD", "SFP1_RD_cage", "SFP1_RD_module", "SFP1_TD_cage", "SFP1_TD_module"})
 for row in sfp:
     loss = float(row["total_dB"])
     check(f"{row['section']} loss accounting", 0 < loss and
-          abs(sum(float(row[k]) for k in ("cage_to_mux_dB", "host_copper_dB", "connector_mux_dB")) - loss) < .002)
+          abs(sum(float(row[k]) for k in ("cage_side_dB", "module_side_dB", "connector_mux_dB")) - loss) < .002)
     print(f"  {row['section']}: {loss:.3f} dB vs 8.2 dB" + (" [OPEN F-17]" if loss > 8.2 else ""))
-# 3.3V_A load: 2x M.2 2230 (~3.5 W max) + 2x SFP+ optics (~3.0 W) + U_CLK_A (~0.35 W) + fans (~2 W)
-i_3v3a_max = (3.5 + 3.0 + 0.35 + 2.0) / 3.3
+# 3.3V_A load: 2x M.2 2230 (~3.5 W max) + 2x SFP+ optics (~3.0 W) + U_CLK_A (~0.35 W) + fans (~2 W) + retimer (~0.40 W)
+i_3v3a_max = (3.5 + 3.0 + 0.35 + 2.0 + 0.40) / 3.3
 # Multi-PC PP=4 optical ring decode overhead (14 KB activation @ 1.15 GB/s + 5 us optic/MAC)
 pp_opt_us = (7168 * 2 / 1.15e9) * 1e6 + 5.0
 pp_opt_pct = (pp_opt_us / 15000.0) * 100.0
 # Switch DS43471 verified Table 12-13 currents (p. 310)
 sw_i_095_125c = 3.07 + 0.57 + 0.06  # 3.70 A <= 6.0 A TPS566238P
 sw_i_180_125c = 0.04 + 0.06 + 0.16  # 0.26 A <= 1.0 A TLV75718PDRV
-print(f"  +3V3_A WC load (2x NVMe + 2x SFP+ + CLK + Fan): {i_3v3a_max:.2f} A <= 6.0 A TPS566238P")
+print(f"  +3V3_A WC load (2x NVMe + 2x SFP+ + CLK + Fan + retimer): {i_3v3a_max:.2f} A <= 6.0 A TPS566238P")
 print(f"  Multi-PC PP optical hop overhead: {pp_opt_us:.1f} us ({pp_opt_pct:.2f}% < 0.3%)")
 print(f"  PI7C9X3G808GP DS43471 @ 125 C: 0.95V={sw_i_095_125c:.2f} A (<= 6 A), 1.8V={sw_i_180_125c:.2f} A (<= 1 A)")
-check("+3V3_A 6 A TPS566238P handles 2x NVMe + 2x SFP+ with >= 50% margin", i_3v3a_max <= 3.0)
+check("+3V3_A 6 A TPS566238P handles 2x NVMe + 2x SFP+ and the retimer with >= 50% margin", i_3v3a_max <= 3.0)
 check("Multi-PC optical PP hop overhead < 0.3%", pp_opt_pct < 0.3)
 check("PI7C9X3G808GP DS43471 rails fit VRMs @ 125 C", sw_i_095_125c <= 6.0 and sw_i_180_125c <= 1.0)
 

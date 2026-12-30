@@ -5,8 +5,8 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 
 - **Scope:** Single-card `TorusCore-A4` (`PCB-A` + `PCB-B` carrier electronics + bare 8-layer PCBs, qty 5 prototype pricing).
 - **Pricing Status:** `[MODEL][TO-VERIFY]` catalog estimates (DigiKey / Mouser / LCSC / JLCPCB) subject to live quotes at purchase.
-- **Rollup with `NP-175F` boards:** **`$345.13 / card`** for the two carriers (`$338.21` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
-- **Parts may change:** compare the lowest delivered price for stocked parts meeting all electrical and mechanical limits. The bare-board price excludes any premium for [D-46 loss qualification](simulations/signal-integrity.md#lowest-cost-qualification-path). The five-set TG155 and TG170 bids save $3.62 and $1.81 per card vs NP-175F. Tg alone does not establish loss, impedance or process compatibility. Request coupon data before selecting a cheaper bid. No redriver or premium laminate has been added to the total.
+- **Rollup with `NP-175F` boards:** **`$371.13 / card`** for the two carriers (`$364.21` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
+- **Parts may change:** compare the lowest delivered price for stocked parts meeting all electrical and mechanical limits. The bare-board price excludes any premium for [D-46 loss qualification](simulations/signal-integrity.md#lowest-cost-qualification-path). The five-set TG155 and TG170 bids save $3.62 and $1.81 per card vs NP-175F. Tg alone does not establish loss, impedance or process compatibility. Request coupon data before selecting a cheaper bid. The port 1 retimer is included in the total. No redriver or premium laminate has been added.
 - **Rev. 1.7 status:** connector, bridge, screw and total rows are updated to 2026-12-30, board prices to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
 
 ---
@@ -26,7 +26,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `U_EFUSE_A/B` | A | 2 | TI **`TPS259850RQPR`** (`60 A`, `26-VQFN-HR RQP`) | P5: `LM5069MM-2` + FET + shunt (`-$6.92/card`) | `$7.96` | `$15.92` | Exact TI `RQP0026A` p. 68 land pattern; `0.65 mOhm`, `IMON`, `50 ms` stagger, `20 V` abs max |
 | `U_EFUSE_SLOT` | A | 1 | TI `TPS259621` (`2..2.5 A` eFuse) | Equivalent `12 V` `2..4 A` eFuse | `$0.65` | `$0.65` | Protects isolated `+12V_SLOT` (`~6 W` cont / `~9 W` pk) |
 | `D_TVS_AUX` | A | 1 | **`SMDJ12A`** (`12 V` standoff, unidir.) | `SMDJ12A` equiv | `$0.61` | `$0.61` | Clamps below the `20 V` abs-max of `TPS259850` (`D-44`) |
-| `U_3V3_A/B` | A+B | 2 | TI **`TPS566238PRQF`** (`6 A` FCCM, `9-RQF`) | `TPS566231` (`PCB-A` only) | `$0.90` | `$1.80` | `1.5 x 2.0 mm` RQF (NOT SOT563!). Handles `2x NVMe + 2x SFP+ + CLK + Fan` (`2.68 A <= 6 A`) |
+| `U_3V3_A/B` | A+B | 2 | TI **`TPS566238PRQF`** (`6 A` FCCM, `9-RQF`) | `TPS566231` (`PCB-A` only) | `$0.90` | `$1.80` | `1.5 x 2.0 mm` RQF (NOT SOT563!). Handles `2x NVMe + 2x SFP+ + CLK + Fan + retimer` (`2.80 A <= 6 A`) |
 | `U_SW_0V95` | A | 1 | TI `TPS566238PRQF` (`9-RQF`) | `TPS564247` (`4 A` FCCM) | `$0.70` | `$0.70` | `DS43471` Table 12-13: `3.70 A WC @ 125 C <= 6 A` |
 | `U_SW_3V3_1V8` | A | 1 set | `TPS563201` (`3.3 V 3 A`) + `TLV75718PDRV` (`1.8 V 1 A`) | `AP7361C-18` SOT-223 (ban `SOT23-5`!) | `$0.75` | `$0.75` | `1.8 V`: `0.26 A WC @ 125 C`; monotonic `PGOOD -> EN` |
 | `U_CLK_A/B` | A+B | 2 | Diodes **`PI6CB33802ZLIEX`** (`1:8`, `85 Ohm`) | Renesas `RC19008A` (`NDG40`) | `$3.00` | `$6.00` | Verified datasheet: `10 fs` typ / `30 fs` max additive, Domain B only (`7/8` A, `8/8` B) |
@@ -44,7 +44,8 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `Q_ILK1/2` + resistors | A | 1 lot | `2x BSS138` + `5x 0402` | `2N7002` | `$0.10` | `$0.10` | Cooling interlock (`D-42`) |
 | `U_I2C_LVL`, `Q_PERST` | A | 1 set | TI `PCA9306DCU` + `2N7002` + pull-ups (`D-19`) | `TXS0102` | `$0.45` | `$0.45` | `3.3 V <-> 1.8 V` switch `I2C1` + open-drain `PERST_L` |
 | `J_SFP01`, muxes | A | 1 set | Molex **`100113-0220`** `1x2` cage + 2x TE **`1888247-1`** + `2x TMUXHS4212RKS` + I2C mux and expander (`D-21`, `D-32`) | None verified | `$19.80` | `$19.80` | Cage about `$10.50`, connectors about `$2.00` each, electronics about `$5.30` `[MODEL]`. Dual `10GbE` sharing `M0/M1 PHY3` w/ `J_M2_0/1` |
-| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$338.21` w/ `LM5069` alt)** | | **`$345.13`** | Without the bridge (Section 2) |
+| `U_RT_SFP1` and small parts | A | 1 set | TI **`DS110DF111SQ/NOPB`** + `ECS-2520MV-250-CN-TR` + passives (`D-47`) | None | `$26.00` | `$26.00` | Retimer for SFP+ port 1. Chip `$24.50` (DigiKey, 1 piece). See [sfp1_retimer.md](sfp1_retimer.md) |
+| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$364.21` w/ `LM5069` alt)** | | **`$371.13`** | Without the bridge (Section 2) |
 
 ---
 
@@ -61,7 +62,7 @@ Detailed cooling BOM & SolidCraft B-Rep masses: [docs/thermal_cooling_design_a4.
 | **Central C1100 Cu VC + 48-fin core (`17.80 mm`) + 2x Al backplates + shroud** | `$125 .. $240` | SolidCraft `.step` ready; prototype CNC qty 5; drops sharply in volume |
 | **TIM, gap pads, Kapton/Formex liners & Ni-plated 0V bosses** | `$24 .. $46` | `4x PTM7950`, `32x` LPDDR5X pads (`D-39`), `4x` PoL pads, liners, M3 springs |
 | **SSD heatsinks with pads (`D-39`)** | `$6 .. $14` | `4x`, aluminium, `20 x 25 mm`, `8` fins. Estimate `[TO-VERIFY]` |
-| **Retimer for SFP+ port 1 (`D-47`)** | `$26` | TI `DS110DF111SQ/NOPB` at `$24.50` (DigiKey, 1 piece), 25 MHz oscillator and small parts. Not yet on the board. See [sfp1_retimer.md](sfp1_retimer.md) |
+| **Retimer for SFP+ port 1 (`D-47`)** | included above | Now in the carrier rollup. See [sfp1_retimer.md](sfp1_retimer.md) |
 | **Hot fan kit (`D-48`), instead of the quiet kit** | `$47.26` | `2x` Mechatronics `MR4028W12B1+6-RSR` at `$23.63` (DigiKey, 322 in stock). Needed with air above 35 °C or above 215 W |
 | **Optional Mode B ATX active dual-fan kit (`2x 40x20 mm` PWM)** | `$24 .. $40` | Not needed in Mode A 4U server chassis |
 | **Sacrificial PCIe x16 riser extender** | `$10` (one-time) | Protects Rev-1 ENIG edge fingers during bench bring-up |

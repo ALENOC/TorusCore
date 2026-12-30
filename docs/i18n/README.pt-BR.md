@@ -118,7 +118,7 @@ Duas placas portadoras ficam frente a frente, com o dissipador entre elas. Uma t
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A com seus componentes, sem os módulos"></p>
 
-**PCB-A, placa inferior.** 312 x 111 mm, 449 componentes. Lugares para os módulos M0 e M1, conector de borda e switch PCIe, entrada de 12 V, SFP+, USB-C.
+**PCB-A, placa inferior.** 312 x 111 mm, 471 componentes. Lugares para os módulos M0 e M1, conector de borda e switch PCIe, entrada de 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B com seus componentes, sem os módulos"></p>
 
@@ -192,7 +192,7 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 | Erros de regras das PCBs (DRC e ERC) | 0 | 0 |
 | Colisões entre peças em 3D | 0 | 0 |
 
-Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A 10 Gb/s, as duas portas SFP+ ficam acima do limite no modelo: a primeira ligeiramente, a segunda claramente. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A 10 Gb/s, dois trechos de cobre ainda ficam acima do limite de 8,2 dB no NP-175F: a transmissão da porta 0, e a recepção da porta 1 da gaiola até o retimer. Os dois passam com cobre liso. Os outros trechos da porta 1 ficam abaixo do limite. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
 
 <p>
 <picture>
