@@ -33,6 +33,9 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+> [!WARNING]
+> **Prototipo nunca construido. No pida ni fabrique las placas.** Fase de diseño, revisión 1.7. Todas las placas están ruteadas, pero no existe ninguna tarjeta. Cada cifra de estas páginas es un cálculo, no una medición, y las imágenes son dibujos por ordenador. Véase [Estado del proyecto](#project-status).
+
 TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes modelos de lenguaje en un PC normal. Aloja cuatro módulos Axera A256S, los une en anillo y los refrigera dentro del espacio de una tarjeta PCIe estándar de doble ranura.
 
 <p align="center">
@@ -46,9 +49,6 @@ TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes model
 </p>
 
 <p><img src="../assets/renders/card-front.webp" width="100%" alt="Tarjeta TorusCore-A4 completa con disipador, conducto, dos ventiladores y el puente en el borde superior"></p>
-
-> [!WARNING]
-> **Fase de diseño, revisión 1.7. No la pida ni la construya todavía.** Todas las placas están ruteadas, pero no existe ninguna tarjeta. Cada cifra de estas páginas es un cálculo, no una medición, y las imágenes son dibujos por ordenador. Véase [Estado del proyecto](#project-status).
 
 <a id="the-card"></a>
 

@@ -33,6 +33,9 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+> [!WARNING]
+> **Prototype jamais construit. Ne commandez pas et ne fabriquez pas les cartes.** Phase de conception, révision 1.7. Tous les circuits sont routés, mais aucune carte n'existe. Chaque chiffre de ces pages est un calcul, pas une mesure, et les images sont des dessins par ordinateur. Voir [État du projet](#project-status).
+
 TorusCore est une carte porteuse en matériel libre qui fait tourner de grands modèles de langage sur un PC ordinaire. Elle porte quatre modules Axera A256S, les relie en anneau et les refroidit dans l'encombrement d'une carte PCIe standard double slot.
 
 <p align="center">
@@ -46,9 +49,6 @@ TorusCore est une carte porteuse en matériel libre qui fait tourner de grands m
 </p>
 
 <p><img src="../assets/renders/card-front.webp" width="100%" alt="Carte TorusCore-A4 complète avec dissipateur, conduit, deux ventilateurs et le pont sur le bord supérieur"></p>
-
-> [!WARNING]
-> **Phase de conception, révision 1.7. Ne la commandez pas et ne la fabriquez pas encore.** Tous les circuits sont routés, mais aucune carte n'existe. Chaque chiffre de ces pages est un calcul, pas une mesure, et les images sont des dessins par ordinateur. Voir [État du projet](#project-status).
 
 <a id="the-card"></a>
 

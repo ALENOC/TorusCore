@@ -33,6 +33,9 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+> [!WARNING]
+> **Prototipo mai costruito. Non ordinare e non costruire le schede.** Fase di progettazione, revisione 1.7. Tutti i circuiti stampati sono sbrogliati, ma non esiste nessuna scheda. Ogni cifra in queste pagine è un calcolo, non una misura, e le immagini sono disegni al computer. Vedi [Stato del progetto](#project-status).
+
 TorusCore è una scheda carrier open hardware che esegue modelli linguistici di grandi dimensioni su un normale PC. Ospita quattro moduli Axera A256S, li collega ad anello e li raffredda nello spazio di una normale scheda PCIe a doppio slot.
 
 <p align="center">
@@ -46,9 +49,6 @@ TorusCore è una scheda carrier open hardware che esegue modelli linguistici di 
 </p>
 
 <p><img src="../assets/renders/card-front.webp" width="100%" alt="Scheda TorusCore-A4 completa con dissipatore, condotto, due ventole e il ponticello sul bordo superiore"></p>
-
-> [!WARNING]
-> **Fase di progettazione, revisione 1.7. Non ordinarla e non costruirla ancora.** Tutti i circuiti stampati sono sbrogliati, ma non esiste nessuna scheda. Ogni cifra in queste pagine è un calcolo, non una misura, e le immagini sono disegni al computer. Vedi [Stato del progetto](#project-status).
 
 <a id="the-card"></a>
 

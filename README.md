@@ -33,6 +33,9 @@
   <a href="docs/i18n/README.ar.md">العربية</a>
 </p>
 
+> [!WARNING]
+> **Prototype never built. Do not order or build the boards.** Design stage, revision 1.7. All boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement, and the pictures are computer drawings. See [Project status](#project-status).
+
 TorusCore is an open hardware carrier card that runs large language models on a normal PC. It holds four Axera A256S modules, links them in a ring and cools them inside the space of a standard dual-slot PCIe card.
 
 <p align="center">
@@ -46,9 +49,6 @@ TorusCore is an open hardware carrier card that runs large language models on a 
 </p>
 
 <p><img src="docs/assets/renders/card-front.webp" width="100%" alt="Complete TorusCore-A4 card with heatsink, duct, two fans and the bridge on the top edge"></p>
-
-> [!WARNING]
-> **Design stage, revision 1.7. Do not order or build it yet.** All boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement, and the pictures are computer drawings. See [Project status](#project-status).
 
 ## The card
 

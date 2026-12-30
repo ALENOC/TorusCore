@@ -33,6 +33,9 @@
   <a href="README.ar.md">العربية</a>
 </p>
 
+> [!WARNING]
+> **Prototyp, noch nie gebaut. Die Platinen nicht bestellen und nicht nachbauen.** Entwurfsphase, Revision 1.7. Alle Platinen sind geroutet, aber es gibt noch keine Karte. Jede Zahl auf diesen Seiten ist eine Berechnung, keine Messung. Die Bilder sind Computergrafiken. Siehe [Projektstatus](#project-status).
+
 TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf einem normalen PC ausführt. Sie trägt vier Axera-A256S-Module. Sie verbindet sie zu einem Ring und kühlt sie im Platz einer normalen Dual-Slot-PCIe-Karte.
 
 <p align="center">
@@ -46,9 +49,6 @@ TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf eine
 </p>
 
 <p><img src="../assets/renders/card-front.webp" width="100%" alt="Komplette TorusCore-A4-Karte mit Kühlkörper, Luftkanal, zwei Lüftern und der Brücke an der Oberkante"></p>
-
-> [!WARNING]
-> **Entwurfsphase, Revision 1.7. Noch nicht bestellen oder nachbauen.** Alle Platinen sind geroutet, aber es gibt noch keine Karte. Jede Zahl auf diesen Seiten ist eine Berechnung, keine Messung. Die Bilder sind Computergrafiken. Siehe [Projektstatus](#project-status).
 
 <a id="the-card"></a>
 
