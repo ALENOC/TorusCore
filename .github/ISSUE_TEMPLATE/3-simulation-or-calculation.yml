@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+name: Simulation or calculation
+description: A number, a formula or a model does not look right, or you get a different result.
+title: "[Simulation] "
+labels: ["simulation", "to check"]
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Revision or commit
+      description: The revision is printed on the board and in the README. A commit id is even better.
+      placeholder: "Rev. 1.7, commit 1a2b3c4"
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: Page or script
+      placeholder: "docs/calc/thermal_a4.py, line 120"
+    validations:
+      required: true
+  - type: textarea
+    id: published
+    attributes:
+      label: Value in the project
+    validations:
+      required: true
+  - type: textarea
+    id: yours
+    attributes:
+      label: Your value
+      description: Include the unit.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it
+      description: Commands, input data, tool versions and assumptions.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How serious is it?
+      options:
+        - "Critical: the card cannot work, or it is not safe"
+        - "Major: a function fails or a limit is exceeded"
+        - "Minor: it works, but it should be better"
+        - "Not sure"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open and closed issues and did not find this one.
+          required: true
+        - label: This issue is about one problem only.
+          required: true

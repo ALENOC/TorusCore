@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+blank_issues_enabled: false
+contact_links:
+  - name: Read the project status first
+    url: https://github.com/ALENOC/TorusCore#project-status
+    about: The open points we already know about are listed there.
+  - name: Support the project
+    url: https://buymeacoffee.com/alenoc
+    about: Help to pay for the first boards and modules.

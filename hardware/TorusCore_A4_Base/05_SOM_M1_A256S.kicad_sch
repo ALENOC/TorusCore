@@ -1,7 +1,7 @@
 (kicad_sch (version 20231120) (generator "toruscore_a4_build_schematics") (generator_version "10.0")
 	(uuid "b603c252-eee7-5457-adc2-7853cc6cf87e")
 	(paper "A2")
-	(title_block (title "PCB-A: 05_SOM_M1_A256S") (rev "1.6") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.6: laminate Nan Ya NP-175F + D-27..D-33"))
+	(title_block (title "PCB-A: 05_SOM_M1_A256S") (rev "1.7") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.7: black mask, recessed bridge contacts, G6 HOLD"))
 	(lib_symbols
 		(symbol "TorusCore_A4:+5V0_M1" (power) (pin_numbers hide) (pin_names (offset 0) hide)
 			(exclude_from_sim no) (in_bom yes) (on_board yes)

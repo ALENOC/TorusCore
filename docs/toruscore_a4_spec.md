@@ -1,5 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 / TorusCore-A8 (TCA-4M / TCA-8M): Specifica Ingegneristica Completa, Rev. 1.3
+# TorusCore-A4 / TorusCore-A8 (TCA-4M / TCA-8M): Specifica Ingegneristica Completa, Rev. 1.7
+
+> **`TorusCore-A8` e una proposta, da approvare da Axera (`D-38`):** il software Axera attuale supporta anelli fino a 4 moduli. Tutte le parti di questo documento su 8 moduli, 1 TB per un solo modello e `TorusBridge_A8` descrivono la proposta, non una funzione disponibile.
+>
+> **Rev. 1.7 (30/12/2026, `D-34`..`D-37`):** i collegamenti tra le schede non usano piu connettori MCIO e cavi. Entrambi i carrier hanno contatti a pettine sul bordo superiore e un ponticello rigido rimovibile: `TorusBridge_A4` per una scheda, `TorusBridge_A8` per due. Descrizione, piedinatura e verifiche: [bridges.md](bridges.md). Le parti di questo documento non citate qui restano storiche dove `DESIGN_SPEC.md` dice altro.
 
 - **Obiettivo, in ordine di priorita:** massima capacita RAM su scheda PCIe standard, massima banda di memoria e potenza di calcolo (prefill + decode), compatibilita universale con schede madri datate (senza PCIe bifurcation, es. PCIe 3.0 x4) e moderne, **switch PCIe economico zero-NDA**, **minimo costo di produzione PCB** (stack-up unificato 8-layer `JLC08161H-3313`) e **BOM carrier `$337.47/scheda`** (`docs/bom_carrier_a4.md`).
 - **Architettura:** carrier PCIe FHFL Dual-Slot a sandwich (`PCB-A` + `PCB-B`) per **4 moduli Axera A256S (AX8860P SOM)** con switch PCIe 3.1 Gen 3 zero-NDA **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (`DS43471`) e **Ring AXLink 1.0 a 32 GT/s** apribile su bordo superiore per accoppiare **2 schede insieme fino a 1 TB (`TorusCore-A8`)**.
@@ -17,16 +21,16 @@ Una scheda **`TorusCore-A4`** integra **4 moduli Axera A256S** (`M0..M3`) in un 
 
 - **Piano dati Host / Control Plane:** uno switch PCIe 3.1 Gen 3 **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (8 porte / 8 lane: `x4` upstream + `4x x1` downstream, `196-HFCBGA 15 x 15 mm`, `2.9 W` tip., `0.95 V + 1.8 V`, buffer clock Gen 3 integrato, datasheet pubblico **`DS43471`**, **ZERO NDA**, ~$50-$55 in stock su DigiKey) collega lo slot PCIe della scheda madre ai 4 moduli (`PHY0`, `4 x1` downstream). La scheda funziona **plug-and-play su qualsiasi PC o server**, incluse schede madri datate prive di PCIe bifurcation e con slot PCIe 3.0 x4 (es. chipset Intel Z370), **senza penalizzare l'inferenza**.
 - **Piano dati Inter-Nodo (Inferenza TP):** i moduli comunicano direttamente tra loro tramite **AXLink 1.0 a 32 GT/s/lane (`128 Gbps` = `16 GB/s` unidirezionali per porta x4)** su `PHY1` e `PHY2`, **senza attraversare lo switch PCIe ne il bus della scheda madre**.
-- **Espansione a 1 TB (`TorusCore-A8`):** due porte `MCIO 4i` sul bordo superiore (`J_BRIDGE_A` su `PCB-A` e `J_BRIDGE_B` su `PCB-B`) espongono i due capi aperti del Ring. Con 1 scheda un jumper passivo (`TorusLoop-A4`) chiude il Ring a 4 nodi; con 2 schede due cavi/bridge passivi (`TorusBridge-A8`) le uniscono in un **Ring continuo a 8 nodi (1 TB)**, con **zero mux attivi** sul percorso a 32 GT/s.
+- **Espansione a 1 TB (`TorusCore-A8`):** i contatti a pettine sul bordo superiore (`J_BRIDGE_A` su `PCB-A` e `J_BRIDGE_B` su `PCB-B`) espongono i due capi aperti del Ring. Con 1 scheda il ponticello passivo `TorusBridge_A4` chiude il Ring a 4 nodi; con 2 schede un solo ponticello `TorusBridge_A8` le unisce in un **Ring continuo a 8 nodi (1 TB)**, con **zero mux attivi** sul percorso a 32 GT/s.
 
 ### 1.1 Sottoinsiemi Hardware (4 PCB / Assiemi)
 
 | Assieme | Contenuto principale | Dimensioni / Tipo |
 | :--- | :--- | :--- |
-| **`TorusCore-A4_Base` (`PCB-A`)** | Carrier PCIe principale: edge finger x16, switch zero-NDA **`PI7C9X3G808GPCHFCEX`**, 2x socket LPCAMM2 **`CMM5C1001001A` / `2513067-1`** (`M0, M1`), 2x buck `12 V -> 5 V` (20 A), `12V-2x6` + eFuse, clock tree Gen 5 (XO locale `<= 80 fs`), MCU gestione, 2x M.2 2230 NVMe (`PHY3`), `J_INT1` (**MCIO 4i**), `J_INT2` (MCIO 4i), `J_BRIDGE_A` (MCIO 4i) | `312.00 x 111.15 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
-| **`TorusCore-A4_Mezz` (`PCB-B`)** | Mezzanino sandwich capovolto lato primario: 2x socket LPCAMM2 (`M2, M3`), 2x buck `12 V -> 5 V` (20 A), buffer clock 1:12 Gen 5, 2x M.2 2230 NVMe (`PHY3`), `J_INT1_B` (**MCIO 4i**), `J_INT2_B` (MCIO 4i), `J_BRIDGE_B` (MCIO 4i), ingresso potenza `12 V` da `PCB-A` | `245.00 x 99.00 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
-| **`TorusLoop-A4`** | Jumper passivo corto MCIO 4i (~50 mm) tra `J_BRIDGE_A` e `J_BRIDGE_B` per chiudere il Ring da 4 nodi in configurazione a scheda singola | Cavo twinax 85 Ohm certificato PCIe 5.0 |
-| **`TorusBridge-A8`** | Coppia di cavi/bridge passivi MCIO 4i (~60-80 mm, passo Dual-Slot `40.64 mm`) tra Scheda 0 e Scheda 1 (`J_BRIDGE_A0 <-> J_BRIDGE_A1` e `J_BRIDGE_B0 <-> J_BRIDGE_B1`) per chiudere il Ring da 8 nodi | Coppia cavi twinax 85 Ohm certificati PCIe 5.0 (o PCB rigido 4-layer low-loss) |
+| **`TorusCore-A4_Base` (`PCB-A`)** | Carrier PCIe principale: edge finger x16, switch zero-NDA **`PI7C9X3G808GPCHFCEX`**, 2x socket LPCAMM2 **`CMM5C1001001A` / `2513067-1`** (`M0, M1`), 2x buck `12 V -> 5 V` (20 A), `12V-2x6` + eFuse, clock tree Gen 5 (XO locale `<= 80 fs`), MCU gestione, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1`, `J_INT2`, `J_BRIDGE_A` e gestione sul bordo superiore | `312.00 x 111.15 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
+| **`TorusCore-A4_Mezz` (`PCB-B`)** | Mezzanino sandwich capovolto lato primario: 2x socket LPCAMM2 (`M2, M3`), 2x buck `12 V -> 5 V` (20 A), buffer clock 1:12 Gen 5, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1_B`, `J_INT2_B`, `J_BRIDGE_B` e gestione sul bordo superiore, ingresso potenza `12 V` da `PCB-A` | `245.00 x 99.00 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
+| **`TorusBridge_A4`** | Ponticello rigido passivo con 8 prese TE `2327679-1`: unisce `PCB-A` e `PCB-B` (PCIe, AXLink, gestione) e chiude il Ring da 4 nodi | `200 x 39.64 x 1.6 mm`, 10 layer |
+| **`TorusBridge_A8`** | Ponticello rigido passivo con 16 prese: unisce due schede complete al passo Dual-Slot di `40.64 mm` e chiude il Ring da 8 nodi. Sostituisce i due ponticelli A4 | `200 x 81.28 x 1.6 mm`, 10 layer |
 
 ### 1.2 Configurazioni Supportate
 
@@ -131,8 +135,8 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 | **Upstream Host** (edge finger PCIe x16) | **4** (`Lanes 0..3`, `~3.4..3.5 GB/s`) | Satura al 100% uno slot PCIe 3.0 x4 del chipset |
 | **Downstream `M0.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
 | **Downstream `M1.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
-| **Downstream `M2.PHY0`** (`PCB-B`, via `J_INT1` MCIO 4i) | **1** | PCIe Gen 3 x1 su cavo MCIO 4i (~70 mm, 2 lane spare) |
-| **Downstream `M3.PHY0`** (`PCB-B`, via `J_INT1` MCIO 4i) | **1** | PCIe Gen 3 x1 su cavo MCIO 4i (~70 mm, 2 lane spare) |
+| **Downstream `M2.PHY0`** (`PCB-B`, via `J_INT1`) | **1** | PCIe Gen 3 x1 attraverso il ponticello |
+| **Downstream `M3.PHY0`** (`PCB-B`, via `J_INT1`) | **1** | PCIe Gen 3 x1 attraverso il ponticello |
 | **Totale lane utilizzati** | **8 / 8** | 0 lane sprecati; M.2 2280 aux opzionale rimosso |
 
 ### 3.3 Circuito di Supporto `PI7C9X3G808GP`
@@ -146,30 +150,30 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 
 ## 4. Interconnessione Inter-Nodo (AXLink 1.0 Ring + Ponte 1 TB)
 
-### 4.1 Mappa Topologica a 0 Mux Attivi (2 MCIO Mates Max a 32 GT/s)
+### 4.1 Mappa Topologica a 0 Mux Attivi (2 Innesti Max a 32 GT/s)
 
-Per rispettare con ampio margine il budget di insertion loss a **32 GT/s (Nyquist 16 GHz)** senza retimer ne mux attivi, i due capi apribili del Ring escono **direttamente dal proprio PCB** su due connettori **`MCIO 4i` (SFF-TA-1016, 38 pin)** sul bordo superiore:
+Per rispettare con ampio margine il budget di insertion loss a **32 GT/s (Nyquist 16 GHz)** senza retimer ne mux attivi, i due capi apribili del Ring escono **direttamente dal proprio PCB** su contatti a pettine sul bordo superiore, che entrano nelle prese del ponticello:
 
-| Link | Endpoint A | Endpoint B | Mezzo fisico | Lunghezza / Mates MCIO |
+| Link | Endpoint A | Endpoint B | Mezzo fisico | Lunghezza / Innesti |
 | :--- | :--- | :--- | :--- | :--- |
 | **Intra-A** | `M0.PHY1` (`PCB-A`) | `M1.PHY1` (`PCB-A`) | Tracce dirette su `PCB-A` | ~35-45 mm / 0 mates |
 | **Intra-B** | `M2.PHY1` (`PCB-B`) | `M3.PHY1` (`PCB-B`) | Tracce dirette su `PCB-B` | ~35-45 mm / 0 mates |
-| **Inter-Piano AXLink** | `M0.PHY2` (`PCB-A`) | `M2.PHY2` (`PCB-B`) | Cavo interno `J_INT2` (MCIO 4i) | ~70 mm / 2 mates |
-| **Inter-Piano PCIe** | `PI7C9X3G808GP` (`PCB-A`) | `M2.PHY0`, `M3.PHY0` (`PCB-B`) | Cavo interno `J_INT1` (**MCIO 4i**) | ~70 mm / 2 mates (Gen 3, 2 lane spare) |
+| **Inter-Piano AXLink** | `M0.PHY2` (`PCB-A`) | `M2.PHY2` (`PCB-B`) | Ponticello, stazione `J_INT2` | ~27..36 mm / 2 innesti |
+| **Inter-Piano PCIe** | `PI7C9X3G808GP` (`PCB-A`) | `M2.PHY0`, `M3.PHY0` (`PCB-B`) | Ponticello, stazione `J_INT1` | ~27..36 mm / 2 innesti (Gen 3) |
 | **Porta Bridge A** | `M1.PHY2` (`PCB-A`) | `J_BRIDGE_A` (bordo sup. `PCB-A`) | Tracce corte su `PCB-A` | ~25 mm |
 | **Porta Bridge B** | `M3.PHY2` (`PCB-B`) | `J_BRIDGE_B` (bordo sup. `PCB-B`) | Tracce corte su `PCB-B` | ~25 mm |
 
 - **Modalita Scheda Singola (`TorusCore-A4`, 4 nodi, fino a 512 GB):**
-  - Si collega **`TorusLoop-A4`** (cavo/jumper MCIO 4i da ~50 mm con crossover TX->RX) tra `J_BRIDGE_A` e `J_BRIDGE_B`.
+  - Si innesta **`TorusBridge_A4`**, che unisce anche `J_BRIDGE_A` e `J_BRIDGE_B` con scambio TX->RX.
   - Ciclo chiuso risultante (4 nodi): **`M0 - M1 - M3 - M2 - M0`** (ciclo hamiltoniano esatto, diametro 2 hop).
 - **Modalita Doppia Scheda (`TorusCore-A8`, 8 nodi, fino a 1 TB):**
-  - Si rimuove `TorusLoop-A4` da entrambe le schede e si collegano i due cavi **`TorusBridge-A8`** (MCIO 4i ~60-80 mm con crossover TX->RX):
+  - Si tolgono i due `TorusBridge_A4` e si innesta un solo **`TorusBridge_A8`** su entrambe le schede (scambio TX->RX):
     - Ponte 1: `J_BRIDGE_A` (Scheda 0) `<->` `J_BRIDGE_A` (Scheda 1) (`M1_c0 <-> M1_c1`)
     - Ponte 2: `J_BRIDGE_B` (Scheda 0) `<->` `J_BRIDGE_B` (Scheda 1) (`M3_c0 <-> M3_c1`)
   - Ciclo chiuso risultante (8 nodi): **`M0_c0 - M1_c0 - M1_c1 - M0_c1 - M2_c1 - M3_c1 - M3_c0 - M2_c0 - M0_c0`** (ciclo hamiltoniano esatto su 8 nodi, diametro 4 hop, banda di bisezione `2 x 16 = 32 GB/s` per direzione tra le due schede).
-- **Rilevamento presenza ponte:** i pin `PRSNT_N` / `SB` di `J_BRIDGE_A` e `J_BRIDGE_B` informano l'MCU di gestione se e montato il loopback (1 scheda) o il bridge esterno (2 schede).
+- **Rilevamento presenza ponte:** i pin `PRSNT_N` / `SB` di `J_BRIDGE_A` e `J_BRIDGE_B` informano l'MCU di gestione se e montato il ponticello A4 (1 scheda) o A8 (2 schede).
 
-> **Nota Rev. 1.6 (`D-30`, `D-31`):** il laminato e ora Nan Ya `NP-175F` e le finestre sotto i SOM sono approvate. Le due fasce Tier A/B e le lunghezze da `60 mm` qui sotto sono storiche: i valori attuali sono in `DESIGN_SPEC.md` 3.1 e 3.3.
+> **Nota Rev. 1.6 (`D-30`, `D-31`):** il laminato e ora Nan Ya `NP-175F` e le finestre sotto i SOM sono approvate. Le due fasce Tier A/B e le lunghezze da `60 mm` qui sotto sono storici, come i connettori MCIO e il cavo twinax della tabella: i valori attuali sono in `DESIGN_SPEC.md` 3.1 e 3.3.
 
 ### 4.2 Budget di Insertion Loss a 16 GHz (Link Piu Lungo: `M1_c0 <-> M1_c1` e `M3_c0 <-> M3_c1`, 60 mm PCB Totali)
 
@@ -246,11 +250,11 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 
 ### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`, `PCB-B`: `245.00 x 99.00 mm`)
 
-- **Asse Y (`111.15 mm`):** `0..12 mm` keep-out finger PCIe x16; `12..90 mm` moduli A256S (`78 mm`, connettore LPCAMM2 in alto); `90..111.15 mm` (`21.15 mm`) per PoL 20 A (`< 10 mm` da `VSYS_5V0`), `J_INT1`, `J_INT2` e `J_BRIDGE_A/B` con keep-out orizzontale **`>= 15.0 mm`** tra nodi SW/induttori buck e connettori MCIO (P3 EMC > P4 Power).
+- **Asse Y (`111.15 mm`):** `0..12 mm` keep-out finger PCIe x16; `12..90 mm` moduli A256S (`78 mm`, connettore LPCAMM2 in alto); `90..111.15 mm` (`21.15 mm`) per PoL 20 A (`< 10 mm` da `VSYS_5V0`), `J_INT1`, `J_INT2` e `J_BRIDGE_A/B` con keep-out orizzontale **`>= 15.0 mm`** tra nodi SW/induttori buck e contatti a 32 GT/s (P3 EMC > P4 Power).
 - **Asse X (`312.00 mm`):**
   - `0.51..25.00 mm` (`Y = 70..105 mm`): zona I/O pulita bracket USB-C + ESD `<= 1 pF` + CM choke `90 Ohm` + `CHASSIS_GND` + `U_MCU` + mux (`>= 45 mm` da `U_CLK_A`).
   - `28.00..63.00 mm`: **`PI7C9X3G808GPCHFCEX` (`15 x 15 mm`, `196-HFCBGA`, `2.9 W`, nessun dissipatore 25 mm)**, `U_CLK_A` + XO locale `<= 80 fs`.
-  - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`). **`J_INT1` (`MCIO 4i`) riposizionato a `X = 65..95 mm`**, **`J_INT2` (MCIO 4i) riposizionato sopra `M0` (`X = 115..143 mm`, `<= 25 mm/scheda` @ 32 GT/s!)**.
+  - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`). Contatti a pettine sul bordo superiore, uguali sulle due schede: **`J_INT1` a `X = 77 mm`**, **`J_INT2` a `X = 125.25 mm`**, **`J_BRIDGE` a `X = 195 mm`**, gestione a `X = 244 mm`.
   - `229.00..312.00 mm`: 2x M.2 2230 (fascia bassa; M.2 2280 aux rimosso), `J_PWR_AUX` (`12V-2x6`), dual eFuse `>= 25 A`, `J_PWR_INT` (6-pin `>= 25 A`), `3.3 V 6 A` buck (fascia alta).
 - **`PCB-B` (`245.00 x 99.00 mm`):** allineato a `X_global = 63..308 mm`, `Y_global = 11..110 mm` (`>= 1.50 mm` keep-out su `M2`), con **scasso angolare `Z_B4_KO`** (`X_B = 212..245`, `Y_B = 48..99 mm`) per liberare `12V-2x6`, e `J_INT1_B` / `J_INT2_B` affacciati ai corrispondenti su `PCB-A`.
 

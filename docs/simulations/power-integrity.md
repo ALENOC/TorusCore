@@ -16,19 +16,21 @@ Current through copper loses a little voltage on the way to each chip. This test
 </picture>
 </p>
 
-The largest drop is 1.21%, on the 0.95 V rail of the PCIe switch. The project limit is 5%.
+The largest drop is 2.03%, on the 3.3 V rail of PCB-A. The project limit is 5%.
 
 | Rail | Board | Load | Drop |
 | :--- | :---: | ---: | ---: |
-| `+12V_AUX_A` | A | 10.9&nbsp;A | 75.1&nbsp;mV |
-| `+12V_AUX_B` | B | 9.6&nbsp;A | 63.2&nbsp;mV |
-| `+3V3_A` | A | 3.0&nbsp;A | 37.6&nbsp;mV |
-| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.0&nbsp;mV |
-| `+5V0_M3` | B | 10.0&nbsp;A | 27.1&nbsp;mV |
-| `+5V0_M1` | A | 10.0&nbsp;A | 17.9&nbsp;mV |
-| `+0V95_SW` | A | 2.6&nbsp;A | 11.5&nbsp;mV |
+| `+12V_AUX_A` | A | 10.9&nbsp;A | 172.8&nbsp;mV |
+| `+12V_AUX_B` | B | 9.6&nbsp;A | 133.0&nbsp;mV |
+| `+3V3_A` | A | 3.0&nbsp;A | 67.1&nbsp;mV |
+| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.1&nbsp;mV |
+| `+5V0_M3` | B | 10.0&nbsp;A | 25.9&nbsp;mV |
+| `+5V0_M1` | A | 10.0&nbsp;A | 16.5&nbsp;mV |
+| `+0V95_SW` | A | 2.6&nbsp;A | 12.5&nbsp;mV |
 
-No rail gives a warning. No via carries more than its estimated capacity for a 10 °C rise.
+No via carries more than its estimated capacity for a 10 °C rise.
+
+The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes between groups of vias near the bridge contacts. In a few gaps of less than 1 mm the current density is high, up to about 1,100 A/mm² on `+12V_AUX_A`. The copper around these gaps is wide and carries the heat away, but a thermal test on the first boards must confirm it.
 
 ## Power balance
 

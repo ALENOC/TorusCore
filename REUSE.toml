@@ -12,6 +12,21 @@ path = "hardware/**"
 SPDX-FileCopyrightText = "2026 ALENOC"
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
 
+[[annotations]]
+path = "firmware/**"
+SPDX-FileCopyrightText = "2026 ALENOC"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "software/**"
+SPDX-FileCopyrightText = "2026 ALENOC"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ".github/**"
+SPDX-FileCopyrightText = "2026 ALENOC"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # These files contain the Axera module model or its pin table.
 [[annotations]]
 path = [

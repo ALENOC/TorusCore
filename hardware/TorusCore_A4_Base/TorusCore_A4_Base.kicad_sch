@@ -1,10 +1,10 @@
 (kicad_sch (version 20231120) (generator "toruscore_a4_build_schematics") (generator_version "10.0")
 	(uuid "005d732f-40cd-5925-b4c1-8564c0a396e2")
 	(paper "A3")
-	(title_block (title "TorusCore-A4_Base (PCB-A) Root Schematic Rev. 1.6") (rev "1.6") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.6: laminate Nan Ya NP-175F + D-27..D-33"))
+	(title_block (title "TorusCore-A4_Base (PCB-A) Root Schematic Rev. 1.7") (rev "1.7") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.7: black mask, recessed bridge contacts, G6 HOLD"))
 	(lib_symbols
 	)
-	(text "STATUS: Rev. 1.6 engineering draft, G6 HOLD" (exclude_from_sim no) (at 20.0 25.00 0)
+	(text "STATUS: Rev. 1.7 engineering draft, G6 HOLD" (exclude_from_sim no) (at 20.0 25.00 0)
 		(effects (font (size 1.8 1.8)) (justify left))
 		(uuid "3748a709-af62-5d46-8ece-03585d807a78")
 	)

@@ -834,15 +834,17 @@ def pad_epad_crosshatch(num: str, w: float, h: float, nx: int, ny: int, fill_rat
 # ---------------------------------------------------------------------------
 SOM_SOCKET_H = 1.00  # LPCAMM2 socket body height, carrier top to SOM bottom
 SOM_PCB_H = 1.60
-SOM_COL_X = [round(5.766 + 1.38 * i, 3) for i in range(23)] + [round(72.229 - 1.38 * (22 - i), 3) for i in range(23)]
-SOM_ROW_Y = {r: round(73.98 - i, 2) for i, r in enumerate(["A", "B", "C", "D", "E", "F", "G", "_1", "_2", "H", "J", "K", "L", "M", "N", "P"]) if r[0] != "_"}
+# Contacts, post holes, screw holes and the four slots C1 to C4 follow the Axera drawing A256S_3106B_TOP_DDR_R4 (carrier, top view).
+SOM_PAD_D = 0.56
+SOM_COL_X = [round(5.903 + 1.38 * i, 3) for i in range(23)] + [round(41.783 + 1.38 * i, 3) for i in range(23)]
+SOM_ROW_Y = {r: round(74.027 - i, 3) for i, r in enumerate(["A", "B", "C", "D", "E", "F", "G", "_1", "_2", "H", "J", "K", "L", "M", "N", "P"]) if r[0] != "_"}
 SOM_NC_CONTACTS = {
-    66.98: [5.766, 8.526, 19.566, 22.326, 33.366, 36.126, 41.869, 44.629, 55.669, 58.429, 69.469, 72.229],
-    65.98: [5.766, 7.146, 18.186, 20.946, 34.746, 43.249, 57.049, 59.809, 70.849, 72.229],
+    67.027: [SOM_COL_X[i] for i in (0, 2, 10, 12, 20, 22, 23, 25, 33, 35, 43, 45)],
+    66.027: [SOM_COL_X[i] for i in (0, 1, 9, 11, 21, 24, 34, 36, 44, 45)],
 }
-SOM_M3_HOLES = [(2.64, 66.48), (39.00, 66.48), (75.36, 66.48), (3.50, 3.50), (74.50, 3.50)]
-# Socket alignment posts (dia 1.92, 1.80, 2.30): same clearance holes as the SOM board
-SOM_POST_HOLES = [(2.637, 59.279, 2.05), (38.497, 73.679, 2.05), (75.357, 59.279, 2.45)]
+# x, y, diameter: three holes through the connector, two at the lower edge (M2.5 screw, 1.0 mm spacer instead of the SMT nut of Axera)
+SOM_M3_HOLES = [(2.64, 66.50, 3.60), (39.00, 66.50, 3.60), (75.36, 66.50, 3.60), (3.50, 3.50, 3.20), (74.50, 3.50, 3.20)]
+SOM_POST_HOLES = [(2.64, 59.30, 2.00), (38.50, 73.70, 2.20), (75.36, 59.30, 2.40)]
 SOM_WINDOW_R = 1.0
 # (tag, x1, y1, x2, y2): body outline of the bottom part plus 0.6 mm per side
 SOM_WINDOWS = [
@@ -852,11 +854,11 @@ SOM_WINDOWS = [
     ("DRAM_NE", 57.43, 32.72, 71.03, 48.92),
     ("SOT23_8", 38.78, 47.79, 41.58, 51.99),
     ("WSON8", 44.66, 1.97, 53.86, 9.17),
-    # Four banks of C1206 parts extend 0.575 mm below the STEP socket face.
-    ("C1206_SW", 25.29, 16.50, 35.03, 21.71),
-    ("C1206_NW", 25.29, 40.00, 35.03, 45.24),
-    ("C1206_SE", 43.71, 16.50, 53.43, 21.71),
-    ("C1206_NE", 43.71, 40.00, 53.43, 45.24),
+    # Slots C1 to C4 of the Axera drawing, 11.0 x 5.0 mm, 0.1 to 0.2 mm taller here because of the larger corner radius
+    ("C3", 24.69, 16.50, 35.69, 21.71),
+    ("C1", 24.69, 40.00, 35.69, 45.24),
+    ("C4", 43.15, 16.50, 54.15, 21.71),
+    ("C2", 43.15, 40.00, 54.15, 45.24),
 ]
 # STEP frame: SOM bottom face at Z = -1.637, five M3 holes fitted by least squares
 SOM_STEP_OFFSET = (18.297, 60.979, 2.650)  # Seat the STEP socket base on copper
@@ -904,13 +906,13 @@ def generate_footprints() -> None:
     body.append(fp_rect(0.0, -78.0, 78.0, 0.0, "F.Fab", 0.12))
     for r, ry in SOM_ROW_Y.items():
         for c, cx in enumerate(SOM_COL_X, start=1):
-            body.append(pad_smd(f"{r}{c}", cx, -ry, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
+            body.append(pad_smd(f"{r}{c}", cx, -ry, SOM_PAD_D, SOM_PAD_D, '"F.Cu" "F.Mask"', "circle"))
     # 22 socket contacts in the two NC rows: function undocumented, so they land on isolated unnumbered pads
     for ry, xs in SOM_NC_CONTACTS.items():
         for cx in xs:
-            body.append(pad_smd("", cx, -ry, 0.65, 0.55, '"F.Cu" "F.Mask"', "roundrect"))
-    for hx, hy in SOM_M3_HOLES:
-        body.append(pad_npth("", hx, -hy, 3.20))
+            body.append(pad_smd("", cx, -ry, SOM_PAD_D, SOM_PAD_D, '"F.Cu" "F.Mask"', "circle"))
+    for hx, hy, hd in SOM_M3_HOLES:
+        body.append(pad_npth("", hx, -hy, hd))
     for hx, hy, hd in SOM_POST_HOLES:
         body.append(pad_npth("", hx, -hy, hd))
     # Through windows (Edge.Cuts) for bottom parts that do not fit under the 1.00 mm socket height
@@ -918,7 +920,7 @@ def generate_footprints() -> None:
         body.append(fp_round_window(x1, -y2, x2, -y1, SOM_WINDOW_R))
     write_fp(
         "Axera_A256S_LPCAMM2_644P", "".join(body),
-        model="Axera_A256S_Official_3106B", offset=SOM_STEP_OFFSET,
+        model="Axera_A256S_Official_3106B", offset=SOM_STEP_OFFSET,  # module with its compression connector
     )
 
     # 2. Diodes PI7C9X3G808GP 196-HFCBGA (15x15 mm, 14x14, 1.00 mm pitch, DS43471 Fig 14-1: 0.63 Cu / 0.48 mask!)

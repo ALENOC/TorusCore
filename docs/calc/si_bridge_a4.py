@@ -152,7 +152,7 @@ def board_routes(path):
 
 
 def lanes(a, b, bridge, rate):
-    """J_INT1 is straight through. PHY2 uses a TX-to-RX crossover."""
+    """J_INT1 and PHY2 both connect local TX to remote RX. See lid_map.py."""
     if rate == 8:
         for i in (2, 3):
             prefix = f"J1_M{i}"
@@ -229,8 +229,13 @@ def channel(leg, rate, tier, bridge):
     """
     material = TIERS[tier]
     gamma = propagation(*material)
-    length, dk, df, alpha = BRIDGES[bridge]
-    link = line(length * propagation(dk, df, alpha))
+    length, dk, df, alpha, *hop = BRIDGES[bridge]
+    inner = propagation(dk, df, alpha)
+    link = line(length * inner)
+    if hop:                                         # bridge PCB: one via at each socket, (depth, unused rest) in mm
+        depth, rest = hop
+        barrel = cascade(line(inner * depth, 50), shunt(np.tanh(inner * rest / 0.9) / 50))
+        link = cascade(cascade(barrel, link), (barrel[3], barrel[1], barrel[2], barrel[0]))
 
     # Matched package + socket attenuation per end at Nyquist. For 32 GT/s
     # use (7+3)/2 dB per Sec. 4.2. For 8 GT/s use 2.5+1.5 dB total from
@@ -248,7 +253,7 @@ def channel(leg, rate, tier, bridge):
     series = (1, (0.040 + W*0.15 + 1/(W*220)) / Z, 0, 1)
     cap = cascade(cascade(cascade(patch, pad), series), cascade(pad, patch))
     abcd = end
-    for section, block in zip(leg, (cap, middle, end)):
+    for section, block in zip(leg, (cap, middle, end) if len(leg) == 3 else (cap, end)):  # two sections: lane on one board
         for seg in section:
             if seg.stubs is None:
                 abcd = cascade(abcd, line(gamma * seg.mm))
@@ -320,7 +325,7 @@ def analyze(lane, tier, bridge):
     total = [sum(s.mm for s in leg) for leg in legs]
     vias = [sum(s.stubs is not None for s in leg) for leg in legs]
     source_mm = [sum(s.mm for section in leg[:2] for s in section) for leg in lane.legs]
-    recv_mm = [sum(s.mm for s in leg[2]) for leg in lane.legs]
+    recv_mm = [sum(s.mm for section in leg[2:] for s in section) for leg in lane.legs]
     longest = max((x for leg in legs for s in leg for x in (s.stubs or ())), default=0.)
     velocity = C / math.sqrt(TIERS[tier][0])
     resonance = 0.9 * velocity / (4 * longest) if longest else math.inf

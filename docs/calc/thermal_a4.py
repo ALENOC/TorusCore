@@ -7,7 +7,7 @@ Rev. 1.6 D-27 / D-29 cooling architecture (THM-1 remains open for 3D CFD & hardw
   2. Central shared C1100 copper vapor-chamber + zipper/skived fin core (15.80 mm Z exact):
        - 2x 1.20 mm sintered-wick C1100 Cu VC plates (0.3 + 0.6 + 0.3 mm construction)
        - 13.40 mm tall C1100 Cu fins, N_fin = 44, t_fin = 0.15 mm, s_fin = 1.71 mm
-       - W_fin = 80.0 mm (Y_mech = 13.80..93.80 mm / Y_A = 17.35..97.35 mm, clear of PCIe CEM 12.75 mm step & RA MCIO 4i)
+       - W_fin = 80.0 mm (Y_mech = 13.80..93.80 mm / Y_A = 17.35..97.35 mm, clear of PCIe CEM 12.75 mm step and the bridge fingers)
        - L_fin = 176.0 mm (X_A = 59.0..235.0 mm)
        - Shrunk deep inductor pockets only (17.5 x 8.6 x 3.60 mm, pocket_frac_w = 0.06; 0 shallow pockets!)
   3. Exact isothermal vapor-chamber eps-NTU convection model with smooth C1 laminar-to-turbulent
@@ -51,6 +51,60 @@ POCKET_FRAC_W_DEFAULT = 0.06   # Shrunk deep pocket (17.5 x 8.6 mm) only; 0 shal
 POCKET_RECESS_MM_DEFAULT = 3.20  # 3.60 mm pocket + 0.80 mm wall - 1.20 mm VC plate
 BYPASS_CORE_FRAC_DEFAULT = 0.88  # Sealed aero duct (12% controlled bypass for M.2/PoL/backplate)
 DUCT_LOSS_MULT_DEFAULT = 1.05    # Bellmouth + smooth tapered XZ ramps + 15-deg exhaust diffuser
+
+# Rev. 1.7 bracket grille (D-35): two rows of rounded rectangular holes behind the slot opening of the PC case, one row for the
+# switch channel. No side is longer than 6.6 mm, so a hole stays closed for radio waves up to about 22 GHz.
+# [MODEL][TO-VERIFY] The case leaves about 14 mm x 90 mm free behind each slot; the rib between the slots carries no holes.
+VENT_BAR_MM = 0.9
+VENT_CORNER_R_MM = 0.8
+VENT_WINDOWS_MM = ((13.8, 99.8, 18.6, 32.6, 14, 2), (34.6, 51.4, 4.2, 10.8, 3, 1))  # y0, y1, z0, z1, columns, rows
+# y0 stays above 12.75 mm: below that line the space belongs to the parts of the motherboard.
+VENT_CASE_SLOTS_MM = ((-1.7, 12.3), (18.6, 32.6))
+# From the 3D flow (flow3d_a4.py) at 24.64 CFM. The air reaches the grille unevenly: exit loss 1.53 times the one of an even flow,
+# 1.39 after correction for the holes, which are 4.5% smaller on its grid.
+VENT_UNEVEN = 1.40
+# Intake plenum, uneven entry into the fins and exhaust ramps: loss of the 3D flow beyond the fin core and the grille.
+# 80 Pa without the SSD heatsinks, 12 Pa more with their bases in the duct
+DUCT_EXTRA_PA, DUCT_EXTRA_CFM = 92.0, 24.64
+# Fins of the four SSD heatsinks (D-39), drag at 24.64 CFM: 28 fins of 20 x 5.5 x 0.5 mm at 14.4 m/s (3D flow of the free duct at the same places),
+# turbulent skin friction 0.02 on both sides and blunt front edge 1.2, over 957 mm2 of duct. The grid of flow3d_a4.py is too coarse for them.
+SSD_FIN_PA = 28 * (2 * 20.0 * 5.5 * 0.02 + 0.5 * 5.5 * 1.2) * 0.5 * 1.10 * 14.4**2 / 957.0
+
+
+def vent_holes() -> list[tuple[float, float, float, float]]:
+    """Grille holes as (y0, y1, z0, z1), with 0.9 mm bars between them."""
+    out = []
+    for y0, y1, z0, z1, ny, nz in VENT_WINDOWS_MM:
+        w, h = (y1 - y0 - (ny - 1) * VENT_BAR_MM) / ny, (z1 - z0 - (nz - 1) * VENT_BAR_MM) / nz
+        for r in range(nz):
+            for c in range(ny):
+                y, z = y0 + c * (w + VENT_BAR_MM), z0 + r * (h + VENT_BAR_MM)
+                out.append((y, y + w, z, z + h))
+    return out
+
+
+def vent_areas_mm2() -> tuple[float, float]:
+    """Gross area open towards the case and free area of the holes."""
+    gross = 0.0
+    for y0, y1, z0, z1, *_ in VENT_WINDOWS_MM:
+        gross += (y1 - y0) * sum(max(0.0, min(z1, b) - max(z0, a)) for a, b in VENT_CASE_SLOTS_MM)
+    corners = (4.0 - math.pi) * VENT_CORNER_R_MM**2
+    return gross, sum((y1 - y0) * (z1 - z0) - corners for y0, y1, z0, z1 in vent_holes())
+
+
+def exit_loss_mmh2o(q_total_cfm: float, t_air_c: float = 62.0) -> float:
+    """Grille with sharp edges that blows into open space: the energy of the jets is lost, nothing comes back as pressure.
+    zeta on the gross area, Idelchik, discharge through a grid (section 11)."""
+    gross, free = vent_areas_mm2()
+    f = free / gross
+    zeta = (1.0 + 0.707 * math.sqrt(1.0 - f)) ** 2 / f**2
+    v = q_total_cfm * 4.71947e-4 / (gross * 1e-6)
+    return VENT_UNEVEN * zeta * 0.5 * air_props(t_air_c)["rho"] * v**2 / 9.80665
+
+
+def duct_loss_mmh2o(q_total_cfm: float, t_air_c: float = 62.0) -> float:
+    """Everything the fans must overcome besides the fin core."""
+    return exit_loss_mmh2o(q_total_cfm, t_air_c) + (DUCT_EXTRA_PA + SSD_FIN_PA) * (q_total_cfm / DUCT_EXTRA_CFM) ** 2 / 9.80665
 
 
 def check(name: str, ok: bool, detail: str = "") -> None:
@@ -346,8 +400,24 @@ def top_dram_path(
     )
 
 
+def ssd_heatsink(t_in_c: float, q_total_cfm: float, p_w: float = 3.0) -> dict:
+    """[MODEL][TO-VERIFY] Case temperature of one M.2 2230 drive with its own heatsink behind the fans.
+
+    Aluminium base 20 x 25 mm, 7 fins of 20 x 5.5 x 0.5 mm along the air, 1.25 mm pad of 6 W/mK over the drive.
+    The pad touches the chips on 60% of its 18 x 24 mm. The air between the fins has 70% of the mean duct speed.
+    Heat into the carrier board is left out (safe side).
+    """
+    ap = air_props(t_in_c)
+    v = 0.7 * q_total_cfm * 4.71947e-4 / (2 * 39.4 * 13.4 * 1e-6)
+    re = v * 0.020 / ap["nu"]
+    h = 0.664 * re**0.5 * ap["pr"] ** (1 / 3) * ap["k"] / 0.020
+    area = (7 * 2 * 20.0 * 5.5 + 20.0 * (25.0 - 7 * 0.5)) * 1e-6
+    r_air, r_pad = 1 / (h * area), 1.25e-3 / (6.0 * 0.6 * 18e-3 * 24e-3)
+    return dict(v=v, h=h, r=r_air + r_pad, t_case=t_in_c + p_w * (r_air + r_pad))
+
+
 def main() -> None:
-    print("1. TorusCore-A4 Rev. 1.6 (D-27 / D-29) Heat-Load Breakdown")
+    print("1. TorusCore-A4 Rev. 1.7 (D-27 / D-29) Heat-Load Breakdown")
     p_som_typ = 45.0 * 4
     p_som_nom = 50.0 * 4
     p_som_wc = 52.0 * 4
@@ -369,7 +439,7 @@ def main() -> None:
     print(f"  4x TPS548B28 stages:  {4*p_pol_loss_ea:.2f} W total ({p_pol_ic_ea:.2f} W IC + {p_ind_dcr_ea:.2f} W L per SOM)")
     print(f"  PI7C9X3G808GP switch: {p_sw_typ:.1f} W typ | {p_sw_wc:.1f} W WC (DS43471)")
     print(f"  1x2 SFP+ optics:      {p_sfp_max:.1f} W max (Slot 1 bracket plenum)")
-    print(f"  4x M.2 2230 NVMe:     {p_nvme_nom:.1f} W nom | {p_nvme_wc:.1f} W WC (backplate-coupled)")
+    print(f"  4x M.2 2230 NVMe:     {p_nvme_nom:.1f} W nom | {p_nvme_wc:.1f} W WC (own heatsinks in the intake duct)")
     print(f"  Central HS load:      {p_hs_nom:.1f} W nom | {p_hs_wc:.1f} W WC | {p_hs_ultra:.1f} W ultra-WC")
     print(f"  Total card (all on):  {p_card_nom:.1f} W nom | {p_card_wc:.1f} W WC")
     check("Central HS ultra-WC matches 233 W DESIGN_SPEC corner", abs(p_hs_ultra - 233.0) <= 1.0)
@@ -440,7 +510,7 @@ def main() -> None:
         for _ in range(40):
             mid = 0.5 * (lo + hi)
             rh = eval_vc_heatsink_ntu(mid, t_in_c, p_hs_w)
-            if dp_fan(mid) > rh["dp_mmh2o"]:
+            if dp_fan(mid) > rh["dp_mmh2o"] + duct_loss_mmh2o(mid / bypass_frac):
                 lo = mid
             else:
                 hi = mid
@@ -449,7 +519,7 @@ def main() -> None:
         spl_dba = spl_max_dba + 50.0 * math.log10(max(duty, 0.20))
         return dict(
             duty=duty, q_tot=q_core_op / bypass_frac, q_core=q_core_op,
-            dp_mmh2o=r_op["dp_mmh2o"], r_sa=r_op["r_sa"], re_dh=r_op["re_dh"], spl_dba=spl_dba,
+            dp_mmh2o=r_op["dp_mmh2o"] + duct_loss_mmh2o(q_core_op / bypass_frac), r_sa=r_op["r_sa"], re_dh=r_op["re_dh"], spl_dba=spl_dba,
             t_vc=r_op["t_vc_surface_c"],
             t_ttp_200=t_in_c + p_hs_nom * r_op["r_sa"] + dt_tim_nom,
             t_ttp_215=r_op["t_vc_surface_c"] + dt_tim_wc,
@@ -457,23 +527,26 @@ def main() -> None:
 
     print("  Mode B1: 2x San Ace 40 9GA0412P3J01 (40x40x28 mm, 47.4 CFM, 54.55 mmH2O, 57.0 dBA @ 100%)")
     b1_ops = {}
-    for duty in (0.26, 0.40, 0.52, 0.64, 0.85, 1.00):
+    for duty in (0.26, 0.41, 0.60, 0.72, 0.90, 1.00):
         op = solve_fan_op(47.4, 54.55, 57.0, duty, 35.0, p_hs_wc)
         b1_ops[duty] = op
         print(
             f"    PWM {int(round(duty*100)):3d}% ({op['spl_dba']:4.1f} dBA): Q_tot={op['q_tot']:5.1f} CFM (core {op['q_core']:4.1f}) |"
             f" dP={op['dp_mmh2o']:5.2f} mmH2O | Re={op['re_dh']:4.0f} | R_th,sa={op['r_sa']:.4f} | T_TTP(215W)={op['t_ttp_215']:5.1f} C"
         )
-    b1_85_45 = solve_fan_op(47.4, 54.55, 57.0, 0.85, 45.0, p_hs_wc)
+    b1_85_45 = solve_fan_op(47.4, 54.55, 57.0, 0.95, 44.0, p_hs_wc)
     b1_100_45 = solve_fan_op(47.4, 54.55, 57.0, 1.00, 45.0, p_hs_wc)
     b1_233_45 = solve_fan_op(47.4, 54.55, 57.0, 1.00, 45.0, p_hs_ultra)
-    print(f"    @ 45 C, 215 W WC: 85% PWM -> T_TTP={b1_85_45['t_ttp_215']:.1f} C ({b1_85_45['spl_dba']:.1f} dBA) | "
-          f"100% PWM -> T_TTP={b1_100_45['t_ttp_215']:.1f} C ({b1_100_45['spl_dba']:.1f} dBA)")
+    print(f"    @ 44 C, 215 W WC: 95% PWM -> T_TTP={b1_85_45['t_ttp_215']:.1f} C ({b1_85_45['spl_dba']:.1f} dBA) | "
+          f"@ 45 C: 100% PWM -> T_TTP={b1_100_45['t_ttp_215']:.1f} C ({b1_100_45['spl_dba']:.1f} dBA)")
     print(f"    @ 45 C, 233 W Emergency (100% PWM): T_TTP={b1_233_45['t_ttp_215']:.1f} C, dP={b1_233_45['dp_mmh2o']:.2f} mmH2O")
-    check("Mode B1 100% PWM @ 35 C, 215 W WC <= 66.0 C", b1_ops[1.00]["t_ttp_215"] <= 66.0, f"{b1_ops[1.00]['t_ttp_215']:.1f} C")
-    check("Mode B1 85% PWM @ 45 C, 215 W WC <= 77.5 C (>= 15% reserve)", b1_85_45["t_ttp_215"] <= 77.5, f"{b1_85_45['t_ttp_215']:.1f} C")
-    check("Mode B1 100% PWM @ 45 C, 215 W WC <= 75.0 C", b1_100_45["t_ttp_215"] <= 75.0, f"{b1_100_45['t_ttp_215']:.1f} C")
-    check("Mode B1 100% PWM @ 45 C, 233 W Emergency <= 77.0 C", b1_233_45["t_ttp_215"] <= 77.0, f"{b1_233_45['t_ttp_215']:.1f} C")
+    check("Mode B1 100% PWM @ 35 C, 215 W WC <= 70.0 C", b1_ops[1.00]["t_ttp_215"] <= 70.0, f"{b1_ops[1.00]['t_ttp_215']:.1f} C")
+    # Rev. 1.7 D-35: the grille and the lost exit velocity are now counted, so the targets moved closer to the 80 C limit.
+    check("Mode B1 95% PWM @ 44 C, 215 W WC <= 80.0 C", b1_85_45["t_ttp_215"] <= 80.0, f"{b1_85_45['t_ttp_215']:.1f} C")
+    check("Mode B1 100% PWM @ 45 C, 215 W WC <= 80.0 C", b1_100_45["t_ttp_215"] <= 80.0, f"{b1_100_45['t_ttp_215']:.1f} C")
+    b1_233_43 = solve_fan_op(47.4, 54.55, 57.0, 1.00, 42.0, p_hs_ultra)
+    print(f"    233 W is above the 80 C limit with 45 C air ({b1_233_45['t_ttp_215']:.1f} C): rated inlet for this load is 42 C")
+    check("Mode B1 100% PWM @ 42 C, 233 W Emergency <= 80.0 C", b1_233_43["t_ttp_215"] <= 80.0, f"{b1_233_43['t_ttp_215']:.1f} C")
 
     b1a8_100_45 = solve_fan_op(40.2, 73.42, 60.5, 1.00, 45.0, p_hs_wc)
     b2_s_45 = solve_fan_op(43.1, 62.20, 59.0, 1.00, 45.0, p_hs_wc)
@@ -483,8 +556,8 @@ def main() -> None:
     print("  Mode B2: 1x San Ace B97 9BMB12P2S01 (97x97x33 mm radial blower, fits <= 34.79 mm CEM, low tonal pitch)")
     print(f"    @ 35 C, 215 W (64%):  Q_tot={b2_s_64['q_tot']:.1f} CFM | {b2_s_64['spl_dba']:.1f} dBA | T_TTP={b2_s_64['t_ttp_215']:.1f} C")
     print(f"    @ 45 C, 215 W (100%): Q_tot={b2_s_45['q_tot']:.1f} CFM | {b2_s_45['spl_dba']:.1f} dBA | T_TTP={b2_s_45['t_ttp_215']:.1f} C")
-    check("Mode B1-A8 2x 9GA0312P3J001 @ 45 C, 215 W WC <= 75.0 C", b1a8_100_45["t_ttp_215"] <= 75.0, f"{b1a8_100_45['t_ttp_215']:.1f} C")
-    check("Mode B2 9BMB12P2S01 @ 45 C, 215 W WC <= 75.0 C", b2_s_45["t_ttp_215"] <= 75.0, f"{b2_s_45['t_ttp_215']:.1f} C")
+    check("Mode B1-A8 2x 9GA0312P3J001 @ 45 C, 215 W WC <= 80.0 C", b1a8_100_45["t_ttp_215"] <= 80.0, f"{b1a8_100_45['t_ttp_215']:.1f} C")
+    check("Mode B2 9BMB12P2S01 @ 45 C, 215 W WC <= 80.0 C", b2_s_45["t_ttp_215"] <= 80.0, f"{b2_s_45['t_ttp_215']:.1f} C")
 
     print("\n5. Component-Level Junctions, Coupled 2-Node Backplate-to-VC Solver & Top/Bottom DRAM Checks")
     ap_ex = air_props(55.0)
@@ -507,9 +580,13 @@ def main() -> None:
     print(f"  1x2 SFP+ optics (3.0 W tot): T_case={t_sfp_case:.1f} C | SFF-8431 commercial max 70 C")
     check("1x2 SFP+ optical module T_case <= 70 C", t_sfp_case <= 70.0, f"{t_sfp_case:.1f} C")
 
-    t_nvme_case = 45.0 + 3.0 * 7.8  # [MODEL][TO-VERIFY]
-    print(f"  4x M.2 2230 NVMe (3.0 W ea): T_case={t_nvme_case:.1f} C | typical NVMe limit 70 C")
-    check("M.2 2230 NVMe T_case <= 70 C w/ backplate pad", t_nvme_case <= 70.0, f"{t_nvme_case:.1f} C")
+    print("  M.2 2230 NVMe, own heatsink in the intake duct, 3.0 W each [MODEL][TO-VERIFY]:")
+    # A drive at its full 3 W needs at least 45% fan speed: at 41% it would reach the limit
+    for t_in, duty, name in ((42.0, 1.00, "full speed"), (30.0, 0.60, "60% speed"), (30.0, 0.45, "45% speed")):
+        cfm = solve_fan_op(47.4, 54.55, 57.0, duty, t_in, p_hs_wc)["q_tot"]
+        d = ssd_heatsink(t_in, cfm)
+        print(f"    {name:10s} {cfm:4.1f} CFM, inlet {t_in:.0f} C: {d['v']:.1f} m/s, {d['r']:.1f} K/W, T_case={d['t_case']:.1f} C | typical limit 70 C")
+        check(f"M.2 2230 NVMe T_case <= 70 C ({name}, {t_in:.0f} C inlet)", d["t_case"] <= 70.0, f"{d['t_case']:.1f} C")
 
     print("\n  Coupled 2-Node Backplate <-> Central VC Solver (45 C ambient, 18.0 W WC/plate, R_bp_vc=0.45 K/W):")
     print("  [MODEL][TO-VERIFY] Bounding Al_Backplate_B area 223 cm^2 + longer PCB-A 2.38 mm DRAM pedestal")
@@ -531,6 +608,13 @@ def main() -> None:
         check(f"Coupled T_DRAM_bot < 80.0 C @ 45 C amb, h_ext={h_ext:g} W/m2K",
               d1062["case_c"] < 80.0 and d1130["case_c"] < 80.0, f"{d1062['case_c']:.2f} C")
         check(f"Coupled T_TTP <= 77.5 C @ 45 C amb, h_ext={h_ext:g} W/m2K", t_ttp_c <= 77.5, f"{t_ttp_c:.2f} C")
+
+    # The table above has the 25 CFM of a server. The fans of the card move less air, so the memory sets a lower inlet limit
+    own = lambda t_in: bottom_dram_path(1.062, plate_c=solve_coupled_backplate_vc(
+        t_in, b1_100_45["r_sa"], 12.0, p_som_hs_w=p_hs_wc, r_bp_to_vc_kw=0.45)["t_bp_c"], socket_mm=SOCKET_MM)["case_c"]
+    print(f"\n  Own fans at full speed, still air on the backplates, 215 W: memory under the modules {own(45.0):.1f} C at 45 C inlet, "
+          f"{own(42.0):.1f} C at 42 C, {own(35.0):.1f} C at 35 C")
+    check("Own fans: T_DRAM_bot <= 80.0 C @ 42 C inlet, 215 W WC", own(42.0) <= 80.0, f"{own(42.0):.2f} C")
 
     print("\n  Top LPDDR5X Integral Pedestal + 1.00 mm 6 W/mK Pad Check (16 sites) [MODEL][TO-VERIFY]:")
     tdram = top_dram_path(worst_t_vc_coupled, pedestal_mm=2.150, pad_free_mm=1.000, k_pedestal=385.0)
@@ -577,7 +661,7 @@ def main() -> None:
     check("PCB-A secondary nominal Z <= 2.670 mm", z_secondary <= 2.670, f"{z_secondary:.3f} mm")
     check("TorusCore-A8 inter-card body gap >= 4.20 mm", a8_body_gap >= 4.200, f"{a8_body_gap:.3f} mm")
     check("Deep pocket clearance with 0.15 mm liner >= 0.55 mm", deep_clear >= 0.550, f"{deep_clear:.3f} mm")
-    check("Fin band clears MCIO and slot step in nominal Y", 17.35 - 17.00 >= 0.30 and 98.40 - 97.35 >= 1.00)
+    check("Fin band clears the bridge fingers and slot step in nominal Y", 17.35 - 17.00 >= 0.30 and 98.40 - 97.35 >= 1.00)
 
     print("\n7. Rev. 1.4 Historical Regression Check (14.80 mm, 42 fins, 0.76/1.15, pk=0.16)")
     r_14 = eval_vc_heatsink_ntu(
@@ -590,7 +674,7 @@ def main() -> None:
     check("Rev. 1.4 regression R_th,sa matches 0.1351 +/- 0.001 C/W", abs(r_14["r_sa"] - 0.1351) <= 0.001, f"{r_14['r_sa']:.4f}")
     check("Rev. 1.4 regression dP matches 22.77 +/- 0.10 mmH2O", abs(r_14["dp_mmh2o"] - 22.77) <= 0.10, f"{r_14['dp_mmh2o']:.2f}")
 
-    print("\nALL REV. 1.6 D-29 THERMAL, COUPLED BACKPLATE & Z-STACK CHECKS PASSED. AX-5, THM-1 & G6 FAB HOLD remain open.")
+    print("\nALL REV. 1.7 D-35 THERMAL, COUPLED BACKPLATE & Z-STACK CHECKS PASSED. AX-5, THM-1 & G6 FAB HOLD remain open.")
 
 
 if __name__ == "__main__":

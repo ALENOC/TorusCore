@@ -10,10 +10,10 @@ TorusCore is open hardware. You may use, study, change, build and sell it. If yo
 | Hardware | `hardware/` | [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt) |
 | Documents, pictures, logo, calculation scripts | `docs/` and main folder | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Axera module model | one file in `hardware/libraries/` | [MIT](LICENSES/MIT.txt), copyright Axera |
-| Firmware (planned) | `firmware/` | MIT |
-| Software (planned) | `software/` | Apache-2.0 |
+| Firmware | `firmware/` | [MIT](firmware/LICENSE) |
+| Software | `software/` | [Apache-2.0](software/LICENSE) |
 
-The firmware and software folders do not exist yet.
+The firmware and software folders hold their licence and no code yet. The terms already apply to everything that will be added.
 
 ## Hardware: CERN-OHL-S-2.0
 
@@ -65,11 +65,38 @@ A credit line that is enough:
 
 > TorusCore by ALENOC, https://github.com/ALENOC/TorusCore, CC BY-SA 4.0
 
+## Firmware: MIT
+
+This covers the code that runs on the card, in `firmware/`.
+
+**You may** use, copy, change, publish and sell it, also inside a closed product.
+
+**You must** keep the copyright line and the licence text in every copy.
+
+The short licence is on purpose: anyone who builds a card can adapt its controller without further duties. The board files stay under CERN-OHL-S-2.0, so changes to the hardware must still be shared.
+
+## Software: Apache-2.0
+
+This covers the programs that run on the PC, in `software/`.
+
+**You may** use, copy, change, publish and sell it, also inside a closed product.
+
+**You must**
+
+- pass on the licence text and the `NOTICE` file (section 4);
+- mark the files you changed (section 4).
+
+Contributors also grant the patent rights needed to use what they added. Who starts a patent lawsuit over the software loses them (section 3).
+
+## Contributions
+
+If you send a change, you agree that it is published under the licence of the folder it goes into. You keep the copyright on your work. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Material from others
 
 | Material | Owner and licence | Where it is used |
 | :--- | :--- | :--- |
-| 3D model of the A256S module | Axera, MIT | `Axera_A256S_Official_3106B.step`, unchanged. Also inside the STEP files of both boards and the full assembly, and visible in the pictures |
+| 3D model of the A256S module with its connector | Axera, MIT | `Axera_A256S_Official_3106B.step`, unchanged. Also inside the STEP file of the full assembly, and visible in the pictures |
 | Pin table of the A256S module | Axera, MIT | `a256s_pinout_verified.json`, footprint and symbol |
 | Standard footprints and 3D models | KiCad libraries, CC-BY-SA-4.0 with an exception for designs | Both boards and their STEP files |
 | Inter typeface | The Inter Project Authors, SIL OFL 1.1 | Logo and charts, as drawn outlines. No font file is included |

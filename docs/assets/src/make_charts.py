@@ -63,8 +63,8 @@ def limit(ax, y, label, axis="y", pos=0.0, va="bottom"):
 
 
 # ---------------------------------------------------------------- thermal
-SCENES = [("Idle", 45, 25, 0.26), ("LLM decode", 120, 30, 0.40), ("Full load", 200, 30, 0.52),
-          ("Sustained peak", 215, 35, 0.64), ("Hot room", 215, 45, 0.85), ("Emergency", 233, 45, 1.00)]
+SCENES = [("Idle", 45, 25, 0.26), ("LLM decode", 120, 30, 0.41), ("Full load", 200, 30, 0.60),
+          ("Sustained peak", 215, 35, 0.72), ("Hot room", 215, 45, 1.00), ("Emergency", 233, 42, 1.00)]
 
 
 def operating_points():
@@ -122,11 +122,11 @@ def fan_curves():
         op = sim.solve_operating_point(f, 1.0, 45.0, 215.0)
         ax.plot(op["q_tot_cfm"], op["dp_mmh2o"], "o", ms=9 if lw > 2 else 6, color=col, mec=T["fg"], mew=1.2, zorder=5)
     card = []
-    for x in np.linspace(1.5, 34, 60):
-        card.append((x, sim.hs_eval(x * sim.BYPASS_CORE_FRAC, 45.0, 215.0)["dp_mmh2o"]))
+    for x in np.linspace(1.5, 27, 60):
+        card.append((x, sim.hs_eval(x * sim.BYPASS_CORE_FRAC, 45.0, 215.0)["dp_mmh2o"] + sim.duct_loss_mmh2o(x)))
     c = np.array(card)
     ax.plot(c[:, 0], c[:, 1], color=T["fg"], lw=2.4, ls=(0, (6, 3)))
-    ax.text(34.4, c[-1, 1] + 0.6, "card", color=T["fg"], fontsize=13, ha="left")
+    ax.text(26.2, c[-1, 1], "card", color=T["fg"], fontsize=13, ha="right")
     style(ax, "Total airflow (CFM)", "Static pressure (mmH₂O)", grid="both")
     ax.set_xlim(0, 48)
     ax.set_ylim(0, 78)
@@ -184,25 +184,23 @@ def transient():
 # ---------------------------------------------------------------- electrical
 def channel_loss():
     d = rows("channels_cross_board.csv")
-    fig, axs = two((9, 5.4), (4.9, 9.4), wspace=0.22, width_ratios=(1.5, 1))
-    for ax, rate, lim, title in ((axs[0], "32", 28, "32 GT/s, 24 lanes"), (axs[1], "8", 22, "8 GT/s, 4 lanes")):
-        kinds = ("Rigid28", "Twinax55", "A8-75")
-        name = {"Rigid28": "rigid\nbridge", "Twinax55": "twinax\ncable", "A8-75": "two-card\ncable"}
-        for i, k in enumerate(kinds):
-            for tier, col, off in (("N", T["b"], -0.17), ("W", T["a"], 0.17)):
-                v = np.array([-float(r["SDD21_dB"]) for r in d if r["rate_GT_s"] == rate and r["bridge"] == k and r["tier"] == tier])
-                jit = np.linspace(-0.09, 0.09, len(v)) if len(v) > 1 else np.zeros(1)
-                ax.plot(i + off + jit, np.sort(v), "o", ms=5.5, color=col, alpha=0.9, mew=0)
+    fig, axs = two((9, 5.4), (4.9, 9.4), wspace=0.24, width_ratios=(2.6, 1))
+    for ax, rate, lim, kinds in ((axs[0], "32", 28, (("none", None, "on one\nboard"), ("Bridge-A4", None, "one card,\nbridge"), ("Bridge-A8", "Ring", "two-card ring\n(proposal)"))),
+                                 (axs[1], "8", 22, (("Bridge-A4", None, "one card,\nbridge"),))):
+        for i, (k, group, _) in enumerate(kinds):
+            for tier, col, off in (("N", T["b"], -0.18), ("W", T["a"], 0.18)):
+                v = np.array([-float(r["SDD21_dB"]) for r in d if r["rate_GT_s"] == rate and r["bridge"] == k and r["tier"] == tier and group in (None, r["group"])])
+                ax.plot(i + off + np.linspace(-0.11, 0.11, len(v)), np.sort(v), "o", ms=5.5, color=col, alpha=0.9, mew=0)
                 ax.text(i + off, v.max() + 0.35, f"{v.max():.1f}", ha="center", fontsize=11.5, color=T["fg"])
         ax.axhline(lim, color=T["bad"], lw=1.6, ls=(0, (5, 3)))
-        ax.text(-0.45, lim + 0.2, f"limit {lim} dB", color=T["bad"], fontsize=12.5, va="bottom")
-        ax.set_xticks(range(3), [name[k] for k in kinds])
-        ax.set_xlim(-0.5, 2.5)
-        ax.set_ylim(lim - 11.5 if rate == "32" else 7, lim + 1.8)
-        ax.set_title(title, fontsize=14, color=T["fg"], loc="left", pad=10)
+        ax.text(-0.47, lim + 0.2, f"limit {lim} dB", color=T["bad"], fontsize=12.5, va="bottom")
+        ax.set_xticks(range(len(kinds)), [n for _, _, n in kinds])
+        ax.set_xlim(-0.5, len(kinds) - 0.5)
+        ax.set_ylim(*((19, 35.5) if rate == "32" else (8, 24.5)))
+        ax.set_title(f"{rate} GT/s", fontsize=14, color=T["fg"], loc="left", pad=10)
         style(ax, "", "Channel loss (dB)" if rate == "32" or NARROW else "")
     h = [plt.Line2D([], [], marker="o", ls="", ms=7, color=c) for c in (T["b"], T["a"])]
-    fig.legend(h, ["nominal", "worst case"], frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 0.0 if NARROW else -0.06), fontsize=13)
+    fig.legend(h, ["nominal material", "worst-case material"], frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 0.0 if NARROW else -0.06), fontsize=13)
     return fig
 
 

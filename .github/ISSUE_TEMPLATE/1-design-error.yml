@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+name: Design error
+description: Something is wrong in the schematics, the boards, the parts list or the mechanics.
+title: "[Design] "
+labels: ["design", "to check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking the design. Please fill in one form for each error, so that every point can be followed and closed.
+  - type: input
+    id: revision
+    attributes:
+      label: Revision or commit
+      description: The revision is printed on the board and in the README. A commit id is even better.
+      placeholder: "Rev. 1.7, commit 1a2b3c4"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - PCB-A (Base)
+        - PCB-B (Mezz)
+        - Bridge A4 or A8
+        - Schematic
+        - Power supply
+        - Fast signals
+        - Cooling and mechanics
+        - Parts list
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Exact place
+      description: Sheet name, part reference, net name or board coordinates in mm.
+      placeholder: "PCB-A, U_POL_M0 pin 4, net MODE_M0"
+    validations:
+      required: true
+  - type: textarea
+    id: found
+    attributes:
+      label: What is wrong
+      description: What the file shows now. Add a screenshot if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should be
+      description: The value or the change you propose.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Proof
+      description: Data sheet with page number, standard with clause, calculation or simulation. Without a source the point cannot be checked.
+      placeholder: "Data sheet name and revision, page 21, table 7-1"
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How serious is it?
+      options:
+        - "Critical: the card cannot work, or it is not safe"
+        - "Major: a function fails or a limit is exceeded"
+        - "Minor: it works, but it should be better"
+        - "Not sure"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open and closed issues and did not find this one.
+          required: true
+        - label: This issue is about one problem only.
+          required: true
