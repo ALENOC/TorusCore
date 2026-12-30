@@ -118,11 +118,11 @@ LPDDR5X は DDR5 メモリの低消費電力タイプです。メモリ、帯域
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-A"></p>
 
-**PCB-A、下側の基板。** 312 x 111 mm、部品数 447。モジュール M0 と M1 の搭載位置、PCIe エッジとスイッチ、12 V 入力、SFP+、USB-C。
+**PCB-A、下側の基板。** 312 x 111 mm、部品数 449。モジュール M0 と M1 の搭載位置、PCIe エッジとスイッチ、12 V 入力、SFP+、USB-C。
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-B"></p>
 
-**PCB-B、上側の基板。** 245 x 98 mm、部品数 188。モジュール M2 と M3 の搭載位置と、二台の M.2 ドライブ。表面を下にして取り付けます。
+**PCB-B、上側の基板。** 245 x 98 mm、部品数 190。モジュール M2 と M3 の搭載位置と、二台の M.2 ドライブ。表面を下にして取り付けます。
 
 <a id="modules"></a>
 

@@ -118,11 +118,11 @@ Zwei Trägerplatinen liegen sich gegenüber, dazwischen sitzt der Kühlkörper. 
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A mit Bauteilen, ohne Module"></p>
 
-**PCB-A, untere Platine.** 312 x 111 mm, 447 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
+**PCB-A, untere Platine.** 312 x 111 mm, 449 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B mit Bauteilen, ohne Module"></p>
 
-**PCB-B, obere Platine.** 245 x 98 mm, 188 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
+**PCB-B, obere Platine.** 245 x 98 mm, 190 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
 
 <a id="modules"></a>
 

@@ -61,6 +61,8 @@ Detailed cooling BOM & SolidCraft B-Rep masses: [docs/thermal_cooling_design_a4.
 | **Central C1100 Cu VC + 48-fin core (`17.80 mm`) + 2x Al backplates + shroud** | `$125 .. $240` | SolidCraft `.step` ready; prototype CNC qty 5; drops sharply in volume |
 | **TIM, gap pads, Kapton/Formex liners & Ni-plated 0V bosses** | `$24 .. $46` | `4x PTM7950`, `32x` LPDDR5X pads (`D-39`), `4x` PoL pads, liners, M3 springs |
 | **SSD heatsinks with pads (`D-39`)** | `$6 .. $14` | `4x`, aluminium, `20 x 25 mm`, `8` fins. Estimate `[TO-VERIFY]` |
+| **Retimer for SFP+ port 1 (`D-47`)** | `$26` | TI `DS110DF111SQ/NOPB` at `$24.50` (DigiKey, 1 piece), 25 MHz oscillator and small parts. Not yet on the board. See [sfp1_retimer.md](sfp1_retimer.md) |
+| **Hot fan kit (`D-48`), instead of the quiet kit** | `$47.26` | `2x` Mechatronics `MR4028W12B1+6-RSR` at `$23.63` (DigiKey, 322 in stock). Needed with air above 35 °C or above 215 W |
 | **Optional Mode B ATX active dual-fan kit (`2x 40x20 mm` PWM)** | `$24 .. $40` | Not needed in Mode A 4U server chassis |
 | **Sacrificial PCIe x16 riser extender** | `$10` (one-time) | Protects Rev-1 ENIG edge fingers during bench bring-up |
 | **4x Axera A256S SOMs + 4x M.2 2230 NVMe + 2x SFP+ optics** | TBD (`AX-5`) | Dominated by LPDDR5X capacity (32 / 64 / 128 GB); bring up w/ 32 GB SOMs |

@@ -148,6 +148,18 @@ FANS = [
         "p_exp": 1.65,
         "color": (165, 55, 155),
     },
+    {
+        "id": "mechatronics_4028_24k_x2",
+        "label": "2x Mechatronics MR4028W12B1+6-RSR (40x28) [hot kit, D-48]",
+        "short": "2x MR4028W12B1+6-RSR",
+        "q_max_cfm": 65.20,      # 32.6 CFM ea
+        "dp_max_mmh2o": 92.71,  # 3.65 inH2O, 909 Pa
+        "spl_max_dba": 68.0,    # 65 dBA ea + 3 dB pair
+        "p_max_w": 38.40,       # 19.2 W ea, listed value
+        "rpm_max": 24000,
+        "p_exp": 1.65,
+        "color": (190, 70, 60),
+    },
 ]
 FAN_BY_ID = {f["id"]: f for f in FANS}
 

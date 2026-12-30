@@ -118,11 +118,11 @@ Duas placas portadoras ficam frente a frente, com o dissipador entre elas. Uma t
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A com seus componentes, sem os módulos"></p>
 
-**PCB-A, placa inferior.** 312 x 111 mm, 447 componentes. Lugares para os módulos M0 e M1, conector de borda e switch PCIe, entrada de 12 V, SFP+, USB-C.
+**PCB-A, placa inferior.** 312 x 111 mm, 449 componentes. Lugares para os módulos M0 e M1, conector de borda e switch PCIe, entrada de 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B com seus componentes, sem os módulos"></p>
 
-**PCB-B, placa superior.** 245 x 98 mm, 188 componentes. Lugares para os módulos M2 e M3 e duas unidades M.2. Ela é montada com a face para baixo.
+**PCB-B, placa superior.** 245 x 98 mm, 190 componentes. Lugares para os módulos M2 e M3 e duas unidades M.2. Ela é montada com a face para baixo.
 
 <a id="modules"></a>
 

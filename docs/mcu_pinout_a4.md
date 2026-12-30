@@ -60,7 +60,7 @@ Eligibility alone does not permit full load. Use the lower of the card limit and
 
 ## 3. Cooling interlock
 
-PA8 and PB7 drive separate inverting BSS138 stages at 25 kHz. A low gate releases the header PWM line and requests full speed from a powered fan. Measure fan 0 on PC14 and fan 1 on PF1. Verify the pin functions, PWM frequency, polarity and tachometer pulse rates on the bench. In fan mode keep at least 35% duty at the header and request full speed above 72 C at the thermal test point. Stop the load before the 80 C limit, with margin for measurement error and shutdown delay.
+PA8 and PB7 drive separate inverting BSS138 stages at 25 kHz. A low gate releases the header PWM line and requests full speed from a powered fan. Measure fan 0 on PC14 and fan 1 on PF1. Verify the pin functions, PWM frequency, polarity and tachometer pulse rates on the bench. In fan mode keep at least 35% duty at the header with the quiet kit and 26% with the hot kit and request full speed above 72 C at the thermal test point. Stop the load before the 80 C limit, with margin for measurement error and shutdown delay.
 
 Both fans share `+12V_AUX_A` through `U_EFUSE_FAN`. Tripping the fan eFuse cuts B through the interlock but can leave A on. A single stalled fan leaves the shared supply high. A blocked grille can leave both tachometers active. Enforce [memory limits](simulations/thermal.md#check-the-memory-before-choosing-a-fan-speed) even with valid tachometers. During MCU reset the gate pull-downs request full speed, but the 47 kOhm enable pull-downs turn both main eFuses off. **A PWM command cannot keep an unpowered fan running.**
 

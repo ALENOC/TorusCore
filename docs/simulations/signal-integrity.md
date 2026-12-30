@@ -63,7 +63,18 @@ The first bridge layout had traces of 0.10 mm. With the layers in the board file
 
 ### Ground vias next to the lane vias
 
-Seven ground vias were added without moving a trace, three on PCB-A and four on PCB-B. [Every lane via](data/return_vias.csv) is listed with its nearest ground via. Still farther than 0.80 mm: 50 of 208 on PCB-A and 68 of 248 on PCB-B, before 52 and 72. The largest distances stay 1.71 mm and 1.79 mm. The other vias have no free place near them (`F-21`).
+Seven ground vias were added without moving a trace, three on PCB-A and four on PCB-B. [Every lane via](data/return_vias.csv) is listed with its nearest ground via. Still farther than 0.80 mm: 50 of 208 on PCB-A and 68 of 248 on PCB-B, before 52 and 72. The largest distances stay 1.71 mm and 1.79 mm. The other vias have no free place near them.
+
+A 3D simulation (openEMS, FDTD) shows that these vias can be accepted (`D-50`). It models one via pair from layer 1 to layer 6 with 4 mm of trace on each side. Results at 16 GHz:
+
+| Ground via | Differential loss | Change to common mode |
+| :--- | ---: | ---: |
+| None | 0.84 dB | -69 dB |
+| Two, one on each side at 0.60 mm | 0.81 dB | -66 dB |
+| Only one, at 0.80 mm | 0.83 dB | -28 dB |
+| Only one, at 1.80 mm | 0.77 dB | -35 dB |
+
+The loss changes by less than 0.1 dB, because the two wires of a pair carry the return current of each other. A single ground via on one side makes some common-mode noise, and a near one makes more than a far one. New layouts should therefore place ground vias in pairs, one on each side. The simple section model below gave up to 4 dB for these vias and is too pessimistic here. The simulation does not cover crosstalk between lanes. [Data](data/via_pair_3d.csv), script `docs/calc/via_pair_3d.py`.
 
 ### SFP+ at 10.3125 Gb/s
 
@@ -80,7 +91,7 @@ Copper from the cage to the switch chip and from there to the module, plus 1.3 d
 - Port 0 passes only with smooth copper (HVLP), and with 0.16 dB of margin.
 - The receive pair of port 1 changes layer many times: 17 vias on each wire. The transmit pair has two. The reflections of the vias are the reason why a better laminate does not help.
 - A new route does not solve port 1. The best path found keeps the other traces in place, needs 7 layer changes and is about 260 mm long. At 0.033 dB/mm its copper alone loses about 8.7 dB. The boards were not changed.
-- Free option: use port 1 at 1 Gb/s, if the module supports it. The copper of the worst path loses 1.85 dB at 0.625 GHz. For 10 Gb/s port 1 needs a retimer or a new position (`F-17`).
+- Free option: use port 1 at 1 Gb/s, if the module supports it. The copper of the worst path loses 1.85 dB at 0.625 GHz. For 10 Gb/s port 1 gets a [retimer](../sfp1_retimer.md) (`D-47`). It is chosen but not yet on the board.
 
 ## Length match inside the pairs
 

@@ -39,6 +39,8 @@ The charts are drawn from these files and from the scripts in [docs/calc](../cal
 | [dc_drop.csv](data/dc_drop.csv) | Every supply rail |
 | [axlink_options.csv](data/axlink_options.csv) | Lane loss for each choice of laminate |
 | [sfp_options.csv](data/sfp_options.csv) | SFP+ paths at 10 Gb/s |
+| [via_pair_3d.csv](data/via_pair_3d.csv) | 3D simulation of a via pair |
+| [input_transient.csv](data/input_transient.csv) | 12 V input when one eFuse opens |
 | [return_vias.csv](data/return_vias.csv) | Ground via next to every lane via |
 | [cooling_limits.csv](data/cooling_limits.csv) | Module and memory temperature against fan speed |
 | `pcb-*_drc.json`, `bridge-*_drc.json`, `pcb-*_erc.json` | KiCad reports |

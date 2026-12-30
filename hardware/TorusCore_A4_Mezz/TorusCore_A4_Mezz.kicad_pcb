@@ -861,154 +861,6 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
-		(layer "F.Cu")
-		(uuid "04d3be70-d8c8-4f95-aa27-817e9934b9f9")
-		(at 132.1 10.45 180)
-		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
-		(tags "capacitor")
-		(property "Reference" "C_IN_M3_0"
-			(at 0 -1.68 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "4b99d2c4-58b8-4b29-8577-4226fe6946d9")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "22uF_25V_0805"
-			(at 0 1.68 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "d63fcde0-e37c-48be-8a33-1e11c4d68224")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "2666cd48-17af-44fc-a688-858279f3f0ef")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "1b6001ff-b711-4cf1-b580-3ced25591118")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 180)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "5cafb3d4-636e-410f-8b33-e80b54d524dc")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(attr smd)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -1.7 -0.98)
-			(end 1.7 0.98)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "b8eb6976-734d-4069-be64-a1cc6482b10e")
-		)
-		(fp_line
-			(start -0.261252 0.735)
-			(end 0.261252 0.735)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "e4508aba-8323-4752-8838-24f7711688d5")
-		)
-		(fp_line
-			(start -0.261252 -0.735)
-			(end 0.261252 -0.735)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "825cf394-f6a0-4c6c-a95f-863b6c2dcf1c")
-		)
-		(fp_rect
-			(start -1 -0.625)
-			(end 1 0.625)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "1d9dadc9-3918-4c28-85fd-5bade474ba8d")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
-			(layer "F.Fab")
-			(uuid "90e65877-9ddd-4888-bc35-0530cdc8197d")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(pad "1" smd roundrect
-			(at -0.95 0 180)
-			(size 1 1.45)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net "+12V_AUX_B_M3_F")
-			(uuid "dac1aa41-4d22-4fb8-a7ce-8b943b8dbe71")
-		)
-		(pad "2" smd roundrect
-			(at 0.95 0 180)
-			(size 1 1.45)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net "GND")
-			(uuid "d3074608-0df3-4b78-92d4-84b27233435f")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "062d88a7-e9e7-4363-9a80-31a7f31915fd")
@@ -2194,6 +2046,154 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/../libraries/TorusCore_A4.3dshapes/TestPoint_Pad_1.0mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
+		(layer "F.Cu")
+		(uuid "1440d971-dbde-4f5b-bbff-f43e5ebcb575")
+		(at 202.6 10.17 180)
+		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(tags "capacitor")
+		(property "Reference" "C_IN_M2_0"
+			(at 0 -1.43 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a9b1f20e-1e23-4f06-963e-f6100d35f10c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "10uF_25V_0603"
+			(at 0 1.43 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f73653ee-c970-4605-ab19-414ea4c3246e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "97a12b3b-1757-48db-8f94-0381f93726f0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2441e15d-1fe9-437f-9e52-cb44b9012abe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 0 0 180)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "733e8056-d543-4d83-946e-1b11d7e42d95")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -1.48 -0.73)
+			(end 1.48 0.73)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "f52503c1-d4ca-4414-85be-c7aecaf5908a")
+		)
+		(fp_line
+			(start -0.14058 0.51)
+			(end 0.14058 0.51)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "73908778-f7f7-4656-9cd6-a1109d628408")
+		)
+		(fp_line
+			(start -0.14058 -0.51)
+			(end 0.14058 -0.51)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "b8f2dc01-f3b4-49b9-baeb-bc0565ffe317")
+		)
+		(fp_rect
+			(start -0.8 -0.4)
+			(end 0.8 0.4)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "a2c9a87c-d62e-44bf-bb25-38d3e068ac7d")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(uuid "d7f5eff7-7f09-4462-81ed-052497a45db3")
+			(effects
+				(font
+					(size 0.4 0.4)
+					(thickness 0.06)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.775 0 180)
+			(size 0.9 0.95)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "+12V_AUX_B_M2_F")
+			(uuid "72c90d83-a193-46d4-94cc-2e4d83cea271")
+		)
+		(pad "2" smd roundrect
+			(at 0.775 0 180)
+			(size 0.9 0.95)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "GND")
+			(uuid "14af63a6-a70c-4df9-9f26-077e070af641")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14264,154 +14264,6 @@
 			)
 		)
 	)
-	(footprint "Capacitor_SMD:C_0805_2012Metric"
-		(layer "F.Cu")
-		(uuid "43b29e5d-3b85-448d-86c8-7e217464f035")
-		(at 202.6 10.45 180)
-		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
-		(tags "capacitor")
-		(property "Reference" "C_IN_M2_0"
-			(at 0 -1.68 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "19377ba4-06c9-4f94-b931-5a117269112e")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "22uF_25V_0805"
-			(at 0 1.68 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "28600568-950b-40ce-a3a2-fbf305136e51")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "793b483f-1be8-472a-a84a-8c77104a01d0")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 180)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "52943412-c30b-4020-b174-7c715c78c41b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 180)
-			(layer "F.SilkS")
-			(hide yes)
-			(uuid "655968fd-8946-42a6-a58e-20c249ba7f10")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(attr smd)
-		(duplicate_pad_numbers_are_jumpers no)
-		(fp_rect
-			(start -1.7 -0.98)
-			(end 1.7 0.98)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.CrtYd")
-			(uuid "b497fdf3-a7ae-4acd-afed-3fc14fcd2a49")
-		)
-		(fp_line
-			(start -0.261252 0.735)
-			(end 0.261252 0.735)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "4be9a049-34bd-4269-aca9-8b704a99c346")
-		)
-		(fp_line
-			(start -0.261252 -0.735)
-			(end 0.261252 -0.735)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "42386e4c-d782-49d3-95a7-f7934ad73dc0")
-		)
-		(fp_rect
-			(start -1 -0.625)
-			(end 1 0.625)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "b00c3c0c-96c8-41cf-a845-da13a07bbacf")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
-			(layer "F.Fab")
-			(uuid "078f5614-bed7-493a-9845-a41a652b201f")
-			(effects
-				(font
-					(size 0.5 0.5)
-					(thickness 0.08)
-				)
-			)
-		)
-		(pad "1" smd roundrect
-			(at -0.95 0 180)
-			(size 1 1.45)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net "+12V_AUX_B_M2_F")
-			(uuid "3aac13cb-2c7f-4690-b9c6-1fae02e8f66f")
-		)
-		(pad "2" smd roundrect
-			(at 0.95 0 180)
-			(size 1 1.45)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net "GND")
-			(uuid "20f53379-963f-4582-bc5d-e49b5a563cb1")
-		)
-		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
 	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "45fa5ed5-8eb1-420d-b2b2-24e473540474")
@@ -17955,6 +17807,154 @@
 			(roundrect_rratio 0.25)
 			(net "GND")
 			(uuid "8b278013-9979-4519-bf48-9c6f1ffd4ee2")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
+		(layer "F.Cu")
+		(uuid "6c99e3aa-cf65-4f51-b61b-f1b24d13529f")
+		(at 202.25 11.37 180)
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(tags "capacitor")
+		(property "Reference" "C_IN_M2_4"
+			(at 0 -1.16 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "67414293-4389-4652-af0a-51d51acc7da9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "1uF_25V_0402"
+			(at 0 1.16 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7df71686-af9f-4460-be34-5107da94fc90")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ead035f0-207b-4fd3-9aa1-7cfac18165f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7fb5a7f2-b02d-4e3f-b578-15157b5b4bfe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 0 0 180)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "8ad82137-c481-4381-9236-4b1139e2df58")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -0.91 -0.46)
+			(end 0.91 0.46)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "d342f778-fe7e-447c-adba-8b9a2b06ed10")
+		)
+		(fp_line
+			(start -0.107836 0.36)
+			(end 0.107836 0.36)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "c3a3953a-0f61-4e3b-98ed-39afd4e87482")
+		)
+		(fp_line
+			(start -0.107836 -0.36)
+			(end 0.107836 -0.36)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "58d48008-e067-4454-807c-c30b1cb9abc8")
+		)
+		(fp_rect
+			(start -0.5 -0.25)
+			(end 0.5 0.25)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "2e10461e-2a1e-4706-a4f9-ad651fdaa657")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(uuid "27a7e399-9c4c-4ba3-8446-4c074733fcb8")
+			(effects
+				(font
+					(size 0.25 0.25)
+					(thickness 0.04)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.48 0 180)
+			(size 0.56 0.62)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "+12V_AUX_B_M2_F")
+			(uuid "a1806643-5451-415f-934b-4f6676bedaa4")
+		)
+		(pad "2" smd roundrect
+			(at 0.48 0 180)
+			(size 0.56 0.62)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "GND")
+			(uuid "32c91aa4-7e91-4e2d-bfb8-bf14001ba9aa")
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
@@ -36240,6 +36240,154 @@
 			)
 		)
 	)
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
+		(layer "F.Cu")
+		(uuid "dbf2b432-f835-4c58-8038-460c76b42768")
+		(at 131.75 11.37 180)
+		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(tags "capacitor")
+		(property "Reference" "C_IN_M3_4"
+			(at 0 -1.16 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0f3b0fe3-6bf6-4ae5-bfc6-4df6098771d2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "1uF_25V_0402"
+			(at 0 1.16 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2c4d394d-9c80-441b-bd9a-558305a2f443")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0d4d5e03-f028-4576-a3ac-f20bcde4b23f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b0a1a13f-d018-46e3-b333-8c3149db89bc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 0 0 180)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "2ea62a3f-2581-451d-b696-b792186adb7d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -0.91 -0.46)
+			(end 0.91 0.46)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "2dbcc250-b691-4e6c-a104-d445e8d6bde7")
+		)
+		(fp_line
+			(start -0.107836 0.36)
+			(end 0.107836 0.36)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "9042cd8a-6422-4824-b746-b2cac3f591f8")
+		)
+		(fp_line
+			(start -0.107836 -0.36)
+			(end 0.107836 -0.36)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "a0587049-8f35-41e1-a68d-79b86410486f")
+		)
+		(fp_rect
+			(start -0.5 -0.25)
+			(end 0.5 0.25)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "eaa1527e-da96-4ac4-aa45-ddca7c4262e3")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(uuid "c3dbb9a8-cc93-48f1-8127-57cd0aad0050")
+			(effects
+				(font
+					(size 0.25 0.25)
+					(thickness 0.04)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.48 0 180)
+			(size 0.56 0.62)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "+12V_AUX_B_M3_F")
+			(uuid "240ec399-5798-49f5-bc1d-1058b9001e35")
+		)
+		(pad "2" smd roundrect
+			(at 0.48 0 180)
+			(size 0.56 0.62)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "GND")
+			(uuid "eb6ba217-5dbb-41c8-91ea-829746aeab72")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "de1330c2-b210-4949-a5b1-c6f3d22d4097")
@@ -38283,6 +38431,154 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0201_0603Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
+		(layer "F.Cu")
+		(uuid "f569f300-a862-44d6-aa2d-7c471ad7466c")
+		(at 132.1 10.17 180)
+		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
+		(tags "capacitor")
+		(property "Reference" "C_IN_M3_0"
+			(at 0 -1.43 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "73a31760-fced-479a-8105-ae6746b4fe14")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "10uF_25V_0603"
+			(at 0 1.43 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "80e5363f-366c-442e-bb43-773f1ba8bc86")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5da900f1-c96b-49bb-9159-c646a9cf7eb4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 180)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "1a366586-10e9-4ec3-a12d-3bb61e989aa3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+			(at 0 0 180)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "fafb11f1-1a04-496f-b000-9d1c34d105ac")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -1.48 -0.73)
+			(end 1.48 0.73)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "6677d3a9-99f4-45fa-b3bc-553567d43a12")
+		)
+		(fp_line
+			(start -0.14058 0.51)
+			(end 0.14058 0.51)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "0ca700be-699b-47f0-afcd-7bdb3e830c8b")
+		)
+		(fp_line
+			(start -0.14058 -0.51)
+			(end 0.14058 -0.51)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "a55a6a54-06cf-4955-9121-c105da494ee1")
+		)
+		(fp_rect
+			(start -0.8 -0.4)
+			(end 0.8 0.4)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "260d1824-a6b9-43d0-bd7e-3ce38819a4ff")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(uuid "b32f9de8-7da4-4540-a47f-c1aec5d45fb3")
+			(effects
+				(font
+					(size 0.4 0.4)
+					(thickness 0.06)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.775 0 180)
+			(size 0.9 0.95)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "+12V_AUX_B_M3_F")
+			(uuid "b2c9f80a-01d5-4f53-9456-56076e279cec")
+		)
+		(pad "2" smd roundrect
+			(at 0.775 0 180)
+			(size 0.9 0.95)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "GND")
+			(uuid "d63b3a4c-ebe0-4706-b7b8-d33e518cb7f4")
+		)
+		(embedded_fonts no)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -45280,6 +45576,14 @@
 		(uuid "78754d4e-db68-4358-8275-a30b0a5523ec")
 	)
 	(segment
+		(start 131.27 11.37)
+		(end 131.27 10.4)
+		(width 0.4)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "797f9a57-53db-4181-b024-0633893bf568")
+	)
+	(segment
 		(start 57.05 24.2)
 		(end 58.1 24.2)
 		(width 0.14)
@@ -45726,6 +46030,14 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "a9db3b31-6288-4b3b-a8bf-577377dc7523")
+	)
+	(segment
+		(start 201.77 11.37)
+		(end 201.77 10.4)
+		(width 0.4)
+		(layer "F.Cu")
+		(net "GND")
+		(uuid "aa510848-a314-4fa4-98ba-8f9544371756")
 	)
 	(segment
 		(start 44.25 58.225)
@@ -127653,9 +127965,11 @@
 				(xy 204.654845 14.73904) (xy 204.609913 14.70456) (xy 204.6 14.667562) (xy 204.6 12.37) (xy 203.42 12.37)
 				(xy 203.42 12.732266) (xy 203.398326 12.784592) (xy 203.219867 12.963051) (xy 203.1965 13.019465)
 				(xy 203.1965 14.106) (xy 203.174826 14.158326) (xy 203.1225 14.18) (xy 202.719 14.18) (xy 202.666674 14.158326)
-				(xy 202.645 14.106) (xy 202.645 11.564) (xy 202.666674 11.511674) (xy 202.719 11.49) (xy 205.8 11.49)
-				(xy 205.8 10.079599) (xy 205.820414 10.028565) (xy 207.778128 7.972966) (xy 207.82991 7.950022)
-				(xy 207.831714 7.95) (xy 211.526 7.95)
+				(xy 202.645 14.106) (xy 202.645 11.856499) (xy 202.666674 11.804173) (xy 202.718998 11.782499) (xy 202.893884 11.782499)
+				(xy 202.964619 11.76843) (xy 203.044833 11.714833) (xy 203.09843 11.634619) (xy 203.1125 11.563885)
+				(xy 203.1125 11.563879) (xy 203.112857 11.560264) (xy 203.114 11.560376) (xy 203.134174 11.511674)
+				(xy 203.1865 11.49) (xy 205.8 11.49) (xy 205.8 10.079599) (xy 205.820414 10.028565) (xy 207.778128 7.972966)
+				(xy 207.82991 7.950022) (xy 207.831714 7.95) (xy 211.526 7.95)
 			)
 		)
 	)
@@ -129532,9 +129846,11 @@
 				(xy 134.136998 12.800931) (xy 134.102521 12.755996) (xy 134.1 12.736846) (xy 134.1 12.37) (xy 132.92 12.37)
 				(xy 132.92 12.732266) (xy 132.898326 12.784592) (xy 132.619867 13.063051) (xy 132.5965 13.119465)
 				(xy 132.5965 14.106) (xy 132.574826 14.158326) (xy 132.5225 14.18) (xy 132.219 14.18) (xy 132.166674 14.158326)
-				(xy 132.145 14.106) (xy 132.145 11.564) (xy 132.166674 11.511674) (xy 132.219 11.49) (xy 135.3 11.49)
-				(xy 135.3 10.079599) (xy 135.320414 10.028565) (xy 137.278128 7.972966) (xy 137.32991 7.950022)
-				(xy 137.331714 7.95) (xy 141.026 7.95)
+				(xy 132.145 14.106) (xy 132.145 11.856499) (xy 132.166674 11.804173) (xy 132.218998 11.782499) (xy 132.393884 11.782499)
+				(xy 132.464619 11.76843) (xy 132.544833 11.714833) (xy 132.59843 11.634619) (xy 132.6125 11.563885)
+				(xy 132.6125 11.563879) (xy 132.612857 11.560264) (xy 132.614 11.560376) (xy 132.634174 11.511674)
+				(xy 132.6865 11.49) (xy 135.3 11.49) (xy 135.3 10.079599) (xy 135.320414 10.028565) (xy 137.278128 7.972966)
+				(xy 137.32991 7.950022) (xy 137.331714 7.95) (xy 141.026 7.95)
 			)
 		)
 	)
@@ -129705,30 +130021,30 @@
 				(xy 206.538163 8.567957) (xy 206.538163 8.567959) (xy 206.5275 8.656744) (xy 206.5275 9.100649)
 				(xy 206.507086 9.151683) (xy 205.742572 9.954423) (xy 205.742568 9.954428) (xy 205.720605 9.988635)
 				(xy 205.720599 9.988648) (xy 205.700188 10.039674) (xy 205.6925 10.079596) (xy 205.6925 11.098173)
-				(xy 205.67964 11.13986) (xy 205.591711 11.268826) (xy 205.585798 11.277498) (xy 205.585796 11.2775)
-				(xy 205.580324 11.285525) (xy 205.559719 11.305747) (xy 205.54114 11.317911) (xy 205.500606 11.33)
-				(xy 202.54 11.33) (xy 202.54 11.544144) (xy 202.538578 11.558579) (xy 202.5375 11.563999) (xy 202.5375 14.105999)
-				(xy 202.538578 14.111419) (xy 202.54 14.125855) (xy 202.54 16.511281) (xy 202.534367 16.539599)
-				(xy 202.530056 16.550007) (xy 202.490008 16.590055) (xy 202.490007 16.590056) (xy 202.479599 16.594367)
-				(xy 202.451281 16.6) (xy 201.908719 16.6) (xy 201.880404 16.594368) (xy 201.869995 16.590057) (xy 201.829946 16.550013)
+				(xy 205.679641 11.13986) (xy 205.638637 11.2) (xy 205.638636 11.200001) (xy 205.580323 11.285524)
+				(xy 205.55972 11.305745) (xy 205.541143 11.317909) (xy 205.500606 11.33) (xy 202.54 11.33) (xy 202.54 11.836643)
+				(xy 202.538578 11.851078) (xy 202.5375 11.856498) (xy 202.5375 14.105999) (xy 202.538578 14.111419)
+				(xy 202.54 14.125855) (xy 202.54 16.511281) (xy 202.534367 16.539599) (xy 202.530056 16.550007)
+				(xy 202.490008 16.590055) (xy 202.490007 16.590056) (xy 202.479599 16.594367) (xy 202.451281 16.6)
+				(xy 201.908719 16.6) (xy 201.880404 16.594368) (xy 201.869995 16.590057) (xy 201.829946 16.550013)
 				(xy 201.825629 16.539591) (xy 201.82 16.511281) (xy 201.82 13.516324) (xy 201.825632 13.488008)
 				(xy 201.833646 13.46866) (xy 201.858666 13.440132) (xy 201.859028 13.439259) (xy 201.860263 13.43831)
 				(xy 201.865016 13.432891) (xy 201.874355 13.4275) (xy 201.90109 13.412065) (xy 201.962065 13.35109)
 				(xy 202.005181 13.27641) (xy 202.007042 13.269467) (xy 202.027499 13.193118) (xy 202.0275 13.193118)
 				(xy 202.0275 13.106882) (xy 202.027499 13.106881) (xy 202.005182 13.023592) (xy 202.005181 13.02359)
 				(xy 201.962065 12.94891) (xy 201.90109 12.887935) (xy 201.901089 12.887934) (xy 201.869745 12.869837)
-				(xy 201.848038 12.850799) (xy 201.83529 12.834186) (xy 201.82 12.78914) (xy 201.82 11.366217) (xy 201.82409 11.356342)
-				(xy 201.82563 11.337905) (xy 201.829943 11.327492) (xy 201.840351 11.317083) (xy 201.841674 11.313891)
-				(xy 201.845862 11.311572) (xy 201.869986 11.287445) (xy 201.869995 11.287442) (xy 201.880404 11.283131)
-				(xy 201.908719 11.277499) (xy 201.933446 11.277499) (xy 201.933452 11.277499) (xy 201.992984 11.268826)
-				(xy 202.001966 11.267518) (xy 202.001967 11.267517) (xy 202.001972 11.267517) (xy 202.107662 11.215848)
-				(xy 202.190848 11.132662) (xy 202.19683 11.120425) (xy 202.214322 11.097462) (xy 202.233814 11.080248)
-				(xy 202.261133 11.064958) (xy 202.8 10.9) (xy 202.8 9.878018) (xy 202.800633 9.868359) (xy 202.801889 9.858819)
-				(xy 202.803778 9.849323) (xy 202.8175 9.798117) (xy 202.8175 9.710897) (xy 202.816242 9.707191)
-				(xy 202.803777 9.660667) (xy 202.801889 9.651177) (xy 202.800633 9.641639) (xy 202.8 9.631978) (xy 202.8 9.438718)
-				(xy 202.805629 9.410409) (xy 202.809943 9.399994) (xy 202.849982 9.359948) (xy 202.860411 9.355628)
-				(xy 202.888719 9.35) (xy 204 9.35) (xy 204 0.838718) (xy 204.005629 0.810409) (xy 204.009943 0.799994)
-				(xy 204.049982 0.759948) (xy 204.060411 0.755628) (xy 204.088719 0.75) (xy 208.301281 0.75)
+				(xy 201.848038 12.850799) (xy 201.83529 12.834186) (xy 201.82 12.78914) (xy 201.82 11.871217) (xy 201.82563 11.842906)
+				(xy 201.829943 11.832492) (xy 201.869986 11.792445) (xy 201.869995 11.792442) (xy 201.880404 11.788131)
+				(xy 201.908719 11.782499) (xy 201.933883 11.782499) (xy 201.933884 11.782499) (xy 202.004619 11.76843)
+				(xy 202.084833 11.714833) (xy 202.13843 11.634619) (xy 202.1525 11.563885) (xy 202.152499 11.176116)
+				(xy 202.152499 11.17248) (xy 202.152748 11.17248) (xy 202.15361 11.154893) (xy 202.156434 11.140694)
+				(xy 202.184851 11.095751) (xy 202.191592 11.090737) (xy 202.214086 11.07936) (xy 202.8 10.9) (xy 202.8 9.878018)
+				(xy 202.800633 9.868359) (xy 202.801889 9.858819) (xy 202.803778 9.849323) (xy 202.8175 9.798117)
+				(xy 202.8175 9.710897) (xy 202.816242 9.707191) (xy 202.803777 9.660667) (xy 202.801889 9.651177)
+				(xy 202.800633 9.641639) (xy 202.8 9.631978) (xy 202.8 9.438718) (xy 202.805629 9.410409) (xy 202.809943 9.399994)
+				(xy 202.849982 9.359948) (xy 202.860411 9.355628) (xy 202.888719 9.35) (xy 204 9.35) (xy 204 0.838718)
+				(xy 204.005629 0.810409) (xy 204.009943 0.799994) (xy 204.049982 0.759948) (xy 204.060411 0.755628)
+				(xy 204.088719 0.75) (xy 208.301281 0.75)
 			)
 		)
 	)
@@ -129837,33 +130153,32 @@
 				(xy 146.169599 5.844367) (xy 146.141281 5.85) (xy 136.4 5.85) (xy 136.4 8.709524) (xy 136.379586 8.760558)
 				(xy 135.242572 9.954423) (xy 135.242568 9.954428) (xy 135.220605 9.988635) (xy 135.220599 9.988648)
 				(xy 135.200188 10.039674) (xy 135.1925 10.079596) (xy 135.1925 11.098173) (xy 135.179641 11.13986)
-				(xy 135.127832 11.215848) (xy 135.091711 11.268826) (xy 135.085798 11.277498) (xy 135.085796 11.2775)
-				(xy 135.080324 11.285525) (xy 135.059719 11.305747) (xy 135.04114 11.317911) (xy 135.000606 11.33)
-				(xy 132.04 11.33) (xy 132.04 11.544144) (xy 132.038578 11.558579) (xy 132.0375 11.563999) (xy 132.0375 14.105999)
-				(xy 132.038578 14.111419) (xy 132.04 14.125855) (xy 132.04 16.026978) (xy 132.039366 16.036642)
-				(xy 132.038109 16.046185) (xy 132.036221 16.055675) (xy 132.0225 16.106879) (xy 132.0225 16.193119)
-				(xy 132.036221 16.244324) (xy 132.038109 16.253811) (xy 132.039366 16.263351) (xy 132.04 16.273018)
-				(xy 132.04 16.511281) (xy 132.034367 16.539599) (xy 132.030056 16.550007) (xy 131.990008 16.590055)
-				(xy 131.990007 16.590056) (xy 131.979599 16.594367) (xy 131.951281 16.6) (xy 131.408719 16.6) (xy 131.380404 16.594368)
-				(xy 131.369995 16.590057) (xy 131.329946 16.550013) (xy 131.325629 16.539591) (xy 131.32 16.511281)
-				(xy 131.32 16.492451) (xy 131.325632 16.464135) (xy 131.33604 16.439005) (xy 131.352077 16.415003)
-				(xy 131.430131 16.336951) (xy 131.4535 16.280533) (xy 131.4535 16.219467) (xy 131.4535 15.369467)
-				(xy 131.430131 15.313049) (xy 131.386951 15.269869) (xy 131.352081 15.234999) (xy 131.336041 15.210993)
-				(xy 131.325631 15.185861) (xy 131.32 15.157547) (xy 131.32 14.996733) (xy 131.325632 14.968417)
-				(xy 131.332992 14.950647) (xy 131.373041 14.9106) (xy 131.373048 14.910597) (xy 131.374617 14.909947)
-				(xy 131.407713 14.896238) (xy 131.456238 14.847713) (xy 131.4825 14.784312) (xy 131.4825 13.115688)
-				(xy 131.456238 13.052287) (xy 131.456236 13.052285) (xy 131.407716 13.003764) (xy 131.407713 13.003762)
-				(xy 131.395999 12.99891) (xy 131.395998 12.998909) (xy 131.379276 12.991983) (xy 131.35527 12.975941)
-				(xy 131.341672 12.962342) (xy 131.32 12.910018) (xy 131.32 11.366217) (xy 131.32409 11.356342) (xy 131.32563 11.337905)
-				(xy 131.329943 11.327492) (xy 131.340351 11.317083) (xy 131.341674 11.313891) (xy 131.345862 11.311572)
-				(xy 131.369986 11.287445) (xy 131.369995 11.287442) (xy 131.380404 11.283131) (xy 131.408719 11.277499)
-				(xy 131.433446 11.277499) (xy 131.433452 11.277499) (xy 131.492984 11.268826) (xy 131.501966 11.267518)
-				(xy 131.501967 11.267517) (xy 131.501972 11.267517) (xy 131.607662 11.215848) (xy 131.690848 11.132662)
-				(xy 131.69683 11.120425) (xy 131.714322 11.097462) (xy 131.733814 11.080248) (xy 131.761133 11.064958)
-				(xy 132.3 10.9) (xy 132.3 9.438718) (xy 132.305629 9.410409) (xy 132.309943 9.399994) (xy 132.349982 9.359948)
-				(xy 132.360411 9.355628) (xy 132.388719 9.35) (xy 133.5 9.35) (xy 133.5 9.160926) (xy 133.501421 9.146492)
-				(xy 133.504456 9.131237) (xy 133.504454 9.131236) (xy 133.505617 9.125393) (xy 133.506708 9.12071)
-				(xy 133.527499 9.043118) (xy 133.5275 9.043118) (xy 133.5275 8.956882) (xy 133.527499 8.956881)
+				(xy 135.138637 11.2) (xy 135.138636 11.200001) (xy 135.080323 11.285524) (xy 135.05972 11.305745)
+				(xy 135.041143 11.317909) (xy 135.000606 11.33) (xy 132.04 11.33) (xy 132.04 11.836643) (xy 132.038578 11.851078)
+				(xy 132.0375 11.856498) (xy 132.0375 14.105999) (xy 132.038578 14.111419) (xy 132.04 14.125855)
+				(xy 132.04 16.026978) (xy 132.039366 16.036642) (xy 132.038109 16.046185) (xy 132.036221 16.055675)
+				(xy 132.0225 16.106879) (xy 132.0225 16.193119) (xy 132.036221 16.244324) (xy 132.038109 16.253811)
+				(xy 132.039366 16.263351) (xy 132.04 16.273018) (xy 132.04 16.511281) (xy 132.034367 16.539599)
+				(xy 132.030056 16.550007) (xy 131.990008 16.590055) (xy 131.990007 16.590056) (xy 131.979599 16.594367)
+				(xy 131.951281 16.6) (xy 131.408719 16.6) (xy 131.380404 16.594368) (xy 131.369995 16.590057) (xy 131.329946 16.550013)
+				(xy 131.325629 16.539591) (xy 131.32 16.511281) (xy 131.32 16.492451) (xy 131.325632 16.464135)
+				(xy 131.33604 16.439005) (xy 131.352077 16.415003) (xy 131.430131 16.336951) (xy 131.4535 16.280533)
+				(xy 131.4535 16.219467) (xy 131.4535 15.369467) (xy 131.430131 15.313049) (xy 131.386951 15.269869)
+				(xy 131.352081 15.234999) (xy 131.336041 15.210993) (xy 131.325631 15.185861) (xy 131.32 15.157547)
+				(xy 131.32 14.996733) (xy 131.325632 14.968417) (xy 131.332992 14.950647) (xy 131.373041 14.9106)
+				(xy 131.373048 14.910597) (xy 131.374617 14.909947) (xy 131.407713 14.896238) (xy 131.456238 14.847713)
+				(xy 131.4825 14.784312) (xy 131.4825 13.115688) (xy 131.456238 13.052287) (xy 131.456236 13.052285)
+				(xy 131.407716 13.003764) (xy 131.407713 13.003762) (xy 131.395999 12.99891) (xy 131.395998 12.998909)
+				(xy 131.379276 12.991983) (xy 131.35527 12.975941) (xy 131.341672 12.962342) (xy 131.32 12.910018)
+				(xy 131.32 11.871217) (xy 131.32563 11.842906) (xy 131.329943 11.832492) (xy 131.369986 11.792445)
+				(xy 131.369995 11.792442) (xy 131.380404 11.788131) (xy 131.408719 11.782499) (xy 131.433883 11.782499)
+				(xy 131.433884 11.782499) (xy 131.504619 11.76843) (xy 131.584833 11.714833) (xy 131.63843 11.634619)
+				(xy 131.6525 11.563885) (xy 131.652499 11.176116) (xy 131.652499 11.17248) (xy 131.652748 11.17248)
+				(xy 131.65361 11.154893) (xy 131.656434 11.140694) (xy 131.684851 11.095751) (xy 131.691592 11.090737)
+				(xy 131.714086 11.07936) (xy 132.3 10.9) (xy 132.3 9.438718) (xy 132.305629 9.410409) (xy 132.309943 9.399994)
+				(xy 132.349982 9.359948) (xy 132.360411 9.355628) (xy 132.388719 9.35) (xy 133.5 9.35) (xy 133.5 9.160926)
+				(xy 133.501421 9.146492) (xy 133.504456 9.131237) (xy 133.504454 9.131236) (xy 133.505617 9.125393)
+				(xy 133.506708 9.12071) (xy 133.527499 9.043118) (xy 133.5275 9.043118) (xy 133.5275 8.956882) (xy 133.527499 8.956881)
 				(xy 133.506714 8.87931) (xy 133.505614 8.874591) (xy 133.501421 8.853506) (xy 133.5 8.839073) (xy 133.5 7.360926)
 				(xy 133.501421 7.346493) (xy 133.504456 7.331237) (xy 133.504454 7.331236) (xy 133.505617 7.325393)
 				(xy 133.506711 7.3207) (xy 133.514331 7.292262) (xy 133.527499 7.243118) (xy 133.5275 7.243118)

@@ -6,6 +6,7 @@
   2x San Ace 40 9GA0412P3J01 (40x28) [B1]     |       21.0 |     40.29 |  0.1479 |      79.4C |     57.0 | PASS
   1x San Ace B97 9BMB12P2S01 (97x33) [B2]     |       21.6 |     42.23 |  0.1454 |      78.8C |     59.0 | PASS
   2x San Ace 38 9GA0312P3J001 (38x28) [B1-A8] |       22.6 |     45.13 |  0.1419 |      78.1C |     60.5 | PASS
+  2x Mechatronics MR4028W12B1+6-RSR (40x28) [hot kit, D-48] |       29.0 |     68.35 |  0.1235 |      74.1C |     68.0 | PASS
   [PASS] Noctua NF-A4x20 pair stalls/overheats (> 150 C)
   [PASS] Arctic S4028-6K pair overheats (> 110 C)
   [PASS] Arctic S4028-15K pair fails 45 C / 215 W (> 80 C)
@@ -58,7 +59,7 @@
   [PASS] 35 C sustained 215 W SPL <= 49.5 dBA
 
 5. Diagnostic plots saved in /tmp/tca4/thermal_sim
-  pq_and_acoustics.png: 220821 bytes
+  pq_and_acoustics.png: 229916 bytes
   axial_profile_1d.png: 122140 bytes
   pwm_transient_900s.png: 191613 bytes
 

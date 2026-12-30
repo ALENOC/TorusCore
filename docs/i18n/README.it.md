@@ -118,11 +118,11 @@ Due circuiti stampati carrier si fronteggiano, con il dissipatore in mezzo. Un t
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A con i componenti, senza moduli"></p>
 
-**PCB-A, scheda inferiore.** 312 x 111 mm, 447 componenti. Sedi per i moduli M0 e M1, connettore a pettine PCIe e switch, ingresso 12 V, SFP+, USB-C.
+**PCB-A, scheda inferiore.** 312 x 111 mm, 449 componenti. Sedi per i moduli M0 e M1, connettore a pettine PCIe e switch, ingresso 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B con i componenti, senza moduli"></p>
 
-**PCB-B, scheda superiore.** 245 x 98 mm, 188 componenti. Sedi per i moduli M2 e M3 e due unità M.2. È montata a faccia in giù.
+**PCB-B, scheda superiore.** 245 x 98 mm, 190 componenti. Sedi per i moduli M2 e M3 e due unità M.2. È montata a faccia in giù.
 
 <a id="modules"></a>
 

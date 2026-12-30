@@ -30,7 +30,7 @@ The largest drop is 2.08%, on the 3.3 V rail of PCB-A. The project limit is 5%.
 
 No via carries more than its estimated capacity for a 10 °C rise.
 
-The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes between groups of vias near the bridge contacts. In a few gaps of less than 1 mm the current density is high, up to about 1,100 A/mm² on `+12V_AUX_A`. The copper around these gaps is wide and carries the heat away, but a thermal test on the first boards must confirm it.
+The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes between groups of vias near the bridge contacts. In a few gaps of less than 1 mm the current density is high, up to about 1,100 A/mm² on `+12V_AUX_A`. The copper around these gaps is wide and carries the heat away ([estimate](#current-density-in-narrow-gaps)).
 
 ## Power balance
 
@@ -42,19 +42,40 @@ The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes
 
 PCB-A also feeds PCB-B, so the input of PCB-A is the total of the card. It includes 50 W for each module. The 12 V cable connector carries 20.5 A.
 
+## Current density in narrow gaps
+
+At 1,100 A/mm² a copper neck of 1 mm between two wide areas becomes about 9 °C warmer than its ends. A neck of 0.5 mm becomes about 2 °C warmer. The formula is J² ρ L² / 8k with warm copper and without any help from the board material. The gaps in this layout are shorter than 1 mm, so they are accepted.
+
 ## Loss of cooling
 
-A single open fan supply after the branch split, for example a disconnected fan header, can stop one fan while `+12V_FAN` remains present. Both eFuses can stay enabled. If the common fan eFuse opens, the hardware interlock inhibits **B only**. A can still power M0 and M1. Without moving air the exhaust sensor may never see the module hot spot. A blocked grille can even leave both tachometers valid.
+Each single fault has at least one way to turn the modules off:
 
-The [cooling guard](../../firmware/cooling_guard.h) gates load permission on fresh pulses from both fans, A power good and valid telemetry. Losing any one after spin-up latches shutdown. This has no extra parts cost. It depends on a running controller and qualified inputs. It cannot catch a blocked duct by RPM alone. Use independent overtemperature or airflow protection for that case and verify the watchdog disables the outputs on a frozen controller. The exhaust trip must not be the only temperature check.
+| Fault | What stops the modules |
+| :--- | :--- |
+| One fan stops | Its tachometer, then the controller |
+| Fan supply fails | Hardware turns branch B off. Both tachometers, then the controller, turn A off |
+| Grille blocked, fans turn | Module temperatures over I2C, then the controller. The exhaust sensor turns A off at 80 °C in hardware |
+| Temperature data missing or old | The controller treats it as a fault |
+| Controller frozen | Watchdog reset. The enable resistors then turn both branches off |
 
-On the first boards inject both tach losses separately, fan rail loss, airflow obstruction, stuck telemetry, watchdog reset and A power loss. Record PA9, PA10, both eFuse enables, fan rail, resets, rail decay and bottom memory temperature. Do not retry on sensor hysteresis. Require shutdown before the hottest package reaches its limit, including detection and rail decay.
+Two faults together, for example a frozen controller without a working watchdog and a stopped fan, are not covered. The [cooling guard](../../firmware/cooling_guard.h) contains the decision logic and a test. The complete firmware is not written yet, and the card must not run without it.
+
+On the first boards test each line of the table. Record both eFuse enables, the fan supply, the resets and the memory temperature. The shutdown must come before the hottest part reaches its limit.
 
 ## Input protection
 
-The 17.3 V estimate for opening at 84 A applies at the input. [TPS25985x, electrical characteristics, p. 7](https://www.ti.com/lit/ds/symlink/tps25985.pdf#page=7) gives a rising overvoltage threshold of 15.7 to 17.9 V. A device at the upper end may remain on throughout a 17.3 V pulse. The threshold is not a clamp. [TPS548B28, ratings and operating conditions, p. 5](https://www.ti.com/lit/ds/symlink/tps548b28.pdf#page=5) gives 16 V maximum operating VIN and 18 V absolute maximum. The worst threshold leaves just 0.1 V to absolute maximum before delay or ringing.
+When one eFuse opens at 84 A, the energy in the cable raises the 12 V input. The older estimate was 17.3 V at the input with both branches off. A branch that is off does not see this voltage. The converters matter only on the branch that stays on, and there their own capacitors share the energy.
 
-Probe both sides of each eFuse and each buck input relative to its local ground on simultaneous and single-branch trips. Include high line, hot TVS, harness inductance and load release. Require operation within the recommended range or documented transient acceptance from the manufacturer. Revisit the clamp or protection circuit if that cannot be shown. No transient clearance follows from the DC results.
+| Branch that stays on | Highest voltage at its converters | Operating limit |
+| :--- | ---: | ---: |
+| A | 15.1 V | 16 V |
+| B | 15.0 V | 16 V |
+
+This is the worst of 16 cases: 0.15 and 0.8 µH of cable, 42 and 84 A, two capacitor and clamp corners, supply 12.6 V. [Data](data/input_transient.csv), script `docs/calc/input_transient.py`. [TPS548B28, p. 5](https://www.ti.com/lit/ds/symlink/tps548b28.pdf#page=5) gives 16 V as operating limit and 18 V as absolute limit. Fast ringing is not in the model: measure it on the first boards.
+
+## 5 V converters
+
+A check against the TI layout rules found a missing part. TI requires a 1 µF capacitor directly at VIN pin 21. The boards had only a 22 µF capacitor 2.9 mm away. All four converters now have the 1 µF part at the pin, and a 10 µF part behind it (`D-49`). The second small capacitor, which TI recommends at pin 10, has no free place. Check the ringing of the switch node on the first boards.
 
 ## What the test leaves out
 

@@ -118,11 +118,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-A"></p>
 
-**PCB-A，下板。** 312 x 111 mm，447 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
+**PCB-A，下板。** 312 x 111 mm，449 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-B"></p>
 
-**PCB-B，上板。** 245 x 98 mm，188 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
+**PCB-B，上板。** 245 x 98 mm，190 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
 
 <a id="modules"></a>
 

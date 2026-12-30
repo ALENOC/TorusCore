@@ -3475,7 +3475,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "bf808139-04ca-5aa9-b711-c8f1fe4de767")
 		(property "Reference" "R_FAN_ILIM" (at 160.02 328.93 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "30.1k_1%_0402" (at 160.02 331.47 0) (effects (font (size 1.016 1.016))))
+		(property "Value" "24k_1%_0402" (at 160.02 331.47 0) (effects (font (size 1.016 1.016))))
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 160.02 341.63 0) (effects (font (size 1.016 1.016)) hide))
 		(property "Datasheet" "" (at 160.02 341.63 0) (effects (font (size 1.016 1.016)) hide))
 		(instances (project "TorusCore_A4_Base" (path "/db0fe0f2-03b8-5a98-843d-0f613ec22b43" (reference "R_FAN_ILIM") (unit 1))))
