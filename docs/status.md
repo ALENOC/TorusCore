@@ -7,8 +7,8 @@
 
 | Board | DRC | Missing connections | ERC | SHA-256 of the PCB file |
 | :--- | ---: | ---: | ---: | :--- |
-| `TorusCore_A4_Base` | 0 | 0 | 0 | `d120b6928ec09e3a...` |
-| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `599514f386d0a834...` |
+| `TorusCore_A4_Base` | 0 | 0 | 0 | `78b5cb1c4e0ea4a3...` |
+| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `e049a6cef56f539b...` |
 | `TorusBridge_A4` | 0 | 0 | 0 | `5775607e08725e8f...` |
 | `TorusBridge_A8` (proposal) | 0 | 0 | 0 | `38bf30ebbb64b12d...` |
 
@@ -25,6 +25,19 @@ KiCad 10.0.9, all severities, with the project rules of every board. The `lib_fo
 - **Pads, thermal compound and insulation (`D-39`).** Raised blocks on the backplates and on the heatsink reach every memory chip through a thermal pad. The main chips use thermal compound. A thin film insulates both backplates from the boards, and every SSD has its own small heatsink.
 - **Black boards.** Solder mask black, text white.
 
+## Corrections after the design review (`D-41`)
+
+A review of revision 1.7 found errors that the rule checks of KiCad cannot see. These are corrected on both boards:
+
+- **Three TI footprints** did not match the package drawings: `TPS548B28` (RWW0021A), `TMUXHS4212` (RKS0020A) and `TPS259850` (RQP0026A). They were rebuilt from the drawings and the copper around them was routed again.
+- **USB-C recovery port.** The data lines stopped at the protection chip. They now pass through it to the filter.
+- **UART0 of the modules** was wired to the I2C contacts. It now uses `J24` and `N4` on all four modules.
+- **I2C0 of the modules** (`K26`, `K27`) has pull-ups to `VDDIO_G3`. It is still not connected to the controller, see open point 11.
+- **Ground vias** were added at the 5 V converters. Some return vias next to fast signals moved.
+- **Controller specification.** The pin map, the cable limits and the cooling interlock were written again.
+
+The pictures of the boards and the charts were made before these corrections.
+
 ## Results
 
 All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simulations/README.md).
@@ -36,10 +49,10 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 | 32 GT/s on one board, worst-case material | 25.7 dB | 28 dB |
 | 8 GT/s between the boards, worst-case material | 16.3 dB | 22 dB |
 | Proposed ring of two cards, nominal and worst case | 29.5 dB and 33.0 dB | 28 dB |
-| Largest voltage drop | 2.03%, `+3V3_A` | 5% |
+| Largest voltage drop | 2.02%, `+3V3_A` | 5% |
 | Vias over their estimated current | 0 | 0 |
 
-**No independent review has been done.** The numbers come from the project's own scripts and from KiCad. Reviews from other engineers are welcome as issues.
+**No external review has been done.** The numbers come from the project's own scripts and from KiCad. Reviews from other engineers are welcome as issues.
 
 ## Open points before fabrication
 
@@ -50,9 +63,13 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 5. **Module fixing.** Torque, standoff height and support behind the connector need the confirmation of Axera and TE (`AX-5`).
 6. **Module height (`F-16`).** The Axera 3D model and the Axera drawing differ by 1.97 mm on the main chip. The heatsink follows the 3D model. Confirm before ordering the heatsink. The boards are not affected.
 7. **Temperature.** With the own fans the inlet air must stay at or below 42 °C. The 3D flow leaves out fan swirl and leaks (`THM-1`).
-8. **Footprints not yet checked against drawings:** `TPS548B28` RWW, `TPS259850` RQP, `TMUXHS4212` RKS, `SY8388A`, the A256S socket and the Molex power parts.
+8. **Footprints not yet checked against drawings:** `SY8388A`, the A256S socket and the Molex power parts.
 9. **Stack and impedance (`FAB-1`, `FAB-2`).** Confirmation of NP-175F, 85 Ω ±10% and a test coupon.
-10. `docs/mcu_pinout_a4.md` still describes the single-fan pin map of revision 1.4. The current pins are in `hardware/libraries/stm32g030c8t6_pinout_verified.json`.
+10. **Cooling interlock (`F-18`).** Both fans run from 12 V branch A. If branch A fails, branch B can stay on without airflow. Today only the firmware can prevent this, and there is no firmware yet. A hardware shutdown path is needed.
+11. **Module telemetry (`F-19`).** The controller cannot read the temperature of the modules over I2C. This needs a level shifter and a channel for each module.
+12. **12 V transients (`F-20`).** The clamping voltage of `SMDJ14A` under a real hot-plug pulse is not proven against the 18 V limit of the converters and the 20 V limit of the eFuses.
+13. **AXLink return vias (`F-21`).** 92 of 208 lane vias on PCB-A and 108 of 248 on PCB-B are more than 0.80 mm from the nearest ground via. `AX_M1_M0_L2` also runs for about 15 mm on the bottom layer, against a limit of 5 mm. Correct them or accept them with a channel model.
+14. **Boot straps (`F-22`).** The optional resistors for the boot mode and for the PCIe x8 test are not on the boards, so that test is not possible.
 
 ## Repeat the checks
 
@@ -83,4 +100,4 @@ python3 docs/calc/check_a4.py
 1. Close the open points with Axera (see [gate0_vendor_checklist.md](gate0_vendor_checklist.md)), then with TE and the board maker (`FAB-1`, `FAB-2`).
 2. Clarify the support of a ring of eight modules (A8 proposal), then decide on the material for the A8 bridge.
 3. Check the remaining footprints against manufacturer drawings.
-4. Update `docs/mcu_pinout_a4.md`.
+4. Close `F-18` to `F-22`.

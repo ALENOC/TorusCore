@@ -298,9 +298,10 @@ def build_specs() -> dict[str, list[dict]]:
     # 16..19. QFN packages (TI retained + Silergy SY8388ARHC)
     for nm, w, l, h in [
         ("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", 2.5, 2.5, 0.75),
-        ("TI_VQFN-20_RKS_TMUXHS4212", 2.5, 4.5, 0.85),
-        ("TI_VQFN-HR-21_RWW_TPS548B28", 4.0, 4.0, 0.90),
-        ("TI_VQFN-HR-26_RQP_TPS259850", 4.5, 5.0, 0.90),
+        # TI RKS0020A, RWW0021A, RQP0026A. Nominal XY and maximum Z including the 0.02 mm mark.
+        ("TI_VQFN-20_RKS_TMUXHS4212", 2.5, 4.5, 0.98),
+        ("TI_VQFN-HR-21_RWW_TPS548B28", 3.0, 4.0, 0.98),
+        ("TI_VQFN-HR-26_RQP_TPS259850", 5.0, 4.5, 0.98),
     ]:
         specs[nm] = [
             bx("Body", -w * 0.5, -l * 0.5, 0.0, w, l, h),
@@ -361,6 +362,13 @@ def build_one(item: tuple[str, list[dict]]) -> tuple[str, int]:
         )
         if res.returncode != 0:
             raise RuntimeError(f"{name} failed:\n{res.stderr}\n{res.stdout}")
+        # Keep STEP headers independent of working directories and exporter identity.
+        if name.startswith("TI_VQFN"):
+            data = step_path.read_text()
+            start = data.index("FILE_NAME(")
+            end = data.index("FILE_SCHEMA(", start)
+            header = f"FILE_NAME('{step_path.name}','',(''),(''),'SolidCraft','SolidCraft','');\n"
+            step_path.write_text(data[:start] + header + data[end:])
     finally:
         jpath.unlink(missing_ok=True)
     return name, step_path.stat().st_size

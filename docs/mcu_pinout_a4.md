@@ -1,79 +1,74 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 Rev. 1.4: `STM32G030C8T6` (`LQFP-48`) Control & Pinout Spec
+# TorusCore-A4 Rev. 1.7 controller
 
-- **MCU:** STMicroelectronics **`STM32G030C8T6`** (`LQFP-48`, `7.0 x 7.0 mm`, ARM Cortex-M0+, 64 KB Flash, 8 KB RAM, **`41` usable GPIOs** keeping dedicated `SWDIO`/`SWCLK`/`NRST`).
-- **Primary Datasheet:** ST **`DS12991 Rev 6`** (Figure 6 p. 30, Table 12 pp. 31-34). **ALL 48 LQFP-48 pins verified (`F-10` CLOSED)**; machine-readable source: `hardware/libraries/stm32g030c8t6_pinout_verified.json`.
-- **Supply Domain:** **`+3V3_STBY`** (from PCIe slot `+3V3_AUX` / regulated `+12V_SLOT`), strictly outside the PCIe/AXLink data path.
+The STM32G030C8T6 runs from `+3V3_STBY`. The table lists the connections on PCB-A. The sequence below is a firmware requirement. No firmware or fault tests are available yet. **G6 FAB HOLD.**
 
----
+## 1. Pin map
 
-## 1. Functional GPIO Allocation Matrix (`39 / 41` Used, `2` Spares, Verified `DS12991 Rev 6`)
+All 41 general-purpose pins are assigned. The other seven pins provide power, ground, reset and SWD. Compare the [pin list](../hardware/libraries/stm32g030c8t6_pinout_verified.json) with `U_MCU` on [PCB-A](../hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb) after each hardware change. ST DS12991 Rev 6 shows the package in figure 6 and table 12.
 
-| Signal Group | Count | Direction / Type | Assigned Pins / Notes | LQFP-48 Pin # (Verified) |
-| :--- | :---: | :--- | :--- | :--- |
-| **`PC13` Constraint** | 1 | Output -> N-MOSFET gate (`<= 3 mA`) | `LED_HEARTBEAT` via `Q_LED_HB` (`2N7002`) | **Pin 1** (`PC13`) |
-| **Fan `TACH`** | 1 | Input | `FAN_TACH` | **Pin 2** (`PC14`) |
-| **Status LEDs (`BRIDGE`, `FAULT`)** | 2 | Push-pull output | `LED_BRIDGE` (`PC15`), `LED_FAULT` (`PF0`) | **Pins 3, 8** (`PC15`, `PF0`) |
-| **Power / GND** | 4 | Supply | `VBAT=4`, `VREF+=5`, `VDD/VDDA=6`, `VSS/VSSA=7` | **Pins 4-7** |
-| **Spare GPIO 0** | 1 | Reserved | `SPARE_GPIO0` | **Pin 9** (`PF1`) |
-| **Reset** | 1 | Active-low input | `MCU_NRST` (10 kOhm PU + 100 nF) | **Pin 10** (`NRST`) |
-| **`IMON_A`, `IMON_B`** | 2 | Analog `ADC_IN0`, `ADC_IN1` | From `TPS259850RQPR` `IMON` outputs | **Pins 11, 12** (`PA0, PA1`) |
-| **MCU Debug UART (`TX/RX`)** | 2 | `USART2` | `MCU_UART2_TX/RX` -> `SN74CB3Q3253` mux | **Pins 13, 14** (`PA2, PA3`) |
-| **Power `PGOOD` (`5V0_M0..M3`)** | 4 | Input (10 kOhm PU) | 4x `TPS548B28RWWR` `PGOOD` | **Pins 15-18** (`PA4..PA7`) |
-| **`TEMP_BOARD_ADC`** | 1 | Analog `ADC_IN8` | Local 10 kOhm NTC divider | **Pin 19** (`PB0`) |
-| **Power `PGOOD` (`3V3_A/B`, `SW_0V95`)** | 3 | Input (10 kOhm PU) | `TPS566238PRQF` `PG` outputs | **Pins 20-22** (`PB1, PB2, PB10`) |
-| **eFuse `PGOOD` (`A/B/SLOT`)** | 3 | Input | `TPS259850` `PG` + `TPS259621` `FLT` | **Pins 23-25** (`PB11..PB13`) |
-| **`12V-2x6` `SENSE0/1`** | 2 | Input (P1 safety) | Pulled up `10 kOhm` to `+3V3_STBY`; read BEFORE enabling eFuses | **Pins 26, 27** (`PB14, PB15`) |
-| **Fan `PWM`** | 1 | Out (`10 kOhm` fail-safe PU) | Forces 100% fan speed if MCU resets | **Pin 28** (`PA8`) |
-| **eFuse Enable (`A/B`)** | 2 | Output | `EFUSE_A_EN` (`PA9`), `EFUSE_B_EN` (`PA10`) | **Pins 29, 32** (`PA9, PA10`) |
-| **`J_BRIDGE_A/B_PRSNT_N`** | 2 | Input | Detects `TorusLoop-A4` vs `TorusBridge-A8` | **Pins 30, 31** (`PC6, PC7`) |
-| **`SW_PERST_N_DRV`** | 1 | Out -> `Q_PERST` (`2N7002`) | Open-drain to `1.8 V` `PI7C9X3G808GP` `PERST_L` (`D-19`) | **Pin 33** (`PA11`) |
-| **USB 2.0 + UART 4:1 Mux `SEL[1:0]`** | 2 | Push-pull output | Shared select for `M0..M3` | **Pins 34, 37** (`PA12, PA15`) |
-| **SWD Debug** | 2 | Dedicated debug | `SWDIO` (`PA13`), `SWCLK` (`PA14-BOOT0`, 10k PD) | **Pins 35, 36** (`PA13, PA14`) |
-| **`SOM_SYS_RSTN[0..3]`** | 4 | Open-drain output | Drives A256S `L34` (`VDDIO_1V8` `P28` ref only!) | **Pins 38-41** (`PD0..PD3`) |
-| **`SOM_BOOT_MODE4[0..3]`** | 4 | Open-drain output | Drives A256S `N33` (`VDDIO_1V8` `P28` ref only!) | **Pins 42-45** (`PB3..PB6`) |
-| **Spare GPIO 1** | 1 | Reserved | `SPARE_GPIO1` | **Pin 46** (`PB7`) |
-| **`I2C1` (Shared Mgmt Bus)** | 2 | Open-drain I2C | `PCA9306` (`1.8 V` switch) + `TCA9543A` + `TCA9535` (dual SFP+) + `J_MGMT_INT` | **Pins 47, 48** (`PB8, PB9`) |
+| Pin | LQFP-48 name | PCB net | Pin | LQFP-48 name | PCB net |
+| ---: | :--- | :--- | ---: | :--- | :--- |
+| 1 | `PC13` | `LED_HEARTBEAT` | 25 | `PB13` | `FLT_SLOT_N` |
+| 2 | `PC14-OSC32_IN` | `FAN0_TACH` | 26 | `PB14` | `SENSE0_12V2X6` |
+| 3 | `PC15-OSC32_OUT` | `LED_BRIDGE` | 27 | `PB15` | `SENSE1_12V2X6` |
+| 4 | `VBAT` | `+3V3_STBY` | 28 | `PA8` | `FAN0_PWM` |
+| 5 | `VREF+` | `+3V3_STBY` | 29 | `PA9` | `EFUSE_A_EN` |
+| 6 | `VDD/VDDA` | `+3V3_STBY` | 30 | `PC6` | `J_BRIDGE_A_PRSNT_N` |
+| 7 | `VSS/VSSA` | `GND` | 31 | `PC7` | `J_BRIDGE_B_PRSNT_N` |
+| 8 | `PF0-OSC_IN` | `LED_FAULT` | 32 | `PA10` | `EFUSE_B_EN` |
+| 9 | `PF1-OSC_OUT` | `FAN1_TACH` | 33 | `PA11` | `SW_PERST_N_DRV` |
+| 10 | `NRST` | `MCU_NRST` | 34 | `PA12` | `MUX_SEL0` |
+| 11 | `PA0` | `IMON_A_ADC` | 35 | `PA13` | `SWDIO` |
+| 12 | `PA1` | `IMON_B_ADC` | 36 | `PA14-BOOT0` | `SWCLK` |
+| 13 | `PA2` | `MCU_UART2_TX` | 37 | `PA15` | `MUX_SEL1` |
+| 14 | `PA3` | `MCU_UART2_RX` | 38 | `PD0` | `MCU_SOM_RST_0` |
+| 15 | `PA4` | `PG_5V0_M0` | 39 | `PD1` | `MCU_SOM_RST_1` |
+| 16 | `PA5` | `PG_5V0_M1` | 40 | `PD2` | `MCU_SOM_RST_2` |
+| 17 | `PA6` | `PG_5V0_M2` | 41 | `PD3` | `MCU_SOM_RST_3` |
+| 18 | `PA7` | `PG_5V0_M3` | 42 | `PB3` | `SOM_BOOT_MODE4_0` |
+| 19 | `PB0` | `TEMP_BOARD_ADC` | 43 | `PB4` | `SOM_BOOT_MODE4_1` |
+| 20 | `PB1` | `PG_3V3_A` | 44 | `PB5` | `SOM_BOOT_MODE4_2` |
+| 21 | `PB2` | `PG_3V3_B` | 45 | `PB6` | `SOM_BOOT_MODE4_3` |
+| 22 | `PB10` | `PG_SW_0V95` | 46 | `PB7` | `FAN1_PWM` |
+| 23 | `PB11` | `PG_EFUSE_A` | 47 | `PB8` | `I2C1_SCL` |
+| 24 | `PB12` | `PG_EFUSE_B` | 48 | `PB9` | `I2C1_SDA` |
 
-*(Exact accounting: `39` used + `2` spares = **`41` usable GPIOs**, excluding dedicated `NRST`, `SWDIO`, `SWCLK`, and `4` supply/ground pins. Note: `DS12991` p. 34 Note 3 bonds `PA0/PA1/PA2` to `NRST` ONLY on SO8N, NOT on LQFP-48.)*
+Use the internal oscillator so the oscillator pins remain available as GPIO. Drive PC13 and PC15 through the fitted MOSFETs. Keep SWD available. Use open-drain outputs for the SOM boot straps and reset requests. Each MCU reset request feeds separate SOM and M.2 buffers. Do not pull SOM straps up to the standby supply.
 
----
+## 2. Cable limits and startup
 
-## 2. Power-Up & P1 Safety State Machine
+The table uses **SENSE0, SENSE1** order (PB14, PB15). Sample both bits in one GPIOB input register read. Each has a 10 kOhm pull-up to `+3V3_STBY`. A grounded input reads 0. Check the physical contact order against the connector drawing before applying load.
 
-```text
-[S0: STBY] (3.3V_STBY ON, EFUSE_A/B=OFF, SW_PERST_N=LOW, FAN=100%)
-   |
-   +--> Read 12V-2x6 (SENSE0, SENSE1) [10 kOhm PU to 3.3V_STBY]:
-   |      (1,1) = No cable / <150W -> STAY IN S0, LED_FAULT=BLINK (P1 INHIBIT!)
-   |      (0,1) = 150W cable       -> STAY IN S0, LED_FAULT=BLINK (P1 INHIBIT!)
-   |      (1,0) = 300W cable       -> PROCEED
-   |      (0,0) = 450W/600W cable  -> PROCEED
-   v
-[S1: SWITCH_UP]
-   - Verify +12V_SLOT TPS259621 PG == HIGH
-   - Verify PI7C9X3G808GP 0.95 V & 1.8 V VRMs monotonic PG == HIGH
-   - Release SW_PERST_N after >= 100 ms (T_PVPERL) + host PERST# released
-   v
-[S2: EFUSE_A_ON]
-   - Assert EFUSE_A_EN = HIGH (TPS259850RQPR soft-start >= 10 ms)
-   - Wait 50 ms stagger; check PG_A == HIGH & 5V0_M0/M1/3V3_A PG == HIGH
-   - Hold SOM_SYS_RSTN[0..1] LOW 20 ms -> release (open-drain)
-   v
-[S3: EFUSE_B_ON]
-   - Assert EFUSE_B_EN = HIGH (soft-start >= 10 ms)
-   - Check PG_B == HIGH & 5V0_M2/M3/3V3_B PG == HIGH
-   - Hold SOM_SYS_RSTN[2..3] LOW 20 ms -> release (open-drain)
-   v
-[S4: RUN / MONITOR]
-   - Poll IMON_A/B ADC, TEMP_BOARD_ADC, SOM I2C1 thermals, J_BRIDGE PRSNT_N
-   - Adjust FAN PWM closed-loop (floor 35%, 100% if T_TTP > 72 C or any fault)
-   - Any eFuse fault / over-temp > 85 C -> latch fault LED, log over UART, fan 100%
-```
+| SENSE0 | SENSE1 | PB14, PB15 | Initial limit | Sustained limit after software configuration | Card policy |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| Open | Open | 1, 1 | 0 W | 0 W | Inhibit |
+| Shorted to SENSE1 | Shorted to SENSE0 | 1, 1 | 100 W | 150 W | Inhibit |
+| Ground | Open | 0, 1 | 150 W | 300 W | Eligible |
+| Open | Ground | 1, 0 | 225 W | 450 W | Eligible |
+| Ground | Ground | 0, 0 | 375 W | 600 W | Eligible |
 
----
+The limits follow [Intel, document 613768, table 3-6, p. 27](https://cdrdv2-public.intel.com/613768/613768_2.11.pdf#page=27). With both inputs pulled high, the controller cannot distinguish the two inhibit cases. Neither may enable either eFuse. The project requires at least a 300 W cable and retains its own 300 W ceiling even with a larger cable.
 
-## 3. Recovery Mux Truth Table (`M0..M3`)
+Eligibility alone does not permit full load. Use the lower of the card limit and the applicable connector limit, including both branches and the fans. The [power model](simulations/power-integrity.md) predicts about 20.5 A at 12 V, or 246 W, at full load. This exceeds both the 150 W and 225 W initial limits. Until the host configuration handshake and startup load envelope are verified, keep any stage that could exceed the initial limit disabled. A timer or a power-good signal cannot authorize the higher limit.
+
+1. **Standby.** Drive both enables low, assert switch and SOM resets, and request full fan speed. Reject unstable or ineligible cable readings. Latch a fault if the code changes while running.
+2. **Switch.** Require `FLT_SLOT_N` high and `PG_SW_0V95` high. The former reports a fault when low. There is no separate 1.8 V power-good input. Verify the 1.8 V ramp during bring-up. Hold switch reset for at least 100 ms after rails stabilize. The host can keep reset asserted through the wired reset circuit after PA11 releases it.
+3. **Branch A.** Check the power budget before enabling A. Wait for `PG_EFUSE_A`, `PG_5V0_M0`, `PG_5V0_M1` and `PG_3V3_A`. Allow fan spin-up with a bounded timeout. Require valid pulses on **both** tachometers in fan mode before releasing the SOMs. Hold reset for at least 20 ms after power is good.
+4. **Branch B.** Require the full power budget, stable A power and verified cooling. Wait at least 50 ms from enabling A before enabling B. Require `PG_EFUSE_B`, `PG_5V0_M2`, `PG_5V0_M3` and `PG_3V3_B` before releasing M2 and M3 after the same reset delay. Leave B off for standalone PCB-A tests.
+5. **Run.** Monitor both current inputs, board temperature, exhaust temperature (`U_TEMP_EXH`, I2C1 address `0x48`), SOM temperatures, bridge presence, rail status and cable state. Apply a timeout to each wait. Validate startup and fault timeouts on hardware before release.
+
+## 3. Cooling interlock
+
+PA8 and PB7 drive separate inverting BSS138 stages at 25 kHz. A low gate releases the header PWM line and requests full speed from a powered fan. Measure fan 0 on PC14 and fan 1 on PF1. Verify the pin functions, PWM frequency, polarity and tachometer pulse rates on the bench. In fan mode keep at least 35% duty at the header and request full speed above 72 C at the thermal test point. Stop the load before the 80 C limit, with margin for measurement error and shutdown delay.
+
+Both fans share `+12V_AUX_A` through `U_EFUSE_FAN`. Losing A or tripping the fan eFuse can remove all local airflow while B remains enabled. During MCU reset the gate pull-downs request full speed, but the 47 kOhm enable pull-downs turn both main eFuses off. **A PWM command cannot keep an unpowered fan running.**
+
+- In fan mode, inhibit B until both tachometers are valid. On loss of A power, either tachometer, or required cooling telemetry, disable B immediately, assert resets, shut down A and latch the fault. Apply the same shutdown on a cable fault, rail failure or thermal trip. Do not restart automatically.
+- If the system uses external airflow, require independent proof of adequate airflow and a shutdown path on loss of flow. Missing tachometer pulses must never select this mode automatically.
+- The independent enable lines provide no hardware guarantee that B turns off on loss of A. Before release, provide an independent shutdown path for a stalled controller and verify it with fault injection. Test loss of A, a tripped fan eFuse, each stalled fan, MCU reset and a frozen control loop. Record both enables, fan voltage, tachometers, rail decay and peak temperature.
+
+## 4. Recovery mux
 
 | `MUX_SEL[1:0]` | Selected SOM | `BOOT_MODE4` (`N33`) | `SYS_RSTN` (`L34`) | Purpose |
 | :---: | :---: | :---: | :---: | :--- |

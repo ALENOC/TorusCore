@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Firmware
 
-Code for the STM32G030C8T6 controller on the card: power sequence, fan control, temperature and voltage monitoring. **There is no code here yet.** The pins and the power sequence are described in [mcu_pinout_a4.md](../docs/mcu_pinout_a4.md).
+**No firmware is implemented yet.** The [controller specification](../docs/mcu_pinout_a4.md) lists all 48 pins of the STM32G030C8T6, the startup sequence and the required fault tests. Fabrication remains on hold.
+
+Read PB14 and PB15 in SENSE0, SENSE1 order. Block both eFuses on `11`. The `01` and `10` codes allow only 150 W and 225 W respectively at startup. Verify software configuration before increasing the load. Both fans depend on branch A. In fan mode, require both tachometers before enabling B and shut B down if A or cooling fails. A full-speed PWM request does not guarantee airflow during reset.
 
 ## Licence: MIT
 

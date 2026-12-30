@@ -110,7 +110,7 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 | | `BOOT_MODE4` | `N33` | `I` 1.8 V (G1) | Open-drain da MCU (basso al reset = download USB/UART) |
 | | `GPIO1_A05`, `GPIO1_A02` | `M34`, `M33` | `I/O` 3.3 V (G0) | Pad DNP 4.7 kOhm a `P29`/`GND` per override PCIe EP REFCLK |
 | **Debug / Gestione** | `UART0_TXD`, `UART0_RXD` | `J24` (`GPIO0_A22`), `N4` (`GPIO0_A23`) | `I/O` 3.3 V (G4) | Console seriale verso MCU gestione / mux debug |
-| | `I2C0_SCL`, `I2C0_SDA` | `K26` (`GPIO0_A00`), `K27` (`GPIO0_A01`) | `I/O` 3.3 V (G3) | Telemetria/gestione verso MCU (via level-shifter/isolatore) |
+| | `I2C0_SCL`, `I2C0_SDA` | `K26` (`GPIO0_A00`), `K27` (`GPIO0_A01`) | `I/O` 3.3 V (G3) | Solo pull-up locali a `VDDIO_G3`. Nessun collegamento all'MCU in Rev. 1.7 (`F-19`) |
 | **Riferimenti IO (Anti-Backfeed)** | `VDDIO_G4`, `G3`, `1V8`, `G0` | `P26`, `P27`, `P28`, `P29` | `P` Ref Out | **Solo riferimento** per pull-up e lato SOM di level-shifter |
 
 ### 2.3 Regole Tassative della Carrier per A256S
@@ -236,7 +236,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 - **Variante 128 GB (senza eMMC, solo 16 MB QSPI NOR):**
   - Ogni modulo dispone di uno slot **M.2 2230 (Key M, PCIe 3.0 x1)** collegato al proprio **`PHY3`** (`PCIE3_USB3_USXGMII`, ~900 MB/s per modulo = ~3.6 GB/s aggregati su A4, ~7.2 GB/s su A8).
   - Questo permette di avviare l'OS locale e conservare i pesi dei modelli direttamente sui moduli senza sacrificare nessuna delle 3 porte PCIe 5.0/AXLink e senza dipendere dalla banda PCIe della scheda madre host. `[VERIFY con Axera che BootROM/U-Boot della variante 128 GB supporti il boot NVMe su PHY3]`.
-- **Override Boot Strap (predisposizione prototipale):** su ogni modulo prevedere pad **DNP `4.7 kOhm`** su `BOOTMODE0..3` verso `VDDIO_1V8` (`P28`) / `GND` e su `GPIO1_A05/A02` verso `VDDIO_G0` (`P29`) / `GND` per poter testare in laboratorio la modalita `PCIe 5.0 x8 EP` (`1011`).
+- **Override Boot Strap (non presente in Rev. 1.7, `F-22`):** per la prova servirebbero su ogni modulo pad **DNP `4.7 kOhm`** su `BOOTMODE0..3` verso `VDDIO_1V8` (`P28`) / `GND` e su `GPIO1_A05/A02` verso `VDDIO_G0` (`P29`) / `GND` per poter testare in laboratorio la modalita `PCIe 5.0 x8 EP` (`1011`).
 - **Flashing / Recovery:** l'MCU di gestione puo forzare `BOOT_MODE4` (`N33`) a `0` al rilascio di `SYS_RSTN` (`L34`) e instradare la porta `USB_DP/DM` (`M1/L1`) del modulo selezionato verso la porta **USB-C di servizio sul bracket** (via mux USB 2.0 4:1, es. `TS3USB3000` / `FSUSB74`).
 
 ### 6.3 Microcontroller di Gestione (`U_MCU`, es. STM32G0 / RP2040)

@@ -573,20 +573,19 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
         sigs["SYS_RSTN"]: rst_net,
         sigs["BOOT_MODE4"]: boot4_net,
         sigs["VDDIO_1V8"]: f"{tag}_VDDIO_1V8",
-        sigs["VDDIO_G0"]: f"{tag}_VDDIO_G0",
         sigs["VDDIO_G3"]: f"{tag}_VDDIO_G3",
         sigs["VDDIO_G4"]: f"{tag}_VDDIO_G4",
-        sigs["GPIO0_A00"]: f"{tag}_UART0_TX",
-        sigs["GPIO0_A01"]: f"{tag}_UART0_RX",
-        sigs["GPIO1_A00"]: i2c_scl,
-        sigs["GPIO1_A01"]: i2c_sda,
+        sigs["GPIO0_A22"]: f"{tag}_UART0_TX",
+        sigs["GPIO0_A23"]: f"{tag}_UART0_RX",
+        sigs["GPIO0_A00"]: i2c_scl,
+        sigs["GPIO0_A01"]: i2c_sda,
     }
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 390, 95, g_nets, unit=5)
-    # Mandatory anti-backfeed pull-ups tied ONLY to matching SOM VDDIO_* references (GPIO1_A00/A01 belong to VDDIO_G0!)
+    # Mandatory anti-backfeed pull-ups tied ONLY to matching SOM VDDIO_* references (GPIO0_A00/A01 use VDDIO_G3)
     sb.place_two_pin("R", f"R_{tag}_RST_PU", "10k_0402", 455, 65, f"{tag}_VDDIO_1V8", rst_net, "Resistor_SMD:R_0402_1005Metric")
     sb.place_two_pin("R", f"R_{tag}_BM4_PU", "10k_0402", 475, 65, f"{tag}_VDDIO_1V8", boot4_net, "Resistor_SMD:R_0402_1005Metric")
-    sb.place_two_pin("R", f"R_{tag}_SCL_PU", "4.7k_0402", 455, 95, f"{tag}_VDDIO_G0", i2c_scl, "Resistor_SMD:R_0402_1005Metric")
-    sb.place_two_pin("R", f"R_{tag}_SDA_PU", "4.7k_0402", 475, 95, f"{tag}_VDDIO_G0", i2c_sda, "Resistor_SMD:R_0402_1005Metric")
+    sb.place_two_pin("R", f"R_{tag}_SCL_PU", "4.7k_0402", 455, 95, f"{tag}_VDDIO_G3", i2c_scl, "Resistor_SMD:R_0402_1005Metric")
+    sb.place_two_pin("R", f"R_{tag}_SDA_PU", "4.7k_0402", 475, 95, f"{tag}_VDDIO_G3", i2c_sda, "Resistor_SMD:R_0402_1005Metric")
     sb.place_part("TestPoint", f"TP_{tag}_VG3", "VDDIO_G3", 455, 125, {"1": f"{tag}_VDDIO_G3"}, stubs=1.27)
     sb.place_part("TestPoint", f"TP_{tag}_VG4", "VDDIO_G4", 475, 125, {"1": f"{tag}_VDDIO_G4"}, stubs=1.27)
 
@@ -606,6 +605,7 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
     sb.place_part("TestPoint", f"TP_{tag}_PDN1", "PDN_Z_SENSE", 415, 225, {"1": pwr_rail}, stubs=1.27)
     sb.place_part("TestPoint", f"TP_{tag}_PDN2", "PDN_Z_GND", 430, 225, {"1": "GND"}, stubs=1.27)
     sb.note(f"{tag} A256S (1.00 mm LPCAMM2 socket, through windows under bottom DRAM; HOLD AX-5 for socket MPN)", 20, 20, 2.0)
+    sb.note("I2C0 (K26/K27) has local G3 pull-ups only. No connection to the MCU.", 20, 26, 1.4)
 
 
 def build_pol_block(sb: SheetBuilder, tag: str, vin_net: str, vout_net: str, pg_net: str,
@@ -1127,7 +1127,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     for idx in range(4):
         s7.place_two_pin("R", f"R_MCU_RST_PU{idx}", "100k_0402", 105 + idx * 16, 195, "+3V3_STBY", f"MCU_SOM_RST_{idx}", r0402)
 
-    # USB-C + Semtech RClamp0524P true flow-through ESD + DLW21SN900SQ2L + 4x CHASSIS_GND bond + bracket ear holes
+    # USB-C + Semtech RClamp0524P with PCB links 1-10, 2-9 and 4-7 + DLW21SN900SQ2L + 4x CHASSIS_GND bond + bracket ear holes
     s7.place_part("USB_C_Debug_16P", "J_USBC", "USB4105-GF-A", 250, 125, {
         "A1":"GND","A12":"GND","B1":"GND","B12":"GND","SH":"CHASSIS_GND",
         "A4":"USBC_VBUS","B4":"USBC_VBUS","A9":"USBC_VBUS","B9":"USBC_VBUS","A8":"NC","B8":"NC","A5":"USBC_CC1","B5":"USBC_CC2",
@@ -1144,12 +1144,12 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s7.place_pwr_flag("CHASSIS_GND", 320.04, 175.26)
     s7.place_part("RClamp0524P", "D_ESD_USB", "RClamp0524P", 325, 125, {
         "1":"USBC_RAW_DP","2":"USBC_RAW_DN","4":"USBC_VBUS","5":"NC","3":"GND","8":"GND",
-        "10":"USBC_ESD_DP","9":"USBC_ESD_DN","7":"USBC_VBUS_PROT","6":"NC",
+        "10":"USBC_RAW_DP","9":"USBC_RAW_DN","7":"USBC_VBUS","6":"NC",
     })
-    s7.place_two_pin("R", "R_VBUS_BLEED", "100k_0402", 355, 165, "USBC_VBUS_PROT", "GND", r0402)
-    s7.place_part("TestPoint", "TP_VBUS", "USBC_VBUS_PROT", 375, 165, {"1": "USBC_VBUS_PROT"}, stubs=1.27)
+    s7.place_two_pin("R", "R_VBUS_BLEED", "100k_0402", 355, 165, "USBC_VBUS", "GND", r0402)
+    s7.place_part("TestPoint", "TP_VBUS", "USBC_VBUS", 375, 165, {"1": "USBC_VBUS"}, stubs=1.27)
     s7.place_part("DLW21SN900SQ2L", "FL_USB_CMC", "DLW21SN900SQ2L", 390, 125, {
-        "1":"USBC_ESD_DP","4":"USBC_ESD_DN","2":"USB_MUX_DP","3":"USB_MUX_DN",
+        "1":"USBC_RAW_DP","4":"USBC_RAW_DN","2":"USB_MUX_DP","3":"USB_MUX_DN",
     })
 
     # 3x SGMicro SGM7227YMS10G/TR (MSOP-10, FSUSB42MUX compatible) 4:1 USB 2.0 tree + Nexperia 74CBTLV3253PW dual 4:1 UART mux

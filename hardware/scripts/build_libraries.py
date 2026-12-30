@@ -894,6 +894,80 @@ def fp_round_window(x1: float, y1: float, x2: float, y2: float, r: float) -> str
     return "".join(out)
 
 
+def generate_ti_footprints() -> None:
+    """TI package drawings, component side. Dimensions in mm."""
+    copper = '"F.Cu" "F.Mask"'
+    paste = '"F.Paste"'
+    full = '"F.Cu" "F.Paste" "F.Mask"'
+
+    def pad(number, x, y, w, h, layers=full, extension=None):
+        # The TI drawings specify R0.05. Keep four decimals for RQP offsets.
+        margin = ' (solder_mask_margin 0.025)' if layers != paste else ''
+        start = f'\t(pad "{number}" smd'
+        pos = f'(at {x:.4f} {y:.4f})'
+        if extension is None:
+            shape = f'roundrect {pos} (size {w:g} {h:g}) (layers {layers}) (roundrect_rratio {0.05/min(w,h):.8f})'
+        else:
+            # One connected pad, with a second rounded rectangle relative to its center.
+            shape = (f'custom {pos} (size 0.1 0.1) (layers {layers})'
+                     ' (options (clearance outline) (anchor rect)) (primitives')
+            for cx, cy, width, height in ((0, 0, w, h), extension):
+                dx, dy = width/2 - 0.05, height/2 - 0.05
+                shape += (f' (gr_rect (start {cx-dx:.4f} {cy-dy:.4f})'
+                          f' (end {cx+dx:.4f} {cy+dy:.4f}) (width 0.1) (fill yes))')
+            shape += ')'
+        body.append(f'{start} {shape}{margin})\n')
+
+    # RQP0026A, 4225325/B. Four L-shaped corner contacts and split paste on the power pins.
+    name = "TI_VQFN-HR-26_RQP_TPS259850"
+    body = [fp_hdr(name, "TI RQP0026A 5.0x4.5 mm, 4225325/B"),
+            fp_rect(-2.95, -2.7, 2.95, 2.7, "F.CrtYd"),
+            fp_rect(-2.5, -2.25, 2.5, 2.25, "F.Fab", 0.12)]
+    for p, sx, sy in ((1, -1, -1), (9, -1, 1), (14, 1, 1), (22, 1, -1)):
+        pad(p, sx*2.35, sy*1.7, 0.70, 0.40, copper, (-sx*0.175, sy*0.275, 0.35, 0.95))
+        pad("", sx*2.35, sy*1.675, 0.70, 0.35, paste, (-sx*0.175, sy*0.3, 0.35, 0.95))
+    for i in range(7):
+        pad(2+i, -2.35, -1.2+i*0.4, 0.70, 0.20)
+        pad(15+i, 2.35, 1.2-i*0.4, 0.70, 0.20)
+    for i in range(4):
+        for p, x, sy in ((10+i, -1.5825+i*0.905, 1), (23+i, 1.5825-i*0.905, -1)):
+            pad(p, x, sy*1.125, 0.25, 2.65, copper)
+            for y in (0.4125, 1.8375):
+                pad("", x, sy*y, 0.21, 1.225, paste)
+    write_fp(name, "".join(body))
+
+    # RWW0021A, 4223950/C. PGND 11 to 18 have a common 0.35 mm wide inner spine.
+    name = "TI_VQFN-HR-21_RWW_TPS548B28"
+    body = [fp_hdr(name, "TI RWW0021A 3.0x4.0 mm, 4223950/C"),
+            fp_rect(-1.95, -2.45, 1.95, 2.45, "F.CrtYd"),
+            fp_rect(-1.5, -2, 1.5, 2, "F.Fab", 0.12)]
+    for i, y in enumerate((-1.7, -1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.7)):
+        h = 0.30 if i in (0, 8) else 0.20
+        pad(1+i, -1.35, y, 0.70, h)
+        spine = (-0.175, -1.425, 0.35, 3.15) if i == 8 else None
+        pad(19-i, 1.35, y, 0.70, h, extension=spine)
+    for p, x, sy in ((10, -0.3, 1), (20, 0.3, -1), (21, -0.3, -1)):
+        pad(p, x, sy*1.25, 0.30, 1.90, copper)
+        for y in (0.725, 1.775):
+            pad("", x, sy*y, 0.30, 0.85, paste)
+    write_fp(name, "".join(body))
+
+    # RKS0020A, 4222490/B. Both ends have two pins. The center pad is grounded.
+    name = "TI_VQFN-20_RKS_TMUXHS4212"
+    body = [fp_hdr(name, "TI RKS0020A 2.5x4.5 mm, 4222490/B"),
+            fp_rect(-1.7, -2.7, 1.7, 2.7, "F.CrtYd"),
+            fp_rect(-1.25, -2.25, 1.25, 2.25, "F.Fab", 0.12)]
+    for i in range(8):
+        pad(2+i, -1.15, -1.75+i*0.5, 0.60, 0.24)
+        pad(19-i, 1.15, -1.75+i*0.5, 0.60, 0.24)
+    for p, x, y in ((1, -0.25, -2.15), (20, 0.25, -2.15), (10, -0.25, 2.15), (11, 0.25, 2.15)):
+        pad(p, x, y, 0.24, 0.60)
+    pad(21, 0, 0, 1.00, 3.00, copper)
+    for y in (-0.76, 0.76):
+        pad("", 0, y, 0.95, 1.31, paste)
+    write_fp(name, "".join(body))
+
+
 def generate_footprints() -> None:
     if FP_DIR.exists():
         shutil.rmtree(FP_DIR)
@@ -1025,39 +1099,10 @@ def generate_footprints() -> None:
         body.append(pad_thru(str(i + 4), x, 1.5, 2.10, 2.10, 1.20))
     write_fp("Molex_MicroFitPlus_6P_RA_215760-1006", "".join(body))
 
-    # 9. TI TPS259850RQPR (26-pin VQFN-HR RQP0026A, SLVSGG3A p.68 land pattern; smm=0.025 -> dam >= 0.067 mm; D-28 retained)
-    smm = " (solder_mask_margin 0.025)"
-    body = [fp_hdr("TI_VQFN-HR-26_RQP_TPS259850", "TI 26-pin VQFN-HR RQP0026A 4.5x5.0 mm (SLVSGG3A p.68, D-28 retained)")]
-    body.append(fp_rect(-2.8, -2.8, 2.8, 2.8, "F.CrtYd", 0.05))
-    body.append(fp_rect(-2.25, -2.5, 2.25, 2.5, "F.Fab", 0.12))
-    body.append(pad_smd("1", -2.175, -1.70, 0.70, 0.40, extra=smm))
-    for i in range(7):
-        body.append(pad_smd(str(2 + i), -2.175, -1.20 + i * 0.40, 0.70, 0.20, extra=smm))
-    body.append(pad_smd("9", -2.175, 1.70, 0.70, 0.40, extra=smm))
-    for i, px in enumerate((-1.5825, -0.6775, 0.2275, 1.1325)):
-        body.append(pad_smd(str(10 + i), px, 1.125, 0.25, 2.65, extra=smm))
-    body.append(pad_smd("14", 2.175, 1.70, 0.70, 0.40, extra=smm))
-    for i in range(7):
-        body.append(pad_smd(str(15 + i), 2.175, 1.20 - i * 0.40, 0.70, 0.20, extra=smm))
-    body.append(pad_smd("22", 2.175, -1.70, 0.70, 0.40, extra=smm))
-    for pnum, px in ((26, -1.1325), (25, -0.2275), (24, 0.6775), (23, 1.5825)):
-        body.append(pad_smd(str(pnum), px, -1.125, 0.25, 2.65, extra=smm))
-    write_fp("TI_VQFN-HR-26_RQP_TPS259850", "".join(body))
-
-    # 10. TI TPS548B28RWWR (21-pin VQFN-HR 4.0x4.0 mm, retained under D-28 waiver)
-    body = [fp_hdr("TI_VQFN-HR-21_RWW_TPS548B28", "TI 21-pin VQFN-HR RWW (SNVSBC5A, D-28 waiver)")]
-    body.append(fp_rect(-2.5, -2.5, 2.5, 2.5, "F.CrtYd", 0.05))
-    for i in range(9):
-        body.append(pad_smd(str(i + 1), -1.8, -1.6 + i * 0.40, 0.65, 0.22))
-    body.append(pad_smd("10", 1.8, -1.5, 0.85, 0.70))
-    body.append(pad_smd("21", 0.6, -1.5, 0.85, 0.70))
-    body.append(pad_smd("20", 1.8, 0.0, 0.85, 1.30))
-    body.append(pad_smd("19", 1.8, 1.5, 0.65, 0.25))
-    for i, p in enumerate(range(11, 19)):
-        body.append(pad_smd(str(p), -0.9 + (i % 4) * 0.55, 1.2 + (i // 4) * 0.55, 0.40, 0.40))
-    write_fp("TI_VQFN-HR-21_RWW_TPS548B28", "".join(body))
+    generate_ti_footprints()
 
     # 11. Silergy SY8388ARHC (QFN2.5x2.5-16, 0.40 mm pitch + 2x2 60% cross-hatch EPAD paste)
+    smm = " (solder_mask_margin 0.025)"
     body = [fp_hdr("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "Silergy QFN2.5x2.5-16 0.40 mm pitch w/ 2x2 60% cross-hatch EPAD paste")]
     body.append(fp_rect(-1.6, -1.6, 1.6, 1.6, "F.CrtYd", 0.05))
     body.append(fp_rect(-1.25, -1.25, 1.25, 1.25, "F.Fab", 0.12))
@@ -1069,19 +1114,6 @@ def generate_footprints() -> None:
         body.append(pad_smd(str(13 + i), -off, -1.20, 0.20, 0.55, extra=smm))
     body.append(pad_epad_crosshatch("17", 1.20, 1.20, 2, 2, 0.60))
     write_fp("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "".join(body))
-
-    # 12. TI TMUXHS4212RKSR (20-pin VQFN RKS 2.5x4.5 mm, 0.5 mm pitch + 2x4 60% cross-hatch EPAD paste; D-28 retained)
-    body = [fp_hdr("TI_VQFN-20_RKS_TMUXHS4212", "TI 20-pin VQFN RKS 2.5x4.5 mm w/ 2x4 60% cross-hatch EPAD paste (SLASEP7A, D-28 retained)")]
-    body.append(fp_rect(-1.6, -2.6, 1.6, 2.6, "F.CrtYd", 0.05))
-    body.append(fp_rect(-1.25, -2.25, 1.25, 2.25, "F.Fab", 0.12))
-    for i in range(9):
-        y = -2.0 + i * 0.50
-        body.append(pad_smd(str(i + 2), -1.15, y, 0.60, 0.25))
-        body.append(pad_smd(str(19 - i), 1.15, y, 0.60, 0.25))
-    body.append(pad_smd("1", 0.0, -2.15, 0.30, 0.60))
-    body.append(pad_smd("20", 0.0, 2.15, 0.30, 0.60))
-    body.append(pad_epad_crosshatch("21", 1.10, 3.00, 2, 4, 0.60))
-    write_fp("TI_VQFN-20_RKS_TMUXHS4212", "".join(body))
 
     # 13. Diodes AP7361C-18Y5-13 SOT-89-5 (exact KiCad 10 SOT-89-5 pad geometry + thermal tab pad 2 + custom B-Rep STEP)
     body = [fp_hdr("Diodes_SOT-89-5_AP7361C", "Diodes AP7361C-18Y5-13 SOT-89-5 1 A LDO (pad 2 thermal tab GND, exact KiCad SOT-89-5 pads)")]

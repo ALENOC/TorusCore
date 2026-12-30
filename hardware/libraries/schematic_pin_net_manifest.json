@@ -8078,7 +8078,7 @@
       "unit": 5,
       "pin": "K26",
       "pname": "GPIO0_A00",
-      "net": "M0_UART0_TX"
+      "net": "M0_I2C_SCL"
     },
     {
       "ref": "M0",
@@ -8086,7 +8086,7 @@
       "unit": 5,
       "pin": "K27",
       "pname": "GPIO0_A01",
-      "net": "M0_UART0_RX"
+      "net": "M0_I2C_SDA"
     },
     {
       "ref": "M0",
@@ -8254,7 +8254,7 @@
       "unit": 5,
       "pin": "J24",
       "pname": "GPIO0_A22",
-      "net": "NC"
+      "net": "M0_UART0_TX"
     },
     {
       "ref": "M0",
@@ -8262,7 +8262,7 @@
       "unit": 5,
       "pin": "N4",
       "pname": "GPIO0_A23",
-      "net": "NC"
+      "net": "M0_UART0_RX"
     },
     {
       "ref": "M0",
@@ -8270,7 +8270,7 @@
       "unit": 5,
       "pin": "F36",
       "pname": "GPIO1_A00",
-      "net": "M0_I2C_SCL"
+      "net": "NC"
     },
     {
       "ref": "M0",
@@ -8278,7 +8278,7 @@
       "unit": 5,
       "pin": "F38",
       "pname": "GPIO1_A01",
-      "net": "M0_I2C_SDA"
+      "net": "NC"
     },
     {
       "ref": "M0",
@@ -8358,7 +8358,7 @@
       "unit": 5,
       "pin": "P29",
       "pname": "VDDIO_G0",
-      "net": "M0_VDDIO_G0"
+      "net": "NC"
     },
     {
       "ref": "M0",
@@ -8414,7 +8414,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M0_VDDIO_G0"
+      "net": "M0_VDDIO_G3"
     },
     {
       "ref": "R_M0_SCL_PU",
@@ -8430,7 +8430,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M0_VDDIO_G0"
+      "net": "M0_VDDIO_G3"
     },
     {
       "ref": "R_M0_SDA_PU",
@@ -14030,7 +14030,7 @@
       "unit": 5,
       "pin": "K26",
       "pname": "GPIO0_A00",
-      "net": "M1_UART0_TX"
+      "net": "M1_I2C_SCL"
     },
     {
       "ref": "M1",
@@ -14038,7 +14038,7 @@
       "unit": 5,
       "pin": "K27",
       "pname": "GPIO0_A01",
-      "net": "M1_UART0_RX"
+      "net": "M1_I2C_SDA"
     },
     {
       "ref": "M1",
@@ -14206,7 +14206,7 @@
       "unit": 5,
       "pin": "J24",
       "pname": "GPIO0_A22",
-      "net": "NC"
+      "net": "M1_UART0_TX"
     },
     {
       "ref": "M1",
@@ -14214,7 +14214,7 @@
       "unit": 5,
       "pin": "N4",
       "pname": "GPIO0_A23",
-      "net": "NC"
+      "net": "M1_UART0_RX"
     },
     {
       "ref": "M1",
@@ -14222,7 +14222,7 @@
       "unit": 5,
       "pin": "F36",
       "pname": "GPIO1_A00",
-      "net": "M1_I2C_SCL"
+      "net": "NC"
     },
     {
       "ref": "M1",
@@ -14230,7 +14230,7 @@
       "unit": 5,
       "pin": "F38",
       "pname": "GPIO1_A01",
-      "net": "M1_I2C_SDA"
+      "net": "NC"
     },
     {
       "ref": "M1",
@@ -14310,7 +14310,7 @@
       "unit": 5,
       "pin": "P29",
       "pname": "VDDIO_G0",
-      "net": "M1_VDDIO_G0"
+      "net": "NC"
     },
     {
       "ref": "M1",
@@ -14366,7 +14366,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M1_VDDIO_G0"
+      "net": "M1_VDDIO_G3"
     },
     {
       "ref": "R_M1_SCL_PU",
@@ -14382,7 +14382,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M1_VDDIO_G0"
+      "net": "M1_VDDIO_G3"
     },
     {
       "ref": "R_M1_SDA_PU",
@@ -23094,7 +23094,7 @@
       "unit": 1,
       "pin": "10",
       "pname": "IO1_OUT",
-      "net": "USBC_ESD_DP"
+      "net": "USBC_RAW_DP"
     },
     {
       "ref": "D_ESD_USB",
@@ -23102,7 +23102,7 @@
       "unit": 1,
       "pin": "9",
       "pname": "IO2_OUT",
-      "net": "USBC_ESD_DN"
+      "net": "USBC_RAW_DN"
     },
     {
       "ref": "D_ESD_USB",
@@ -23110,7 +23110,7 @@
       "unit": 1,
       "pin": "7",
       "pname": "IO3_OUT",
-      "net": "USBC_VBUS_PROT"
+      "net": "USBC_VBUS"
     },
     {
       "ref": "D_ESD_USB",
@@ -23134,7 +23134,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "USBC_VBUS_PROT"
+      "net": "USBC_VBUS"
     },
     {
       "ref": "R_VBUS_BLEED",
@@ -23150,7 +23150,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "1",
-      "net": "USBC_VBUS_PROT"
+      "net": "USBC_VBUS"
     },
     {
       "ref": "FL_USB_CMC",
@@ -23158,7 +23158,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "1_IN_P",
-      "net": "USBC_ESD_DP"
+      "net": "USBC_RAW_DP"
     },
     {
       "ref": "FL_USB_CMC",
@@ -23166,7 +23166,7 @@
       "unit": 1,
       "pin": "4",
       "pname": "4_IN_N",
-      "net": "USBC_ESD_DN"
+      "net": "USBC_RAW_DN"
     },
     {
       "ref": "FL_USB_CMC",
@@ -27288,7 +27288,7 @@
       "unit": 5,
       "pin": "K26",
       "pname": "GPIO0_A00",
-      "net": "M2_UART0_TX"
+      "net": "M2_I2C_SCL"
     },
     {
       "ref": "M2",
@@ -27296,7 +27296,7 @@
       "unit": 5,
       "pin": "K27",
       "pname": "GPIO0_A01",
-      "net": "M2_UART0_RX"
+      "net": "M2_I2C_SDA"
     },
     {
       "ref": "M2",
@@ -27464,7 +27464,7 @@
       "unit": 5,
       "pin": "J24",
       "pname": "GPIO0_A22",
-      "net": "NC"
+      "net": "M2_UART0_TX"
     },
     {
       "ref": "M2",
@@ -27472,7 +27472,7 @@
       "unit": 5,
       "pin": "N4",
       "pname": "GPIO0_A23",
-      "net": "NC"
+      "net": "M2_UART0_RX"
     },
     {
       "ref": "M2",
@@ -27480,7 +27480,7 @@
       "unit": 5,
       "pin": "F36",
       "pname": "GPIO1_A00",
-      "net": "M2_I2C_SCL"
+      "net": "NC"
     },
     {
       "ref": "M2",
@@ -27488,7 +27488,7 @@
       "unit": 5,
       "pin": "F38",
       "pname": "GPIO1_A01",
-      "net": "M2_I2C_SDA"
+      "net": "NC"
     },
     {
       "ref": "M2",
@@ -27568,7 +27568,7 @@
       "unit": 5,
       "pin": "P29",
       "pname": "VDDIO_G0",
-      "net": "M2_VDDIO_G0"
+      "net": "NC"
     },
     {
       "ref": "M2",
@@ -27624,7 +27624,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M2_VDDIO_G0"
+      "net": "M2_VDDIO_G3"
     },
     {
       "ref": "R_M2_SCL_PU",
@@ -27640,7 +27640,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M2_VDDIO_G0"
+      "net": "M2_VDDIO_G3"
     },
     {
       "ref": "R_M2_SDA_PU",
@@ -33240,7 +33240,7 @@
       "unit": 5,
       "pin": "K26",
       "pname": "GPIO0_A00",
-      "net": "M3_UART0_TX"
+      "net": "M3_I2C_SCL"
     },
     {
       "ref": "M3",
@@ -33248,7 +33248,7 @@
       "unit": 5,
       "pin": "K27",
       "pname": "GPIO0_A01",
-      "net": "M3_UART0_RX"
+      "net": "M3_I2C_SDA"
     },
     {
       "ref": "M3",
@@ -33416,7 +33416,7 @@
       "unit": 5,
       "pin": "J24",
       "pname": "GPIO0_A22",
-      "net": "NC"
+      "net": "M3_UART0_TX"
     },
     {
       "ref": "M3",
@@ -33424,7 +33424,7 @@
       "unit": 5,
       "pin": "N4",
       "pname": "GPIO0_A23",
-      "net": "NC"
+      "net": "M3_UART0_RX"
     },
     {
       "ref": "M3",
@@ -33432,7 +33432,7 @@
       "unit": 5,
       "pin": "F36",
       "pname": "GPIO1_A00",
-      "net": "M3_I2C_SCL"
+      "net": "NC"
     },
     {
       "ref": "M3",
@@ -33440,7 +33440,7 @@
       "unit": 5,
       "pin": "F38",
       "pname": "GPIO1_A01",
-      "net": "M3_I2C_SDA"
+      "net": "NC"
     },
     {
       "ref": "M3",
@@ -33520,7 +33520,7 @@
       "unit": 5,
       "pin": "P29",
       "pname": "VDDIO_G0",
-      "net": "M3_VDDIO_G0"
+      "net": "NC"
     },
     {
       "ref": "M3",
@@ -33576,7 +33576,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M3_VDDIO_G0"
+      "net": "M3_VDDIO_G3"
     },
     {
       "ref": "R_M3_SCL_PU",
@@ -33592,7 +33592,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "M3_VDDIO_G0"
+      "net": "M3_VDDIO_G3"
     },
     {
       "ref": "R_M3_SDA_PU",
