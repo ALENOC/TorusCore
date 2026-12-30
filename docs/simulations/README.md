@@ -37,7 +37,11 @@ The charts are drawn from these files and from the scripts in [docs/calc](../cal
 | [channels_cross_board.csv](data/channels_cross_board.csv) | Every lane between the boards |
 | [channel_screen.csv](data/channel_screen.csv) | Every fast section on both boards |
 | [dc_drop.csv](data/dc_drop.csv) | Every supply rail |
-| `pcb-*_drc.json`, `pcb-*_erc.json` | KiCad reports |
+| [axlink_options.csv](data/axlink_options.csv) | Lane loss for each choice of laminate |
+| [sfp_options.csv](data/sfp_options.csv) | SFP+ paths at 10 Gb/s |
+| [return_vias.csv](data/return_vias.csv) | Ground via next to every lane via |
+| [cooling_limits.csv](data/cooling_limits.csv) | Module and memory temperature against fan speed |
+| `pcb-*_drc.json`, `bridge-*_drc.json`, `pcb-*_erc.json` | KiCad reports |
 
 The signal and power files come from `kisi` 0.3.4 and `docs/calc/si_bridge17.py`.
 

@@ -30,7 +30,57 @@ Each dot is one lane, from module to module, with both boards and the link betwe
 
 The worst case uses 20% more loss in the board material. The longest 32 GT/s lane of one card has 128 mm of copper on the two boards, plus the bridge. Lanes that stay on one board are up to 149 mm long.
 
-To gain margin there are three options: a low-loss laminate for the bridge only, a low-loss laminate for both carriers, or a retimer. The first is the cheapest.
+### Lowest-cost qualification path
+
+**Choice (`D-46`): a low-loss laminate for the small bridge only, and the standard laminate for both carriers.** The bridge needs at most 0.050 dB/mm at 16 GHz. The carriers need at most 0.090 dB/mm, between the nominal 0.080 and the worst case 0.096. All 16 lanes of the A4 card are then under 28 dB in the model. The worst lane has 27.24 dB, a margin of 0.76 dB (row PLP).
+
+The better bridge alone is not enough: with worst-case carriers one lane is still at the limit (rows WLW and WHW). If the carrier lot is good, 0.080 dB/mm at most, a standard bridge also passes (row RWR). No supplier has confirmed these limits yet.
+
+| A / bridge / B | Worst dB | Over 28 dB | Minimum eye mV / UI |
+| :--- | ---: | ---: | ---: |
+| WWW, current worst case | 29.676 | 8 | 9.0 / 0.34 |
+| QWQ, qualify only the carriers at 0.085 | 28.163 | 2 | - |
+| QQQ, qualify all three at 0.085 | 27.721 | 0 | 18.8 / 0.516 |
+| RWR, qualify both carriers at 0.080 | 27.485 | 0 | 20.4 / 0.531 |
+| WLW, low loss bridge at 0.050 | 28.009 | 1 | - |
+| WHW, low loss bridge at 0.045 | 27.881 | 0 | 17.2 / 0.484 |
+| **PLP, low loss bridge at 0.050, carriers at 0.090 (chosen)** | **27.242** | **0** | **20.7 / 0.531** |
+| PHP, bridge at 0.045, carriers at 0.090 | 27.114 | 0 | 22.1 / 0.547 |
+| WWM, change only PCB-B to M | 26.260 | 0 | - |
+| MWM, both carriers M | 24.983 | 0 | - |
+
+[Lane results](data/axlink_options.csv) use positive insertion loss. N and W are the existing nominal and worst cases. P, Q and R keep the W dielectric inputs (4.25, 0.0192) and limit the total loss to 0.090, 0.085 and 0.080 dB/mm. M uses 3.68, 0.0074 and 0.062 dB/mm. L and H use 3.34, 0.0037 and the two bridge loss limits above. These are comparison points. The Dk and Df for M and L/H are based on Panasonic [R-5725](https://industrial.panasonic.com/content/data/EM/PDF/DataS_MEGTRON4_R-5725_jp_202410.pdf) and [R-5775(N)](https://industrial.panasonic.com/content/data/EM/PDF/CDS_MEGTRON6_R-5775%28N%29_220401.pdf) at 13 GHz. Total loss includes copper and is a coupon requirement, not a catalog value.
+
+The bridge has 79 cm² of board, the two carriers have about 589 cm², so the expensive material stays on the small part. No price for the low-loss bridge is known yet. The price of the carriers in [the design specification](../../DESIGN_SPEC.md#31-low-cost-laminate-lock-d-14-d-30) does not include coupons or a guaranteed loss.
+
+Use short and long 85 ohm differential coupons on the actual signal layers with the same foil, weave, plating and reference planes. Subtract fixture losses by Delta-L, divide the loss difference by the extra length and include measurement uncertainty and operating temperature in the upper bound. Check TDR within 85 ohm ±10%, re-solve track geometry after any stack change and repeat the channel sweep with measured material and socket data. Reject a lot that misses the agreed bound.
+
+**Cross-check.** A separate scikit-rf S-matrix cascade agrees with the ABCD solver within 0.000001 dB on every N and W lane at 16 GHz. Both share routed geometry, assumed via discontinuities, 1.2 dB per bridge mate and 5 dB per end. This checks the calculation, not the physical socket. The wideband reference model also finds zero decision errors in the 2,048-bit sequence for QQQ, RWR, WHW, PHP and PLP. The eye minima are separate minima across lanes. This short test cannot establish BER or cover crosstalk, jitter and manufacturing spread.
+
+### Impedance of the bridge
+
+The first bridge layout had traces of 0.10 mm. With the layers in the board file they give about 116 Ω, not 85 Ω. The loss tables did not show this, because the lane model assumes a line with the correct impedance. The traces are now 0.19 mm wide (USB 0.18 mm), with short necks of 0.10 mm between the contacts. The field solver gives 84.7 Ω on layers `In6` and `In8` and 90.1 Ω on `In4`, which only the A8 proposal uses. The board file also named a standard laminate next to the values of a low-loss one (Dk 3.6, Df 0.005). The name is now correct.
+
+### Ground vias next to the lane vias
+
+Seven ground vias were added without moving a trace, three on PCB-A and four on PCB-B. [Every lane via](data/return_vias.csv) is listed with its nearest ground via. Still farther than 0.80 mm: 50 of 208 on PCB-A and 68 of 248 on PCB-B, before 52 and 72. The largest distances stay 1.71 mm and 1.79 mm. The other vias have no free place near them (`F-21`).
+
+### SFP+ at 10.3125 Gb/s
+
+Copper from the cage to the switch chip and from there to the module, plus 1.3 dB for the connector and the switch chip. The project limit is 8.2 dB at 5.156 GHz. [All values](data/sfp_options.csv).
+
+| Path | NP-175F | NP-175F, smooth copper | Low-loss laminate, smooth copper |
+| :--- | ---: | ---: | ---: |
+| Port 0, receive | 7.44 | 6.73 | 4.30 |
+| Port 0, transmit | **8.70** | 8.04 | 5.18 |
+| Port 1, receive | **12.96** | **11.72** | **11.52** |
+| Port 1, transmit | **10.04** | **8.94** | 5.39 |
+
+- The older value of 8.5 dB for port 1 was wrong. It came from the screen below, which uses 6.25 Gb/s.
+- Port 0 passes only with smooth copper (HVLP), and with 0.16 dB of margin.
+- The receive pair of port 1 changes layer many times: 17 vias on each wire. The transmit pair has two. The reflections of the vias are the reason why a better laminate does not help.
+- A new route does not solve port 1. The best path found keeps the other traces in place, needs 7 layer changes and is about 260 mm long. At 0.033 dB/mm its copper alone loses about 8.7 dB. The boards were not changed.
+- Free option: use port 1 at 1 Gb/s, if the module supports it. The copper of the worst path loses 1.85 dB at 0.625 GHz. For 10 Gb/s port 1 needs a retimer or a new position (`F-17`).
 
 ## Length match inside the pairs
 
@@ -84,7 +134,7 @@ The tables and charts show the boards after `D-45`. The new ground vias next to 
 How to read it:
 
 - **Red** means that the eye height is under 40% of the signal in a linear model. The model has no vendor equaliser, which is essential at 32 GT/s.
-- `SFP1_RD`, the receive pair of the second SFP+ port, is 245 mm long and loses 7.2 dB on the board. With about 1.3 dB for the connector and the switch chip it reaches 8.5 dB, over the usual limit of 8.2 dB (`F-17`). The transmit pair is between 5.8 and 8.3 dB, depending on the estimate. Port 0 is inside the limit.
+- The SFP+ profile uses 6.25 Gb/s. Its 7.27 dB for `SFP1_RD` is at 3.125 GHz. Use the [10G calculation](#sfp-at-103125-gbs) instead.
 - All clock sections are compared with a 100 Ω profile, but this project uses 85 Ω on purpose.
 - The screen looks at each copper section alone, without the devices at its ends. Its skew is a phase value that includes reflections, so it is larger than the copper mismatch above.
 
@@ -94,6 +144,9 @@ The first command needs the Python module of KiCad 10.
 
 ```bash
 python3 docs/calc/si_bridge17.py --out docs/simulations/data/channels_cross_board.csv
+python3 docs/calc/return_vias.py > docs/simulations/data/return_vias.csv
+python3 docs/calc/axlink_options.py > docs/simulations/data/axlink_options.csv      # needs scikit-rf
+python3 docs/calc/sfp_options.py /tmp/toruscore --extract > docs/simulations/data/sfp_options.csv
 kisi check hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb --all
 ```
 

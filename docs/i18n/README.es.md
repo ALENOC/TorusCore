@@ -192,7 +192,7 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 | Errores de reglas de la placa (DRC y ERC) | 0 | 0 |
 | Colisiones entre componentes en 3D | 0 | 0 |
 
-Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su límite: con el material en el peor caso, algunos carriles rápidos pierden demasiada señal. En el anillo propuesto de dos tarjetas, un carril supera el límite también con valores nominales. El segundo puerto SFP+ también está ligeramente por encima de su límite. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su límite: con el material en el peor caso, algunos carriles rápidos pierden demasiada señal. En el anillo propuesto de dos tarjetas, un carril supera el límite también con valores nominales. A 10 Gb/s, los dos puertos SFP+ superan su límite en el modelo: el primero ligeramente, el segundo claramente. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
 
 <p>
 <picture>

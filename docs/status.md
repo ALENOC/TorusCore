@@ -36,11 +36,11 @@ A review of revision 1.7 found errors that the rule checks of KiCad cannot see. 
 - **Ground vias** were added at the 5 V converters. Some return vias next to fast signals moved.
 - **Controller specification.** The pin map, the cable limits and the cooling interlock were written again.
 
-## Findings closed after the review (`D-42` to `D-45`)
+## Changes after the review (`D-42` to `D-45`)
 
-- **Cooling interlock in hardware (`F-18`).** Without the fan supply, two transistors hold branch B off. The exhaust sensor `U_TEMP_EXH` turns branch A off at 80 °C, with its own power-up setting. The fans run from branch A, so branch B follows. This works with a stopped controller. A stalled fan with good supply is seen by the sensor, not by the fan circuit. Both paths need a test on the first boards.
+- **Cooling interlock in hardware (`F-18`).** Fan rail loss inhibits B. The exhaust sensor can turn off A at 80 °C. A stalled fan or blocked grille can leave the rail present and the exhaust probe cool. See the [fault review](simulations/power-integrity.md#loss-of-cooling) and the missing hardware tests.
 - **Module telemetry (`F-19`).** One `PCA9543APW` on each board connects I2C0 of every module to the controller, one channel for each module. The software on the module must answer on this bus.
-- **12 V transients (`F-20`).** `SMDJ12A` replaces `SMDJ14A` at the input. The model gives a peak of 17.3 V when an eFuse opens at 84 A, against the 20 V limit of the eFuses. The old part reached 20.4 V. The eFuse cuts its output between 15.7 and 17.9 V, which protects the 18 V converters.
+- **12 V transients (`F-20`).** The SMDJ12A model gives 17.3 V at 84 A, below the eFuse absolute limit. The converter operating maximum is 16 V. Verify the downstream waveform and shutdown timing before release.
 - **Boot straps (`F-22`).** The optional resistors are removed from the specification. The modules start with their own default settings.
 
 The pictures of the boards were made before these corrections.
@@ -63,17 +63,17 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 
 ## Open points before fabrication
 
-1. **32 GT/s sign-off (`F-14`).** Needs vendor models (IBIS-AMI), 3D models of vias and sockets, and the stack of the board maker. With worst-case material several lanes are over the 28 dB budget, and two lanes of the proposed two-card ring are over it with nominal values. Options: a low-loss laminate for the bridge only, a low-loss laminate for the carriers, or a retimer.
+1. **32 GT/s sign-off (`F-14`).** With a low-loss bridge (0.050 dB/mm) and standard carriers of at most 0.090 dB/mm, all 16 lanes of the A4 card are under 28 dB in the [model](simulations/signal-integrity.md#lowest-cost-qualification-path) (`D-46`). Still needed: confirmation and price from the board makers, coupons, 3D models of vias and sockets, and vendor models (IBIS-AMI). A8 remains a proposal, pending Axera approval.
 2. **Bridge.** The socket TE `2327679-1` is specified for a card edge of 1.57 mm. Board thickness, recess tolerance and hard gold on the contacts must be agreed with the board maker. The bridge must never be plugged or removed under power.
-3. **Second SFP+ port (`F-17`).** The receive pair of port 1 is 245 mm long. With the switch chip it loses about 8.5 dB, over the usual limit of 8.2 dB. The transmit pair of the same port is at the limit (5.8 to 8.3 dB, depending on the estimate). Port 0 is inside. Options: use port 1 at a lower speed, add a retimer, or move the port.
+3. **SFP+ ports (`F-17`).** At 10.3125 Gb/s port 0 loses up to 8.7 dB and port 1 up to 13.0 dB, against a limit of 8.2 dB. Port 0 passes with smooth copper (HVLP). Port 1 does not pass with any laminate, and a new route is not enough. Options for port 1: 1 Gb/s, a retimer, or a new position. See the [calculation](simulations/signal-integrity.md#sfp-at-103125-gbs).
 4. **Carrier windows.** The Axera drawing asks to keep the board intact under the memory chips. This design has windows there, because the raised blocks pass through them. Axera must confirm this (`AX-5`).
 5. **Module fixing.** Torque, standoff height and support behind the connector need the confirmation of Axera and TE (`AX-5`).
 6. **Module height (`F-16`).** The Axera 3D model and the Axera drawing differ by 1.97 mm on the main chip. The heatsink follows the 3D model. Confirm before ordering the heatsink. The boards are not affected.
-7. **Temperature.** With the own fans the inlet air must stay at or below 42 °C. The 3D flow leaves out fan swirl and leaks (`THM-1`).
+7. **Temperature (`THM-1`).** At 233 W and 42 °C the [bottom memory](simulations/thermal.md#check-the-memory-before-choosing-a-fan-speed) reaches 81.3 °C. Reduce load. Even 215 W at that inlet fails the reduced-pressure case. Validate the duct and memory temperatures on hardware.
 8. **Footprints not yet checked against drawings:** `SY8388A`, the A256S socket and the Molex power parts.
-9. **Stack and impedance (`FAB-1`, `FAB-2`).** Confirmation of NP-175F, 85 Ω ±10% and a test coupon.
+9. **Stack and impedance (`FAB-1`, `FAB-2`).** Require the D-46 loss limits, impedance control and a test coupon. Compare delivered cost for qualified lots.
 10. **Fault tests (`F-18`, `F-20`).** The cooling interlock and the 12 V surge are checked by circuit and by model only. Measure both on the first boards.
-11. **Ground vias of the 32 GT/s lanes (`F-21`).** 53 of 208 lane vias on PCB-A and 72 of 248 on PCB-B are still more than 0.80 mm from a ground via. Before the correction they were 92 and 108. The largest distance is now 1.71 mm and 1.79 mm, before 2.54 mm and 3.01 mm. There is no free place for the others without a new layout of the lanes. The 3D model of `F-14` must include them. `AX_M1_M0_L2` keeps about 15 mm on the bottom layer. A move to layer 3 was tried and rejected: it leaves an open via piece of 1.38 mm and costs 2.5 dB of margin.
+11. **Ground vias of the 32 GT/s lanes (`F-21`).** 50 of 208 lane vias on PCB-A and 68 of 248 on PCB-B are still more than 0.80 mm from a ground via. Before the correction they were 92 and 108. The largest distance is now 1.71 mm and 1.79 mm, before 2.54 mm and 3.01 mm. There is no free place for the others without a new layout of the lanes. The 3D model of `F-14` must include them. `AX_M1_M0_L2` keeps about 15 mm on the bottom layer. A move to layer 3 was tried and rejected: it leaves an open via piece of 1.38 mm and costs 2.5 dB of margin.
 
 ## Repeat the checks
 

@@ -137,6 +137,18 @@ for label, rate, bridge, group, limit in (("On one board, 32 GT/s", "32", "none"
                                           ("Ring of two cards, 32 GT/s", "32", "Bridge-A8", "Ring", 28), ("PCIe over bridge, 8 GT/s", "8", "Bridge-A4", None, 22)):
     (nom, n_nom, n), (wc, n_wc, _) = lanes(rate, bridge, "N", group), lanes(rate, bridge, "W", group)
     print(f"  {label:27s}: worst lane -{nom:.1f} nom / -{wc:.1f} WC dB, limit {limit} dB, over the limit {n_nom} nom / {n_wc} WC of {n}" + ("  [OPEN F-14]" if n_nom + n_wc else ""))
+data = ROOT / "docs" / "simulations" / "data"
+with (data / "axlink_options.csv").open() as f:
+    options = list(csv.DictReader(f))
+reference = {r["lane"]: -float(r["SDD21_dB"]) for r in LANES
+             if r["bridge"] == "Bridge-A4" and r["tier"] == "W" and r["rate_GT_s"] == "32"}
+check("A4 independent cascade agrees on every worst-case lane",
+      len(options) == len(reference) == 16 and {r["lane"] for r in options} == set(reference)
+      and all(abs(float(r["WWW"]) - reference[r["lane"]]) < .0001 for r in options))
+for option in ("RWR", "QQQ", "WHW", "PHP", "PLP"):
+    check(f"{option} model only: all 16 lanes <= 28 dB and no deterministic decision errors",
+          all(0 < float(r[option]) <= 28 and float(r[option + "_errors"]) == 0
+              and float(r[option + "_mV"]) > 0 and float(r[option + "_UI"]) > 0 for r in options))
 print(f"  Finite-line +/-10% Z0 SDD11:     {sdd11_finite_db:.2f} dB (NOT -26.4 dB single-step)")
 print(f"  L6 natural stub = {stub_l6:.4f} mm -> f_res={f_unloaded:.1f} GHz (loaded {f_loaded:.1f} GHz)")
 print(f"  0201 L3 GND patch h_eff = {h_eff_l3_patch:.4f} mm (vs bad L4 ref {h_eff_l4_bad:.4f} mm)")
@@ -253,10 +265,15 @@ check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 345.1
 check("P5 alternate BOM stays below primary", bom_p5_alt < bom_total)
 
 print("\n11. D-21 Dual Optical SFP+ 10GbE (10GBASE-R @ 5.16 GHz, L3 Stripline, Zero BD)")
-# SFF-8431 host channel limit ~8.2 dB @ 5.16 GHz (incl. connector + mux ~1.3 dB)
-sfp0_l3 = 1.3 + (129.3 * 0.033)  # M0.PHY3 -> J_SFP0, routed copper
-sfp1_l3 = 1.3 + (211.4 * 0.033)  # J_SFP1 -> mux transmit pair, routed copper
-sfp1_rd = 1.3 + 7.2  # receive pair, 245 mm: 7.2 dB from the kisi field solver (channel_screen.csv)
+with (data / "sfp_options.csv").open() as f:
+    sfp = [r for r in csv.DictReader(f) if r["material"] == "NP-175F"]
+check("Both directions and ports at 5.15625 GHz",
+      len(sfp) == 4 and {r["section"] for r in sfp} == {"SFP0_RD", "SFP0_TD", "SFP1_RD", "SFP1_TD"})
+for row in sfp:
+    loss = float(row["total_dB"])
+    check(f"{row['section']} loss accounting", 0 < loss and
+          abs(sum(float(row[k]) for k in ("cage_to_mux_dB", "host_copper_dB", "connector_mux_dB")) - loss) < .002)
+    print(f"  {row['section']}: {loss:.3f} dB vs 8.2 dB" + (" [OPEN F-17]" if loss > 8.2 else ""))
 # 3.3V_A load: 2x M.2 2230 (~3.5 W max) + 2x SFP+ optics (~3.0 W) + U_CLK_A (~0.35 W) + fans (~2 W)
 i_3v3a_max = (3.5 + 3.0 + 0.35 + 2.0) / 3.3
 # Multi-PC PP=4 optical ring decode overhead (14 KB activation @ 1.15 GB/s + 5 us optic/MAC)
@@ -265,15 +282,11 @@ pp_opt_pct = (pp_opt_us / 15000.0) * 100.0
 # Switch DS43471 verified Table 12-13 currents (p. 310)
 sw_i_095_125c = 3.07 + 0.57 + 0.06  # 3.70 A <= 6.0 A TPS566238P
 sw_i_180_125c = 0.04 + 0.06 + 0.16  # 0.26 A <= 1.0 A TLV75718PDRV
-print(f"  SFP+ Port 0 (M0.PHY3, 129 mm): -{sfp0_l3:.2f} dB (limit 8.2 dB)")
-print(f"  SFP+ Port 1 (M1.PHY3, 211 mm): -{sfp1_l3:.2f} dB, receive pair (245 mm): -{sfp1_rd:.2f} dB (limit 8.2 dB)")
-print("  [OPEN F-17] SFP+ port 1 is over the 8.2 dB limit: receive pair in both estimates, transmit pair only in this one (5.8 dB with kisi)")
 print(f"  +3V3_A WC load (2x NVMe + 2x SFP+ + CLK + Fan): {i_3v3a_max:.2f} A <= 6.0 A TPS566238P")
 print(f"  Multi-PC PP optical hop overhead: {pp_opt_us:.1f} us ({pp_opt_pct:.2f}% < 0.3%)")
 print(f"  PI7C9X3G808GP DS43471 @ 125 C: 0.95V={sw_i_095_125c:.2f} A (<= 6 A), 1.8V={sw_i_180_125c:.2f} A (<= 1 A)")
-check("SFP+ Port 0 5.16 GHz loss <= 8.2 dB", sfp0_l3 <= 8.2)
 check("+3V3_A 6 A TPS566238P handles 2x NVMe + 2x SFP+ with >= 50% margin", i_3v3a_max <= 3.0)
 check("Multi-PC optical PP hop overhead < 0.3%", pp_opt_pct < 0.3)
 check("PI7C9X3G808GP DS43471 rails fit VRMs @ 125 C", sw_i_095_125c <= 6.0 and sw_i_180_125c <= 1.0)
 
-print("\nALL CHECKS PASSED.")
+print("\nRegression checks passed. Open channel limits remain on G6 FAB HOLD.")

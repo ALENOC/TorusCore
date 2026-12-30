@@ -172,7 +172,7 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |
 
-No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. The second SFP+ port is also slightly over its limit. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. At 10 Gb/s both SFP+ ports are over their limit in the model: the first slightly, the second clearly. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
 
 <p>
 <picture>

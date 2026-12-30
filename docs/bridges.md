@@ -47,6 +47,8 @@ The 12 V supply of the Mezz board does not pass through the bridge. It uses a sh
 
 ## Layers
 
+The laminate is a low-loss type with Dk about 3.6 and Df about 0.005 (`D-46`). Pairs are 0.19 mm wide, USB 0.18 mm, with short necks of 0.10 mm between the contacts. This gives 84.7 Ω on `In6` and `In8` in the field solver.
+
 Ground planes are on layers 2, 4, 6, 8 and 10. The fast pairs are on the deep layers, because a trace close to the sockets leaves most of the via barrel unused, and that unused part acts as a stub.
 
 | Link | Layer | Trace (mm) | Unused via length (mm) |
@@ -66,7 +68,7 @@ Both carriers, the sockets and the bridge together, from module to module. All v
 | One card, modules M2 and M3 to the PCIe switch | 8 GT/s | 14.5 dB | 16.3 dB | 22 dB |
 | Ring of two cards, A8 bridge (proposal) | 32 GT/s | 29.5 dB | 33.0 dB | 28 dB |
 
-With the A4 bridge every lane is inside the limit with nominal material, and 8 of 16 are over it with worst-case material. A low-loss laminate for the bridge only is the cheapest option to gain margin. With the A8 bridge one lane is over the limit also with nominal material.
+With the A4 bridge every lane is inside the limit with nominal material, and 8 of 16 are over it with worst-case material. These rows use the standard laminate for the bridge too. With the limits of `D-46` (low-loss bridge at 0.050 dB/mm, carriers at 0.090 dB/mm) the worst lane has 27.2 dB and all 16 are inside the limit. See [fast signals](simulations/signal-integrity.md#lowest-cost-qualification-path). With the A8 bridge one lane is over the limit also with nominal material.
 
 ## Cost
 
@@ -94,5 +96,5 @@ done
 1. Drawing of the socket: finger length, bevel, plating thickness and insertion force. The finished board is `1.64 mm` over copper and the socket is specified for `1.57 mm`.
 2. Hard gold on the fingers, if the bridge is to be removed often.
 3. Tolerance of four sockets on one edge, and of two cards in a real case.
-4. Quote for the 10-layer board with `0.15 mm` drills.
+4. Quote for the 10-layer board in low-loss laminate with `0.15 mm` drills, at most 0.050 dB/mm at 16 GHz, 85 Ω ±10%.
 5. Vendor models of the module, of its connector and of the socket for the 32 GT/s sign-off (`F-14`).

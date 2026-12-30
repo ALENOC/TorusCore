@@ -192,7 +192,7 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 | Erros de regras das PCBs (DRC e ERC) | 0 | 0 |
 | Colisões entre peças em 3D | 0 | 0 |
 
-Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A segunda porta SFP+ também está um pouco acima do seu limite. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A 10 Gb/s, as duas portas SFP+ ficam acima do limite no modelo: a primeira ligeiramente, a segunda claramente. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
 
 <p>
 <picture>

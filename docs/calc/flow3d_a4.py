@@ -6,7 +6,7 @@ The solid parts come from the CAD command list (hardware/mechanical/toruscore_a4
 flow sees the real ducts, the real bracket with its grille and the two slot openings of the PC
 case. D3Q19 lattice Boltzmann on 0.9 mm cells, constant eddy viscosity of the 2D model plus Smagorinsky.
 The fins are a porous block with the pressure drop of thermal_a4.py. Fans: uniform axial flow in the open
-ring, no swirl. The result is a picture of the flow and a cross-check of the exit loss, not a validated
+ring, optional solid-body swirl. The result is a picture of the flow and a cross-check of the exit loss, not a validated
 CFD study: THM-1 stays open.
 
 Needs NumPy and gcc. Writes flow3d.npz (geometry, mean velocity, pressure, temperature).
@@ -169,13 +169,13 @@ def build():
     return solid, reach, core & reach, ring & reach[i_in - 1], i_in
 
 
-def solve(steps: int, avg: int, u_lat: float = 0.045):
+def solve(steps: int, avg: int, u_lat: float = 0.045, *, total_cfm=Q_TOT, swirl=0.0):
     solid, air, core, ring, i_in = build()
     idx = -np.ones(SHAPE, np.int64)
     # Sorted along x so that the heat sweeps follow the flow
     idx[air] = np.arange(air.sum())
     n = int(air.sum())
-    u_fan = Q_TOT * CFM / (ring.sum() * (DX * 1e-3) ** 2)
+    u_fan = total_cfm * CFM / (ring.sum() * (DX * 1e-3) ** 2)
     dt = u_lat * DX * 1e-3 / 8.0                    # 8 m/s is u_lat
     to_lat = dt / (DX * 1e-3)
     cset = np.array([[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 1, 0], [-1, -1, 0], [1, -1, 0], [-1, 1, 0],
@@ -208,10 +208,10 @@ def solve(steps: int, avg: int, u_lat: float = 0.045):
     edge = np.minimum(cells, np.array(SHAPE) - 1 - cells)
     edge[:, 0] = cells[:, 0]                        # the card side is not an open edge
     kind[outside & (edge.min(1) < 13)] = 2
-    ref = eval_vc_heatsink_ntu(22.0, T_IN, P_HEAT, n_fin=N_FIN_DEFAULT, h_fin_mm=FIN_HEIGHT_MM,
+    ref = eval_vc_heatsink_ntu(0.88 * total_cfm, T_IN, P_HEAT, n_fin=N_FIN_DEFAULT, h_fin_mm=FIN_HEIGHT_MM,
                                pocket_frac_w=POCKET_FRAC_W_DEFAULT, duct_loss_mult=1.0)
     air45 = air_props(T_IN + 10.0)
-    q_core = Q_TOT * CFM                            # the whole budget passes here; drag scaled to the reference point
+    q_core = total_cfm * CFM                            # the whole budget passes here; drag scaled to the reference point
     area = sum(core[int(np.flatnonzero(X > 147)[0])].ravel()) * (DX * 1e-3) ** 2
     u_core = q_core / area
     kx = ref["dp_pa"] / (air45["rho"] * 0.176 * u_core)
@@ -225,6 +225,15 @@ def solve(steps: int, avg: int, u_lat: float = 0.045):
     F, I = ctypes.c_float, ctypes.c_long
     uin = np.zeros((n, 3), np.float32)
     uin[:, 0] = -u_fan * to_lat
+    # The inlet stencil also touches cells just outside the annulus.
+    # Rotate about the nearest fan axis, keeping the axial speed fixed.
+    face_cells = cells[:, 0] == i_in - 1
+    y, z = Y[cells[face_cells, 1]], Z[cells[face_cells, 2]]
+    axes = np.array(FANS_YZ)
+    nearest = np.argmin(abs(y[:, None] - axes[:, 0]), axis=1)
+    scale = u_fan * to_lat * swirl / R_BORE
+    uin[face_cells, 1] = -scale * (z - axes[nearest, 1])
+    uin[face_cells, 2] = scale * (y - axes[nearest, 0])
     u = np.zeros((n, 3), np.float32)
     rho = np.zeros(n, np.float32)
     um = np.zeros((n, 3))
@@ -255,7 +264,7 @@ def solve(steps: int, avg: int, u_lat: float = 0.045):
     vel = um / to_lat
     pa = pm * air45["rho"] / to_lat**2
     tw = ref["t_vc_surface_c"]
-    dt_air = P_HEAT / (air45["rho"] * air45["cp"] * Q_TOT * CFM)
+    dt_air = P_HEAT / (air45["rho"] * air45["cp"] * total_cfm * CFM)
     ntu = -np.log(1.0 - dt_air / (tw - T_IN))
     temp = np.full(n, T_IN, np.float32)
     L.heat.restype = ctypes.c_double
@@ -275,7 +284,7 @@ def solve(steps: int, avg: int, u_lat: float = 0.045):
     if abs(flux(5) / flux(305) - 1.0) > 0.03:
         print("WARNING: inlet and outlet flow differ by more than 3%: not steady yet")
     g = plane(1.5, tot)
-    even = exit_loss_mmh2o(Q_TOT) * 9.80665 / VENT_UNEVEN
+    even = exit_loss_mmh2o(total_cfm) * 9.80665 / VENT_UNEVEN
     print(f"exit loss: 3D {g:.0f} Pa, formula with even flow {even:.0f} Pa, ratio {g/even:.2f} (VENT_UNEVEN in thermal_a4.py: {VENT_UNEVEN})")
     mid = xi == int(np.flatnonzero(X > 147)[0])
     print(f"velocity spread in the middle of the fins: {(-vel[mid,0]).std()/(-vel[mid,0]).mean():.1%}")
@@ -289,10 +298,15 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=26000)
     ap.add_argument("--average", type=int, default=10000)
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path(tempfile.gettempdir()) / "flow3d.npz")
+    ap.add_argument("--cfm", type=float, default=Q_TOT, help="imposed total inlet flow")
+    ap.add_argument("--swirl", type=float, default=0.0, help="tangential / axial speed at the fan rim")
     a = ap.parse_args()
-    np.savez_compressed(a.out, **solve(a.steps, a.average))
+    if not (0 < a.average <= a.steps and a.cfm > 0 and abs(a.swirl) <= 1):
+        ap.error("need 0 < average <= steps, positive flow and |swirl| <= 1")
+    print(f"requested {a.cfm} CFM, swirl ratio {a.swirl}")
+    np.savez_compressed(a.out, **solve(a.steps, a.average, total_cfm=a.cfm, swirl=a.swirl))
     print(f"wrote {a.out}")
-    print("[MODEL] THM-1 stays open: fan swirl, leaks and the air of the PC case are not included.")
+    print("[MODEL] THM-1 stays open: actual fan profile, leaks and the air of the PC case are not included.")
 
 
 if __name__ == "__main__":

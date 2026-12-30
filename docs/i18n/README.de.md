@@ -192,7 +192,7 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
-Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Der zweite SFP+-Port liegt ebenfalls leicht über seinem Grenzwert. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen im Modell beide SFP+-Ports über ihrem Grenzwert: der erste leicht, der zweite deutlich. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
 
 <p>
 <picture>

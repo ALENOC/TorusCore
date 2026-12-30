@@ -192,7 +192,7 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 | Errori sulle regole del circuito (DRC e ERC) | 0 | 0 |
 | Interferenze tra componenti in 3D | 0 | 0 |
 
-Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera il limite: con il materiale nel caso peggiore alcune lane veloci perdono troppo segnale. Nell'anello proposto di due schede una lane supera il limite anche con i valori nominali. Anche la seconda porta SFP+ è leggermente oltre il limite. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
+Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera il limite: con il materiale nel caso peggiore alcune lane veloci perdono troppo segnale. Nell'anello proposto di due schede una lane supera il limite anche con i valori nominali. A 10 Gb/s entrambe le porte SFP+ superano il limite nel modello: la prima di poco, la seconda nettamente. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
 
 <p>
 <picture>

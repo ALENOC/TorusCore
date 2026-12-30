@@ -6,7 +6,7 @@
 Two fans push air through a closed duct: intake, heatsink, exhaust and the grille of the bracket. This page shows a 3D calculation of the whole path and an older 2D comparison between a sealed and a leaking duct.
 
 > [!NOTE]
-> These are model results. Fan swirl, leaks and the air inside the PC case are not included. A validated 3D study and a measurement are still open (`THM-1`).
+> These are model results. The real fan profile, leaks and the air inside the PC case are not included. A validated 3D study and a measurement are still open (`THM-1`).
 
 ## The flow in 3D
 
@@ -43,7 +43,7 @@ What the calculation shows:
 - Lattice Boltzmann method (D3Q19) with 716,000 cells of 0.9 mm and a Smagorinsky model for the eddies.
 - The fins are too fine for this grid. They are a porous block with the pressure drop of the fin formula in `thermal_a4.py`.
 - The bases of the four SSD heatsinks are in the model. Their fins are too thin for this grid, so their drag (26 Pa) is calculated in `thermal_a4.py`.
-- The fans are an even stream through their open ring, without swirl.
+- The fans are an even stream through their open ring, without swirl. A second run adds a swirl of half the axial speed at the rim, at 21.3 CFM: the loss at the grille becomes 1.58 times the even-flow value, against 1.53 without swirl. This is about 3% more at the grille. The real swirl of the fans is not known.
 
 | Check | Result |
 | :--- | ---: |
@@ -107,7 +107,7 @@ python3 docs/calc/flow3d_a4.py --steps 18000 --average 8000 --out /tmp/flow3d.np
 python3 docs/assets/src/make_flow3d.py /tmp/flow3d.npz
 ```
 
-Full output: [fem_cfd_a4.txt](data/fem_cfd_a4.txt), [flow3d_a4.txt](data/flow3d_a4.txt).
+Full output: [fem_cfd_a4.txt](data/fem_cfd_a4.txt), [flow3d_a4.txt](data/flow3d_a4.txt), [flow3d_swirl_a4.txt](data/flow3d_swirl_a4.txt) (`--cfm 21.3 --swirl 0.5`).
 
 The output of the 3D run still names the old factor 1.35 for the uneven flow at the grille. This run gave a higher loss, so `thermal_a4.py` now uses 1.40.
 

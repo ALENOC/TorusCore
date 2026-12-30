@@ -6,7 +6,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 - **Scope:** Single-card `TorusCore-A4` (`PCB-A` + `PCB-B` carrier electronics + bare 8-layer PCBs, qty 5 prototype pricing).
 - **Pricing Status:** `[MODEL][TO-VERIFY]` catalog estimates (DigiKey / Mouser / LCSC / JLCPCB) subject to live quotes at purchase.
 - **Rollup with `NP-175F` boards:** **`$345.13 / card`** for the two carriers (`$338.21` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
-- **Parts may change:** the aim is the lowest possible price with parts that are in stock. A part may be replaced when its price or availability changes, if the replacement keeps the function and passes the same checks. Order from the KiCad projects of the revision you build.
+- **Parts may change:** compare the lowest delivered price for stocked parts meeting all electrical and mechanical limits. The bare-board price excludes any premium for [D-46 loss qualification](simulations/signal-integrity.md#lowest-cost-qualification-path). The five-set TG155 and TG170 bids save $3.62 and $1.81 per card vs NP-175F. Tg alone does not establish loss, impedance or process compatibility. Request coupon data before selecting a cheaper bid. No redriver or premium laminate has been added to the total.
 - **Rev. 1.7 status:** connector, bridge, screw and total rows are updated to 2026-12-30, board prices to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
 
 ---

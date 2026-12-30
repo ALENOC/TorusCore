@@ -3,9 +3,9 @@
 
 # Temperature and noise
 
-The four modules must stay at or below 80 °C, measured at the top of the module. With its own fans the card meets this limit up to 45 °C air at 215 W and up to 42 °C air at 233 W. The memory chips under the modules are the first parts to reach 80 °C: at 215 W this happens a little below 43 °C.
+The module tops and the memory packages below them must stay at or below 80 °C. With the card fans, the module top alone can give a false pass. At 233 W and 42 °C inlet the module reaches 79.2 °C but the bottom memory reaches **81.3 °C**.
 
-**Do not use the card in a case where the air at the fans is hotter than 42 °C.**
+**Keep 233 W disabled at 42 °C.** At 215 W, 42 °C is a nominal simulation point with less than 1 °C to spare. It is not a validated operating limit.
 
 > [!NOTE]
 > These are 1D models. The card has not been built or measured.
@@ -33,6 +33,21 @@ The four modules must stay at or below 80 °C, measured at the top of the module
 "Fan" is the fan speed. The power is the heat that reaches the heatsink. Two San Ace 40 fans are used. With 233 W and 45 °C air the modules would reach 82.3 °C.
 
 The values are higher than those published for Rev. 1.6. The old model left out the loss of the air that leaves through the bracket, the losses in the intake and the drag of the SSD heatsinks. The [3D flow](airflow.md) showed both.
+
+### Check the memory before choosing a fan speed
+
+The table above describes module tops only. The [coupled check](data/cooling_limits.csv) solves the two parallel fans against duct resistance at each inlet temperature, then uses that thermal resistance in the backplate model. Each plate has 8 W of memory already included in the module budget and 10 W of extra loads. The contact calculation uses the larger pad gap (1.062 mm package depth), the longer aluminium pedestal, 1 W per package and a 12 W/(m² K) outside film coefficient. It checks the hotter of the coupled and standalone module estimates as well as the bottom package.
+
+| Load / inlet | Fan | Bottom memory | With reduced pressure and worse contact | Minimum fan for 2 °C reserve in that case |
+| :--- | ---: | ---: | ---: | ---: |
+| 200 W / 30 °C | 60% | 77.47 °C | 79.34 °C | 63% |
+| 215 W / 35 °C | 72% | 79.49 °C | 81.04 °C | 80% |
+| 215 W / 42 °C | 100% | 79.06 °C | 80.11 °C | reduce load |
+| 215 W / 45 °C | 100% | 82.15 °C | 83.21 °C | reduce load |
+| 233 W / 42 °C | 100% | 81.30 °C | 82.42 °C | reduce load |
+| 233 W / 35 °C | 100% | 74.07 °C | 75.16 °C | 89% |
+
+The stress case scales available pressure by 0.90 and increases package contact resistance from 0.50 to 0.75 K/W. These are sensitivity inputs. The last column searches whole percentage points from 35% and targets 78 °C. Treat these speeds as test minima. Apply the controller's full-speed override above 72 °C and shed load if full speed is insufficient. Verify fan speed against PWM, actual inlet and flow, pad compression and the hottest underside package before setting limits. The transient plot below uses the older quiet curve and cannot qualify memory.
 
 ## Fifteen minutes of changing load
 
@@ -108,8 +123,8 @@ The two modules near the bracket receive warmer air. The vapor chamber spreads t
 | Part | Result | Limit |
 | :--- | ---: | ---: |
 | Memory under the modules, server air | 79.6&nbsp;°C | 80&nbsp;°C |
-| Memory under the modules, own fans, 42 °C air | 79.2&nbsp;°C | 80&nbsp;°C |
-| Memory under the modules, own fans, 45 °C air | **82.2&nbsp;°C** | 80&nbsp;°C |
+| Memory under the modules, own fans, 215 W, 42 °C air | 79.1&nbsp;°C | 80&nbsp;°C |
+| Memory under the modules, own fans, 215 W, 45 °C air | **82.2&nbsp;°C** | 80&nbsp;°C |
 | Memory above the modules | 75.5&nbsp;°C | 76&nbsp;°C |
 | SSD at 3 W, own heatsink, 42 °C air, full fan speed | 65.9&nbsp;°C | 70&nbsp;°C |
 | SSD at 3 W, own heatsink, 30 °C air, 45% fan speed | 67.9&nbsp;°C | 70&nbsp;°C |
@@ -137,6 +152,7 @@ If the server pushes 25 CFM through the card at 45 °C, the modules reach 74.1 �
 ## Repeat it
 
 ```bash
+python3 docs/calc/cooling_limits.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 ```

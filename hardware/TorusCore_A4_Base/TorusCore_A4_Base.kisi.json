@@ -166,10 +166,8 @@
       {
         "gap": "rails-without-voltage",
         "items": [
-          "M0_VDDIO_G0",
           "M0_VDDIO_G3",
           "M0_VDDIO_G4",
-          "M1_VDDIO_G0",
           "M1_VDDIO_G3",
           "M1_VDDIO_G4"
         ],
