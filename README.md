@@ -108,11 +108,11 @@ Two carrier boards face each other with the heatsink between them. A third, smal
 
 <p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with its parts, without modules"></p>
 
-**PCB-A, lower board.** 312 x 111 mm, 438 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
+**PCB-A, lower board.** 312 x 111 mm, 447 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
 
 <p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with its parts, without modules"></p>
 
-**PCB-B, upper board.** 245 x 98 mm, 186 parts. Places for modules M2 and M3 and two M.2 drives. It is mounted face down.
+**PCB-B, upper board.** 245 x 98 mm, 188 parts. Places for modules M2 and M3 and two M.2 drives. It is mounted face down.
 
 ### Modules
 

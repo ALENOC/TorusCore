@@ -239,16 +239,17 @@ print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.7, edge 
 # Primary Rev. 1.4: TPS548B28RWWR promoted (-$5.20), D-19 PCA9306+2N7002 (+$0.45), D-21 1x2 SFP+ + 2x TMUXHS4212 + TCA9543A + TCA9535 (+$9.30), J_MGMT_INT (+$0.30)
 bom_items = [
     76.46, 52.00, 0.80, 90.00, 6.00, 4.40, 2.40, 15.92, 0.65,
-    0.35, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.40,
+    0.61, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.40,
     1.20, 3.50, 13.24, 1.50, 34.00,  # 13.24: 4x TE 1-2199230-6 + standoff (D-32)
     0.45,  # D-19: PCA9306DCU + 2N7002 + pull-ups
     19.80,  # D-21/D-32: Molex 100113-0220 + 2x TE 1888247-1 + 2x TMUXHS4212 + I2C mux and expander
+    3.30, 0.10,  # D-43: 2x PCA9543APW, D-42: 2x BSS138 + resistors
 ]
 bom_total = sum(bom_items)
 bom_p5_alt = bom_total - 6.92  # LM5069MM-2 alt eFuse
 print(f"  Primary BOM total (incl. Dual SFP+ & 4x M.2): ${bom_total:.2f}/card (P5 alts: ${bom_p5_alt:.2f}/card)")
 print(f"  NOTE F-15: {bom_total - 350.0:+.2f} USD against the upper end of the $300-$350 target (accepted by the owner on 2026-12-29)")
-check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 341.47) < 0.01)
+check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 345.13) < 0.01)
 check("P5 alternate BOM stays below primary", bom_p5_alt < bom_total)
 
 print("\n11. D-21 Dual Optical SFP+ 10GbE (10GBASE-R @ 5.16 GHz, L3 Stripline, Zero BD)")

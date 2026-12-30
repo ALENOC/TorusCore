@@ -605,7 +605,7 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
     sb.place_part("TestPoint", f"TP_{tag}_PDN1", "PDN_Z_SENSE", 415, 225, {"1": pwr_rail}, stubs=1.27)
     sb.place_part("TestPoint", f"TP_{tag}_PDN2", "PDN_Z_GND", 430, 225, {"1": "GND"}, stubs=1.27)
     sb.note(f"{tag} A256S (1.00 mm LPCAMM2 socket, through windows under bottom DRAM; HOLD AX-5 for socket MPN)", 20, 20, 2.0)
-    sb.note("I2C0 (K26/K27) has local G3 pull-ups only. No connection to the MCU.", 20, 26, 1.4)
+    sb.note("I2C0 (K26/K27): local G3 pull-ups, switched to I2C1 by U_I2C_MUX_SOM_A/B. Close the channel before the module loses power.", 20, 26, 1.4)
 
 
 def build_pol_block(sb: SheetBuilder, tag: str, vin_net: str, vout_net: str, pg_net: str,
@@ -686,7 +686,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     })
     s1.place_two_pin("R", "R_SNS0_PU", "10k_0402", 95, 55, "+3V3_STBY", "SENSE0_12V2X6", "Resistor_SMD:R_0402_1005Metric")
     s1.place_two_pin("R", "R_SNS1_PU", "10k_0402", 110, 55, "+3V3_STBY", "SENSE1_12V2X6", "Resistor_SMD:R_0402_1005Metric")
-    s1.place_two_pin("D_TVS", "D_TVS_AUX", "SMDJ14A", 95, 82, "+12V_AUX", "GND", "Diode_SMD:D_SMC")
+    s1.place_two_pin("D_TVS", "D_TVS_AUX", "SMDJ12A", 95, 82, "+12V_AUX", "GND", "Diode_SMD:D_SMC")
     s1.place_two_pin("C", "C_DAMP_A0", "220uF_25V", 115, 82, "+12V_AUX", "GND", "Capacitor_SMD:CP_Elec_8x10.5")
     s1.place_two_pin("C", "C_DAMP_A1", "220uF_25V", 132, 82, "+12V_AUX", "GND", "Capacitor_SMD:CP_Elec_8x10.5")
 
@@ -697,8 +697,8 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
 
     # 2x TPS259850RQPR eFuses (retained under D-28 lock, 0.65 mOhm verified SLVSGG3A)
     for idx, (tag, vout, en, pg, imon, yy) in enumerate([
-        ("A", "+12V_AUX_A", "EFUSE_A_EN", "PG_EFUSE_A", "IMON_A_ADC", 150),
-        ("B", "+12V_AUX_B", "EFUSE_B_EN", "PG_EFUSE_B", "IMON_B_ADC", 230),
+        ("A", "+12V_AUX_A", "EFUSE_A_ON", "PG_EFUSE_A", "IMON_A_ADC", 150),
+        ("B", "+12V_AUX_B", "EFUSE_B_ON", "PG_EFUSE_B", "IMON_B_ADC", 230),
     ]):
         s1.place_part("TPS259850RQPR", f"U_EFUSE_{tag}", "TPS259850RQPR", 85, yy, {
             "23":"+12V_AUX","24":"+12V_AUX","25":"+12V_AUX","26":"+12V_AUX","22":f"VDD_EFUSE_{tag}",
@@ -1086,6 +1086,12 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         "17":"SFP1_RS0","18":"SFP1_RS1","19":"NC","20":"NC",
     })
     s6.place_two_pin("C", "C_EXP_SFP", "100nF_0402", 435, 290, "+3V3_STBY", "GND", c0402)
+    # Module telemetry M0/M1 (F-19): I2C0 of each module on its own switched channel, address 0x71, all channels off after power-up
+    s6.place_part("PCA9543APW", "U_I2C_MUX_SOM_A", "PCA9543APW", 530, 235, {
+        "14":"+3V3_STBY","7":"GND","1":"+3V3_STBY","2":"GND","3":"+3V3_STBY","11":"NC",
+        "12":"I2C1_SCL","13":"I2C1_SDA","6":"M0_I2C_SCL","5":"M0_I2C_SDA","4":"+3V3_STBY","10":"M1_I2C_SCL","9":"M1_I2C_SDA","8":"+3V3_STBY",
+    })
+    s6.place_two_pin("C", "C_I2C_MUX_SOM_A", "100nF_0402", 530, 275, "+3V3_STBY", "GND", c0402)
     # Pull-ups on SFP+ open-drain I2C lines (4.7 kOhm) and 6x SFP+ open-collector status pins (10 kOhm)
     for i, (net, rail) in enumerate([("SFP0_SCL","+3V3_A"),("SFP0_SDA","+3V3_A"),("SFP1_SCL","+3V3_A"),("SFP1_SDA","+3V3_A")]):
         s6.place_two_pin("R", f"R_SFP_PU{i}", "4.7k_0402", 340 + i * 16, 290, rail, net, r0402)
@@ -1213,9 +1219,18 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         s7.place_two_pin("C", f"C_TACH{i}", "1nF_0402", 430, yy + 20, f"FAN{i}_TACH", "GND", c0402)
         s7.place_part("Q_NMOS", f"Q_TACH{i}", "BSS138", 465, yy, {"1":"+3V3_STBY","2":f"FAN{i}_TACH","3":f"FAN{i}_TACH_D"})
         s7.place_part("PESD15VL2BT", f"D_ESD_FAN{i}", "PESD15VL2BT", 465, yy + 25, {"1":hdr_p,"2":f"FAN{i}_TACH","3":"GND"})
+    # Hardware cooling interlock (F-18). No +12V_FAN: Q_ILK2 holds EFUSE_B_ON low. LM75BD OS (80 C at power-up) holds EFUSE_A_ON low,
+    # and the loss of branch A removes +12V_FAN, so branch B follows. The 1 k resistors let both win against the MCU outputs.
+    s7.place_two_pin("R", "R_EN_A_SER", "1k_0402", 545, 60, "EFUSE_A_EN", "EFUSE_A_ON", r0402)
+    s7.place_two_pin("R", "R_EN_B_SER", "1k_0402", 567, 60, "EFUSE_B_EN", "EFUSE_B_ON", r0402)
+    s7.place_two_pin("R", "R_ILK_H", "100k_0402", 545, 95, "+12V_FAN", "FAN_OK_G", r0402)
+    s7.place_two_pin("R", "R_ILK_L", "47k_0402", 567, 95, "FAN_OK_G", "GND", r0402)
+    s7.place_part("Q_NMOS", "Q_ILK1", "BSS138", 545, 130, {"1":"FAN_OK_G","2":"GND","3":"FAN_LOST"})
+    s7.place_two_pin("R", "R_ILK_PU", "100k_0402", 571, 130, "+3V3_STBY", "FAN_LOST", r0402)
+    s7.place_part("Q_NMOS", "Q_ILK2", "BSS138", 545, 165, {"1":"FAN_LOST","2":"GND","3":"EFUSE_B_ON"})
     # Exhaust air temperature at 0x48 on I2C1
     s7.place_part("LM75BD", "U_TEMP_EXH", "LM75BD", 530, fy - 10, {
-        "1":"I2C1_SDA","2":"I2C1_SCL","3":"NC","4":"GND","5":"GND","6":"GND","7":"GND","8":"+3V3_STBY",
+        "1":"I2C1_SDA","2":"I2C1_SCL","3":"EFUSE_A_ON","4":"GND","5":"GND","6":"GND","7":"GND","8":"+3V3_STBY",
     })
     s7.place_two_pin("C", "C_TEMP_EXH", "100nF_0402", 565, fy - 10, "+3V3_STBY", "GND", c0402)
     s7.place_part("Q_NMOS", "Q_LED_HB", "BSS138", 355, 255, {"1":"LED_HEARTBEAT","2":"GND","3":"LED_HB_K"})
@@ -1383,6 +1398,12 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
         "11":"SOM_BOOT_MODE4_2","12":"SOM_BOOT_MODE4_3","13":"M2_UART0_TX","14":"M2_UART0_RX",
         "15":"M3_UART0_TX","16":"M3_UART0_RX","17":"M2_USB_DP","18":"M2_USB_DN","19":"M3_USB_DP","20":"M3_USB_DN",
     })
+    # Module telemetry M2/M3 (F-19), address 0x72, all channels off after power-up
+    s5.place_part("PCA9543APW", "U_I2C_MUX_SOM_B", "PCA9543APW", 480, 115, {
+        "14":"+3V3_STBY","7":"GND","1":"GND","2":"+3V3_STBY","3":"+3V3_STBY","11":"NC",
+        "12":"I2C1_SCL","13":"I2C1_SDA","6":"M3_I2C_SCL","5":"M3_I2C_SDA","4":"+3V3_STBY","10":"M2_I2C_SCL","9":"M2_I2C_SDA","8":"+3V3_STBY",
+    })
+    s5.place_two_pin("C", "C_I2C_MUX_SOM_B", "100nF_0402", 480, 155, "+3V3_STBY", "GND", c0402)
     s5.place_part("TestPoint", "TP_MEZZ_SCL", "I2C1_SCL", 410, 100, {"1": "I2C1_SCL"}, stubs=1.27)
     s5.place_part("TestPoint", "TP_MEZZ_SDA", "I2C1_SDA", 410, 120, {"1": "I2C1_SDA"}, stubs=1.27)
     s5.write(MEZZ_DIR / sheets[4][1])

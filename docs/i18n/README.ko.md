@@ -118,11 +118,11 @@ LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, �
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-A"></p>
 
-**PCB-A, 아래 기판.** 312 x 111 mm, 부품 438개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
+**PCB-A, 아래 기판.** 312 x 111 mm, 부품 447개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-B"></p>
 
-**PCB-B, 위 기판.** 245 x 98 mm, 부품 186개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
+**PCB-B, 위 기판.** 245 x 98 mm, 부품 188개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
 
 <a id="modules"></a>
 

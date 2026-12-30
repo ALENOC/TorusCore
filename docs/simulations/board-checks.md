@@ -13,7 +13,7 @@ These checks compare the boards with their rules, their schematics and the mecha
 | Missing connections | 0 | 0 |
 | Schematic errors (ERC) | 0 | 0 |
 | Pads that differ from the schematic | 0 | 0 |
-| Parts equal to the library | 438 of 438 | 186 of 186 |
+| Parts equal to the library | 447 of 447 | 188 of 188 |
 
 All severities are on, together with 13 project rules for each board. The library test inside KiCad is switched off, because some silkscreen text was moved. A separate comparison of all pads replaces it.
 

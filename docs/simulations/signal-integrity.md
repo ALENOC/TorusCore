@@ -51,14 +51,14 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 
 | Class | Target | Median A | Median B |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 85&nbsp;Ω | 88.2&nbsp;Ω | 88.7&nbsp;Ω |
-| PCIe Gen 3, modules | 85&nbsp;Ω | 87.2&nbsp;Ω | 88.1&nbsp;Ω |
-| PCIe Gen 3, PC slot | 85&nbsp;Ω | 88.0&nbsp;Ω | - |
-| Clocks | 85&nbsp;Ω | 87.0&nbsp;Ω | 85.8&nbsp;Ω |
+| AXLink 32 GT/s | 85&nbsp;Ω | 88.5&nbsp;Ω | 88.6&nbsp;Ω |
+| PCIe Gen 3, modules | 85&nbsp;Ω | 87.9&nbsp;Ω | 88.1&nbsp;Ω |
+| PCIe Gen 3, PC slot | 85&nbsp;Ω | 89.7&nbsp;Ω | - |
+| Clocks | 85&nbsp;Ω | 87.1&nbsp;Ω | 85.8&nbsp;Ω |
 | USB 2.0 | 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
 | SFP+ | 100&nbsp;Ω | 97.2&nbsp;Ω | 94.3&nbsp;Ω |
 
-25 sections are more than 10% away from the target. Most of them are short pieces that join a module to its coupling capacitors. The longest is `BB_M3_TX0`, 33 mm, 0.1 Ω outside the band.
+26 sections are more than 10% away from the target. Most of them are short pieces that join a module to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The solver now covers the whole length of every section, so a few values moved without a change of the copper.
 
 ## Screen of every section
 
@@ -73,13 +73,13 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 
 | Class | All met | Outside target | Red |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 0 | 23 | 57 |
-| PCIe Gen 3 | 8 | 26 | 2 |
+| AXLink 32 GT/s | 0 | 24 | 56 |
+| PCIe Gen 3 | 7 | 27 | 2 |
 | SFP+ 10G | 1 | 14 | 1 |
-| Clocks | 5 | 25 | 0 |
+| Clocks | 6 | 24 | 0 |
 | USB 2.0 | 9 | 1 | 0 |
 
-The tables show the boards after the corrections of `D-41`. The charts on this page were made just before them and differ by one or two sections. The copper of `BA_M1_TX3` and `M2_0_TX` did not change, but the ground around it did: the model gives them 0.6 and 0.7 dB more loss than before.
+The tables and charts show the boards after `D-45`. The new ground vias next to the 32 GT/s lanes lower the loss of about 28 sections in this model, by up to 4 dB. One section, `AX_M3_M2_L2_RAW`, loses 0.3 dB more than before.
 
 How to read it:
 

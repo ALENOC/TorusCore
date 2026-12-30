@@ -7,8 +7,8 @@
 
 | Board | DRC | Missing connections | ERC | SHA-256 of the PCB file |
 | :--- | ---: | ---: | ---: | :--- |
-| `TorusCore_A4_Base` | 0 | 0 | 0 | `78b5cb1c4e0ea4a3...` |
-| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `e049a6cef56f539b...` |
+| `TorusCore_A4_Base` | 0 | 0 | 0 | `a3bc9f66454362b6...` |
+| `TorusCore_A4_Mezz` | 0 | 0 | 0 | `e2ec817723a3760e...` |
 | `TorusBridge_A4` | 0 | 0 | 0 | `5775607e08725e8f...` |
 | `TorusBridge_A8` (proposal) | 0 | 0 | 0 | `38bf30ebbb64b12d...` |
 
@@ -32,11 +32,18 @@ A review of revision 1.7 found errors that the rule checks of KiCad cannot see. 
 - **Three TI footprints** did not match the package drawings: `TPS548B28` (RWW0021A), `TMUXHS4212` (RKS0020A) and `TPS259850` (RQP0026A). They were rebuilt from the drawings and the copper around them was routed again.
 - **USB-C recovery port.** The data lines stopped at the protection chip. They now pass through it to the filter.
 - **UART0 of the modules** was wired to the I2C contacts. It now uses `J24` and `N4` on all four modules.
-- **I2C0 of the modules** (`K26`, `K27`) has pull-ups to `VDDIO_G3`. It is still not connected to the controller, see open point 11.
+- **I2C0 of the modules** (`K26`, `K27`) has pull-ups to `VDDIO_G3`. It now reaches the controller, see below.
 - **Ground vias** were added at the 5 V converters. Some return vias next to fast signals moved.
 - **Controller specification.** The pin map, the cable limits and the cooling interlock were written again.
 
-The pictures of the boards and the charts were made before these corrections.
+## Findings closed after the review (`D-42` to `D-45`)
+
+- **Cooling interlock in hardware (`F-18`).** Without the fan supply, two transistors hold branch B off. The exhaust sensor `U_TEMP_EXH` turns branch A off at 80 °C, with its own power-up setting. The fans run from branch A, so branch B follows. This works with a stopped controller. A stalled fan with good supply is seen by the sensor, not by the fan circuit. Both paths need a test on the first boards.
+- **Module telemetry (`F-19`).** One `PCA9543APW` on each board connects I2C0 of every module to the controller, one channel for each module. The software on the module must answer on this bus.
+- **12 V transients (`F-20`).** `SMDJ12A` replaces `SMDJ14A` at the input. The model gives a peak of 17.3 V when an eFuse opens at 84 A, against the 20 V limit of the eFuses. The old part reached 20.4 V. The eFuse cuts its output between 15.7 and 17.9 V, which protects the 18 V converters.
+- **Boot straps (`F-22`).** The optional resistors are removed from the specification. The modules start with their own default settings.
+
+The pictures of the boards were made before these corrections.
 
 ## Results
 
@@ -49,7 +56,7 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 | 32 GT/s on one board, worst-case material | 25.7 dB | 28 dB |
 | 8 GT/s between the boards, worst-case material | 16.3 dB | 22 dB |
 | Proposed ring of two cards, nominal and worst case | 29.5 dB and 33.0 dB | 28 dB |
-| Largest voltage drop | 2.02%, `+3V3_A` | 5% |
+| Largest voltage drop | 2.08%, `+3V3_A` | 5% |
 | Vias over their estimated current | 0 | 0 |
 
 **No external review has been done.** The numbers come from the project's own scripts and from KiCad. Reviews from other engineers are welcome as issues.
@@ -65,11 +72,8 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 7. **Temperature.** With the own fans the inlet air must stay at or below 42 °C. The 3D flow leaves out fan swirl and leaks (`THM-1`).
 8. **Footprints not yet checked against drawings:** `SY8388A`, the A256S socket and the Molex power parts.
 9. **Stack and impedance (`FAB-1`, `FAB-2`).** Confirmation of NP-175F, 85 Ω ±10% and a test coupon.
-10. **Cooling interlock (`F-18`).** Both fans run from 12 V branch A. If branch A fails, branch B can stay on without airflow. Today only the firmware can prevent this, and there is no firmware yet. A hardware shutdown path is needed.
-11. **Module telemetry (`F-19`).** The controller cannot read the temperature of the modules over I2C. This needs a level shifter and a channel for each module.
-12. **12 V transients (`F-20`).** The clamping voltage of `SMDJ14A` under a real hot-plug pulse is not proven against the 18 V limit of the converters and the 20 V limit of the eFuses.
-13. **AXLink return vias (`F-21`).** 92 of 208 lane vias on PCB-A and 108 of 248 on PCB-B are more than 0.80 mm from the nearest ground via. `AX_M1_M0_L2` also runs for about 15 mm on the bottom layer, against a limit of 5 mm. Correct them or accept them with a channel model.
-14. **Boot straps (`F-22`).** The optional resistors for the boot mode and for the PCIe x8 test are not on the boards, so that test is not possible.
+10. **Fault tests (`F-18`, `F-20`).** The cooling interlock and the 12 V surge are checked by circuit and by model only. Measure both on the first boards.
+11. **Ground vias of the 32 GT/s lanes (`F-21`).** 53 of 208 lane vias on PCB-A and 72 of 248 on PCB-B are still more than 0.80 mm from a ground via. Before the correction they were 92 and 108. The largest distance is now 1.71 mm and 1.79 mm, before 2.54 mm and 3.01 mm. There is no free place for the others without a new layout of the lanes. The 3D model of `F-14` must include them. `AX_M1_M0_L2` keeps about 15 mm on the bottom layer. A move to layer 3 was tried and rejected: it leaves an open via piece of 1.38 mm and costs 2.5 dB of margin.
 
 ## Repeat the checks
 
@@ -100,4 +104,4 @@ python3 docs/calc/check_a4.py
 1. Close the open points with Axera (see [gate0_vendor_checklist.md](gate0_vendor_checklist.md)), then with TE and the board maker (`FAB-1`, `FAB-2`).
 2. Clarify the support of a ring of eight modules (A8 proposal), then decide on the material for the A8 bridge.
 3. Check the remaining footprints against manufacturer drawings.
-4. Close `F-18` to `F-22`.
+4. Decide on the remaining lane vias of `F-21` with the 3D model.

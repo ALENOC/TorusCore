@@ -5,7 +5,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 
 - **Scope:** Single-card `TorusCore-A4` (`PCB-A` + `PCB-B` carrier electronics + bare 8-layer PCBs, qty 5 prototype pricing).
 - **Pricing Status:** `[MODEL][TO-VERIFY]` catalog estimates (DigiKey / Mouser / LCSC / JLCPCB) subject to live quotes at purchase.
-- **Rollup with `NP-175F` boards:** **`$341.47 / card`** for the two carriers (`$334.55` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
+- **Rollup with `NP-175F` boards:** **`$345.13 / card`** for the two carriers (`$338.21` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
 - **Parts may change:** the aim is the lowest possible price with parts that are in stock. A part may be replaced when its price or availability changes, if the replacement keeps the function and passes the same checks. Order from the KiCad projects of the revision you build.
 - **Rev. 1.7 status:** connector, bridge, screw and total rows are updated to 2026-12-30, board prices to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
 
@@ -25,7 +25,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `L_DM_M0..M3` | A+B | 4 | Bourns **`SRP7028A-R47M`** (`0.47 uH`) | `SRP6030VA-R47M` / equiv `7x7 mm` | `$0.60` | `$2.40` | `I_sat = 17.5 A`, `DCR <= 4.2 mOhm`, `7 x 7 x 2.8 mm`; `35..42 dB @ 600 kHz` (`EMC-R12-G3-01`) |
 | `U_EFUSE_A/B` | A | 2 | TI **`TPS259850RQPR`** (`60 A`, `26-VQFN-HR RQP`) | P5: `LM5069MM-2` + FET + shunt (`-$6.92/card`) | `$7.96` | `$15.92` | Exact TI `RQP0026A` p. 68 land pattern; `0.65 mOhm`, `IMON`, `50 ms` stagger, `20 V` abs max |
 | `U_EFUSE_SLOT` | A | 1 | TI `TPS259621` (`2..2.5 A` eFuse) | Equivalent `12 V` `2..4 A` eFuse | `$0.65` | `$0.65` | Protects isolated `+12V_SLOT` (`~6 W` cont / `~9 W` pk) |
-| `D_TVS_AUX` | A | 1 | **`SMDJ14A`** (`14 V` standoff, unidir.) | `SMDJ14A` equiv (DO NOT use `SMDJ15A`!) | `$0.35` | `$0.35` | Clamps lower for `20 V` abs-max `TPS259850` / bucks |
+| `D_TVS_AUX` | A | 1 | **`SMDJ12A`** (`12 V` standoff, unidir.) | `SMDJ12A` equiv | `$0.61` | `$0.61` | Clamps below the `20 V` abs-max of `TPS259850` (`D-44`) |
 | `U_3V3_A/B` | A+B | 2 | TI **`TPS566238PRQF`** (`6 A` FCCM, `9-RQF`) | `TPS566231` (`PCB-A` only) | `$0.90` | `$1.80` | `1.5 x 2.0 mm` RQF (NOT SOT563!). Handles `2x NVMe + 2x SFP+ + CLK + Fan` (`2.68 A <= 6 A`) |
 | `U_SW_0V95` | A | 1 | TI `TPS566238PRQF` (`9-RQF`) | `TPS564247` (`4 A` FCCM) | `$0.70` | `$0.70` | `DS43471` Table 12-13: `3.70 A WC @ 125 C <= 6 A` |
 | `U_SW_3V3_1V8` | A | 1 set | `TPS563201` (`3.3 V 3 A`) + `TLV75718PDRV` (`1.8 V 1 A`) | `AP7361C-18` SOT-223 (ban `SOT23-5`!) | `$0.75` | `$0.75` | `1.8 V`: `0.26 A WC @ 125 C`; monotonic `PGOOD -> EN` |
@@ -40,9 +40,11 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `J_M2_0..3` | A+B | 4 sets | TE **`1-2199230-6`** (M.2 Key M, 67 pos) + Wurth **`9774025243R`** M2 standoff | Equivalent Key M `4.2 mm` class, only after a land pattern check | `$3.31` | `$13.24` | ALL 4 preserved: `M0/M1` muxed w/ `SFP+`, `M2/M3` dedicated (`D-32`) |
 | `J_USBC` | A | 1 set | GCT **`USB4105-GF-A`** + `360-deg` EMI gasket | None verified | `$1.50` | `$1.50` | 16 pin USB 2.0 receptacle, about `$0.80..$1.00` alone; `Z_T <= 5 mOhm` gasket (`D-32`) |
 | `C_BULK`, passives | A+B | 1 lot | `16x` KEMET **`T530X337M010AHE006`** + `0201`/`0402`/`0805` | `T530X337M010ATE010` (NO `6.3 V`!) | `$34.00` | `$34.00` | Case X (`7343`, `4.0 mm` max), `+125 C`; `4x`/SOM + `24x 0402` on `L1` |
+| `U_I2C_MUX_SOM_A/B` | A+B | 2 | **`PCA9543APW`** | None | `$1.65` | `$3.30` | Module telemetry (`D-43`) |
+| `Q_ILK1/2` + resistors | A | 1 lot | `2x BSS138` + `5x 0402` | `2N7002` | `$0.10` | `$0.10` | Cooling interlock (`D-42`) |
 | `U_I2C_LVL`, `Q_PERST` | A | 1 set | TI `PCA9306DCU` + `2N7002` + pull-ups (`D-19`) | `TXS0102` | `$0.45` | `$0.45` | `3.3 V <-> 1.8 V` switch `I2C1` + open-drain `PERST_L` |
 | `J_SFP01`, muxes | A | 1 set | Molex **`100113-0220`** `1x2` cage + 2x TE **`1888247-1`** + `2x TMUXHS4212RKS` + I2C mux and expander (`D-21`, `D-32`) | None verified | `$19.80` | `$19.80` | Cage about `$10.50`, connectors about `$2.00` each, electronics about `$5.30` `[MODEL]`. Dual `10GbE` sharing `M0/M1 PHY3` w/ `J_M2_0/1` |
-| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$334.55` w/ `LM5069` alt)** | | **`$341.47`** | Without the bridge (Section 2) |
+| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$338.21` w/ `LM5069` alt)** | | **`$345.13`** | Without the bridge (Section 2) |
 
 ---
 

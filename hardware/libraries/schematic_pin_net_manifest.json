@@ -254,7 +254,7 @@
       "unit": 1,
       "pin": "18",
       "pname": "EN/UVLO",
-      "net": "EFUSE_A_EN"
+      "net": "EFUSE_A_ON"
     },
     {
       "ref": "U_EFUSE_A",
@@ -502,7 +502,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "EFUSE_A_EN"
+      "net": "EFUSE_A_ON"
     },
     {
       "ref": "R_EFUSE_EN_A",
@@ -638,7 +638,7 @@
       "unit": 1,
       "pin": "18",
       "pname": "EN/UVLO",
-      "net": "EFUSE_B_EN"
+      "net": "EFUSE_B_ON"
     },
     {
       "ref": "U_EFUSE_B",
@@ -886,7 +886,7 @@
       "unit": 1,
       "pin": "1",
       "pname": "~",
-      "net": "EFUSE_B_EN"
+      "net": "EFUSE_B_ON"
     },
     {
       "ref": "R_EFUSE_EN_B",
@@ -21793,6 +21793,134 @@
       "net": "GND"
     },
     {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "14",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "12",
+      "pname": "SCL",
+      "net": "I2C1_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "13",
+      "pname": "SDA",
+      "net": "I2C1_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "RESET",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "11",
+      "pname": "INT",
+      "net": "NC"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "A0",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A1",
+      "net": "GND"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "SC0",
+      "net": "M0_I2C_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "SD0",
+      "net": "M0_I2C_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "INT0",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "10",
+      "pname": "SC1",
+      "net": "M1_I2C_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "9",
+      "pname": "SD1",
+      "net": "M1_I2C_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "8",
+      "pname": "INT1",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_A",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "7",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "C_I2C_MUX_SOM_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_I2C_MUX_SOM_A",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "R_SFP_PU0",
       "sym": "R",
       "unit": 1,
@@ -24361,6 +24489,134 @@
       "net": "GND"
     },
     {
+      "ref": "R_EN_A_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EFUSE_A_EN"
+    },
+    {
+      "ref": "R_EN_A_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "EFUSE_A_ON"
+    },
+    {
+      "ref": "R_EN_B_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "EFUSE_B_EN"
+    },
+    {
+      "ref": "R_EN_B_SER",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "EFUSE_B_ON"
+    },
+    {
+      "ref": "R_ILK_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+12V_FAN"
+    },
+    {
+      "ref": "R_ILK_H",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN_OK_G"
+    },
+    {
+      "ref": "R_ILK_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "FAN_OK_G"
+    },
+    {
+      "ref": "R_ILK_L",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "Q_ILK1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "FAN_OK_G"
+    },
+    {
+      "ref": "Q_ILK1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "FAN_LOST"
+    },
+    {
+      "ref": "Q_ILK1",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "GND"
+    },
+    {
+      "ref": "R_ILK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "R_ILK_PU",
+      "sym": "R",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "FAN_LOST"
+    },
+    {
+      "ref": "Q_ILK2",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "1",
+      "pname": "G",
+      "net": "FAN_LOST"
+    },
+    {
+      "ref": "Q_ILK2",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "3",
+      "pname": "D",
+      "net": "EFUSE_B_ON"
+    },
+    {
+      "ref": "Q_ILK2",
+      "sym": "Q_NMOS",
+      "unit": 1,
+      "pin": "2",
+      "pname": "S",
+      "net": "GND"
+    },
+    {
       "ref": "U_TEMP_EXH",
       "sym": "LM75BD",
       "unit": 1,
@@ -24382,7 +24638,7 @@
       "unit": 1,
       "pin": "3",
       "pname": "OS",
-      "net": "NC"
+      "net": "EFUSE_A_ON"
     },
     {
       "ref": "U_TEMP_EXH",
@@ -40129,6 +40385,134 @@
       "pin": "20",
       "pname": "Pin_20",
       "net": "M3_USB_DN"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "14",
+      "pname": "VCC",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "12",
+      "pname": "SCL",
+      "net": "I2C1_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "13",
+      "pname": "SDA",
+      "net": "I2C1_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "3",
+      "pname": "RESET",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "11",
+      "pname": "INT",
+      "net": "NC"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "1",
+      "pname": "A0",
+      "net": "GND"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "2",
+      "pname": "A1",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "6",
+      "pname": "SC0",
+      "net": "M3_I2C_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "5",
+      "pname": "SD0",
+      "net": "M3_I2C_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "4",
+      "pname": "INT0",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "10",
+      "pname": "SC1",
+      "net": "M2_I2C_SCL"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "9",
+      "pname": "SD1",
+      "net": "M2_I2C_SDA"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "8",
+      "pname": "INT1",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "U_I2C_MUX_SOM_B",
+      "sym": "PCA9543APW",
+      "unit": 1,
+      "pin": "7",
+      "pname": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "C_I2C_MUX_SOM_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+3V3_STBY"
+    },
+    {
+      "ref": "C_I2C_MUX_SOM_B",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
     },
     {
       "ref": "TP_MEZZ_SCL",

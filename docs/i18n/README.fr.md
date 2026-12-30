@@ -118,11 +118,11 @@ Deux cartes porteuses se font face, avec le dissipateur entre elles. Un troisiè
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A avec ses composants, sans les modules"></p>
 
-**PCB-A, carte inférieure.** 312 x 111 mm, 438 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
+**PCB-A, carte inférieure.** 312 x 111 mm, 447 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B avec ses composants, sans les modules"></p>
 
-**PCB-B, carte supérieure.** 245 x 98 mm, 186 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
+**PCB-B, carte supérieure.** 245 x 98 mm, 188 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
 
 <a id="modules"></a>
 

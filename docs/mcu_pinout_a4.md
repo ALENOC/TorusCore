@@ -66,7 +66,14 @@ Both fans share `+12V_AUX_A` through `U_EFUSE_FAN`. Losing A or tripping the fan
 
 - In fan mode, inhibit B until both tachometers are valid. On loss of A power, either tachometer, or required cooling telemetry, disable B immediately, assert resets, shut down A and latch the fault. Apply the same shutdown on a cable fault, rail failure or thermal trip. Do not restart automatically.
 - If the system uses external airflow, require independent proof of adequate airflow and a shutdown path on loss of flow. Missing tachometer pulses must never select this mode automatically.
-- The independent enable lines provide no hardware guarantee that B turns off on loss of A. Before release, provide an independent shutdown path for a stalled controller and verify it with fault injection. Test loss of A, a tripped fan eFuse, each stalled fan, MCU reset and a frozen control loop. Record both enables, fan voltage, tachometers, rail decay and peak temperature.
+- Two hardware paths work without the controller. Without `+12V_FAN`, `Q_ILK1` and `Q_ILK2` hold the enable of B low. When the exhaust sensor `U_TEMP_EXH` reaches 80 C, its open-drain output holds the enable of A low. The fans then lose their supply, so B turns off too. A 1 kOhm resistor between each MCU output and its eFuse lets these paths win.
+- The sensor releases A again at 75 C. The firmware must latch the fault and drive both enables low, otherwise the card restarts by itself. Do not change the default limits and polarity of the sensor to less safe values.
+- Enable the independent watchdog of the STM32. A reset leaves both enables low through the 47 kOhm resistors.
+- Verify by fault injection before release: loss of A, a tripped fan eFuse, each stalled fan, MCU reset and a frozen control loop. Record both enables, fan voltage, tachometers, rail decay and peak temperature.
+
+### Module telemetry
+
+`U_I2C_MUX_SOM_A` (`0x71`, channel 0 = M0, channel 1 = M1) and `U_I2C_MUX_SOM_B` (`0x72`, channel 0 = M3, channel 1 = M2) connect I2C0 of the modules to I2C1. The SFP+ switch stays at `0x70`. All channels are off after power-up. Open one channel at a time, only while the module has power, and close it before the module loses power. The controller is the bus master, the software on the module must answer as a target. A module that holds the bus low blocks I2C1 while its channel is open: use a timeout and a bus clear.
 
 ## 4. Recovery mux
 

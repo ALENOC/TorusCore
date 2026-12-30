@@ -16,18 +16,16 @@ Current through copper loses a little voltage on the way to each chip. This test
 </picture>
 </p>
 
-The largest drop is 2.02%, on the 3.3 V rail of PCB-A. The project limit is 5%.
-
-The table shows the boards after the corrections of `D-41`. The chart was made just before them.
+The largest drop is 2.08%, on the 3.3 V rail of PCB-A. The project limit is 5%.
 
 | Rail | Board | Load | Drop |
 | :--- | :---: | ---: | ---: |
-| `+12V_AUX_A` | A | 10.9&nbsp;A | 171.7&nbsp;mV |
-| `+12V_AUX_B` | B | 9.6&nbsp;A | 132.4&nbsp;mV |
-| `+3V3_A` | A | 3.0&nbsp;A | 66.6&nbsp;mV |
+| `+12V_AUX_A` | A | 10.9&nbsp;A | 175.7&nbsp;mV |
+| `+12V_AUX_B` | B | 9.6&nbsp;A | 134.0&nbsp;mV |
+| `+3V3_A` | A | 3.0&nbsp;A | 68.7&nbsp;mV |
 | `+12V_AUX_B` | A | 9.6&nbsp;A | 30.1&nbsp;mV |
-| `+5V0_M3` | B | 10.0&nbsp;A | 26.8&nbsp;mV |
-| `+5V0_M1` | A | 10.0&nbsp;A | 19.0&nbsp;mV |
+| `+5V0_M3` | B | 10.0&nbsp;A | 26.9&nbsp;mV |
+| `+5V0_M1` | A | 10.0&nbsp;A | 19.2&nbsp;mV |
 | `+0V95_SW` | A | 2.6&nbsp;A | 12.5&nbsp;mV |
 
 No via carries more than its estimated capacity for a 10 °C rise.

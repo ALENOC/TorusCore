@@ -4909,7 +4909,7 @@
 	(sheet_instances
 		(path "/858ff316-e3df-5121-9691-5a06d5695f0e" (page "5"))
 	)
-	(text "I2C0 (K26/K27) has local G3 pull-ups only. No connection to the MCU." (exclude_from_sim no) (at 20.00 26.00 0)
+	(text "I2C0 (K26/K27): local G3 pull-ups, switched to I2C1 by U_I2C_MUX_SOM_A/B. Close the channel before the module loses power." (exclude_from_sim no) (at 20.00 26.00 0)
 		(effects (font (size 1.40 1.40)) (justify left))
 		(uuid "36258d1a-ded6-407a-966d-c9334f67da03")
 	)
