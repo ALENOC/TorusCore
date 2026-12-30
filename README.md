@@ -4,9 +4,36 @@
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/logo/banner-narrow-dark.svg">
     <source media="(max-width: 600px)" srcset="docs/assets/logo/banner-narrow-light.svg">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/banner-wide-dark.svg">
-    <img src="docs/assets/logo/banner-wide-light.svg" width="100%" alt="TorusCore. Four AI modules, 512 GB of memory, one PCIe card.">
+    <img src="docs/assets/logo/banner-wide-light.svg" width="100%" alt="TorusCore. Four AI modules, 512 GB of LPDDR5X memory, one PCIe card.">
   </picture>
 </p>
+
+<p align="center">
+  <a href="#project-status"><img src="docs/assets/badges/status.svg" height="28" alt="Status: design stage"></a>
+  <a href="docs/decisions_a4.md"><img src="docs/assets/badges/revision.svg" height="28" alt="Revision 1.7"></a>
+  <a href="hardware/README.md"><img src="docs/assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
+  <a href="LICENSES/CERN-OHL-S-2.0.txt"><img src="docs/assets/badges/hardware.svg" height="28" alt="Hardware licence: CERN-OHL-S-2.0"></a>
+  <a href="firmware/LICENSE"><img src="docs/assets/badges/firmware.svg" height="28" alt="Firmware licence: MIT"></a>
+  <a href="software/LICENSE"><img src="docs/assets/badges/software.svg" height="28" alt="Software licence: Apache-2.0"></a>
+  <a href="LICENSES/CC-BY-SA-4.0.txt"><img src="docs/assets/badges/docs.svg" height="28" alt="Documents licence: CC BY-SA 4.0"></a>
+</p>
+
+<p align="center">
+  <b>English</b> ·
+  <a href="docs/i18n/README.it.md">Italiano</a> ·
+  <a href="docs/i18n/README.es.md">Español</a> ·
+  <a href="docs/i18n/README.fr.md">Français</a> ·
+  <a href="docs/i18n/README.de.md">Deutsch</a> ·
+  <a href="docs/i18n/README.pt-BR.md">Português</a> ·
+  <a href="docs/i18n/README.ru.md">Русский</a> ·
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/i18n/README.ja.md">日本語</a> ·
+  <a href="docs/i18n/README.ko.md">한국어</a> ·
+  <a href="docs/i18n/README.hi.md">हिन्दी</a> ·
+  <a href="docs/i18n/README.ar.md">العربية</a>
+</p>
+
+TorusCore is an open hardware carrier card that runs large language models on a normal PC. It holds four Axera A256S modules, links them in a ring and cools them inside the space of a standard dual-slot PCIe card.
 
 <p align="center">
   <a href="#the-card">Card</a> &nbsp;·&nbsp;
@@ -14,27 +41,27 @@
   <a href="#cooling">Cooling</a> &nbsp;·&nbsp;
   <a href="docs/simulations/README.md">Simulations</a> &nbsp;·&nbsp;
   <a href="#project-status">Status</a> &nbsp;·&nbsp;
+  <a href="#help-the-project">Help</a> &nbsp;·&nbsp;
   <a href="#documents">Documents</a>
 </p>
 
-TorusCore is an open hardware carrier card that runs large language models on a normal PC. It holds four Axera A256S modules, links them in a ring and cools them inside the space of a standard dual-slot PCIe card.
-
-<p><img src="docs/assets/renders/card-front.webp" width="100%" alt="Complete TorusCore-A4 card with heatsink, duct and two fans"></p>
+<p><img src="docs/assets/renders/card-front.webp" width="100%" alt="Complete TorusCore-A4 card with heatsink, duct, two fans and the bridge on the top edge"></p>
 
 > [!WARNING]
-> **Design stage, revision 1.6. Do not order or build it yet.** Both boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement. See [Project status](#project-status).
+> **Design stage, revision 1.7. Do not order or build it yet.** All boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement, and the pictures are computer drawings. See [Project status](#project-status).
 
 ## The card
 
-| | One card (A4) | Two cards (A8) |
+| | One card | Two cards |
 | :--- | :---: | :---: |
 | AI modules | 4 | 8 |
-| Memory, up to | 512&nbsp;GB | 1&nbsp;TB |
+| LPDDR5X memory, up to | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Modules that one model can use | 4 | 4 per card |
 | Bandwidth, GB/s | 1,092 | 2,184 |
 | Compute, TOPS (FP4) | 1,024 | 2,048 |
 | Heat at nominal load | 234&nbsp;W | 468&nbsp;W |
 
-The memory is LPDDR5X. Memory, bandwidth and compute are peak values from the module data sheet. The ring of eight modules is not confirmed by Axera yet.
+LPDDR5X is the low-power type of DDR5 memory. Memory, bandwidth and compute are peak values from the module data sheet. The largest memory needs modules with 128&nbsp;GB. These modules have no built-in storage and their start-up is not verified yet, so the first cards are planned with 32 or 64&nbsp;GB modules, up to 256&nbsp;GB per card.
 
 <p>
 <picture>
@@ -43,27 +70,66 @@ The memory is LPDDR5X. Memory, bandwidth and compute are peak values from the mo
 </picture>
 </p>
 
-- **Fits common PCs.** The card needs one PCIe 3.0 x4 link. A switch on the card shares it, so the motherboard does not have to split the slot.
+- **Little data goes through the PC slot.** The modules exchange the heavy data directly, over the ring on the card. The PC only sends the question and receives the text of the answer, which is very little data. That is why one PCIe 3.0 x4 link, about 3.5 GB/s, is enough. Its speed matters mainly while a model is loaded, and the modules can also load it from their own SSDs.
+- **Fits common PCs.** The card has a full-size PCIe connector but uses only four lanes. A switch on the card shares them between the modules, so the motherboard does not have to split the slot.
 - **Fast ring.** The modules exchange data over AXLink at 32 GT/s and do not load the PC slot.
 - **Own storage.** Every module has an M.2 2230 SSD slot.
 - **Own network.** Two SFP+ ports give 10 Gb/s links to other machines. Modules M0 and M1 use either their SSD or their SFP+ port, not both at once.
-- **Low-cost boards.** Both use the same 8-layer stack. Carrier parts and bare boards cost about $378 per card, without the modules and the cooling.
+- **Low-cost boards.** All carriers use the same 8-layer stack. Parts and bare boards cost about $341 per card. The sockets of the bridge add about $39. Modules, cooling and the bare bridge board are not included.
+
+> [!NOTE]
+> **Parts may change over time.** TorusCore has one goal: a platform for AI inference at the lowest possible price, built with parts that you can really buy. Prices and stock move with the market, so later revisions may replace some parts with cheaper or easier to find ones. A replacement must keep the function and pass the same checks. The [parts list](docs/bom_carrier_a4.md) shows the current choice and its price date.
+
+## In a PC
+
+<p><img src="docs/assets/renders/pc-one-card.webp" width="100%" alt="Open PC with one TorusCore card, power supply, motherboard, memory and cables"></p>
+
+One card takes two slots of a normal ATX case. It needs its own power cable from the power supply.
+
+### Two cards
+
+<p><img src="docs/assets/renders/pc-two-cards.webp" width="100%" alt="Open PC with two TorusCore cards, power supply, motherboard, memory and cables"></p>
+
+Two cards sit in neighbouring slots. Each one has its own bridge, its own ring of four modules and its own power cable. The PC shares the requests between the two cards.
+
+> [!NOTE]
+> **TorusCore-A8 is a proposal, pending Axera approval.** One tall bridge would join the two cards into a single ring of eight modules. The public Axera documents describe only systems of two and four modules, so do not build this bridge before Axera confirms the larger ring. The carrier boards are already prepared for it.
+
+<p align="center">
+  <a href="docs/assets/renders/pc-cards.webp"><img src="docs/assets/renders/pc-cards.webp" width="400" alt="The two cards and their bridges, close view"></a>
+  <a href="docs/assets/renders/pc-rear.webp"><img src="docs/assets/renders/pc-rear.webp" width="400" alt="Back of the PC with the two ventilated brackets"></a>
+</p>
 
 ## The boards
 
-Two boards face each other with the heatsink between them.
+Two carrier boards face each other with the heatsink between them. A third, small board joins them.
 
-### Assembled
+### Carriers
 
-<p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with two modules, connectors and power stages"></p>
+<p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with its parts, without modules"></p>
 
-**PCB-A, lower board.** 312 x 111 mm, 438 parts. Modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
+**PCB-A, lower board.** 312 x 111 mm, 438 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
 
-<p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with two modules and two M.2 drives"></p>
+<p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with its parts, without modules"></p>
 
-**PCB-B, upper board.** 245 x 98 mm, 186 parts. Modules M2 and M3. It is mounted face down.
+**PCB-B, upper board.** 245 x 98 mm, 186 parts. Places for modules M2 and M3 and two M.2 drives. It is mounted face down.
 
-### Bare
+### Modules
+
+<p><img src="docs/assets/renders/module-mounting.webp" width="100%" alt="Two modules above PCB-A with their press-on connector, standoffs and screws"></p>
+
+Every module is held by five M2.5 screws in threaded standoffs. The connector between module and carrier is pressed, not soldered: the carrier has only gold pads, so a module can be replaced.
+
+### Bridge
+
+<p align="center">
+  <a href="docs/assets/renders/bridge-a4.webp"><img src="docs/assets/renders/bridge-a4.webp" width="400" alt="Bridge for one card with eight sockets"></a>
+  <a href="docs/assets/renders/bridge-a8.webp"><img src="docs/assets/renders/bridge-a8.webp" width="400" alt="Bridge for two cards with sixteen sockets"></a>
+</p>
+
+The bridge replaces cables between the boards. It pushes onto gold contacts that sit in small recesses of the top edge. The short version joins the two boards of one card. The tall version joins two cards and is a proposal, pending Axera approval. [How the bridge works](docs/bridges.md).
+
+### Bare boards
 
 <p align="center">
   <a href="docs/assets/renders/pcb-a-bare-top.webp"><img src="docs/assets/renders/pcb-a-bare-top.webp" width="400" alt="PCB-A bare board, top side"></a>
@@ -76,31 +142,37 @@ Top and bottom of PCB-A, then of PCB-B. The openings make room for the memory ch
 
 ## Cooling
 
-<p><img src="docs/assets/renders/card-fans.webp" width="100%" alt="Card seen from the fan side"></p>
+<p><img src="docs/assets/renders/flow-3d.webp" width="100%" alt="Animation of the air: it enters at the fans, warms up in the heatsink and leaves through the grille of the bracket"></p>
 
-Two 40 mm fans push air through a sealed duct. A copper heatsink with 44 fins touches all four modules at once, two from below and two from above.
+Two 40 mm fans push air through a sealed duct. A copper heatsink with 44 fins touches all four modules at once, two from below and two from above. The air leaves the PC through the grille of the bracket. The animation shows a [3D flow calculation](docs/simulations/airflow.md) with the covers hidden. The colour is the air temperature.
 
 <p><img src="docs/assets/renders/card-exploded.webp" width="100%" alt="Exploded view of the card"></p>
 
-From top to bottom: backplate, PCB-B, heatsink with duct and fans, PCB-A, backplate.
+From top to bottom: backplate, PCB-B, heatsink with duct and fans, PCB-A, backplate. The bridge is on the top edge.
 
 <p align="center">
-  <a href="docs/assets/renders/heatsink-fins.webp"><img src="docs/assets/renders/heatsink-fins.webp" width="400" alt="Heatsink fins with the upper plate hidden"></a>
   <a href="docs/assets/renders/card-bracket.webp"><img src="docs/assets/renders/card-bracket.webp" width="400" alt="Card seen from the bracket side"></a>
+  <a href="docs/assets/renders/bracket-grille.webp"><img src="docs/assets/renders/bracket-grille.webp" width="400" alt="Bracket with grille, SFP+ and USB-C openings"></a>
+  <a href="docs/assets/renders/card-fans.webp"><img src="docs/assets/renders/card-fans.webp" width="400" alt="Card seen from the fan side"></a>
+  <a href="docs/assets/renders/heatsink-fins.webp"><img src="docs/assets/renders/heatsink-fins.webp" width="400" alt="Heatsink fins with the upper plate hidden"></a>
 </p>
 
-The pictures come from the project CAD files. Fan blades and the printed logo are drawn for illustration.
+The pictures come from the project CAD files. The printed logo is drawn for illustration.
 
 ## Simulations
 
 | Check | Result | Limit |
 | :--- | ---: | ---: |
-| Module temperature, 215 W, 45 °C air | 77.3&nbsp;°C | 80&nbsp;°C |
-| Fan noise while a model answers | 37&nbsp;dBA | 38&nbsp;dBA |
-| Loss of the worst 32 GT/s lane | 25.9&nbsp;dB | 28&nbsp;dB |
-| Largest voltage drop | 1.2% | 5% |
+| Module temperature, 215 W, 35 °C air | 78.3&nbsp;°C | 80&nbsp;°C |
+| Hottest air at the fans, 215 W | 42&nbsp;°C | - |
+| Fan noise while a model answers | 38&nbsp;dBA | 38&nbsp;dBA |
+| Loss of the worst 32 GT/s lane, one card, nominal | 26.8&nbsp;dB | 28&nbsp;dB |
+| The same lane, worst-case board material | 29.7&nbsp;dB | 28&nbsp;dB |
+| Largest voltage drop | 2.0% | 5% |
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |
+
+No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. The second SFP+ port is also slightly over its limit. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
 
 <p>
 <picture>
@@ -124,18 +196,37 @@ The pictures come from the project CAD files. Fan blades and the printed logo ar
 Routing and 3D assembly are complete. Fabrication is on hold until these points are closed:
 
 - **Module height.** Two Axera documents differ by 1.97 mm. The heatsink depends on this value.
-- **Module socket.** Axera must confirm the part number and the land pattern.
-- **32 GT/s links.** The loss is inside the limit, but a simple eye test without the module's equaliser does not pass. The vendor models are needed.
-- **Airflow.** The duct still needs a 3D simulation and a measurement.
-- **Board maker.** The stack and the impedance need confirmation and a test coupon.
+- **Module connector and screws.** Axera must confirm the part number, the land pattern and the way the module is fixed.
+- **32 GT/s links.** The bridge adds loss. The signal must be checked with the electrical models of Axera and of the socket maker, and the proposed two-card ring needs a better material or shorter traces.
+- **Two-card ring (A8).** Proposal, pending Axera approval: it needs support in the Axera software.
+- **128&nbsp;GB modules.** They have no built-in storage. The way the system starts must be verified.
+- **Airflow and temperature.** The margins are small. They need a measurement on a sample.
+- **Board maker.** The stack, the impedance and the gold contacts need confirmation and a test coupon.
 - **Land patterns.** Some connectors and power parts are not yet checked against their drawings.
 
-The full list is in [docs/continue_rev16.md](docs/continue_rev16.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
+The full list is in [docs/status.md](docs/status.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
+
+## Help the project
+
+This project is made by one person, part time. Every help is useful, and **independent reviews are very welcome**: schematics, boards, power, fast signals, cooling, mechanics or text.
+
+If you find something to correct, please [open an issue](https://github.com/ALENOC/TorusCore/issues/new/choose) and choose the form that fits. The forms ask for the place of the error and for a source, so each report can be checked quickly:
+
+| Form | Use it for |
+| :--- | :--- |
+| Design error | A mistake in schematics, boards, parts list or mechanics |
+| Independent review | The result of a review, also when everything is correct |
+| Simulation or calculation | A number or a model that does not look right |
+| Document or translation | A wrong, unclear or badly translated text |
+| Proposal | An idea for a change |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the few rules to follow.
 
 ## Documents
 
 - [DESIGN_SPEC.md](DESIGN_SPEC.md): master specification, decisions and findings
 - [docs/simulations](docs/simulations/README.md): all simulation results
+- [docs/bridges.md](docs/bridges.md): bridge boards for one and two cards
 - [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): system architecture
 - [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md): cooling design
 - [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md): parts list and cost
@@ -154,9 +245,9 @@ The full list is in [docs/continue_rev16.md](docs/continue_rev16.md). The questi
 | Controller | STM32G030C8T6 |
 | Clocks | AK7HAF1, 2x PI6CB33802 |
 | Module supply | 4x TPS548B28, 5 V |
-| Board-to-board links | Amphenol MCIO 4i |
+| Bridge sockets | TE 2327679-1 |
 | Fans | 2x San Ace 40 9GA0412P3J01 |
-| Boards | 8 layers, NP-175F, ENIG |
+| Boards | 8 layers (bridge 10), NP-175F, black, ENIG |
 
 </details>
 
@@ -165,12 +256,12 @@ The full list is in [docs/continue_rev16.md](docs/continue_rev16.md). The questi
 
 ```bash
 python3 docs/calc/check_a4.py
+python3 docs/calc/check_bridge17.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
-for b in Base Mezz; do
-  f=hardware/TorusCore_A4_$b/TorusCore_A4_$b
-  kicad-cli sch erc --severity-all --exit-code-violations $f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations $f.kicad_pcb
+for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
+  kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
+  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
 done
 ```
 
@@ -180,24 +271,17 @@ The boards need KiCad 10. The other tests are listed on each simulation page.
 
 ## Licensing
 
-TorusCore is open hardware. You may use, change, build and sell it. If you share a changed version, you must publish your changes under the same licence.
+TorusCore is open hardware. You may use, change, build and sell it. If you share a changed version of the hardware or of the documents, you must publish your changes under the same licence.
 
 | Content | Licence |
 | :--- | :--- |
 | Hardware | [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt) |
+| Firmware | [MIT](firmware/LICENSE) |
+| Software | [Apache-2.0](software/LICENSE) |
 | Documents, logo and pictures | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Axera module 3D model | [MIT](LICENSES/MIT.txt), copyright Axera |
-| Firmware (planned) | MIT |
-| Software (planned) | Apache-2.0 |
 
 [LICENSING.md](LICENSING.md) explains what you may do, what you must do and which material comes from others.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/designed-in-italy-dark.svg">
-    <img src="docs/assets/logo/designed-in-italy-light.svg" width="280" alt="Designed in Italy">
-  </picture>
-</p>
 
 ## Support the project
 
@@ -210,4 +294,13 @@ TorusCore exists only as a design today. The next step is real hardware: making 
       <img src="docs/assets/logo/buy-me-a-coffee-light.svg" width="280" alt="Buy me a coffee">
     </picture>
   </a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/logo/designed-in-italy-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="docs/assets/logo/designed-in-italy-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/designed-in-italy-wide-dark.svg">
+    <img src="docs/assets/logo/designed-in-italy-wide-light.svg" width="100%" alt="Designed in Italy">
+  </picture>
 </p>

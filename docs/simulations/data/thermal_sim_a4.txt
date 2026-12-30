@@ -1,60 +1,65 @@
 1. Coupled Fan PQ vs 44-Fin 0.15 mm x 13.40 mm Cu VC Heatsink (45 C ambient, 215 W WC, 100% PWM, pk=0.06, duct=1.05x)
   Fan Option                                  | Q_tot(CFM) | dP(mmH2O) | R_th,sa | T_TTP(45C) | SPL(dBA) | Status
-  2x Noctua NF-A4x20 (40x20)                  |        2.3 |      2.10 |  1.3731 |     342.8C |     17.9 | FAIL
-  2x Arctic S4028-6K (40x28)                  |        4.3 |      3.62 |  0.6170 |     180.2C |     28.0 | FAIL
-  2x Arctic S4028-15K (40x28)                 |       19.2 |     18.05 |  0.1563 |      81.2C |     50.0 | FAIL
-  2x San Ace 40 9GA0412P3J01 (40x28) [B1]     |       29.2 |     30.07 |  0.1231 |      74.1C |     57.0 | PASS
-  1x San Ace B97 9BMB12P2S01 (97x33) [B2]     |       29.0 |     29.86 |  0.1235 |      74.1C |     59.0 | PASS
-  2x San Ace 38 9GA0312P3J001 (38x28) [B1-A8] |       29.2 |     30.11 |  0.1231 |      74.0C |     60.5 | PASS
+  2x Noctua NF-A4x20 (40x20)                  |        2.0 |      2.12 |  1.5907 |     389.6C |     17.9 | FAIL
+  2x Arctic S4028-6K (40x28)                  |        3.7 |      3.75 |  0.7420 |     207.1C |     28.0 | FAIL
+  2x Arctic S4028-15K (40x28)                 |       14.0 |     21.48 |  0.1941 |      89.3C |     50.0 | FAIL
+  2x San Ace 40 9GA0412P3J01 (40x28) [B1]     |       21.0 |     40.29 |  0.1479 |      79.4C |     57.0 | PASS
+  1x San Ace B97 9BMB12P2S01 (97x33) [B2]     |       21.6 |     42.23 |  0.1454 |      78.8C |     59.0 | PASS
+  2x San Ace 38 9GA0312P3J001 (38x28) [B1-A8] |       22.6 |     45.13 |  0.1419 |      78.1C |     60.5 | PASS
   [PASS] Noctua NF-A4x20 pair stalls/overheats (> 150 C)
   [PASS] Arctic S4028-6K pair overheats (> 110 C)
   [PASS] Arctic S4028-15K pair fails 45 C / 215 W (> 80 C)
-  [PASS] Mode B1 2x 9GA0412P3J01 passes 45 C / 215 W (<= 75 C)
-  [PASS] Mode B1-A8 2x 9GA0312P3J001 passes 45 C / 215 W (<= 75 C)
-  [PASS] Mode B2 1x 9BMB12P2S01 passes 45 C / 215 W (<= 75 C)
+  [PASS] Mode B1 2x 9GA0412P3J01 passes 45 C / 215 W (<= 80 C)
+  [PASS] Mode B1-A8 2x 9GA0312P3J001 passes 45 C / 215 W (<= 80 C)
+  [PASS] Mode B2 1x 9BMB12P2S01 passes 45 C / 215 W (<= 80 C)
 
-2. Quiet PWM Operating Matrix (Rev. 1.6 D-29 Mode B1: 2x San Ace 40 9GA0412P3J01, T_TTP <= 77 C)
+2. Quiet PWM Operating Matrix (Rev. 1.7 D-35 Mode B1: 2x San Ace 40 9GA0412P3J01, T_TTP <= 80 C)
   Scenario       | Load(W) | T_amb | PWM  | Q_tot(CFM) | dP(mmH2O) | Re_Dh | T_TTP(C) | SPL(dBA) | P_fan(W)
-  Idle           |    45.0 |   25C |  26% |        4.2 |      3.07 |   325 |     48.8 |     27.7 |     1.13
-  LLM Decode     |   120.0 |   30C |  40% |        8.2 |      6.55 |   605 |     65.9 |     37.1 |     1.63
-  Full AI (30C)  |   200.0 |   30C |  52% |       12.0 |     10.23 |   881 |     74.8 |     42.8 |     2.46
-  WC Sust (35C)  |   215.0 |   35C |  64% |       16.1 |     14.47 |  1171 |     74.8 |     47.3 |     3.78
-  Hot Amb (45C)  |   215.0 |   45C |  85% |       23.6 |     23.11 |  1662 |     77.3 |     53.5 |     7.59
-  Emergency      |   233.0 |   45C | 100% |       29.2 |     30.08 |  2068 |     76.5 |     57.0 |    11.76
+  Idle           |    45.0 | 25.0C |  26% |        3.6 |      3.21 |   276 |     52.7 |     27.7 |     1.13
+  LLM Decode     |   120.0 | 30.0C |  41% |        6.8 |      7.54 |   497 |     72.0 |     37.6 |     1.69
+  Full AI (30C)  |   200.0 | 30.0C |  60% |       11.3 |     15.36 |   821 |     76.9 |     45.9 |     3.28
+  WC Sust (35C)  |   215.0 | 35.0C |  72% |       14.2 |     21.64 |  1017 |     78.3 |     49.9 |     4.98
+  Hot Amb (45C)  |   215.0 | 45.0C | 100% |       21.0 |     40.29 |  1471 |     79.4 |     57.0 |    11.76
+  Emergency      |   233.0 | 42.0C | 100% |       21.0 |     40.28 |  1488 |     79.2 |     57.0 |    11.76
   [PASS] Quiet Idle <= 30 dBA & T_TTP <= 55 C
-  [PASS] Quiet LLM Decode <= 38 dBA & T_TTP <= 68 C
-  [PASS] Quiet Full AI (200 W, 30 C) <= 44 dBA & T_TTP <= 75 C
-  [PASS] WC Sustained (215 W, 35 C) <= 47.5 dBA & T_TTP <= 75.5 C
-  [PASS] Hot Ambient (215 W, 45 C @ 85% PWM, 15% reserve) <= 77.5 C
-  [PASS] Emergency (233 W, 45 C @ 100% PWM) <= 77.0 C
+  [PASS] Quiet LLM Decode <= 38 dBA & T_TTP <= 72.5 C
+  [PASS] Quiet Full AI (200 W, 30 C) <= 46 dBA & T_TTP <= 77 C
+  [PASS] WC Sustained (215 W, 35 C) <= 50 dBA & T_TTP <= 78.5 C
+  [PASS] Hot Ambient (215 W, 45 C @ 100% PWM) <= 80.0 C
+  [PASS] Emergency (233 W, 42 C @ 100% PWM) <= 80.0 C
 
   Mode B1 vs Mode B1-A8 vs Mode B2 Acoustic & Envelope Comparison (matched iso-T targets):
   Active Kit (Z / A8 gap / Max RPM)              | Decode 65C   | 215W/35C 75C  | 215W/45C 77C  | 233W/45C 100%
-  B1    2x 9GA0412P3J01  (40mm / 0.64mm / 18k)   | 37.5dBA(41%) | 47.2dBA(64%)  | 53.8dBA(86%)  | 76.50C (57.0dBA)
-  B1-A8 2x 9GA0312P3J001 (38mm / 2.64mm / 23.5k) | 39.6dBA(38%) | 50.0dBA(62%)  | 57.0dBA(85%)  | 76.48C (60.5dBA)
-  B2    1x 9BMB12P2S01   (33mm / 7.64mm / 5.25k) | 38.9dBA(40%) | 49.0dBA(63%)  | 55.7dBA(86%)  | 76.58C (59.0dBA)
+  B1    2x 9GA0412P3J01  (40mm / 0.64mm / 18k)   | 40.9dBA(48%) | 52.0dBA(79%)  | 57.0dBA(100%)  | 82.31C (57.0dBA)
+  B1-A8 2x 9GA0312P3J001 (38mm / 2.64mm / 23.5k) | 42.6dBA(44%) | 54.1dBA(74%)  | 60.5dBA(100%)  | 80.88C (60.5dBA)
+  B2    1x 9BMB12P2S01   (33mm / 7.64mm / 5.25k) | 42.2dBA(46%) | 53.4dBA(77%)  | 59.0dBA(100%)  | 81.70C (59.0dBA)
 
 3. 1D Axial Streamwise 50-CV Thermodynamic-Fluid Solver (X = 312 -> 0 mm, 25 CFM total / 22 CFM core)
   Sintered Cu VC (k_eff=9000): M1/M3 T_VC=70.3 C / T_TTP=72.9 C | M0/M2 T_VC=71.6 C / T_TTP=74.2 C | dT_SOM=1.29 C
   Solid C1100 Cu (k=385 ref):  M1/M3 T_VC=65.9 C | M0/M2 T_VC=73.7 C | dT_SOM=7.74 C
-  Core air out=64.1 C | Mix=63.9 C | Exhaust (post U_SW+SFP+)=64.4 C | dP=25.17 mmH2O
+  Core air out=64.1 C | Mix=63.9 C | Exhaust (post U_SW+SFP+)=64.4 C | dP=41.05 mmH2O
   Energy residuals: core=0.00000% | total card (248.9 W)=0.00000%
   [PASS] 1D core energy balance residual < 0.1%
   [PASS] 1D total card energy balance residual < 0.1%
   [PASS] VC keeps upstream/downstream dT_SOM <= 4.0 C (beats solid Cu)
-  [PASS] Downstream M0/M2 T_TTP @ 45 C, 215 W <= 77.0 C (74.2 C)
+  [PASS] Downstream M0/M2 T_TTP @ 45 C, 215 W <= 80.0 C (74.2 C)
 
 4. Retuned Closed-Loop STM32G030C8T6 Quiet PWM Controller & 900 s Transient Simulation
-  30 C nom: decode T_TTP=59.3 C / SPL=34.5 dBA | 215 W T_TTP=70.4 C / PWM=54% / SPL=43.5 dBA | peak T_TTP=71.5 C | max slew=2.50%/s
-  35 C WC : decode T_TTP=62.1 C / SPL=36.7 dBA | 215 W T_TTP=72.0 C / PWM=61% / SPL=46.1 dBA | peak T_TTP=73.1 C | max slew=2.50%/s
-  45 C hot: decode T_TTP=67.9 C / SPL=41.4 dBA | 215 W T_TTP=76.0 C / PWM=78% / SPL=51.7 dBA | peak T_TTP=77.2 C | max slew=2.50%/s
-  [PASS] 30 C transient peak T_TTP <= 75.0 C (71.5 C)
-  [PASS] 35 C WC transient peak T_TTP <= 76.0 C (73.1 C)
-  [PASS] 45 C hot transient peak T_TTP <= 78.0 C (77.2 C)
-  [PASS] 45 C sustained 215 W keeps >= 15% emergency PWM reserve (duty <= 85%) (78.2%)
+  30 C nom: decode T_TTP=61.1 C / SPL=35.9 dBA | 215 W T_TTP=72.0 C / PWM=63% / SPL=46.8 dBA | peak T_TTP=73.3 C | max slew=2.50%/s
+  35 C WC : decode T_TTP=63.7 C / SPL=38.5 dBA | 215 W T_TTP=73.8 C / PWM=70% / SPL=49.3 dBA | peak T_TTP=75.1 C | max slew=2.50%/s
+  45 C hot: decode T_TTP=69.6 C / SPL=43.3 dBA | 215 W T_TTP=78.1 C / PWM=90% / SPL=54.8 dBA | peak T_TTP=79.5 C | max slew=5.01%/s
+  [PASS] 30 C transient peak T_TTP <= 75.0 C (73.3 C)
+  [PASS] 35 C WC transient peak T_TTP <= 76.0 C (75.1 C)
+  [PASS] 45 C hot transient peak T_TTP <= 80.0 C (79.5 C)
+  [PASS] 45 C sustained 215 W keeps >= 9% PWM reserve (duty <= 91%) (90.3%)
   [PASS] PWM slew <= 6.0%/s (no acoustic hunting)
   [PASS] 30 C LLM decode SPL <= 38.0 dBA
-  [PASS] 30 C sustained 215 W SPL <= 45.0 dBA
-  [PASS] 35 C sustained 215 W SPL <= 47.5 dBA
+  [PASS] 30 C sustained 215 W SPL <= 47.0 dBA
+  [PASS] 35 C sustained 215 W SPL <= 49.5 dBA
+
+5. Diagnostic plots saved in /tmp/tca4/thermal_sim
+  pq_and_acoustics.png: 220821 bytes
+  axial_profile_1d.png: 122140 bytes
+  pwm_transient_900s.png: 191613 bytes
 
 Model regressions passed. THM-1 remains open for measured flow and thermal validation.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 / A8 (Rev. 1.6): Thermal & Mechanical Cooling Engineering Specification
+# TorusCore-A4 / A8 (Rev. 1.7): Thermal & Mechanical Cooling Engineering Specification
 
-Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipation architecture for **`TorusCore-A4`** (`PCB-A` + `PCB-B`, 4x Axera A256S) and **`TorusCore-A8`** (2 cards, 8x A256S).
+Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipation architecture for **`TorusCore-A4`** (`PCB-A` + `PCB-B`, 4x Axera A256S) and the proposed **`TorusCore-A8`** (2 cards, 8x A256S, `D-38`).
 
 - **Analytical Thermal & Coupled Simulation:**
   - [docs/calc/thermal_a4.py](calc/thermal_a4.py) (`ALL THERMAL CHECKS PASSED.`)
@@ -10,11 +10,11 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
   - Cooling-only assembly: [hardware/mechanical/toruscore_a4_cooling.sc](../hardware/mechanical/toruscore_a4_cooling.sc) / `.step` / `.json`
   - Full assembly with the real `PCB-A` and `PCB-B` STEP exports: [hardware/mechanical/toruscore_a4_full_assembly.sc](../hardware/mechanical/toruscore_a4_full_assembly.sc) / `.step.gz` / `.json`
   - Generator: [hardware/scripts/build_cooling_solidcraft.py](../hardware/scripts/build_cooling_solidcraft.py) (`--mode {cooling,full,both}`)
-- **Status:** Rev. 1.6 (`D-29`, `D-31`, `D-32`). Section 0 is current. Sections 1 to 7 keep the Rev. 1.4 history and calculations. **G6 / manufacturing remains HOLD** pending `AX-5` STEP lock, `FAB-1/2`, and external 3D CFD sign-off (`THM-1`).
+- **Status:** Rev. 1.7 (`D-29`, `D-31`, `D-32`, `D-34..D-40`). Section 0 is current. Sections 1 to 7 keep the Rev. 1.4 history and calculations. **G6 / manufacturing remains HOLD** pending `AX-5` STEP lock, `FAB-1/2`, and external 3D CFD sign-off (`THM-1`).
 
 ---
 
-## 0. Rev. 1.6 Assembly (current)
+## 0. Rev. 1.7 Assembly (current)
 
 | Layer | Z start (mm) | Z end (mm) | Notes |
 | :--- | ---: | ---: | :--- |
@@ -24,27 +24,36 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
 | Heatsink: `2x 1.20 mm` vapor-chamber plates, `44` fins `0.15 x 13.40 mm` | `8.34` | `24.14` | `0.12 mm` PTM7950 on each side |
 | SoC, SOM board, socket (`M2`, `M3`) | `24.26` | `30.84` | Mirrored |
 | `PCB-B` | `30.84` | `32.48` | With `Z_B4_KO` cutout |
-| Backplate `PCB-B`, Al `1.34 mm` | `32.54` | `33.88` | `0.91 mm` margin to the `34.79 mm` CEM limit |
+| Backplate `PCB-B`, Al `1.34 mm`, with `0.05 mm` film in the gap below | `32.54` | `33.88` | `0.91 mm` margin to the `34.79 mm` CEM limit |
 
-- **Sealed duct:** intake plenum with two `40 x 40 x 28 mm` fans, bellmouth and splitter; EPDM seals along the fin core; exhaust duct with a separate channel for the PCIe switch heatsink.
-- **Bracket:** SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
+- **Sealed duct:** intake plenum with two San Ace 40 `9GA0412P3J01` fans (`40 x 40 x 28 mm`, `32 mm` mounting holes, hub and seven blades), bellmouth and splitter; EPDM seals along the fin core; exhaust duct with a separate channel for the PCIe switch heatsink.
+- **Memory chips (`D-39`):** each module has four memory chips on each side. Copper blocks on the heatsink reach the inner ones, aluminium blocks on the backplates pass through the carrier windows and reach the outer ones. One thermal pad per chip, `32` in total.
+- **Main chips:** thermal compound between each of the four SoCs and the heatsink.
+- **Insulation:** polyimide film on the inner face of both backplates, `0.10 mm` on plate A and `0.05 mm` on plate B, with openings for the memory blocks and the screws. No film between module and carrier: both have solder mask and stand about `1 mm` apart.
+- **SSDs:** four heatsinks, base `20 x 25 mm`, `7` fins `5.5 x 0.5 mm`, each with a thermal pad. They pass through the wall of the intake duct, so the fresh air cools them first. `65.9 C` at full load, `42 C` inlet and full fan speed, `67.9 C` at `30 C` and `45%` fan speed, the lowest speed allowed for a drive at `3 W`, limit `70 C` `[MODEL]`.
+- **Bracket:** dual-slot PCIe CEM face, `38.74 mm` wide, `0.86 mm` sheet, vent grille with `1055 mm2` of free area (`D-35`), chassis ear `11.43 mm` that points out of the PC case, with two `4.42 mm` screw holes, and a bottom tongue. SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
 - **Backplate windows:** both plates have through windows around the pin tails of through-hole connectors, at least `1.5 mm` from pin centre to metal. Plate B also has two windows over the rows of 0805 capacitors, because the capacitors are almost as tall as the plate is thick. Cover all windows with Kapton.
 - **Upper seal on `PCB-B`** stops `0.65 mm` below the board to clear the row of 0402 and 0201 parts. The gap is part of the `12%` bypass assumed in the simulation `[MODEL][TO-VERIFY on THM-1]`.
-- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`202` bodies), `0` between cooling parts and both routed boards (`1262` bodies), and `0` for each of the four official SOM models against the cooling parts and its own board. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
+- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`393` bodies) and `0` between cooling parts, both routed boards and the bridge (`2187` bodies). In Rev. 1.6 each of the four official SOM models was also checked against the cooling parts and its board, with `0` clashes; this last check was not repeated for Rev. 1.7. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
 - **SOM socket against the board:** the exact solid check of this one pair does not finish, so it was checked from the STEP vertices of `M1`. The three guide pegs fit their holes with `0.06` to `0.12 mm` radial clearance. The `666` spring contacts reach `0.28 mm` below the board surface because the model shows them uncompressed. The module uses `644` of them. No copper track, via or pour lies within `0.25 mm` of the `22` unused contacts on any of the four sites.
 - **How to repeat:** `hardware/scripts/build_cooling_solidcraft.py --mode both` rebuilds the files and checks cooling parts against both boards. The boards must first be exported with `kicad-cli pcb export step --subst-models`. Run KiCad STEP exports one at a time in the same folder, because they share one temporary file name.
 
 | Component | Mass (g) |
 | :--- | ---: |
-| Heatsink core (vapor chamber and fins) | `459.4` |
-| Backplate `PCB-A` | `82.6` |
-| Backplate `PCB-B` | `74.9` |
+| Heatsink core (vapor chamber, fins and memory blocks) | `509.1` |
+| Backplate `PCB-A`, with memory blocks | `88.1` |
+| Backplate `PCB-B`, with memory blocks | `76.6` |
+| SSD heatsinks | `26.7` |
+| Thermal pads and compound | `15.3` |
 | PCIe switch heatsink | `3.5` |
-| Bracket and seals | `22.6` |
-| Intake plenum | `117.0` |
-| Exhaust duct | `14.3` |
-| Bare boards, SOM envelopes and other reference parts | `345.3` |
-| **Total** | **1119.7** |
+| Bracket and seals | `37.4` |
+| Intake plenum and fans | `75.0` |
+| Exhaust duct | `14.7` |
+| Module screws and standoffs | `24.1` |
+| 12 V harness between the boards | `5.1` |
+| Bridge with sockets | `36.0` |
+| Bare boards, SOM envelopes and other reference parts | `336.2` |
+| **Total** | **1247.6** |
 
 Simulation with this geometry: SoC case `74.2 C` at 215 W and 45 C inlet (1D axial model), transient peak `77.2 C`, limit `80 C`. These are model values; 3D CFD (`THM-1`) remains open.
 
@@ -80,7 +89,7 @@ Simulation with this geometry: SoC case `74.2 C` at 215 W and 45 C inlet (1D axi
 | **`TPS548B28RWWR` PoL** | 4 | `13.6` | `15.05` (`2.50 W` IC + `1.26 W` L ea) | `15.65` | `25x25 mm` `L8` GND pad + `>= 20` VIPPO + `1.0 mm` `6 W/mK` gap pad -> Al backplates | `92.3 C` `T_J` (vs `116.3 C` bare EVM) | `125 C` `T_J,max` | TI DS p. 6 Table 6.4 (`R_thJA=24.1` EVM) + `[MODEL]` |
 | **`PI7C9X3G808GP` Switch** | 1 | `2.9` | `2.9` | `3.8` | `15 x 15 x 10 mm` anodized Al HS in Slot 2 exhaust (`61.2 C` mixed air) | `88.4 C` typ / `93.5 C` WC `T_J` (vs `109.4 C` bare) | `125 C` `T_J,max` | `DS43471` p. 311 Table 13-1 (`theta_JA=9.38` w/ HS) |
 | **`1x2` Optical `SFP+`** | 2 | `2.0` | `3.0` | `3.0` | Vented press-fit cage in Slot 1 + riding Al cap / intake bleed | `67.5 C` `T_case` | `70 C` SFF-8431 | `[MODEL][TO-VERIFY]` |
-| **`M.2 2230` NVMe SSDs** | 4 | `8.0` | `10.0` | `12.0` | `1.5 mm` `6 W/mK` gap pad -> `PCB-A` / `PCB-B` Al backplates | `68.4 C` `T_case` | `70 C` typical | `[MODEL][TO-VERIFY]` |
+| **`M.2 2230` NVMe SSDs** | 4 | `8.0` | `10.0` | `12.0` | Rev. 1.7: own heatsink with pad in the intake duct (`D-39`) | `65.9 C` at `42 C` inlet | `70 C` typical | `[MODEL][TO-VERIFY]` |
 | **Misc (`U_CLK`, MCU, 3V3)** | - | `2.5` | `3.0` | `3.0` | Local copper spreading + `7.0 CFM` bypass air | `< 70 C` | `85..105 C` | `[MODEL]` |
 | **Total Card** | - | **`209.0`** | **`234.0`** | **`245.5`** | Central HS (`200/215/233 W`) + backplates/plenum | **All PASS** | - | `thermal_a4.py` |
 
@@ -119,6 +128,8 @@ Airflow enters at **tail (`X = 312 mm`) -> front Dual-Slot bracket (`X = 0 mm`)*
 
 ### Mode A: 4U Server Passive Ducted Shroud
 - `29.0 CFM` total (`22.0 CFM` core / `7.0 CFM` bypass) at `>= 23 mmH2O`: sea-level `45 C` **`T_TTP = 74.4 C` (`200 W`) / `76.5 C` (`215 W`) / `79.0 C` (`233 W`)**; `2000 m` alt `35 C` -> `R_th,sa = 0.1541 C/W`, **`T_TTP = 70.6 C` (`215 W`)**.
+
+> The Mode B, PWM curve and transient tables below are the Rev. 1.4 to 1.6 values, without the loss of the grille and of the intake. The current Rev. 1.7 values are in [simulations/thermal.md](simulations/thermal.md) and are higher.
 
 ### Mode B: Verified PWM Fan Comparison (`45 C` Ambient, `215 W` WC, `100%` PWM)
 
@@ -183,9 +194,10 @@ Airflow enters at **tail (`X = 312 mm`) -> front Dual-Slot bracket (`X = 0 mm`)*
 | `PCB-A` & `PCB-B` Al Backplates | 2 | 6061-T6 Al, anodized (bare pads at 0V) | `1.50` / `1.80 mm` | Rigidity + PoL/NVMe cooling + EMC shield | `$25 .. $45` |
 | Dual-Slot Bracket + Shroud | 1 | Stainless/Al bracket + Al shroud | `1.20 mm` | Slot 1 `SFP+`/`USB-C`, Slot 2 exhaust | `$15 .. $30` |
 | `PTM7950` Phase-Change TIM | 4 | Honeywell `PTM7950` (`35 x 35 mm`) | `0.25 mm` | `AX8860P` SoC die -> VC (`~35 psi` spring clamp) | `$6 .. $10` |
-| LPDDR5X Gap Pads | 16 | `6 W/mK` compressible silicone | `1.00 mm` | Top `4x` LPDDR5X per SOM -> VC (`1.14 -> 2.00 mm`) | `$4 .. $8` |
-| PoL & NVMe Gap Pads | 8 | `6 W/mK` silicone | `1.00` / `1.50 mm` | `4x TPS548B28` `L8` pads + `4x M.2 2230` -> backplates | `$4 .. $8` |
-| Pocket & Backplate Liners | 1 set | UL 94V-0 Kapton / Formex | `0.15` / `0.25 mm` | Inductor pocket dielectric + `PCB-A` liner (w/ 0V cutouts) | `$3 .. $6` |
+| LPDDR5X Gap Pads (`D-39`) | 32 | `6 W/mK` compressible silicone | see CAD | `4x` LPDDR5X per side of each SOM: inner side -> heatsink blocks, outer side -> backplate blocks | `$8 .. $16` |
+| SSD heatsinks with pads (`D-39`) | 4 | 6061-T6 Al, `20 x 25 mm`, `7` fins + `6 W/mK` pad `1.50 mm` | `8.5 mm` | One per `M.2 2230` drive, in the intake duct | `$6 .. $14` |
+| PoL Gap Pads | 4 | `6 W/mK` silicone | `1.00` / `1.50 mm` | `4x TPS548B28` `L8` pads -> backplates | `$2 .. $4` |
+| Pocket & Backplate Liners | 1 set | UL 94V-0 Kapton / Formex | `0.05` / `0.10` / `0.15 mm` | Plate B, plate A, inductor pocket dielectric (w/ 0V cutouts) | `$3 .. $6` |
 | Conductive `0V` Bosses & Springs | 1 set | Ni-plated brass M3 + shoulder springs | - | `H_GND0..7` (`PCB-A`), `H_GND0..5` (`PCB-B`), LPCAMM2 clamp | `$6 .. $12` |
 | Mode B Active Fan Kit (opt.) | 2 | `40x40x20 mm` PWM high-SP (12 V) | `20.0 mm` | Optional ATX workstation tail module (`J_FAN`) | `$24 .. $40` |
 

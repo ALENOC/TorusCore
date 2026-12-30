@@ -6,7 +6,7 @@
 The modules talk to each other at 32 GT/s. At this speed the copper and the board material weaken the signal, so length, impedance and symmetry matter.
 
 > [!IMPORTANT]
-> The loss is inside the limit, but this is **not a sign-off**. In a simple test without the module's equaliser, 54 of 80 AXLink sections have a signal that is too small. The final answer needs the electrical models from Axera (`F-14`).
+> This is **not a sign-off**. With nominal board material every lane of one card is inside the limit. With worst-case material 8 of the 16 lanes between the boards are over it. The final answer needs the electrical models from Axera (`F-14`).
 
 ## Loss between the boards
 
@@ -21,28 +21,22 @@ The modules talk to each other at 32 GT/s. At this speed the copper and the boar
 
 Each dot is one lane, from module to module, with both boards and the link between them.
 
-| Speed | Worst nominal | Worst case | Limit |
+| Link | Worst nominal | Worst case | Limit |
 | :--- | ---: | ---: | ---: |
-| 32 GT/s, 24 lanes | 24.1&nbsp;dB | 25.9&nbsp;dB | 28&nbsp;dB |
-| 8 GT/s, 4 lanes | 12.5&nbsp;dB | 13.8&nbsp;dB | 22&nbsp;dB |
+| 32 GT/s, one card, 16 lanes through the bridge | 26.8&nbsp;dB | 29.7&nbsp;dB | 28&nbsp;dB |
+| 32 GT/s, 16 lanes that stay on one board | 23.1&nbsp;dB | 25.7&nbsp;dB | 28&nbsp;dB |
+| 8 GT/s, 4 lanes through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB | 22&nbsp;dB |
+| 32 GT/s, ring of two cards (proposal) | 29.5&nbsp;dB | 33.0&nbsp;dB | 28&nbsp;dB |
 
-The worst case uses 20% more loss in the board material. The longest 32 GT/s lane has 113 mm of copper on the two boards.
+The worst case uses 20% more loss in the board material. The longest 32 GT/s lane of one card has 128 mm of copper on the two boards, plus the bridge. Lanes that stay on one board are up to 149 mm long.
 
-Lanes that stay on one board are up to 146 mm long. Their estimated margin is 5.1 dB nominal and 2.8 dB in the worst case.
+To gain margin there are three options: a low-loss laminate for the bridge only, a low-loss laminate for both carriers, or a retimer. The first is the cheapest.
 
 ## Length match inside the pairs
 
-The two wires of a pair must have the same length. From end to end the largest difference is 0.046 mm. The target is 0.10 mm.
+The two wires of a pair must have the same length. The target is 0.10 mm. All 32 GT/s lanes meet it from end to end, except `M0-M2.1` with 0.175 mm. This is 1.2 ps, about 4% of one bit. At 8 GT/s the largest difference is 0.147 mm.
 
-In some lanes the two wires differ before the coupling capacitors and match again after them. The largest case is `AX_M2_M3_L2` on PCB-B, with 2.4 mm. The table shows this lane and two others, computed from module to module.
-
-| Lane | Loss, long section | Loss, whole lane |
-| :--- | ---: | ---: |
-| `AX_M2_M3_L2` | 28.9&nbsp;dB | 16.1&nbsp;dB |
-| `AX_M2_M3_L3` | 14.9&nbsp;dB | 19.1&nbsp;dB |
-| `AX_M1_M0_L3` | 9.4&nbsp;dB | 14.6&nbsp;dB |
-
-The whole lane is in line with the others, because the second section corrects the first. The mismatch still turns part of the signal into common-mode noise. This lane should be checked first with the vendor models.
+In some lanes the two wires differ before the coupling capacitors and match again after them. The mismatch still turns part of the signal into common-mode noise, so these lanes should be checked with the vendor models.
 
 ## Impedance
 
@@ -57,13 +51,14 @@ The whole lane is in line with the others, because the second section corrects t
 
 | Class | Target | Median A | Median B |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 85&nbsp;Ω | 86.9&nbsp;Ω | 87.1&nbsp;Ω |
-| PCIe Gen 3 | 85&nbsp;Ω | 87.8&nbsp;Ω | 87.5&nbsp;Ω |
-| Clocks | 85&nbsp;Ω | 86.5&nbsp;Ω | 85.8&nbsp;Ω |
-| USB 2.0 | 90&nbsp;Ω | 90.4&nbsp;Ω | 94.0&nbsp;Ω |
-| SFP+ | 100&nbsp;Ω | 100.0&nbsp;Ω | 100.7&nbsp;Ω |
+| AXLink 32 GT/s | 85&nbsp;Ω | 88.2&nbsp;Ω | 88.6&nbsp;Ω |
+| PCIe Gen 3, modules | 85&nbsp;Ω | 87.2&nbsp;Ω | 88.1&nbsp;Ω |
+| PCIe Gen 3, PC slot | 85&nbsp;Ω | 87.9&nbsp;Ω | - |
+| Clocks | 85&nbsp;Ω | 86.9&nbsp;Ω | 85.8&nbsp;Ω |
+| USB 2.0 | 90&nbsp;Ω | 91.5&nbsp;Ω | 92.6&nbsp;Ω |
+| SFP+ | 100&nbsp;Ω | 97.3&nbsp;Ω | 94.1&nbsp;Ω |
 
-The 23 sections outside the band are all 30 mm long or less. Most of them join a module to its coupling capacitors.
+27 sections are more than 10% away from the target. Most of them are short pieces that join a module to its coupling capacitors. The longest is `J2_M2_TX0`, 66 mm, 0.1 Ω outside the band.
 
 ## Screen of every section
 
@@ -78,16 +73,16 @@ The 23 sections outside the band are all 30 mm long or less. Most of them join a
 
 | Class | All met | Outside target | Red |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 0 | 26 | 54 |
-| PCIe Gen 3 | 7 | 28 | 1 |
+| AXLink 32 GT/s | 0 | 22 | 58 |
+| PCIe Gen 3 | 9 | 25 | 2 |
 | SFP+ 10G | 1 | 14 | 1 |
 | Clocks | 5 | 25 | 0 |
-| USB 2.0 | 10 | 1 | 0 |
+| USB 2.0 | 9 | 2 | 0 |
 
 How to read it:
 
 - **Red** means that the eye height is under 40% of the signal in a linear model. The model has no vendor equaliser, which is essential at 32 GT/s.
-- The two red sections outside AXLink are `M1_P0_TX` (PCIe, 177 mm) and `SFP1_RD` (SFP+, 211 mm). They are the longest of their class.
+- `SFP1_RD`, the receive pair of the second SFP+ port, is 245 mm long and loses 7.2 dB on the board. With about 1.3 dB for the connector and the switch chip it reaches 8.5 dB, over the usual limit of 8.2 dB (`F-17`). The transmit pair is between 5.8 and 8.3 dB, depending on the estimate. Port 0 is inside the limit.
 - All clock sections are compared with a 100 Ω profile, but this project uses 85 Ω on purpose.
 - The screen looks at each copper section alone, without the devices at its ends. Its skew is a phase value that includes reflections, so it is larger than the copper mismatch above.
 
@@ -96,11 +91,11 @@ How to read it:
 The first command needs the Python module of KiCad 10.
 
 ```bash
-python3 docs/calc/si_routed_a4.py --out-dir /tmp/si_routed
+python3 docs/calc/si_bridge17.py --out docs/simulations/data/channels_cross_board.csv
 kisi check hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb --all
 ```
 
-Data: [channels_cross_board.csv](data/channels_cross_board.csv), [channel_screen.csv](data/channel_screen.csv), [si_routed_a4.txt](data/si_routed_a4.txt).
+Data: [channels_cross_board.csv](data/channels_cross_board.csv), [channel_screen.csv](data/channel_screen.csv).
 
 ---
 

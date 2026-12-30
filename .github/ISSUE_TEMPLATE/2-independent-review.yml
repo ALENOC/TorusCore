@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+name: Independent review
+description: You reviewed a part of the project and want to report the result, also if you found nothing wrong.
+title: "[Review] "
+labels: ["review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Independent reviews are very welcome. Use this form for the summary. For each error that needs a change, please open a separate "Design error" issue and link it here.
+  - type: input
+    id: revision
+    attributes:
+      label: Revision or commit
+      description: The revision is printed on the board and in the README. A commit id is even better.
+      placeholder: "Rev. 1.7, commit 1a2b3c4"
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: What you reviewed
+      options:
+        - label: Schematics
+        - label: Board layout and manufacturing
+        - label: Power supply
+        - label: Fast signals (PCIe and AXLink)
+        - label: Electromagnetic compatibility and safety
+        - label: Cooling and mechanics
+        - label: Parts list and cost
+        - label: Simulations and calculations
+        - label: Documents
+  - type: textarea
+    id: method
+    attributes:
+      label: How you checked
+      description: Tools, versions, documents and limits you used.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: What is correct, what is not, what you could not check.
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Linked issues
+      description: One line for each error you opened as a separate issue.
+  - type: input
+    id: background
+    attributes:
+      label: Your experience in this field (optional)
+      placeholder: "PCB designer, 10 years, PCIe Gen4 backplanes"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open and closed issues and did not find this one.
+          required: true
+        - label: This issue is about one problem only.
+          required: true

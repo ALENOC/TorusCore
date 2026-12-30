@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 Rev. 1.4: Carrier Electronics BOM (Cost-Minimized Baseline)
+# TorusCore-A4 Rev. 1.7: Carrier Electronics BOM (Cost-Minimized Baseline)
 
 All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline** in [DESIGN_SPEC.md](../DESIGN_SPEC.md) (`D-12..D-22`), including dual `1x2 SFP+` optical 10GbE cages + all `4x M.2 2230 NVMe` slots (`D-21`), `TPS548B28RWWR` promoted primary (`-$5.20`), `PI6CB33802ZLIEX` `85 Ohm` clock buffers, and verified `DS43471` / `DS12991` / TI datasheets. Machine-readable copy: [hardware/bom_toruscore_a4_rev1_4.csv](../hardware/bom_toruscore_a4_rev1_4.csv).
 
 - **Scope:** Single-card `TorusCore-A4` (`PCB-A` + `PCB-B` carrier electronics + bare 8-layer PCBs, qty 5 prototype pricing).
 - **Pricing Status:** `[MODEL][TO-VERIFY]` catalog estimates (DigiKey / Mouser / LCSC / JLCPCB) subject to live quotes at purchase.
-- **Rollup with `NP-175F` boards:** **`$377.77 / card`** (`$370.85` with the `LM5069MM-2` P5 eFuse alternate). The Rev. 1.4 figure was `$340.57`. The increase comes from real connector prices and from dated bare-board quotes. The `$300..$350` target is exceeded (`F-15`).
-- **Rev. 1.6 status:** the board, connector and total rows are updated to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
+- **Rollup with `NP-175F` boards:** **`$341.47 / card`** for the two carriers (`$334.55` with the `LM5069MM-2` P5 eFuse alternate). Rev. 1.6 was `$377.77`: the six MCIO connectors and the management header are gone (`D-34`). The bridge `TorusBridge_A4` is listed on its own in Section 2: `$38.62` of sockets plus the board, which has no quote yet.
+- **Parts may change:** the aim is the lowest possible price with parts that are in stock. A part may be replaced when its price or availability changes, if the replacement keeps the function and passes the same checks. Order from the KiCad projects of the revision you build.
+- **Rev. 1.7 status:** connector, bridge, screw and total rows are updated to 2026-12-30, board prices to 2026-12-29. Other rows still list Rev. 1.4 parts; the KiCad projects are the source of truth for placed parts.
 
 ---
 
@@ -18,7 +19,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `U_SW` | A | 1 | Diodes `PI7C9X3G808GPCHFCEX` | None (active suffix `CHFCEX`, NOT EOL `BHFCEX`) | `$52.00` | `$52.00` | Zero NDA (`DS43471 Rev 7-2` verified), PCIe 3.1 Gen 3 `x4 + 4x1`, `196-HFCBGA`, `2.9 W` typ / `3.8 W` WC |
 | `HS_SW` | A | 1 | `15 x 15 x 10 mm` Al heatsink (anodized) | Equivalent clip-on / tape HS (`R_th,JA <= 9.4 C/W`) | `$0.80` | `$0.80` | Required (`61.2 C` exhaust: `88.4 C` typ / `93.5 C` WC vs `109.4 C` bare, `DS43471` Table 13-1) |
 | `J_M0..J_M3` | A+B | 4 | **HOLD `AX-5`:** TE `2513069-1` (embedded in the Axera STEP) | `CMM5C1001001A` / `2513067-1`, not checked against the 666-position footprint | `$22.50` | `$90.00` | `JESD318` 644-pin (`1.00 x 1.38 mm`, `82 A`, `<= 0.61 mOhm`). Used with the carrier windows (`D-31`) |
-| `J_INT1/2`, `J_BRG` | A+B | 6 | Amphenol ICC **`G97R21312HR`** (RA MCIO 4i 38P) | Molex / TE SFF-TA-1016 RA (`~6.0 mm` mated Z) | `$6.00` | `$36.00` | `85 Ohm`, `30 uin` Au, `1.5 mm` peg, `5.0..6.0 mm` profile; `360-deg` shell bond, `<= 1.0 mm` vias (`D-16`) |
+| `J_INT1/2`, `J_BRG`, `J_MGMT` | A+B | 0 | Edge fingers in the top edge of both boards (`D-34`) | None | `$0.00` | `$0.00` | Rev. 1.7: no connector on the carriers. Sockets are on the bridge, see Section 2. Hard gold on the fingers is an option for production |
 | `U_POL_M0..M3` | A+B | 4 | TI **`TPS548B28RWWR`** (`20 A`, `RWW` `4x5 mm`) | `MP8796` (`$2.80`, `C3188858`) | `$1.50` | `$6.00` | Promoted primary Rev. 1.4 (`-$5.20`). Dual-side `25x25 mm` `L8` pad + gap pad to Al backplate (`T_J ~ 92.3 C`, `125 C` max) |
 | `L_POL_M0..M3` | A+B | 4 | Bourns **`SRP1038A-1R2M`** (`1.2 uH +/-20%`) | Coilcraft `XAL7070` / equiv `10x10 mm` | `$1.10` | `$4.40` | `I_sat = 33 A`, `I_rms = 17 A`, `DCR <= 3.8 mOhm`, `10 x 10 x 3.8 mm` shielded |
 | `L_DM_M0..M3` | A+B | 4 | Bourns **`SRP7028A-R47M`** (`0.47 uH`) | `SRP6030VA-R47M` / equiv `7x7 mm` | `$0.60` | `$2.40` | `I_sat = 17.5 A`, `DCR <= 4.2 mOhm`, `7 x 7 x 2.8 mm`; `35..42 dB @ 600 kHz` (`EMC-R12-G3-01`) |
@@ -41,8 +42,7 @@ All component selections reflect the **6-specialist `pcb-pm` Rev. 1.4 baseline**
 | `C_BULK`, passives | A+B | 1 lot | `16x` KEMET **`T530X337M010AHE006`** + `0201`/`0402`/`0805` | `T530X337M010ATE010` (NO `6.3 V`!) | `$34.00` | `$34.00` | Case X (`7343`, `4.0 mm` max), `+125 C`; `4x`/SOM + `24x 0402` on `L1` |
 | `U_I2C_LVL`, `Q_PERST` | A | 1 set | TI `PCA9306DCU` + `2N7002` + pull-ups (`D-19`) | `TXS0102` | `$0.45` | `$0.45` | `3.3 V <-> 1.8 V` switch `I2C1` + open-drain `PERST_L` |
 | `J_SFP01`, muxes | A | 1 set | Molex **`100113-0220`** `1x2` cage + 2x TE **`1888247-1`** + `2x TMUXHS4212RKS` + I2C mux and expander (`D-21`, `D-32`) | None verified | `$19.80` | `$19.80` | Cage about `$10.50`, connectors about `$2.00` each, electronics about `$5.30` `[MODEL]`. Dual `10GbE` sharing `M0/M1 PHY3` w/ `J_M2_0/1` |
-| `J_MGMT_INT/B` | A+B | 1 pair | `2x10` `2.54 mm` header pair | IDC ribbon harness | `$0.30` | `$0.30` | Inter-board `I2C1`/USB/UART/RST/PGOOD/`3V3_STBY` |
-| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$370.85` w/ `LM5069` alt)** | | **`$377.77`** | Above the `$300..$350/card` target (`F-15`) |
+| **TOTAL** | | | **Carrier Electronics + Bare 8L PCBs** | **(`$334.55` w/ `LM5069` alt)** | | **`$341.47`** | Without the bridge (Section 2) |
 
 ---
 
@@ -53,9 +53,12 @@ Detailed cooling BOM & SolidCraft B-Rep masses: [docs/thermal_cooling_design_a4.
 | Item | Est. Cost / Card (USD) | Notes |
 | :--- | :---: | :--- |
 | **SMT PCBA + `0.100 mm` laser stencil + X-ray** | `$80 .. $150` | Fine-pitch `0201` (`AR = 0.774`), `196-HFCBGA`, THT `12V-2x6` |
-| **3x MCIO 4i straight-plug twinax cables** | `$45 .. $75` | `J_INT1` (~70 mm), `J_INT2` (~70 mm), `TorusLoop-A4` (~50 mm) (`85 Ohm`, Gen 5/6) |
+| **Bridge `TorusBridge_A4`, one card** | `$38.62` + board | `8x` TE `2327679-1` at `$4.83` (DigiKey, 10 pieces) and a 10-layer board `200 x 39.64 mm`. Board price `[TO-VERIFY]` |
+| **Bridge `TorusBridge_A8`, two cards (proposal, pending Axera approval)** | `$77.25` + board, for both cards | `16x` TE `2327679-1` and a 10-layer board `200 x 81.28 mm`. Replaces the two A4 bridges |
+| **Module fixing (`D-36`)** | `$8 .. $15` | `20x` ISO 7045 `M2.5 x 6` screws, `20x` threaded standoffs, spacers, support bars and film. Estimate `[TO-VERIFY]` |
 | **Central C1100 Cu VC + 48-fin core (`17.80 mm`) + 2x Al backplates + shroud** | `$125 .. $240` | SolidCraft `.step` ready; prototype CNC qty 5; drops sharply in volume |
-| **TIM, gap pads, Kapton/Formex liners & Ni-plated 0V bosses** | `$19 .. $36` | `4x PTM7950`, `16x` LPDDR5X pads, `8x` PoL/NVMe pads, liners, M3 springs |
+| **TIM, gap pads, Kapton/Formex liners & Ni-plated 0V bosses** | `$24 .. $46` | `4x PTM7950`, `32x` LPDDR5X pads (`D-39`), `4x` PoL pads, liners, M3 springs |
+| **SSD heatsinks with pads (`D-39`)** | `$6 .. $14` | `4x`, aluminium, `20 x 25 mm`, `8` fins. Estimate `[TO-VERIFY]` |
 | **Optional Mode B ATX active dual-fan kit (`2x 40x20 mm` PWM)** | `$24 .. $40` | Not needed in Mode A 4U server chassis |
 | **Sacrificial PCIe x16 riser extender** | `$10` (one-time) | Protects Rev-1 ENIG edge fingers during bench bring-up |
 | **4x Axera A256S SOMs + 4x M.2 2230 NVMe + 2x SFP+ optics** | TBD (`AX-5`) | Dominated by LPDDR5X capacity (32 / 64 / 128 GB); bring up w/ 32 GB SOMs |

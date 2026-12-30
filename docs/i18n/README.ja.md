@@ -1,0 +1,336 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/logo/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="../assets/logo/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/banner-wide-dark.svg">
+    <img src="../assets/logo/banner-wide-light.svg" width="100%" alt="TorusCore。四つの AI モジュール、512 GB の LPDDR5X メモリ、一枚の PCIe カード。">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="状況：設計段階"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="リビジョン 1.7"></a>
+  <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
+  <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="ハードウェアのライセンス：CERN-OHL-S-2.0"></a>
+  <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="ファームウェアのライセンス：MIT"></a>
+  <a href="../../software/LICENSE"><img src="../assets/badges/software.svg" height="28" alt="ソフトウェアのライセンス：Apache-2.0"></a>
+  <a href="../../LICENSES/CC-BY-SA-4.0.txt"><img src="../assets/badges/docs.svg" height="28" alt="文書のライセンス：CC BY-SA 4.0"></a>
+</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> ·
+  <a href="README.it.md">Italiano</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.pt-BR.md">Português</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <b>日本語</b> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.hi.md">हिन्दी</a> ·
+  <a href="README.ar.md">العربية</a>
+</p>
+
+TorusCore は、普通の PC で大規模言語モデルを動かすためのオープンハードウェアのキャリアカードです。四つの Axera A256S モジュールを搭載し、リング状に接続して、標準的な二スロット PCIe カードのスペース内で冷却します。
+
+<p align="center">
+  <a href="#the-card">カード</a> &nbsp;·&nbsp;
+  <a href="#the-boards">基板</a> &nbsp;·&nbsp;
+  <a href="#cooling">冷却</a> &nbsp;·&nbsp;
+  <a href="../simulations/README.md">シミュレーション</a> &nbsp;·&nbsp;
+  <a href="#project-status">状況</a> &nbsp;·&nbsp;
+  <a href="#help-the-project">協力</a> &nbsp;·&nbsp;
+  <a href="#documents">文書</a>
+</p>
+
+<p><img src="../assets/renders/card-front.webp" width="100%" alt="ヒートシンク、ダクト、二基のファン、上端のブリッジを備えた TorusCore-A4 カードの完成図"></p>
+
+> [!WARNING]
+> **設計段階、リビジョン 1.7 です。まだ発注も製作もしないでください。** すべての基板は配線済みですが、実物のカードはまだ存在しません。このページ群の数値はすべて計算値であり、実測値ではありません。画像はコンピュータで描いたものです。[プロジェクトの状況](#project-status)を参照してください。
+
+<a id="the-card"></a>
+
+## カード
+
+| | カード一枚 | カード二枚 |
+| :--- | :---: | :---: |
+| AI モジュール | 4 | 8 |
+| LPDDR5X メモリ、最大 | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| 一つのモデルが使えるモジュール数 | 4 | カードごとに 4 |
+| 帯域幅、GB/s | 1,092 | 2,184 |
+| 演算性能、TOPS (FP4) | 1,024 | 2,048 |
+| 定格負荷時の発熱 | 234&nbsp;W | 468&nbsp;W |
+
+LPDDR5X は DDR5 メモリの低消費電力タイプです。メモリ、帯域幅、演算性能はモジュールのデータシートに記載されたピーク値です。最大メモリ構成には 128&nbsp;GB のモジュールが必要です。このモジュールには内蔵ストレージがなく、起動方法はまだ検証されていません。そのため最初のカードは 32 または 64&nbsp;GB のモジュールで、カードあたり最大 256&nbsp;GB を予定しています。
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
+  <img src="../assets/charts/blocks-light.svg" width="100%" alt="ブロック図：リング状の四つのモジュール、PC のスロットにつながる PCIe スイッチ、SFP+ と USB-C">
+</picture>
+</p>
+
+- **PC スロットを通るデータはわずかです。** 大量のデータは、モジュール同士がカード上のリングで直接やり取りします。PC は質問を送り、回答のテキストを受け取るだけなので、データ量はごくわずかです。そのため PCIe 3.0 x4 の接続一本（約 3.5 GB/s）で足ります。この速度が効くのは主にモデルの読み込み中で、モジュールは自分の SSD からも読み込めます。
+- **一般的な PC に対応。** カードのコネクタはフルサイズの PCIe ですが、使うのは四レーンだけです。カード上のスイッチがレーンをモジュール間で共有するため、マザーボード側でスロットを分割する必要はありません。
+- **高速リング。** モジュール間は AXLink を使って 32 GT/s でデータをやり取りし、PC のスロットに負荷をかけません。
+- **専用ストレージ。** すべてのモジュールに M.2 2230 SSD スロットがあります。
+- **専用ネットワーク。** 二つの SFP+ ポートで、他のマシンと 10 Gb/s で接続できます。モジュール M0 と M1 は、SSD か SFP+ ポートのどちらか一方を使います。同時には使えません。
+- **低コストの基板。** すべてのキャリア基板は同じ 8 層構成です。部品と生基板の費用はカードあたり約 $341 です。ブリッジ用ソケットで約 $39 が加わります。モジュール、冷却部品、ブリッジの生基板は含みません。
+
+> [!NOTE]
+> **部品は今後変わる可能性があります。** TorusCore の目標は一つです。実際に購入できる部品で、できる限り低価格な AI 推論プラットフォームを作ることです。価格と在庫は市場で変動するため、後のリビジョンでは一部の部品を、より安いものや入手しやすいものに置き換える場合があります。代替品は同じ機能を保ち、同じチェックに合格しなければなりません。現在の選定と価格の日付は[部品表](../bom_carrier_a4.md)にあります。
+
+<a id="in-a-pc"></a>
+
+## PC に組み込んだ状態
+
+<p><img src="../assets/renders/pc-one-card.webp" width="100%" alt="TorusCore カード一枚、電源、マザーボード、メモリ、ケーブルが入った開いた PC"></p>
+
+カード一枚は、通常の ATX ケースで二スロットを占有します。電源ユニットからの専用電源ケーブルが必要です。
+
+<a id="two-cards"></a>
+
+### カード二枚
+
+<p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="TorusCore カード二枚、電源、マザーボード、メモリ、ケーブルが入った開いた PC"></p>
+
+二枚のカードは隣り合うスロットに挿します。それぞれが自分のブリッジ、四モジュールのリング、電源ケーブルを持ちます。PC がリクエストを二枚に振り分けます。
+
+> [!NOTE]
+> **TorusCore-A8 は提案段階で、Axera の承認待ちです。** 背の高いブリッジ一枚で二枚のカードをつなぎ、八モジュールの一つのリングにする案です。Axera の公開資料に記載されているのは二モジュールと四モジュールのシステムだけです。Axera が大きいリングを確認するまで、このブリッジを製作しないでください。キャリア基板はすでに対応できるように準備してあります。
+
+<p align="center">
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="二枚のカードとブリッジの拡大図"></a>
+  <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="通気孔付きブラケットが二つある PC の背面"></a>
+</p>
+
+<a id="the-boards"></a>
+
+## 基板
+
+二枚のキャリア基板が、ヒートシンクを挟んで向かい合います。三枚目の小さな基板が両者をつなぎます。
+
+<a id="carriers"></a>
+
+### キャリア基板
+
+<p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-A"></p>
+
+**PCB-A、下側の基板。** 312 x 111 mm、部品数 438。モジュール M0 と M1 の搭載位置、PCIe エッジとスイッチ、12 V 入力、SFP+、USB-C。
+
+<p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-B"></p>
+
+**PCB-B、上側の基板。** 245 x 98 mm、部品数 186。モジュール M2 と M3 の搭載位置と、二台の M.2 ドライブ。表面を下にして取り付けます。
+
+<a id="modules"></a>
+
+### モジュール
+
+<p><img src="../assets/renders/module-mounting.webp" width="100%" alt="PCB-A の上にある二つのモジュールと、圧接コネクタ、スタンドオフ、ねじ"></p>
+
+各モジュールは、ねじ付きスタンドオフに五本の M2.5 ねじで固定します。モジュールとキャリアの間のコネクタは、はんだ付けではなく圧接です。キャリア側には金パッドしかないので、モジュールは交換できます。
+
+<a id="bridge"></a>
+
+### ブリッジ
+
+<p align="center">
+  <a href="../assets/renders/bridge-a4.webp"><img src="../assets/renders/bridge-a4.webp" width="400" alt="八個のソケットを持つ一枚用ブリッジ"></a>
+  <a href="../assets/renders/bridge-a8.webp"><img src="../assets/renders/bridge-a8.webp" width="400" alt="十六個のソケットを持つ二枚用ブリッジ"></a>
+</p>
+
+ブリッジは基板間のケーブルの代わりになります。上端の小さな凹部にある金接点に押し込んで取り付けます。短いタイプは一枚のカードの二枚の基板をつなぎます。長身タイプは二枚のカードをつなぐもので、提案段階であり、Axera の承認待ちです。[ブリッジのしくみ](../bridges.md)。
+
+<a id="bare-boards"></a>
+
+### 生基板
+
+<p align="center">
+  <a href="../assets/renders/pcb-a-bare-top.webp"><img src="../assets/renders/pcb-a-bare-top.webp" width="400" alt="PCB-A の生基板、表面"></a>
+  <a href="../assets/renders/pcb-a-bare-bottom.webp"><img src="../assets/renders/pcb-a-bare-bottom.webp" width="400" alt="PCB-A の生基板、裏面"></a>
+  <a href="../assets/renders/pcb-b-bare-top.webp"><img src="../assets/renders/pcb-b-bare-top.webp" width="400" alt="PCB-B の生基板、表面"></a>
+  <a href="../assets/renders/pcb-b-bare-bottom.webp"><img src="../assets/renders/pcb-b-bare-bottom.webp" width="400" alt="PCB-B の生基板、裏面"></a>
+</p>
+
+PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュール下面のメモリチップを逃がすためのものです。画像を選ぶと拡大できます。
+
+<a id="cooling"></a>
+
+## 冷却
+
+<p><img src="../assets/renders/flow-3d.webp" width="100%" alt="空気の流れのアニメーション。ファンから入り、ヒートシンクで温まり、ブラケットのグリルから出ます"></p>
+
+二基の 40 mm ファンが、密閉ダクトを通して空気を送ります。44 枚のフィンを持つ銅ヒートシンクが、下から二つ、上から二つ、四つのモジュールすべてに同時に接触します。空気はブラケットのグリルから PC の外へ出ます。アニメーションは、カバーを非表示にした [3D 流体計算](../simulations/airflow.md)です。色は空気の温度を表します。
+
+<p><img src="../assets/renders/card-exploded.webp" width="100%" alt="カードの分解図"></p>
+
+上から順に、バックプレート、PCB-B、ダクトとファンを備えたヒートシンク、PCB-A、バックプレートです。ブリッジは上端にあります。
+
+<p align="center">
+  <a href="../assets/renders/card-bracket.webp"><img src="../assets/renders/card-bracket.webp" width="400" alt="ブラケット側から見たカード"></a>
+  <a href="../assets/renders/bracket-grille.webp"><img src="../assets/renders/bracket-grille.webp" width="400" alt="グリル、SFP+、USB-C の開口があるブラケット"></a>
+  <a href="../assets/renders/card-fans.webp"><img src="../assets/renders/card-fans.webp" width="400" alt="ファン側から見たカード"></a>
+  <a href="../assets/renders/heatsink-fins.webp"><img src="../assets/renders/heatsink-fins.webp" width="400" alt="上側のプレートを非表示にしたヒートシンクのフィン"></a>
+</p>
+
+画像はプロジェクトの CAD ファイルから作成しています。印刷ロゴはイメージとして描いたものです。
+
+<a id="simulations"></a>
+
+## シミュレーション
+
+| 確認項目 | 結果 | 限度値 |
+| :--- | ---: | ---: |
+| モジュール温度、215 W、35 °C の空気 | 78.3&nbsp;°C | 80&nbsp;°C |
+| ファン位置で最も熱い空気、215 W | 42&nbsp;°C | - |
+| モデルが応答中のファン騒音 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 最悪の 32 GT/s レーンの損失、カード一枚、公称値 | 26.8&nbsp;dB | 28&nbsp;dB |
+| 同じレーン、基板材料が最悪条件の場合 | 29.7&nbsp;dB | 28&nbsp;dB |
+| 最大電圧降下 | 2.0% | 5% |
+| 基板ルールエラー（DRC と ERC） | 0 | 0 |
+| 3D 上の部品干渉 | 0 | 0 |
+
+独立したレビューはまだ行われていません。表の一行は限度値を超えています。基板材料が最悪条件の場合、一部の高速レーンで信号の損失が大きすぎます。提案中の二枚リングでは、公称値でも一つのレーンが限度値を超えます。二つ目の SFP+ ポートも限度値をわずかに超えています。理由と対策案は[高速信号](../simulations/signal-integrity.md)で説明しています。
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="六つの動作条件におけるモジュール温度とファン騒音">
+</picture>
+</p>
+
+**すべてのテスト（データとコマンド付き）：**
+
+- [温度と騒音](../simulations/thermal.md)
+- [ダクト内の気流](../simulations/airflow.md)
+- [高速信号](../simulations/signal-integrity.md)
+- [電源](../simulations/power-integrity.md)
+- [基板と組み立ての確認](../simulations/board-checks.md)
+
+<a id="project-status"></a>
+
+## プロジェクトの状況
+
+配線と 3D アセンブリは完了しています。次の点が解決するまで、製造は保留です。
+
+- **モジュールの高さ。** Axera の二つの文書で 1.97 mm の差があります。ヒートシンクはこの値に左右されます。
+- **モジュールのコネクタとねじ。** 型番、ランドパターン、モジュールの固定方法を Axera に確認する必要があります。
+- **32 GT/s リンク。** ブリッジで損失が増えます。Axera とソケットメーカーの電気モデルで信号を確認する必要があります。提案中の二枚リングには、より良い材料か短い配線が必要です。
+- **二枚リング (A8)。** 提案段階で、Axera の承認待ちです。Axera ソフトウェアの対応が必要です。
+- **128&nbsp;GB モジュール。** 内蔵ストレージがありません。システムの起動方法を検証する必要があります。
+- **気流と温度。** 余裕は小さいです。試作機で実測する必要があります。
+- **基板メーカー。** 層構成、インピーダンス、金接点の確認と、テストクーポンが必要です。
+- **ランドパターン。** 一部のコネクタと電源部品は、まだ図面との照合が済んでいません。
+
+完全な一覧は [docs/status.md](../status.md) にあります。Axera への質問は [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md) にあります。
+
+<a id="help-the-project"></a>
+
+## プロジェクトに協力する
+
+このプロジェクトは、一人が空き時間で進めています。どんな協力も役に立ちます。**独立したレビューは大歓迎です**。回路図、基板、電源、高速信号、冷却、機構、文章のどれでもかまいません。
+
+修正すべき点を見つけたら、[issue を作成](https://github.com/ALENOC/TorusCore/issues/new/choose)し、合ったフォームを選んでください。フォームでは誤りの場所と根拠の記入を求めます。これにより各報告をすばやく確認できます。
+
+| フォーム | 用途 |
+| :--- | :--- |
+| Design error | 回路図、基板、部品表、機構の誤り |
+| Independent review | レビューの結果。すべて正しい場合も含みます |
+| Simulation or calculation | 正しくないと思われる数値やモデル |
+| Document or translation | 誤り、分かりにくい文章、翻訳の不備 |
+| Proposal | 変更のアイデア |
+
+守っていただく少数のルールは [CONTRIBUTING.md](../../CONTRIBUTING.md) にあります。
+
+<a id="documents"></a>
+
+## 文書
+
+- [DESIGN_SPEC.md](../../DESIGN_SPEC.md)：基本仕様、決定事項、調査結果
+- [docs/simulations](../simulations/README.md)：すべてのシミュレーション結果
+- [docs/bridges.md](../bridges.md)：一枚用と二枚用のブリッジ基板
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：システム構成
+- [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md)：冷却設計
+- [docs/bom_carrier_a4.md](../bom_carrier_a4.md)：部品表と費用
+- [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：マイコンのピン配置と電源シーケンス
+- [docs/decisions_a4.md](../decisions_a4.md)：決定の記録
+- [hardware](../../hardware/README.md)：KiCad 10 プロジェクト、3D モデル、CAD
+- [LICENSING.md](../../LICENSING.md)：ライセンスの詳細
+
+<details>
+<summary><b>主な部品</b></summary>
+
+| 機能 | 部品 |
+| :--- | :--- |
+| AI モジュール | Axera A256S (AX8860P) |
+| PCIe スイッチ | Diodes PI7C9X3G808GP |
+| コントローラ | STM32G030C8T6 |
+| クロック | AK7HAF1, 2x PI6CB33802 |
+| モジュール電源 | 4x TPS548B28, 5 V |
+| ブリッジ用ソケット | TE 2327679-1 |
+| ファン | 2x San Ace 40 9GA0412P3J01 |
+| 基板 | 8 層（ブリッジは 10 層）、NP-175F、黒、ENIG |
+
+</details>
+
+<details>
+<summary><b>チェックを再実行する</b></summary>
+
+```bash
+python3 docs/calc/check_a4.py
+python3 docs/calc/check_bridge17.py
+python3 docs/calc/thermal_a4.py
+python3 docs/calc/thermal_sim_a4.py --no-plots
+for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
+  kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
+  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+done
+```
+
+基板には KiCad 10 が必要です。その他のテストは各シミュレーションのページに記載しています。
+
+</details>
+
+<a id="licensing"></a>
+
+## ライセンス
+
+TorusCore はオープンハードウェアです。使用、改変、製作、販売ができます。ハードウェアや文書の改変版を共有する場合は、同じライセンスで変更内容を公開しなければなりません。
+
+| 対象 | ライセンス |
+| :--- | :--- |
+| ハードウェア | [CERN-OHL-S-2.0](../../LICENSES/CERN-OHL-S-2.0.txt) |
+| ファームウェア | [MIT](../../firmware/LICENSE) |
+| ソフトウェア | [Apache-2.0](../../software/LICENSE) |
+| 文書、ロゴ、画像 | [CC-BY-SA-4.0](../../LICENSES/CC-BY-SA-4.0.txt) |
+| Axera モジュールの 3D モデル | [MIT](../../LICENSES/MIT.txt)、著作権 Axera |
+
+できること、しなければならないこと、他者由来の素材については [LICENSING.md](../../LICENSING.md) で説明しています。
+
+<a id="support-the-project"></a>
+
+## プロジェクトを支援する
+
+TorusCore は、今のところ設計だけの存在です。次の段階は実機です。最初の基板を製作し、テスト用に四つの AI モジュールを購入します。これはプロジェクトで最も費用のかかる部分です。このカードが動くところを見たい方は、金額を問わずご寄付いただければ、基板とモジュールの費用の助けになります。
+
+<p align="center">
+  <a href="https://buymeacoffee.com/alenoc">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/buy-me-a-coffee-dark.svg">
+      <img src="../assets/logo/buy-me-a-coffee-light.svg" width="280" alt="コーヒーをおごる">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/logo/designed-in-italy-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="../assets/logo/designed-in-italy-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/designed-in-italy-wide-dark.svg">
+    <img src="../assets/logo/designed-in-italy-wide-light.svg" width="100%" alt="イタリアで設計">
+  </picture>
+</p>

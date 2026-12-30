@@ -11,15 +11,15 @@ Nessun congelamento dello schematico o acquisto di PCB deve iniziare prima di av
 
 | ID | Tema | Impatto su `TorusCore-A4 / A8` | Stato |
 | :---: | :--- | :--- | :---: |
-| **AX-1** | **AXLink 1.0 a 8 nodi:** la documentazione pubblica descrive solo sistemi AXLink da 2 e 4 moduli. Un anello da 8 moduli su 2 schede via MCIO e supportato? | Riguarda solo `TorusCore-A8`. La singola scheda `A4` a 4 moduli e una configurazione documentata | OPEN (non blocca `A4`) |
+| **AX-1** | **AXLink 1.0 a 8 nodi:** la documentazione pubblica descrive solo sistemi AXLink da 2 e 4 moduli. Un anello da 8 moduli su 2 schede con un ponticello rigido e supportato? | Riguarda solo la proposta `TorusCore-A8` (`D-38`). La singola scheda `A4` a 4 moduli e una configurazione documentata | OPEN (non blocca `A4`) |
 | **AX-2** | **`PHY0` come Endpoint PCIe Gen 3 x1 insieme ad AXLink su `PHY1` e `PHY2`:** ogni porta puo essere RC, EP o AXLink, ma l'uso contemporaneo con avvio da eMMC/NOR non e confermato. L'unico avvio EP documentato e x8 e unisce `PHY0` e `PHY1` | **BLOCCANTE** per l'architettura della scheda | OPEN |
-| **AX-3** | **Variante 128 GB:** avvio da NOR con sistema operativo da NVMe o da host PCIe (documentato). Lo slot SSD di riferimento e PCIe 5.0: serve conferma che U-Boot carichi il sistema da un NVMe su `PHY3` (PCIe 3.0 x1) | Riguarda solo la variante 128 GB; le versioni 32 e 64 GB hanno eMMC | OPEN |
+| **AX-3** | **Variante 128 GB:** avvio da NOR con sistema operativo da NVMe o da host PCIe (documentato). Lo slot SSD di riferimento e PCIe 5.0: serve conferma che U-Boot carichi il sistema da un NVMe su `PHY3` (PCIe 3.0 x1) | Riguarda solo la variante 128 GB; le versioni 32 e 64 GB hanno eMMC e sono previste per le prime schede | OPEN |
 | **AX-4** | **Dati elettrici AXLink 1.0:** modelli IBIS-AMI e S-parameter del modulo, perdita massima di canale a 16 GHz, impedenza e terminazione RX, clock comune o indipendente tra moduli e schede, jitter massimo del REFCLK. Gia pubblico: REFCLK 100 MHz fornito dalla scheda su ogni porta usata, `220 nF` solo lato TX | **BLOCCANTE** per il via libera a 32 GT/s (`F-14`) | OPEN |
-| **AX-5** | **Altezze e zoccolo (`F-11`, `F-16`):** quale altezza e giusta per il SoC (`3.97` nello STEP, `2.00 mm` nel disegno) e per le induttanze (`6.95` contro `4.84`, `2.77` contro `1.80 mm`). Conferma dello zoccolo TE `2513069-1`, impronta, uso dei 22 contatti in piu, coppia di serraggio. Prezzo, MOQ e tempi di consegna dei moduli | **BLOCCANTE** per ordinare dissipatore e zoccoli | OPEN |
+| **AX-5** | **Altezze e zoccolo (`F-11`, `F-16`):** quale altezza e giusta per il SoC (`3.97` nello STEP, `2.00 mm` nel disegno) e per le induttanze (`6.95` contro `4.84`, `2.77` contro `1.80 mm`). Conferma dello zoccolo TE `2513069-1`, impronta, uso dei 22 contatti in piu, coppia di serraggio. Conferma delle finestre sotto le memorie (`D-40`). Prezzo, MOQ e tempi di consegna dei moduli | **BLOCCANTE** per ordinare dissipatore e zoccoli | OPEN |
 
-### Richiesta ad Axera
+### Richiesta pubblica
 
-La richiesta pubblica `AXERA-TECH/a256s-docs#1` e aperta dal 2026-12-28 e non ha ancora risposta. Il 2026-12-29 e stato aggiunto un seguito su altezze del modulo, quota `1.69 mm` e priorita delle domande.
+Le domande tecniche sono nella richiesta pubblica `AXERA-TECH/a256s-docs#1`, aperta dal 2026-12-28.
 
 ---
 

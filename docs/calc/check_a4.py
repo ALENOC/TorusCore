@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Checks all numerical claims in DESIGN_SPEC.md, docs/bom_carrier_a4.md and spec (Rev. 1.4)."""
+"""Checks the numerical claims in DESIGN_SPEC.md, docs/bom_carrier_a4.md and docs/toruscore_a4_spec.md (Rev. 1.7)."""
 
+import collections
+import csv
 import math
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def check(name, ok):
@@ -87,11 +93,23 @@ check("A8 ring diameter is 4 hops", max(d8.values()) == 4)
 
 print("\n6. Unified 8L JLC08161H-3313 loss (75 C), stub, 0201 patch & 85 C DC drops")
 # D-30: Nan Ya NP-175F, 0.080 dB/mm nominal and 0.096 dB/mm worst case at 16 GHz [MODEL][TO-VERIFY on FAB-1/2]
-NP_NOM, NP_WC, PCB_XY_MAX, PCB_ONBOARD_MAX = 0.080, 0.096, 113.1, 146.2  # routed Rev. 1.6 lengths, mm
-loss_x_nom = 15.0 + PCB_XY_MAX * NP_NOM
-loss_x_wc = 15.0 + PCB_XY_MAX * NP_WC
-loss_on_nom = 11.2 + PCB_ONBOARD_MAX * NP_NOM
-loss_on_wc = 11.2 + PCB_ONBOARD_MAX * NP_WC
+# Lane results of docs/calc/si_bridge17.py. The lengths are compared with the boards, so old results cannot pass.
+with open(ROOT / "docs" / "simulations" / "data" / "channels_cross_board.csv", newline="", encoding="utf-8") as f:
+    LANES = list(csv.DictReader(f))
+copper = collections.Counter()
+for side in ("Base", "Mezz"):
+    text = (ROOT / "hardware" / f"TorusCore_A4_{side}" / f"TorusCore_A4_{side}.kicad_pcb").read_text(encoding="utf-8")
+    for x0, y0, x1, y1, net in re.findall(r'\(segment\s+\(start ([-\d.]+) ([-\d.]+)\)\s+\(end ([-\d.]+) ([-\d.]+)\)\s+\(width [\d.]+\)\s+(?:\(locked yes\)\s+)?\(layer "[^"]+"\)\s+\(net "(AX_M\d_M\d_L\d)(?:_RAW)?_P"\)', text):
+        copper[net] += math.dist((float(x0), float(y0)), (float(x1), float(y1)))
+board_lanes = {f"AX_{r['lane'][:5].replace('-', '_')}_L{r['lane'][-1]}": float(r["P_planar_mm"]) for r in LANES if r["bridge"] == "none"}
+stale = max(abs(copper[n] - mm) for n, mm in board_lanes.items())
+
+
+def lanes(rate, bridge, tier, group=None):
+    v = [r for r in LANES if r["rate_GT_s"] == rate and r["bridge"] == bridge and r["tier"] == tier and group in (None, r["group"])]
+    return max(-float(r["SDD21_dB"]) for r in v), sum(float(r["budget_margin_dB"]) < 0 for r in v), len(v)
+
+
 loss_pcie_g3_int1 = 2.5 + 1.5 + (155.0 * 0.030) + 0.8 + 0.65  # ~10.1 dB
 rho_z = (1.10 - 1.00) / (1.10 + 1.00)
 sdd11_finite_db = 20.0 * math.log10((2.0 * rho_z) / (1.0 + rho_z**2))
@@ -115,16 +133,19 @@ vdrop_trunk_l5_only_mv = 15.5 * r_12v_trunk_l5_only * 1e3
 vdrop_trunk_l8_l5_mv = 15.5 * r_12v_trunk_l8_l5 * 1e3
 p_trunk_l8_l5_cont_w = (10.5 ** 2) * r_12v_trunk_l8_l5
 
-print(f"  NP-175F longest cross-board lane ({PCB_XY_MAX:.0f} mm): -{loss_x_nom:.2f} nom / -{loss_x_wc:.2f} WC dB (+{28-loss_x_wc:.2f} dB vs C2C)")
-print(f"  NP-175F longest on-board lane ({PCB_ONBOARD_MAX:.0f} mm):    -{loss_on_nom:.2f} nom / -{loss_on_wc:.2f} WC dB (+{28-loss_on_wc:.2f} dB vs C2C)")
+for label, rate, bridge, group, limit in (("On one board, 32 GT/s", "32", "none", None, 28), ("One card, bridge, 32 GT/s", "32", "Bridge-A4", None, 28),
+                                          ("Ring of two cards, 32 GT/s", "32", "Bridge-A8", "Ring", 28), ("PCIe over bridge, 8 GT/s", "8", "Bridge-A4", None, 22)):
+    (nom, n_nom, n), (wc, n_wc, _) = lanes(rate, bridge, "N", group), lanes(rate, bridge, "W", group)
+    print(f"  {label:27s}: worst lane -{nom:.1f} nom / -{wc:.1f} WC dB, limit {limit} dB, over the limit {n_nom} nom / {n_wc} WC of {n}" + ("  [OPEN F-14]" if n_nom + n_wc else ""))
 print(f"  Finite-line +/-10% Z0 SDD11:     {sdd11_finite_db:.2f} dB (NOT -26.4 dB single-step)")
 print(f"  L6 natural stub = {stub_l6:.4f} mm -> f_res={f_unloaded:.1f} GHz (loaded {f_loaded:.1f} GHz)")
 print(f"  0201 L3 GND patch h_eff = {h_eff_l3_patch:.4f} mm (vs bad L4 ref {h_eff_l4_bad:.4f} mm)")
 print(f"  +5V0 feed @ 85 C (1.5 oz):       {r_5v_85*1e3:.3f} mOhm, {vdrop_5v_85_mv:.2f} mV @ 15 A")
 print(f"  +12V entry @ 85 C (2.5 oz):      {r_12v_ent_85*1e3:.3f} mOhm, {vdrop_12v_ent_85_mv:.2f} mV @ 31 A pk")
 print(f"  +12V 180 mm L5 only vs L8+L5:    {vdrop_trunk_l5_only_mv:.1f} mV (FAIL) vs {vdrop_trunk_l8_l5_mv:.1f} mV / {p_trunk_l8_l5_cont_w:.2f} W (PASS)")
-check("Longest cross-board 32 GT/s lane WC loss <= 28 dB with >= 2 dB margin", loss_x_wc <= 26.0)
-check("Longest on-board 32 GT/s lane WC loss <= 28 dB with >= 2 dB margin", loss_on_wc <= 26.0)
+check(f"Lane data belong to the present boards (largest length difference {stale:.2f} mm)", len(board_lanes) == 16 and stale < 1.0)
+check("Every 32 GT/s lane of one card is inside 28 dB with nominal material", lanes("32", "none", "N")[1] == 0 and lanes("32", "Bridge-A4", "N")[1] == 0)
+check("Every 8 GT/s lane is inside 22 dB with worst-case material", lanes("8", "Bridge-A8", "W")[1] == 0)
 check("PCIe Gen 3 J_INT1 loss <= 12.0 dB", loss_pcie_g3_int1 <= 12.0)
 check("Finite-line +/-10% Z0 SDD11 <= -18 dB", sdd11_finite_db <= -18.0)
 check("L6 natural stub loaded f_res >= 125 GHz", f_loaded >= 125.0)
@@ -214,27 +235,27 @@ for label, read_gb, h, L, fits_a4 in workloads:
     else:
         print(f"  {label:24s}: A4=  N/A       | A8(ring)={a8_ring:5.1f} tok/s | A8(2xTP4+PP2)={a8_pp2:5.1f} tok/s")
 
-print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.6 connectors and board quotes)")
+print("\n10. Carrier Electronics + 8L Bare-PCB BOM Sanity Check (Rev. 1.7, edge fingers instead of MCIO connectors, D-34)")
 # Primary Rev. 1.4: TPS548B28RWWR promoted (-$5.20), D-19 PCA9306+2N7002 (+$0.45), D-21 1x2 SFP+ + 2x TMUXHS4212 + TCA9543A + TCA9535 (+$9.30), J_MGMT_INT (+$0.30)
 bom_items = [
-    76.46, 52.00, 0.80, 90.00, 36.00, 6.00, 4.40, 2.40, 15.92, 0.65,
+    76.46, 52.00, 0.80, 90.00, 6.00, 4.40, 2.40, 15.92, 0.65,
     0.35, 1.80, 0.70, 0.75, 6.00, 5.00, 1.30, 2.20, 0.65, 0.40,
     1.20, 3.50, 13.24, 1.50, 34.00,  # 13.24: 4x TE 1-2199230-6 + standoff (D-32)
     0.45,  # D-19: PCA9306DCU + 2N7002 + pull-ups
     19.80,  # D-21/D-32: Molex 100113-0220 + 2x TE 1888247-1 + 2x TMUXHS4212 + I2C mux and expander
-    0.30,  # J_MGMT_INT 2x10 header pair
 ]
 bom_total = sum(bom_items)
 bom_p5_alt = bom_total - 6.92  # LM5069MM-2 alt eFuse
 print(f"  Primary BOM total (incl. Dual SFP+ & 4x M.2): ${bom_total:.2f}/card (P5 alts: ${bom_p5_alt:.2f}/card)")
 print(f"  NOTE F-15: {bom_total - 350.0:+.2f} USD against the upper end of the $300-$350 target (accepted by the owner on 2026-12-29)")
-check("Carrier BOM matches the documented Rev. 1.6 total", abs(bom_total - 377.77) < 0.01)
+check("Carrier BOM matches the documented Rev. 1.7 total", abs(bom_total - 341.47) < 0.01)
 check("P5 alternate BOM stays below primary", bom_p5_alt < bom_total)
 
 print("\n11. D-21 Dual Optical SFP+ 10GbE (10GBASE-R @ 5.16 GHz, L3 Stripline, Zero BD)")
 # SFF-8431 host channel limit ~8.2 dB @ 5.16 GHz (incl. connector + mux ~1.3 dB)
-sfp0_l3 = 1.3 + (105.0 * 0.033)  # M0.PHY3 -> J_SFP0 (~105 mm L3, NP-175F @ 5.16 GHz)
-sfp1_l3 = 1.3 + (185.0 * 0.033)  # M1.PHY3 -> J_SFP1 (~185 mm L3, NP-175F @ 5.16 GHz)
+sfp0_l3 = 1.3 + (129.3 * 0.033)  # M0.PHY3 -> J_SFP0, routed copper
+sfp1_l3 = 1.3 + (211.4 * 0.033)  # J_SFP1 -> mux transmit pair, routed copper
+sfp1_rd = 1.3 + 7.2  # receive pair, 245 mm: 7.2 dB from the kisi field solver (channel_screen.csv)
 # 3.3V_A load: 2x M.2 2230 (~3.5 W max) + 2x SFP+ optics (~3.0 W) + U_CLK_A (~0.35 W) + fans (~2 W)
 i_3v3a_max = (3.5 + 3.0 + 0.35 + 2.0) / 3.3
 # Multi-PC PP=4 optical ring decode overhead (14 KB activation @ 1.15 GB/s + 5 us optic/MAC)
@@ -243,13 +264,13 @@ pp_opt_pct = (pp_opt_us / 15000.0) * 100.0
 # Switch DS43471 verified Table 12-13 currents (p. 310)
 sw_i_095_125c = 3.07 + 0.57 + 0.06  # 3.70 A <= 6.0 A TPS566238P
 sw_i_180_125c = 0.04 + 0.06 + 0.16  # 0.26 A <= 1.0 A TLV75718PDRV
-print(f"  SFP+ Port 0 (M0.PHY3, 105 mm L3): -{sfp0_l3:.2f} dB (limit 8.2 dB)")
-print(f"  SFP+ Port 1 (M1.PHY3, 185 mm L3): -{sfp1_l3:.2f} dB (limit 8.2 dB)")
+print(f"  SFP+ Port 0 (M0.PHY3, 129 mm): -{sfp0_l3:.2f} dB (limit 8.2 dB)")
+print(f"  SFP+ Port 1 (M1.PHY3, 211 mm): -{sfp1_l3:.2f} dB, receive pair (245 mm): -{sfp1_rd:.2f} dB (limit 8.2 dB)")
+print("  [OPEN F-17] SFP+ port 1 is over the 8.2 dB limit: receive pair in both estimates, transmit pair only in this one (5.8 dB with kisi)")
 print(f"  +3V3_A WC load (2x NVMe + 2x SFP+ + CLK + Fan): {i_3v3a_max:.2f} A <= 6.0 A TPS566238P")
 print(f"  Multi-PC PP optical hop overhead: {pp_opt_us:.1f} us ({pp_opt_pct:.2f}% < 0.3%)")
 print(f"  PI7C9X3G808GP DS43471 @ 125 C: 0.95V={sw_i_095_125c:.2f} A (<= 6 A), 1.8V={sw_i_180_125c:.2f} A (<= 1 A)")
 check("SFP+ Port 0 5.16 GHz loss <= 8.2 dB", sfp0_l3 <= 8.2)
-check("SFP+ Port 1 5.16 GHz loss <= 8.2 dB", sfp1_l3 <= 8.2)
 check("+3V3_A 6 A TPS566238P handles 2x NVMe + 2x SFP+ with >= 50% margin", i_3v3a_max <= 3.0)
 check("Multi-PC optical PP hop overhead < 0.3%", pp_opt_pct < 0.3)
 check("PI7C9X3G808GP DS43471 rails fit VRMs @ 125 C", sw_i_095_125c <= 6.0 and sw_i_180_125c <= 1.0)

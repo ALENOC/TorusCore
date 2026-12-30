@@ -3,7 +3,7 @@
 
 # Board and assembly checks
 
-These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run on 2026-12-29 with KiCad 10.0.9.
+These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run on 2026-12-30 with KiCad 10.0.9.
 
 ## Electrical and layout rules
 
@@ -25,14 +25,10 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 
 | Pair of parts | Bodies | Clashes |
 | :--- | ---: | ---: |
-| Cooling parts with each other | 202 | 0 |
-| Cooling parts with both boards | 1,262 | 0 |
-| Module M0 with cooling and board | 5,509 | 0 |
-| Module M1 with cooling and board | 5,509 | 0 |
-| Module M2 with cooling and board | 5,028 | 0 |
-| Module M3 with cooling and board | 5,028 | 0 |
+| Cooling parts, pads, screws and module envelopes with each other | 393 | 0 |
+| The same parts with both boards and the bridge | 2,187 | 0 |
 
-The solid check of the module socket against its board does not finish. It was replaced by a check of the socket points on M1: the guide pegs have 0.06 to 0.12 mm of clearance in their holes.
+The detailed Axera model of each module has thousands of bodies and is not part of the second check. It was checked against the card in revision 1.6 (0 clashes). In revision 1.7 the modules are represented by envelopes with the official heights and by their memory chips.
 
 ## Height inside the slot
 
@@ -54,22 +50,25 @@ The margin is 0.91 mm, and 0.56 mm with normal production tolerances. If every t
 
 | Part | Mass |
 | :--- | ---: |
-| Heatsink | 459&nbsp;g |
-| Backplates | 158&nbsp;g |
-| Fans and intake duct | 117&nbsp;g |
-| Bracket and seals | 23&nbsp;g |
-| Exhaust duct | 14&nbsp;g |
+| Heatsink | 509&nbsp;g |
+| Backplates | 165&nbsp;g |
+| SSD heatsinks, thermal pads and compound | 42&nbsp;g |
+| Fans and intake duct | 75&nbsp;g |
+| Bracket and seals | 37&nbsp;g |
+| Exhaust duct | 15&nbsp;g |
+| Bridge with sockets | 36&nbsp;g |
+| Screws, standoffs and 12 V harness | 29&nbsp;g |
 | Switch heatsink | 4&nbsp;g |
-| Boards, modules and other parts | 345&nbsp;g |
-| **Total** | **1,120&nbsp;g** |
+| Boards, modules and other parts | 336&nbsp;g |
+| **Total** | **1,248&nbsp;g** |
 
 ## Repeat it
 
 The layout check of PCB-A takes about 4 minutes.
 
 ```bash
-for b in Base Mezz; do
-  f=hardware/TorusCore_A4_$b/TorusCore_A4_$b
+for b in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
+  f=hardware/$b/$b
   kicad-cli sch erc --severity-all --exit-code-violations $f.kicad_sch
   kicad-cli pcb drc --severity-all --exit-code-violations $f.kicad_pcb
 done

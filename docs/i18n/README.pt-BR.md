@@ -1,0 +1,336 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/logo/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="../assets/logo/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/banner-wide-dark.svg">
+    <img src="../assets/logo/banner-wide-light.svg" width="100%" alt="TorusCore. Quatro módulos de IA, 512 GB de memória LPDDR5X, uma placa PCIe.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="Status: fase de projeto"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revisão 1.7"></a>
+  <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
+  <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="Licença do hardware: CERN-OHL-S-2.0"></a>
+  <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="Licença do firmware: MIT"></a>
+  <a href="../../software/LICENSE"><img src="../assets/badges/software.svg" height="28" alt="Licença do software: Apache-2.0"></a>
+  <a href="../../LICENSES/CC-BY-SA-4.0.txt"><img src="../assets/badges/docs.svg" height="28" alt="Licença dos documentos: CC BY-SA 4.0"></a>
+</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> ·
+  <a href="README.it.md">Italiano</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <b>Português</b> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.hi.md">हिन्दी</a> ·
+  <a href="README.ar.md">العربية</a>
+</p>
+
+TorusCore é uma placa portadora de hardware aberto que executa grandes modelos de linguagem em um PC comum. Ela leva quatro módulos Axera A256S, liga os quatro em um anel e os resfria no espaço de uma placa PCIe padrão de dois slots.
+
+<p align="center">
+  <a href="#the-card">Placa</a> &nbsp;·&nbsp;
+  <a href="#the-boards">PCBs</a> &nbsp;·&nbsp;
+  <a href="#cooling">Refrigeração</a> &nbsp;·&nbsp;
+  <a href="../simulations/README.md">Simulações</a> &nbsp;·&nbsp;
+  <a href="#project-status">Status</a> &nbsp;·&nbsp;
+  <a href="#help-the-project">Ajude</a> &nbsp;·&nbsp;
+  <a href="#documents">Documentos</a>
+</p>
+
+<p><img src="../assets/renders/card-front.webp" width="100%" alt="Placa TorusCore-A4 completa com dissipador, duto, duas ventoinhas e a ponte na borda superior"></p>
+
+> [!WARNING]
+> **Fase de projeto, revisão 1.7. Ainda não encomende nem monte.** Todas as PCBs estão roteadas, mas nenhuma placa existe. Todo número nestas páginas é um cálculo, não uma medição, e as imagens são desenhos de computador. Veja o [Status do projeto](#project-status).
+
+<a id="the-card"></a>
+
+## A placa
+
+| | Uma placa | Duas placas |
+| :--- | :---: | :---: |
+| Módulos de IA | 4 | 8 |
+| Memória LPDDR5X, até | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Módulos que um modelo pode usar | 4 | 4 por placa |
+| Largura de banda, GB/s | 1.092 | 2.184 |
+| Computação, TOPS (FP4) | 1.024 | 2.048 |
+| Calor em carga nominal | 234&nbsp;W | 468&nbsp;W |
+
+LPDDR5X é o tipo de memória DDR5 de baixo consumo. Memória, largura de banda e computação são valores de pico da folha de dados do módulo. A maior memória exige módulos com 128&nbsp;GB. Esses módulos não têm armazenamento interno e sua inicialização ainda não foi verificada. Por isso, as primeiras placas são planejadas com módulos de 32 ou 64&nbsp;GB, até 256&nbsp;GB por placa.
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
+  <img src="../assets/charts/blocks-light.svg" width="100%" alt="Diagrama de blocos: quatro módulos em anel, um switch PCIe até o slot do PC, SFP+ e USB-C">
+</picture>
+</p>
+
+- **Poucos dados passam pelo slot do PC.** Os módulos trocam os dados pesados diretamente, pelo anel da placa. O PC só envia a pergunta e recebe o texto da resposta, o que é muito pouco. Por isso basta um link PCIe 3.0 x4, cerca de 3,5 GB/s. A velocidade dele importa principalmente enquanto um modelo é carregado, e os módulos também podem carregá-lo dos próprios SSDs.
+- **Serve em PCs comuns.** A placa tem um conector PCIe de tamanho completo, mas usa apenas quatro pistas. Um switch na placa as divide entre os módulos, então a placa-mãe não precisa dividir o slot.
+- **Anel rápido.** Os módulos trocam dados pelo AXLink a 32 GT/s e não ocupam o slot do PC.
+- **Armazenamento próprio.** Cada módulo tem um slot para SSD M.2 2230.
+- **Rede própria.** Duas portas SFP+ oferecem links de 10 Gb/s com outras máquinas. Os módulos M0 e M1 usam o SSD ou a porta SFP+, não os dois ao mesmo tempo.
+- **PCBs de baixo custo.** Todas as portadoras usam o mesmo empilhamento de 8 camadas. Componentes e PCBs nuas custam cerca de $341 por placa. Os soquetes da ponte somam cerca de $39. Módulos, refrigeração e a PCB nua da ponte não estão incluídos.
+
+> [!NOTE]
+> **Os componentes podem mudar com o tempo.** TorusCore tem um objetivo: uma plataforma para inferência de IA com o menor preço possível, feita com componentes que você realmente consegue comprar. Preços e estoques variam com o mercado, então revisões futuras podem trocar alguns componentes por outros mais baratos ou mais fáceis de encontrar. O substituto precisa manter a função e passar nas mesmas verificações. A [lista de componentes](../bom_carrier_a4.md) mostra a escolha atual e a data dos preços.
+
+<a id="in-a-pc"></a>
+
+## No PC
+
+<p><img src="../assets/renders/pc-one-card.webp" width="100%" alt="PC aberto com uma placa TorusCore, fonte, placa-mãe, memória e cabos"></p>
+
+Uma placa ocupa dois slots de um gabinete ATX comum. Ela precisa de um cabo de energia próprio, vindo da fonte.
+
+<a id="two-cards"></a>
+
+### Duas placas
+
+<p><img src="../assets/renders/pc-two-cards.webp" width="100%" alt="PC aberto com duas placas TorusCore, fonte, placa-mãe, memória e cabos"></p>
+
+Duas placas ficam em slots vizinhos. Cada uma tem sua própria ponte, seu próprio anel de quatro módulos e seu próprio cabo de energia. O PC divide as requisições entre as duas placas.
+
+> [!NOTE]
+> **TorusCore-A8 é uma proposta, aguardando aprovação da Axera.** Uma ponte alta uniria as duas placas em um único anel de oito módulos. Os documentos públicos da Axera descrevem apenas sistemas de dois e quatro módulos: não monte essa ponte antes que a Axera confirme o anel maior. As placas portadoras já estão preparadas para ela.
+
+<p align="center">
+  <a href="../assets/renders/pc-cards.webp"><img src="../assets/renders/pc-cards.webp" width="400" alt="As duas placas e suas pontes, vista aproximada"></a>
+  <a href="../assets/renders/pc-rear.webp"><img src="../assets/renders/pc-rear.webp" width="400" alt="Traseira do PC com os dois suportes ventilados"></a>
+</p>
+
+<a id="the-boards"></a>
+
+## As PCBs
+
+Duas placas portadoras ficam frente a frente, com o dissipador entre elas. Uma terceira PCB, pequena, une as duas.
+
+<a id="carriers"></a>
+
+### Portadoras
+
+<p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A com seus componentes, sem os módulos"></p>
+
+**PCB-A, placa inferior.** 312 x 111 mm, 438 componentes. Lugares para os módulos M0 e M1, conector de borda e switch PCIe, entrada de 12 V, SFP+, USB-C.
+
+<p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B com seus componentes, sem os módulos"></p>
+
+**PCB-B, placa superior.** 245 x 98 mm, 186 componentes. Lugares para os módulos M2 e M3 e duas unidades M.2. Ela é montada com a face para baixo.
+
+<a id="modules"></a>
+
+### Módulos
+
+<p><img src="../assets/renders/module-mounting.webp" width="100%" alt="Dois módulos acima da PCB-A com seu conector de pressão, espaçadores e parafusos"></p>
+
+Cada módulo é preso por cinco parafusos M2.5 em espaçadores roscados. O conector entre o módulo e a portadora é pressionado, não soldado: a portadora tem apenas pads dourados, então um módulo pode ser substituído.
+
+<a id="bridge"></a>
+
+### Ponte
+
+<p align="center">
+  <a href="../assets/renders/bridge-a4.webp"><img src="../assets/renders/bridge-a4.webp" width="400" alt="Ponte para uma placa, com oito soquetes"></a>
+  <a href="../assets/renders/bridge-a8.webp"><img src="../assets/renders/bridge-a8.webp" width="400" alt="Ponte para duas placas, com dezesseis soquetes"></a>
+</p>
+
+A ponte substitui os cabos entre as PCBs. Ela é encaixada em contatos dourados que ficam em pequenos rebaixos da borda superior. A versão curta une as duas PCBs de uma placa. A versão alta une duas placas e é uma proposta, aguardando aprovação da Axera. [Como a ponte funciona](../bridges.md).
+
+<a id="bare-boards"></a>
+
+### PCBs nuas
+
+<p align="center">
+  <a href="../assets/renders/pcb-a-bare-top.webp"><img src="../assets/renders/pcb-a-bare-top.webp" width="400" alt="PCB-A nua, lado superior"></a>
+  <a href="../assets/renders/pcb-a-bare-bottom.webp"><img src="../assets/renders/pcb-a-bare-bottom.webp" width="400" alt="PCB-A nua, lado inferior"></a>
+  <a href="../assets/renders/pcb-b-bare-top.webp"><img src="../assets/renders/pcb-b-bare-top.webp" width="400" alt="PCB-B nua, lado superior"></a>
+  <a href="../assets/renders/pcb-b-bare-bottom.webp"><img src="../assets/renders/pcb-b-bare-bottom.webp" width="400" alt="PCB-B nua, lado inferior"></a>
+</p>
+
+Frente e verso da PCB-A, depois da PCB-B. As aberturas dão espaço para os chips de memória sob os módulos. Selecione uma imagem para ampliar.
+
+<a id="cooling"></a>
+
+## Refrigeração
+
+<p><img src="../assets/renders/flow-3d.webp" width="100%" alt="Animação do ar: ele entra pelas ventoinhas, esquenta no dissipador e sai pela grade do suporte"></p>
+
+Duas ventoinhas de 40 mm empurram o ar por um duto vedado. Um dissipador de cobre com 44 aletas toca os quatro módulos de uma vez, dois por baixo e dois por cima. O ar sai do PC pela grade do suporte. A animação mostra um [cálculo de fluxo 3D](../simulations/airflow.md) com as tampas ocultas. A cor é a temperatura do ar.
+
+<p><img src="../assets/renders/card-exploded.webp" width="100%" alt="Vista explodida da placa"></p>
+
+De cima para baixo: backplate, PCB-B, dissipador com duto e ventoinhas, PCB-A, backplate. A ponte fica na borda superior.
+
+<p align="center">
+  <a href="../assets/renders/card-bracket.webp"><img src="../assets/renders/card-bracket.webp" width="400" alt="Placa vista do lado do suporte"></a>
+  <a href="../assets/renders/bracket-grille.webp"><img src="../assets/renders/bracket-grille.webp" width="400" alt="Suporte com grade e aberturas para SFP+ e USB-C"></a>
+  <a href="../assets/renders/card-fans.webp"><img src="../assets/renders/card-fans.webp" width="400" alt="Placa vista do lado das ventoinhas"></a>
+  <a href="../assets/renders/heatsink-fins.webp"><img src="../assets/renders/heatsink-fins.webp" width="400" alt="Aletas do dissipador com a chapa superior oculta"></a>
+</p>
+
+As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado apenas como ilustração.
+
+<a id="simulations"></a>
+
+## Simulações
+
+| Verificação | Resultado | Limite |
+| :--- | ---: | ---: |
+| Temperatura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
+| Ar mais quente nas ventoinhas, 215 W | 42&nbsp;°C | - |
+| Ruído das ventoinhas enquanto um modelo responde | 38&nbsp;dBA | 38&nbsp;dBA |
+| Perda da pior lane de 32 GT/s, uma placa, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
+| A mesma lane, pior caso do material da PCB | 29,7&nbsp;dB | 28&nbsp;dB |
+| Maior queda de tensão | 2,0% | 5% |
+| Erros de regras das PCBs (DRC e ERC) | 0 | 0 |
+| Colisões entre peças em 3D | 0 | 0 |
+
+Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A segunda porta SFP+ também está um pouco acima do seu limite. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura do módulo e ruído das ventoinhas em seis condições de operação">
+</picture>
+</p>
+
+**Todos os testes, com dados e comandos:**
+
+- [Temperatura e ruído](../simulations/thermal.md)
+- [Fluxo de ar no duto](../simulations/airflow.md)
+- [Sinais rápidos](../simulations/signal-integrity.md)
+- [Alimentação elétrica](../simulations/power-integrity.md)
+- [Verificações das PCBs e da montagem](../simulations/board-checks.md)
+
+<a id="project-status"></a>
+
+## Status do projeto
+
+O roteamento e a montagem 3D estão concluídos. A fabricação está suspensa até que estes pontos sejam resolvidos:
+
+- **Altura do módulo.** Dois documentos da Axera diferem em 1,97 mm. O dissipador depende desse valor.
+- **Conector do módulo e parafusos.** A Axera precisa confirmar o código da peça, o land pattern e a forma de fixar o módulo.
+- **Links de 32 GT/s.** A ponte aumenta a perda. O sinal precisa ser verificado com os modelos elétricos da Axera e do fabricante do soquete, e o anel proposto de duas placas precisa de um material melhor ou de trilhas mais curtas.
+- **Anel de duas placas (A8).** Proposta, aguardando aprovação da Axera: precisa de suporte no software da Axera.
+- **Módulos de 128&nbsp;GB.** Eles não têm armazenamento interno. É preciso verificar como o sistema inicia.
+- **Fluxo de ar e temperatura.** As margens são pequenas. Elas precisam de uma medição em uma amostra.
+- **Fabricante das PCBs.** O empilhamento, a impedância e os contatos dourados precisam de confirmação e de um cupom de teste.
+- **Land patterns.** Alguns conectores e componentes de potência ainda não foram conferidos com seus desenhos.
+
+A lista completa está em [docs/status.md](../status.md). As perguntas para a Axera estão em [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
+
+<a id="help-the-project"></a>
+
+## Ajude o projeto
+
+Este projeto é feito por uma única pessoa, em tempo parcial. Toda ajuda é útil, e **revisões independentes são muito bem-vindas**: esquemáticos, PCBs, alimentação, sinais rápidos, refrigeração, mecânica ou texto.
+
+Se você encontrar algo para corrigir, [abra uma issue](https://github.com/ALENOC/TorusCore/issues/new/choose) e escolha o formulário adequado. Os formulários pedem o local do erro e uma fonte, para que cada relato possa ser verificado rapidamente:
+
+| Formulário | Use para |
+| :--- | :--- |
+| Erro de projeto (Design error) | Um erro em esquemáticos, PCBs, lista de componentes ou mecânica |
+| Revisão independente (Independent review) | O resultado de uma revisão, também quando tudo está correto |
+| Simulação ou cálculo (Simulation or calculation) | Um número ou um modelo que não parece correto |
+| Documento ou tradução (Document or translation) | Um texto errado, confuso ou mal traduzido |
+| Proposta (Proposal) | Uma ideia de mudança |
+
+[CONTRIBUTING.md](../../CONTRIBUTING.md) traz as poucas regras a seguir.
+
+<a id="documents"></a>
+
+## Documentos
+
+- [DESIGN_SPEC.md](../../DESIGN_SPEC.md): especificação principal, decisões e constatações
+- [docs/simulations](../simulations/README.md): todos os resultados de simulação
+- [docs/bridges.md](../bridges.md): PCBs de ponte para uma e duas placas
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): arquitetura do sistema
+- [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): projeto da refrigeração
+- [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista de componentes e custo
+- [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pinos do microcontrolador e sequência de energização
+- [docs/decisions_a4.md](../decisions_a4.md): registro de decisões
+- [hardware](../../hardware/README.md): projetos KiCad 10, modelos 3D e CAD
+- [LICENSING.md](../../LICENSING.md): licenças em detalhe
+
+<details>
+<summary><b>Componentes principais</b></summary>
+
+| Função | Componente |
+| :--- | :--- |
+| Módulo de IA | Axera A256S (AX8860P) |
+| Switch PCIe | Diodes PI7C9X3G808GP |
+| Controlador | STM32G030C8T6 |
+| Clocks | AK7HAF1, 2x PI6CB33802 |
+| Alimentação dos módulos | 4x TPS548B28, 5 V |
+| Soquetes da ponte | TE 2327679-1 |
+| Ventoinhas | 2x San Ace 40 9GA0412P3J01 |
+| PCBs | 8 camadas (ponte 10), NP-175F, preto, ENIG |
+
+</details>
+
+<details>
+<summary><b>Repetir as verificações</b></summary>
+
+```bash
+python3 docs/calc/check_a4.py
+python3 docs/calc/check_bridge17.py
+python3 docs/calc/thermal_a4.py
+python3 docs/calc/thermal_sim_a4.py --no-plots
+for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
+  kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
+  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+done
+```
+
+As PCBs exigem o KiCad 10. Os outros testes estão listados em cada página de simulação.
+
+</details>
+
+<a id="licensing"></a>
+
+## Licenciamento
+
+TorusCore é hardware aberto. Você pode usar, modificar, fabricar e vender. Se você compartilhar uma versão modificada do hardware ou dos documentos, precisa publicar suas mudanças sob a mesma licença.
+
+| Conteúdo | Licença |
+| :--- | :--- |
+| Hardware | [CERN-OHL-S-2.0](../../LICENSES/CERN-OHL-S-2.0.txt) |
+| Firmware | [MIT](../../firmware/LICENSE) |
+| Software | [Apache-2.0](../../software/LICENSE) |
+| Documentos, logotipo e imagens | [CC-BY-SA-4.0](../../LICENSES/CC-BY-SA-4.0.txt) |
+| Modelo 3D do módulo Axera | [MIT](../../LICENSES/MIT.txt), copyright Axera |
+
+[LICENSING.md](../../LICENSING.md) explica o que você pode fazer, o que você deve fazer e qual material vem de terceiros.
+
+<a id="support-the-project"></a>
+
+## Apoie o projeto
+
+TorusCore hoje existe apenas como projeto. O próximo passo é o hardware real: fabricar as primeiras PCBs e comprar os quatro módulos de IA para testá-las. Essa é a parte mais cara do projeto. Se você quer ver esta placa funcionar, uma doação de qualquer valor ajuda a pagar as PCBs e os módulos.
+
+<p align="center">
+  <a href="https://buymeacoffee.com/alenoc">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/buy-me-a-coffee-dark.svg">
+      <img src="../assets/logo/buy-me-a-coffee-light.svg" width="280" alt="Me pague um café">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/logo/designed-in-italy-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="../assets/logo/designed-in-italy-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/logo/designed-in-italy-wide-dark.svg">
+    <img src="../assets/logo/designed-in-italy-wide-light.svg" width="100%" alt="Projetado na Itália">
+  </picture>
+</p>

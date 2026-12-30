@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+name: Document or translation
+description: A page is wrong, unclear or badly translated.
+title: "[Docs] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: "README.md or docs/i18n/README.de.md"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "English"
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: Text now
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: Better text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open and closed issues and did not find this one.
+          required: true
+        - label: This issue is about one problem only.
+          required: true

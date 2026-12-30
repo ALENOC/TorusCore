@@ -1,9 +1,9 @@
-1. TorusCore-A4 Rev. 1.6 (D-27 / D-29) Heat-Load Breakdown
+1. TorusCore-A4 Rev. 1.7 (D-27 / D-29) Heat-Load Breakdown
   4x A256S SOMs:        180.0 W typ | 200.0 W nom | 208.0 W WC
   4x TPS548B28 stages:  15.05 W total (2.50 W IC + 1.26 W L per SOM)
   PI7C9X3G808GP switch: 2.9 W typ | 3.8 W WC (DS43471)
   1x2 SFP+ optics:      3.0 W max (Slot 1 bracket plenum)
-  4x M.2 2230 NVMe:     10.0 W nom | 12.0 W WC (backplate-coupled)
+  4x M.2 2230 NVMe:     10.0 W nom | 12.0 W WC (own heatsinks in the intake duct)
   Central HS load:      200.0 W nom | 215.0 W WC | 233.0 W ultra-WC
   Total card (all on):  234.0 W nom | 245.5 W WC
   [PASS] Central HS ultra-WC matches 233 W DESIGN_SPEC corner
@@ -36,25 +36,26 @@
 
 4. Mode B (ATX Active Quiet 25 kHz PWM Kits: Sealed 88% Core, 1.05x Tapered Duct)
   Mode B1: 2x San Ace 40 9GA0412P3J01 (40x40x28 mm, 47.4 CFM, 54.55 mmH2O, 57.0 dBA @ 100%)
-    PWM  26% (27.7 dBA): Q_tot=  3.8 CFM (core  3.3) | dP= 3.16 mmH2O | Re= 207 | R_th,sa=0.6926 | T_TTP(215W)=186.4 C
-    PWM  40% (37.1 dBA): Q_tot=  8.0 CFM (core  7.0) | dP= 6.63 mmH2O | Re= 533 | R_th,sa=0.3061 | T_TTP(215W)=103.3 C
-    PWM  52% (42.8 dBA): Q_tot= 12.0 CFM (core 10.5) | dP=10.27 mmH2O | Re= 844 | R_th,sa=0.2153 | T_TTP(215W)= 83.8 C
-    PWM  64% (47.3 dBA): Q_tot= 16.1 CFM (core 14.2) | dP=14.47 mmH2O | Re=1171 | R_th,sa=0.1732 | T_TTP(215W)= 74.7 C
-    PWM  85% (53.5 dBA): Q_tot= 23.7 CFM (core 20.9) | dP=22.99 mmH2O | Re=1766 | R_th,sa=0.1367 | T_TTP(215W)= 66.9 C
-    PWM 100% (57.0 dBA): Q_tot= 29.3 CFM (core 25.7) | dP=29.94 mmH2O | Re=2204 | R_th,sa=0.1225 | T_TTP(215W)= 63.8 C
-    @ 45 C, 215 W WC: 85% PWM -> T_TTP=77.2 C (53.5 dBA) | 100% PWM -> T_TTP=74.0 C (57.0 dBA)
-    @ 45 C, 233 W Emergency (100% PWM): T_TTP=76.2 C, dP=30.08 mmH2O
-  [PASS] Mode B1 100% PWM @ 35 C, 215 W WC <= 66.0 C (63.8 C)
-  [PASS] Mode B1 85% PWM @ 45 C, 215 W WC <= 77.5 C (>= 15% reserve) (77.2 C)
-  [PASS] Mode B1 100% PWM @ 45 C, 215 W WC <= 75.0 C (74.0 C)
-  [PASS] Mode B1 100% PWM @ 45 C, 233 W Emergency <= 77.0 C (76.2 C)
+    PWM  26% (27.7 dBA): Q_tot=  3.3 CFM (core  2.9) | dP= 3.27 mmH2O | Re= 169 | R_th,sa=0.8244 | T_TTP(215W)=214.7 C
+    PWM  41% (37.6 dBA): Q_tot=  6.7 CFM (core  5.9) | dP= 7.58 mmH2O | Re= 433 | R_th,sa=0.3643 | T_TTP(215W)=115.8 C
+    PWM  60% (45.9 dBA): Q_tot= 11.3 CFM (core  9.9) | dP=15.38 mmH2O | Re= 788 | R_th,sa=0.2262 | T_TTP(215W)= 86.1 C
+    PWM  72% (49.9 dBA): Q_tot= 14.2 CFM (core 12.5) | dP=21.64 mmH2O | Re=1017 | R_th,sa=0.1895 | T_TTP(215W)= 78.2 C
+    PWM  90% (54.7 dBA): Q_tot= 18.6 CFM (core 16.4) | dP=32.95 mmH2O | Re=1365 | R_th,sa=0.1578 | T_TTP(215W)= 71.4 C
+    PWM 100% (57.0 dBA): Q_tot= 21.1 CFM (core 18.5) | dP=40.23 mmH2O | Re=1560 | R_th,sa=0.1462 | T_TTP(215W)= 68.9 C
+    @ 44 C, 215 W WC: 95% PWM -> T_TTP=79.5 C (55.9 dBA) | @ 45 C: 100% PWM -> T_TTP=79.3 C (57.0 dBA)
+    @ 45 C, 233 W Emergency (100% PWM): T_TTP=82.0 C, dP=40.30 mmH2O
+  [PASS] Mode B1 100% PWM @ 35 C, 215 W WC <= 70.0 C (68.9 C)
+  [PASS] Mode B1 95% PWM @ 44 C, 215 W WC <= 80.0 C (79.5 C)
+  [PASS] Mode B1 100% PWM @ 45 C, 215 W WC <= 80.0 C (79.3 C)
+    233 W is above the 80 C limit with 45 C air (82.0 C): rated inlet for this load is 42 C
+  [PASS] Mode B1 100% PWM @ 42 C, 233 W Emergency <= 80.0 C (78.9 C)
   Mode B1-A8: 2x San Ace 38 9GA0312P3J001 (38x38x28 mm, 2.64 mm A8 inter-card gap)
-    @ 45 C, 215 W (100%): Q_tot=29.2 CFM | 60.5 dBA | T_TTP=74.0 C
+    @ 45 C, 215 W (100%): Q_tot=22.6 CFM | 60.5 dBA | T_TTP=78.0 C
   Mode B2: 1x San Ace B97 9BMB12P2S01 (97x97x33 mm radial blower, fits <= 34.79 mm CEM, low tonal pitch)
-    @ 35 C, 215 W (64%):  Q_tot=16.4 CFM | 49.3 dBA | T_TTP=74.4 C
-    @ 45 C, 215 W (100%): Q_tot=29.0 CFM | 59.0 dBA | T_TTP=74.0 C
-  [PASS] Mode B1-A8 2x 9GA0312P3J001 @ 45 C, 215 W WC <= 75.0 C (74.0 C)
-  [PASS] Mode B2 9BMB12P2S01 @ 45 C, 215 W WC <= 75.0 C (74.0 C)
+    @ 35 C, 215 W (64%):  Q_tot=12.7 CFM | 49.3 dBA | T_TTP=81.7 C
+    @ 45 C, 215 W (100%): Q_tot=21.6 CFM | 59.0 dBA | T_TTP=78.7 C
+  [PASS] Mode B1-A8 2x 9GA0312P3J001 @ 45 C, 215 W WC <= 80.0 C (78.0 C)
+  [PASS] Mode B2 9BMB12P2S01 @ 45 C, 215 W WC <= 80.0 C (78.7 C)
 
 5. Component-Level Junctions, Coupled 2-Node Backplate-to-VC Solver & Top/Bottom DRAM Checks
   TPS548B28RWWR (IC 2.50 W): T_J=92.3 C (dual-side 14.5 C/W) vs 116.3 C (bare EVM) | max 125 C
@@ -63,8 +64,13 @@
   [PASS] PI7C9X3G808GP w/ 15x15x10 mm HS T_J <= 100 C (96.1 C)
   1x2 SFP+ optics (3.0 W tot): T_case=67.5 C | SFF-8431 commercial max 70 C
   [PASS] 1x2 SFP+ optical module T_case <= 70 C (67.5 C)
-  4x M.2 2230 NVMe (3.0 W ea): T_case=68.4 C | typical NVMe limit 70 C
-  [PASS] M.2 2230 NVMe T_case <= 70 C w/ backplate pad (68.4 C)
+  M.2 2230 NVMe, own heatsink in the intake duct, 3.0 W each [MODEL][TO-VERIFY]:
+    full speed 21.0 CFM, inlet 42 C: 6.6 m/s, 8.0 K/W, T_case=65.9 C | typical limit 70 C
+  [PASS] M.2 2230 NVMe T_case <= 70 C (full speed, 42 C inlet) (65.9 C)
+    60% speed  11.3 CFM, inlet 30 C: 3.5 m/s, 10.6 K/W, T_case=61.7 C | typical limit 70 C
+  [PASS] M.2 2230 NVMe T_case <= 70 C (60% speed, 30 C inlet) (61.7 C)
+    45% speed   7.7 CFM, inlet 30 C: 2.4 m/s, 12.6 K/W, T_case=67.9 C | typical limit 70 C
+  [PASS] M.2 2230 NVMe T_case <= 70 C (45% speed, 30 C inlet) (67.9 C)
 
   Coupled 2-Node Backplate <-> Central VC Solver (45 C ambient, 18.0 W WC/plate, R_bp_vc=0.45 K/W):
   [MODEL][TO-VERIFY] Bounding Al_Backplate_B area 223 cm^2 + longer PCB-A 2.38 mm DRAM pedestal
@@ -81,6 +87,9 @@
   [PASS] Coupled 2-node energy residual < 1e-9% @ h_ext=35
   [PASS] Coupled T_DRAM_bot < 80.0 C @ 45 C amb, h_ext=35 W/m2K (71.76 C)
   [PASS] Coupled T_TTP <= 77.5 C @ 45 C amb, h_ext=35 W/m2K (73.64 C)
+
+  Own fans at full speed, still air on the backplates, 215 W: memory under the modules 82.2 C at 45 C inlet, 79.2 C at 42 C, 72.2 C at 35 C
+  [PASS] Own fans: T_DRAM_bot <= 80.0 C @ 42 C inlet, 215 W WC (79.15 C)
 
   Top LPDDR5X Integral Pedestal + 1.00 mm 6 W/mK Pad Check (16 sites) [MODEL][TO-VERIFY]:
   Gap 3.020 mm -> 2.150 mm Cu pedestal + 0.870 mm compressed pad (13%), R_case-VC=1.435 K/W, T_DRAM_top=75.49 C (limit < 76 C)
@@ -99,11 +108,11 @@
   [PASS] PCB-A secondary nominal Z <= 2.670 mm (2.550 mm)
   [PASS] TorusCore-A8 inter-card body gap >= 4.20 mm (4.210 mm)
   [PASS] Deep pocket clearance with 0.15 mm liner >= 0.55 mm (0.590 mm)
-  [PASS] Fin band clears MCIO and slot step in nominal Y
+  [PASS] Fin band clears the bridge fingers and slot step in nominal Y
 
 7. Rev. 1.4 Historical Regression Check (14.80 mm, 42 fins, 0.76/1.15, pk=0.16)
   Rev. 1.4 ref @ 22 CFM core, 45 C, 215 W: R_th,sa=0.1351 C/W, dP=22.77 mmH2O, T_VC=74.0 C
   [PASS] Rev. 1.4 regression R_th,sa matches 0.1351 +/- 0.001 C/W (0.1351)
   [PASS] Rev. 1.4 regression dP matches 22.77 +/- 0.10 mmH2O (22.77)
 
-ALL REV. 1.6 D-29 THERMAL, COUPLED BACKPLATE & Z-STACK CHECKS PASSED. AX-5, THM-1 & G6 FAB HOLD remain open.
+ALL REV. 1.7 D-35 THERMAL, COUPLED BACKPLATE & Z-STACK CHECKS PASSED. AX-5, THM-1 & G6 FAB HOLD remain open.

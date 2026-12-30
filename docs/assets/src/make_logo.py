@@ -69,7 +69,7 @@ def wordmark(x: float, y: float, size: float, fg: str, anchor: str = "start") ->
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "toruscore-mark.svg").write_text(svg(200, 200, f'<g transform="translate(100 100) scale(1.08)">{mark()}</g>', "TorusCore"), encoding="utf-8")
-    line1, line2 = "Four AI modules, 512 GB of memory,", "one PCIe card."
+    line1, line2 = "Four AI modules, 512 GB of", "LPDDR5X memory, one PCIe card."
     for name, fg, sub in (("light", "#101C2C", "#51637A"), ("dark", "#F2F5F9", "#9FB0C3")):
         wm, w = wordmark(232, 131, 104, fg)
         (OUT / f"toruscore-logo-{name}.svg").write_text(

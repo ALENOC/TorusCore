@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Rev. 1.6 D-29 duct sensitivity, two *independent* 2D sections [MODEL][TO-VERIFY].
+"""Rev. 1.7 D-35 duct sensitivity, two *independent* 2D sections [MODEL][TO-VERIFY].
 
 Steady incompressible Navier-Stokes with a linearized anisotropic Brinkman
 core, Taylor-Hood P2/P1, Newton continuation and P1 SUPG heat transport.
@@ -10,6 +10,8 @@ Rev. 1.6 D-29 upgrades:
   - 44-fin x 13.40 mm C1100 Cu VC core (pocket_frac_w = 0.06, 0 shallow pockets).
   - Smooth tapered XZ intake floor/roof ramps (X = 313 -> 235 mm) and 15-deg
     exhaust roof diffuser (X = 59 -> 40 mm), replacing abrupt 90-deg steps.
+  - Rev. 1.7: exhaust bay raised to 33.0 mm, bracket grille as a resistance layer (X = 0 -> 3 mm)
+    and the solid rib between the two slots of the PC case (Z = 12.3 -> 18.6 mm).
   - Shortened XY anti-swirl splitter (X = 265..313 mm) leaving a 30 mm
     settling/equalization zone ahead of the core face (X = 235 mm).
   - Physical laminar viscosity NU_core = AIR["nu"] inside the laminar fin
@@ -46,13 +48,20 @@ from thermal_a4 import (
     VC_MM,
     air_props,
     eval_vc_heatsink_ntu,
+    exit_loss_mmh2o,
+    vent_areas_mm2,
 )
 
 BOTTOM = CORE_BASE_MM + VC_MM
 TOP = BOTTOM + FIN_HEIGHT_MM
 TIN, LOAD = 45.0, 215.0
 CFM = 0.00047194745
+AIR_EXIT_RHO = air_props(62.0)["rho"]
+GROSS_MM2 = vent_areas_mm2()[0]
 FLOW = 22.0 * CFM
+GRILLE_L = 3e-3  # numerical thickness of the grille layer
+# Pressure lost in the holes (the exit velocity itself leaves through the open boundary)
+GRILLE_PA = exit_loss_mmh2o(22.0) * 9.80665 - 0.5 * AIR_EXIT_RHO * (22.0 * CFM / (GROSS_MM2 * 1e-6)) ** 2
 AIR = air_props(TIN + 10.0)
 RHO, CP = AIR["rho"], AIR["cp"]
 # Free-plenum eddy diffusivity closure [MODEL]: 0.4 mm mixing length at 1 m/s
@@ -91,14 +100,14 @@ def duct(section, variant, step, leak):
         xedges = [0, 37, 49, 59, 147, 235, 236, 280, 308, 313, 341]
     else:
         # Extra axial knots in exhaust diffuser (40..59) and tapered plenum (235..313)
-        xedges = [0, 37, 40, 49, 59, 147, 235, 250, 265, 280, 296, 313, 341]
+        xedges = [0, 3, 37, 40, 49, 59, 147, 235, 250, 265, 280, 296, 313, 341]
 
     if xy:
         yedges = [12.8, 13.8, 33.5, 53.6, 54.4, 74.5, 93.8, 94.8]
         depth = FIN_HEIGHT_MM * 1e-3
     else:
         # Include boundary-layer Z-knots (0.8 mm from VC plates) to resolve physical laminar core BL
-        yedges = [-2.55, 1.7, 4.2, 6.5, BOTTOM, BOTTOM + 0.8, 10.8, 11.4, 17.45, TOP - 0.8, TOP, 25.5, 28.0, 29.95, 37.45]
+        yedges = [-2.55, 1.7, 4.2, 6.5, BOTTOM, BOTTOM + 0.8, 10.8, 11.4, 12.3, 17.45, 18.6, TOP - 0.8, TOP, 25.5, 28.0, 29.95, 33.0, 37.45]
         depth = 80e-3
 
     mesh = MeshTri.init_tensor(segments(xedges, step), segments(yedges, step * 0.6))
@@ -126,11 +135,11 @@ def duct(section, variant, step, leak):
             )
             # Smooth linear XZ intake roof ramp (5.1 deg slope, X=313->235)
             roof_plenum = TOP + (x - 235.0) / (313.0 - 235.0) * (29.95 - TOP)
-            # Smooth 15-deg exhaust roof diffuser (X=59->40)
+            # Exhaust roof (X=59->40) up to the grille of the second slot
             roof_exh = np.where(
                 x > 40.0,
-                TOP + (59.0 - x) / (59.0 - 40.0) * (28.0 - TOP),
-                28.0,
+                TOP + (59.0 - x) / (59.0 - 40.0) * (33.0 - TOP),
+                33.0,
             )
             floor = np.select([x < 59, x < 235, x < 313], [4.2, BOTTOM, floor_plenum], -2.55)
             roof = np.select([x < 59, x < 235, x < 313], [roof_exh, TOP, roof_plenum], 37.45)
@@ -138,6 +147,8 @@ def duct(section, variant, step, leak):
         remove = (y < floor) | (y > roof)
         if variant in ("stepped", "sealed"):
             remove |= (x < 37.0) & (y > 10.8) & (y < 11.4)
+        if variant == "sealed":
+            remove |= (x < 3.0) & (y > 12.3) & (y < 18.6)  # closed bracket in front of the rib of the case
 
     mesh = mesh.remove_elements(np.flatnonzero(remove))
     boundary = mesh.boundary_facets()
@@ -185,6 +196,7 @@ def stokes_brinkman(u, v, w):
         + nu_perp * (gu[0, 1] * gv[0, 1] + gu[1, 1] * gv[1, 1])
     )
     drag = w.drag * in_core * (u[0] * v[0] + w.anisotropy * u[1] * v[1])
+    drag = drag + w.grille * (w.x[0] < GRILLE_L) * (u[0] * v[0] + u[1] * v[1])
     return visc + drag
 
 
@@ -198,10 +210,10 @@ def newton_term(u, v, w):
     return dot(mul(w.wind.grad, u), v)
 
 
-def solve_flow(mesh, depth, inlet, exit_, vents, walls, section):
+def solve_flow(mesh, depth, inlet, exit_, vents, walls, section, grille=False):
     vel = Basis(mesh, VEC, intorder=ORDER)
     pre = Basis(mesh, SCALAR, intorder=ORDER)
-    # Compute effective core resistance at 22 CFM from the Rev. 1.6 D-29 44-fin model.
+    # Compute effective core resistance at 22 CFM from the 44-fin model.
     # No extra plenum multiplier here; inlet, ramps, and expansions are modeled explicitly.
     reference = eval_vc_heatsink_ntu(
         22.0,
@@ -223,7 +235,10 @@ def solve_flow(mesh, depth, inlet, exit_, vents, walls, section):
         return drag / (1.0 - np.tanh(arg) / arg) - resistance
 
     drag = brentq(mismatch, 1e-5, resistance)
-    a = asm(stokes_brinkman, vel, drag=drag, anisotropy=100.0 if section == "XY" else 1.0)
+    edge = mesh.p[1, mesh.facets[:, exit_]]
+    face = float(np.abs(edge[0] - edge[1]).sum()) * depth
+    layer = GRILLE_PA / (RHO * GRILLE_L * FLOW / face) if grille else 0.0
+    a = asm(stokes_brinkman, vel, drag=drag, grille=layer, anisotropy=100.0 if section == "XY" else 1.0)
     b = asm(divergence, vel, pre)
     fixed = vel.get_dofs(np.r_[walls, inlet]).all()
     free = np.setdiff1d(np.arange(vel.N + pre.N), fixed)
@@ -328,7 +343,7 @@ def solve_heat(mesh, depth, vel, pre, u, q_exit):
 def run(section, variant, step, leak, plots):
     mesh, depth, inlet, exit_, vents, walls = duct(section, variant, step, leak)
     vel, pre, u, p, q_exit, q_leak, steps, residual = solve_flow(
-        mesh, depth, inlet, exit_, vents, walls, section)
+        mesh, depth, inlet, exit_, vents, walls, section, grille=variant == "sealed")
     t, ttp, heat_err = solve_heat(mesh, depth, vel, pre, u, q_exit)
 
     def mean_pressure(facets):
@@ -467,7 +482,7 @@ def main():
     plots = None if args.no_plots else args.plots_dir
     if plots:
         plots.mkdir(parents=True, exist_ok=True)
-    print(f"[MODEL] Rev. 1.6 D-29: 22 CFM duct + 3 CFM bypass, 45 C, 215 W, "
+    print(f"[MODEL] Rev. 1.7 D-35: 22 CFM duct + 3 CFM bypass, 45 C, 215 W, "
           f"{N_FIN_DEFAULT} fins x {FIN_HEIGHT_MM:g} mm, pk={POCKET_FRAC_W_DEFAULT:g}, "
           f"laminar NU_core={NU_AIR:.2e} / plenum NU_T={NU_T:.1e}")
     print(f"Open reference: {args.leak_mm:g} mm total XY vent width ({args.leak_mm * FIN_HEIGHT_MM:g} mm2). "
