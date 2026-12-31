@@ -30,7 +30,7 @@ Una scheda **`TorusCore-A4`** integra **4 moduli Axera A256S** (`M0..M3`) in un 
 | Assieme | Contenuto principale | Dimensioni / Tipo |
 | :--- | :--- | :--- |
 | **`TorusCore-A4_Base` (`PCB-A`)** | Carrier PCIe principale: edge finger x16, switch zero-NDA **`PI7C9X3G808GPCHFCEX`**, 2x socket LPCAMM2 **`CMM5C1001001A` / `2513067-1`** (`M0, M1`), 2x buck `12 V -> 5 V` (20 A), `12V-2x6` + eFuse, clock tree Gen 5 (XO locale `<= 80 fs`), MCU gestione, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1`, `J_INT2`, `J_BRIDGE_A` e gestione sul bordo superiore | `312.00 x 111.15 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
-| **`TorusCore-A4_Mezz` (`PCB-B`)** | Mezzanino sandwich capovolto lato primario: 2x socket LPCAMM2 (`M2, M3`), 2x buck `12 V -> 5 V` (20 A), buffer clock 1:12 Gen 5, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1_B`, `J_INT2_B`, `J_BRIDGE_B` e gestione sul bordo superiore, ingresso potenza `12 V` da `PCB-A` | `245.00 x 99.00 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
+| **`TorusCore-A4_Mezz` (`PCB-B`)** | Mezzanino sandwich capovolto lato primario: 2x socket LPCAMM2 (`M2, M3`), 2x buck `12 V -> 5 V` (20 A), buffer clock 1:12 Gen 5, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1_B`, `J_INT2_B`, `J_BRIDGE_B` e gestione sul bordo superiore, ingresso potenza `12 V` da `PCB-A` | `245.00 x 98.00 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
 | **`TorusBridge_A4`** | Ponticello rigido passivo con 8 prese TE `2327679-1`: unisce `PCB-A` e `PCB-B` (PCIe, AXLink, gestione) e chiude il Ring da 4 nodi | `200 x 39.64 x 1.6 mm`, 10 layer |
 | **`TorusBridge_A8`** | Ponticello rigido passivo con 16 prese: unisce due schede complete al passo Dual-Slot di `40.64 mm` e chiude il Ring da 8 nodi. Sostituisce i due ponticelli A4 | `200 x 81.28 x 1.6 mm`, 10 layer |
 
@@ -250,7 +250,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 
 ## 7. Meccanica e Termica (PCIe FHFL Dual-Slot Sandwich)
 
-### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`, `PCB-B`: `245.00 x 99.00 mm`)
+### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`, `PCB-B`: `245.00 x 98.00 mm`)
 
 - **Asse Y (`111.15 mm`):** `0..12 mm` keep-out finger PCIe x16; `12..90 mm` moduli A256S (`78 mm`, connettore LPCAMM2 in alto); `90..111.15 mm` (`21.15 mm`) per PoL 20 A (`< 10 mm` da `VSYS_5V0`), `J_INT1`, `J_INT2` e `J_BRIDGE_A/B` con keep-out orizzontale **`>= 15.0 mm`** tra nodi SW/induttori buck e contatti a 32 GT/s (P3 EMC > P4 Power).
 - **Asse X (`312.00 mm`):**
@@ -258,7 +258,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
   - `28.00..63.00 mm`: **`PI7C9X3G808GPCHFCEX` (`15 x 15 mm`, `196-HFCBGA`, `2.9 W`, nessun dissipatore 25 mm)**, `U_CLK_A` + XO locale `<= 80 fs`.
   - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`). Contatti a pettine sul bordo superiore, uguali sulle due schede: **`J_INT1` a `X = 77 mm`**, **`J_INT2` a `X = 125.25 mm`**, **`J_BRIDGE` a `X = 195 mm`**, gestione a `X = 244 mm`.
   - `229.00..312.00 mm`: 2x M.2 2230 (fascia bassa; M.2 2280 aux rimosso), `J_PWR_AUX` (`12V-2x6`), dual eFuse `>= 25 A`, `J_PWR_INT` (6-pin `>= 25 A`), `3.3 V 6 A` buck (fascia alta).
-- **`PCB-B` (`245.00 x 99.00 mm`):** allineato a `X_global = 63..308 mm`, `Y_global = 11..110 mm` (`>= 1.50 mm` keep-out su `M2`), con **scasso angolare `Z_B4_KO`** (`X_B = 212..245`, `Y_B = 48..99 mm`) per liberare `12V-2x6`, e `J_INT1_B` / `J_INT2_B` affacciati ai corrispondenti su `PCB-A`.
+- **`PCB-B` (`245.00 x 98.00 mm`):** allineato a `X_global = 63..308 mm`, `Y_global = 13..111 mm` (`>= 1.50 mm` keep-out su `M2`), con **scasso angolare `Z_B4_KO`** (`X_B = 212..245`, `Y_B = 47..98 mm`) per liberare `12V-2x6`, e `J_INT1_B` / `J_INT2_B` affacciati ai corrispondenti su `PCB-A`.
 
 ### 7.2 Budget Spessore Z (PCIe CEM Dual-Slot: `34.79 mm` primario / `2.67 mm` secondario)
 

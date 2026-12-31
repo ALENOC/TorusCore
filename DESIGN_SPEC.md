@@ -272,7 +272,7 @@ Online quotes of 2026-12-29 for 5 pieces, 8 layers, 1.6 mm, ENIG, filled and cap
 | `Z_B4_CLK` | `166.00..210.00` | `56.00..98.00` | `U_CLK_B` (**`1:12` `85 Ohm` LP-HCSL** for BOM reuse + spares, damped LC VDD filter). |
 | `Z_B4_NVME` | `166.00..212.00` | `1.50..34.00` | 2x M.2 2230 NVMe (`M2.PHY3`, `M3.PHY3`). |
 | `Z_B4_PWR` | `214.00..244.00` | `1.50..46.00` | `J_PWR_INT_B` (6-pin `>= 25 A`), `3.3 V 6 A` buck (`M2/M3` NVMe + `U_CLK_B`), LEDs, test points. |
-| `Z_B4_KO` | `212.00..245.00` | `48.00..99.00` | **Mandatory physical corner cutout** clearing `PCB-A` `J_PWR_AUX` (`12V-2x6` plug). |
+| `Z_B4_KO` | `212.00..245.00` | `47.00..98.00` | **Mandatory physical corner cutout** clearing `PCB-A` `J_PWR_AUX` (`12V-2x6` plug). |
 
 ### 4.3 Critical Land Patterns, Stencil, VIPPO & Exportable KiCad DRC Rules
 

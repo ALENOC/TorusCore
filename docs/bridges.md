@@ -26,7 +26,7 @@ The A8 bridge takes the place of both A4 bridges: with it, the two cards no long
 - **Sockets on the bridge.** TE Connectivity `2327679-1`, 56 contacts at `0.60 mm` pitch, for boards `1.57 mm` thick.
 - **Solder mask black, print white**, like the carriers. The outer face shows which edge belongs to which board and where the PCIe and the management ends are. The A8 bridge also carries the words "PROPOSAL, PENDING AXERA APPROVAL".
 - **No parts on the bridge** except the sockets. It has no supply of its own.
-- **Fit or remove it only with the PC switched off and the cables unplugged.** The contacts are not made for hot plug: `+3V3_STBY` is present as soon as the power supply is connected.
+- **Fit or remove it only with the PC switched off and the cables unplugged.** The contacts are not made for hot plug: `+3V3_STBY` is present whenever the PC is on.
 
 ## What each row carries
 

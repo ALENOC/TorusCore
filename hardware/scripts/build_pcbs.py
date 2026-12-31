@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Build collision-free placed, Specctra-DSN-exported, SES-imported, and 8-layer poured KiCad 10 PCBs.
 
-Supports two phases for TorusCore-A4 Rev. 1.6 (PCB-A 312.00 x 111.15 mm, PCB-B 245.00 x 99.00 mm):
+Supports two phases for TorusCore-A4 Rev. 1.6 (PCB-A 312.00 x 111.15 mm, PCB-B 245.00 x 98.00 mm):
   --phase place                         Create placed .kicad_pcb + export .dsn to scratch dir
   --phase import --ses-a A --ses-b B    Import routed .ses, pour 8L JLC08161H-3313 planes, fill zones
 """
