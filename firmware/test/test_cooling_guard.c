@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ALENOC
 // SPDX-License-Identifier: MIT
 #include <assert.h>
-#include "cooling_guard.h"
+#include "../cooling_guard.h"
 
 static const struct cooling_inputs good = {true, true, true, true, true};
 

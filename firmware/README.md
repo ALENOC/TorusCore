@@ -1,20 +1,125 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # Firmware
 
-**Only the local fan interlock logic is implemented.** There is no flashable image. The [controller specification](../docs/mcu_pinout_a4.md) lists all 48 pins of the STM32G030C8T6, the startup sequence and the required fault tests. Fabrication remains on hold.
+This is the program of the controller `U_MCU` (STM32G030C8T6). It turns the 12 V branches on and off, runs the fans, reads the temperatures and stops the card when something is wrong. **The card must not run without it.**
 
-Read PB14 and PB15 in SENSE0, SENSE1 order. Block both eFuses on `11`. The `01` and `10` codes allow only 150 W and 225 W respectively at startup. Verify software configuration before increasing the load. Both fans depend on branch A. In fan mode, require both tachometers before enabling B and shut B down if A or cooling fails. The board also has a hardware shutdown, but it does not latch: the firmware must. A full-speed PWM request does not guarantee airflow during reset.
+> [!IMPORTANT]
+> The firmware is complete and tested on a PC and in an emulator. **It has never run on a real card**, because no card exists yet. The limits marked "bench" in [board.h](src/board.h) must be confirmed on the first boards. Fabrication remains on hold.
+
+| File | What it does |
+| :--- | :--- |
+| [src/control.c](src/control.c) | All decisions: start sequence, limits, faults, fan speed, commands |
+| [cooling_guard.h](cooling_guard.h) | Last judge: no power without cooling |
+| [src/bus.c](src/bus.c) | I2C1: exhaust sensor, SFP+ control, data of the modules |
+| [src/hal.c](src/hal.c), [src/main.c](src/main.c) | Pins, timers, watchdog, main loop of 10 ms |
+| [src/board.h](src/board.h) | All limits, times and addresses in one place |
+| [tools/torusctl.py](tools/torusctl.py) | Reads the card and sends commands through `J_SWD` |
+| [tools/torus_agent.py](tools/torus_agent.py) | Runs on each module and sends its temperature |
+| [test/](test) | Model of the card with simulated faults, emulator |
+
+## Build and test
+
+You need `arm-none-eabi-gcc`, `make`, a C compiler and Python 3. No ST library is used.
+
+```sh
+cd firmware
+make            # build/torus_a4.elf, .bin and .hex, about 10 KB
+make test       # 78 cases with simulated faults, 400 random runs, tools
+pip install unicorn
+make emulate    # runs the real image with a model of the chip and of the card
+```
+
+## Write it into the controller
+
+Do this **before the 12 V cable is connected for the first time**. `J_SWD` has 3.3 V, SWDIO, SWCLK and ground, in this order. The 3.3 V come from the PCIe slot. The tool uses OpenOCD and an ST-Link probe, `--interface` selects another probe.
+
+```sh
+python3 tools/torusctl.py flash build/torus_a4.elf
+python3 tools/torusctl.py status
+```
+
+If the controller does not start after the first programming, switch the PC off and on once. An empty chip starts its boot loader until then.
+
+## Lights
+
+| Light | Meaning |
+| :--- | :--- |
+| Heartbeat, slow (1 s on, 1 s off) | The modules run |
+| Heartbeat, fast | Start in progress |
+| Heartbeat, one short flash every 2 s | Modules off |
+| Bridge | Bridge and PCB-B are connected |
+| Fault, 1 to 12 flashes, then a pause | See the table |
+
+| Flashes | Cause | Detail in `torusctl.py status` |
+| ---: | :--- | :--- |
+| 1 | No 12 V cable, or a cable below 300 W. The card starts by itself when a good one arrives | |
+| 2 | The cable changed while the card was running | New code |
+| 3 | Slot or standby supply | 1 slot 12 V, 2 supply of the PCIe switch, 3 standby supply |
+| 4 | Supply on PCB-A | Missing: 1 eFuse, 2 3.3 V, 4 and 8 the two 5 V. 128: already on before the start |
+| 5 | Supply on PCB-B | The same |
+| 6 | Fan | 1 fan 0, 2 fan 1, 3 both |
+| 7 | Temperature | 0 to 3 module, 4 exhaust, 5 board |
+| 8 | Sensor | 1 exhaust or blocked I2C bus, 2 board, 3 SFP+ control chip |
+| 9 | More than the power limit | |
+| 10 | The controller restarted while the modules were running | Reset flags |
+| 11 | Bridge removed | |
+| 12 | More than 150 W without data from a module | |
+
+After a fault both 12 V branches stay off, also after a restart of the controller. **Switch the PC off, remove the cause, switch it on again.** Or use `torusctl.py clear` and then `torusctl.py start`. The PCIe switch keeps running after a fault of the modules.
 
 ## Cooling guard
 
-Call [cooling_step](cooling_guard.h) from the power sequencer. Sample both tach inputs independently. Clear pulse history before each spin-up and expire stale pulses. The healthy flag must include rail and cable faults, temperature limits and freshness of required sensors for the current stage. Never use a fixed true input. Set a bounded spin-up deadline from measured cold starts. Poll faster than the validated fault response time.
+No branch gets power without a permit from [cooling_step](cooling_guard.h). It needs both fans at speed before the modules start. When a fan, a supply, a sensor or a temperature fails, it takes the permit away and does not give it back. The permit alone is not enough: cable, power and reset times are checked too.
 
-A permit is necessary but never sufficient to power a branch. Apply the separate cable, power and reset delays in the [sequence](../docs/mcu_pinout_a4.md). On a trip inhibit B, assert resets and disable A. Preserve the fault across watchdog resets and require manual recovery. The host test has no GPIO, drivers or watchdog implementation.
+## Data between the modules and the controller
+
+The controller reads each module over I2C0. The module answers at address `0x64` like a small memory of 256 bytes. Linux has a driver for this. Set it up on each module, then start the agent:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror -pedantic firmware/test_cooling_guard.c -o /tmp/torus-guard
-/tmp/torus-guard
+echo slave-24c02 0x1064 > /sys/bus/i2c/devices/i2c-0/new_device
+python3 torus_agent.py
 ```
+
+The kernel needs `CONFIG_I2C_SLAVE_EEPROM` and an I2C driver with target mode. **This is not verified yet on the A256S.** Without this data the fans stay at full speed and the card stops above 150 W.
+
+**Module to card**, 16 bytes at `0x00`, twice per second. Numbers are little-endian.
+
+| Byte | Content |
+| ---: | :--- |
+| 0, 1 | `T`, version 1 |
+| 2 | Counter, changes with every record |
+| 3 | Bit 0: the PC has set up the full power of the cable |
+| 4, 5 | Case temperature in 0.1 °C |
+| 6, 7 | Memory temperature in 0.1 °C, `0x8000` = not available |
+| 8, 9 | Power in 0.1 W |
+| 10 to 14 | 0 |
+| 15 | CRC-8, polynomial `0x07` |
+
+**Card to module**, 24 bytes at `0x40`.
+
+| Byte | Content |
+| ---: | :--- |
+| 0, 1 | `C`, version 1 |
+| 2 | Counter |
+| 3 | Bits: 0 slow down, 1 full fan speed, 2 module data missing, 3 PC ready, 4 bridge fitted, 5 PCB-B on, 6 hot kit |
+| 4, 5 | State, fault |
+| 6 to 9 | Power limit in W, power in 0.1 W |
+| 10 to 13 | Exhaust and board temperature in 0.1 °C |
+| 14 to 17 | Speed of both fans |
+| 18 | Fan setting in % |
+| 19, 20 | SFP+ ports: bit 7 port in use, bit 3 no light, bit 2 empty, bit 0 fault |
+| 21 | Number of the module |
+| 23 | CRC-8 |
+
+**When bit 0 is set, the software must reduce the load.** The agent can start a program for this with `--hook`. If the load does not fall, the card stops.
+
+A cable that allows less than 275 W at the start runs only PCB-A. PCB-B follows when the software reports that the PC has set up the full power (byte 3).
+
+## Not included
+
+- Operation with fans outside the card.
+- Reading of the optical modules (temperature, light).
+- A list of old faults: only the last one is kept.
 
 ## Licence: MIT
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # TorusCore-A4 Rev. 1.7 controller
 
-The STM32G030C8T6 runs from `+3V3_STBY`. The table lists the connections on PCB-A. The sequence below is a firmware requirement. The [fan guard](../firmware/README.md#cooling-guard) has host tests. MCU integration and bench tests are open. **G6 FAB HOLD.**
+The STM32G030C8T6 runs from `+3V3_STBY`. The table lists the connections on PCB-A. The [firmware](../firmware/README.md) follows the rules on this page. It is tested on a PC and in an emulator, not yet on a card. Bench tests are open. **G6 FAB HOLD.**
 
 ## 1. Pin map
 
@@ -78,7 +78,7 @@ Both fans share `+12V_AUX_A` through `U_EFUSE_FAN`. Tripping the fan eFuse cuts 
 
 ### Module telemetry
 
-`U_I2C_MUX_SOM_A` (`0x71`, channel 0 = M0, channel 1 = M1) and `U_I2C_MUX_SOM_B` (`0x72`, channel 0 = M3, channel 1 = M2) connect I2C0 of the modules to I2C1. The SFP+ switch stays at `0x70`. The three switches answer only while the 3.3 V supply of their board is on. All channels are off after power-up. Open one channel at a time, only while the module has power, and close it before the module loses power. The controller is the bus master, the software on the module must answer as a target. A module that holds the bus low blocks I2C1 while its channel is open: use a timeout and a bus clear.
+`U_I2C_MUX_SOM_A` (`0x71`, channel 0 = M0, channel 1 = M1) and `U_I2C_MUX_SOM_B` (`0x72`, channel 0 = M3, channel 1 = M2) connect I2C0 of the modules to I2C1. The SFP+ switch stays at `0x70`. The three switches answer only while the 3.3 V supply of their board is on. All channels are off after power-up. Open one channel at a time, only while the module has power, and close it before the module loses power. The controller is the bus master, the software on the module must answer as a target at address `0x64`, with the [records of the firmware page](../firmware/README.md#data-between-the-modules-and-the-controller). A module that holds the bus low blocks I2C1 while its channel is open: use a timeout and a bus clear.
 
 ### SFP+ control
 

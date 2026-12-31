@@ -13,7 +13,7 @@ TorusCore is open hardware. You may use, study, change, build and sell it. If yo
 | Firmware | `firmware/` | [MIT](firmware/LICENSE) |
 | Software | `software/` | [Apache-2.0](software/LICENSE) |
 
-The firmware and software folders hold their licence and no code yet. The terms already apply to everything that will be added.
+The software folder holds its licence and no code yet. The terms already apply to everything that will be added.
 
 ## Hardware: CERN-OHL-S-2.0
 
