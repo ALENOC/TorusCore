@@ -16,7 +16,7 @@
 		(effects (font (size 1.8 1.8)) (justify left))
 		(uuid "f5f87ee8-8ad8-5710-bc9e-f6ba1844e41b")
 	)
-	(text "HOLD BEFORE FAB: AX-1..AX-5 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S" (exclude_from_sim no) (at 20.0 47.50 0)
+	(text "HOLD BEFORE FAB: AX-4..AX-6 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S" (exclude_from_sim no) (at 20.0 47.50 0)
 		(effects (font (size 1.8 1.8)) (justify left))
 		(uuid "3d9bee9c-350a-54a6-b59d-7bf266fa106f")
 	)

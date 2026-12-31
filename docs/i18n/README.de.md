@@ -63,7 +63,7 @@ TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf eine
 | Rechenleistung, TOPS (FP4) | 1.024 | 2.048 |
 | Abwärme bei Nennlast | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite und Rechenleistung sind Spitzenwerte aus dem Datenblatt des Moduls. Für den größten Speicherausbau braucht man Module mit 128&nbsp;GB. Diese Module haben keinen eingebauten Massenspeicher, und ihr Startvorgang ist noch nicht geprüft. Deshalb sind die ersten Karten mit Modulen zu 32 oder 64&nbsp;GB geplant, also bis zu 256&nbsp;GB pro Karte.
+LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite und Rechenleistung sind Spitzenwerte aus dem Datenblatt des Moduls. Für den größten Speicherausbau braucht man Module mit 128&nbsp;GB. Diese Module haben keinen eingebauten Massenspeicher. Deshalb sind die ersten Karten mit Modulen zu 32 oder 64&nbsp;GB geplant, also bis zu 256&nbsp;GB pro Karte.
 
 <p>
 <picture>
@@ -221,8 +221,6 @@ Routing und 3D-Zusammenbau sind abgeschlossen. Die Fertigung ist zurückgestellt
 - **Modulverbinder und Schrauben.** Axera muss die Teilenummer, das Landmuster und die Befestigung des Moduls bestätigen.
 - **32-GT/s-Verbindungen.** Die Brücke erhöht die Dämpfung. Das Signal muss mit den elektrischen Modellen von Axera und vom Buchsenhersteller geprüft werden. Der vorgeschlagene Ring aus zwei Karten braucht ein besseres Material oder kürzere Leiterbahnen.
 - **Taktausgänge des PCIe-Switches.** Das öffentliche Datenblatt sagt nicht, ob sie Widerstände nach Masse brauchen. Diodes muss vor der Fertigung antworten, denn die Antwort kann die Platinen ändern.
-- **Ring aus zwei Karten (A8).** Vorschlag, die Zustimmung von Axera steht noch aus: Er braucht Unterstützung in der Axera-Software.
-- **Module mit 128&nbsp;GB.** Sie haben keinen eingebauten Massenspeicher. Der Systemstart muss geprüft werden.
 - **Luftstrom und Temperatur.** Die Reserven sind klein. Sie müssen an einem Muster gemessen werden.
 - **Platinenhersteller.** Lagenaufbau, Impedanz und Goldkontakte brauchen eine Bestätigung und einen Testcoupon.
 - **Landmuster.** Einige Verbinder und Leistungsbauteile sind noch nicht mit ihren Zeichnungen verglichen.

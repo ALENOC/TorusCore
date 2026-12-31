@@ -63,7 +63,7 @@ TorusCore è una scheda carrier open hardware che esegue modelli linguistici di 
 | Potenza di calcolo, TOPS (FP4) | 1.024 | 2.048 |
 | Calore a carico nominale | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X è il tipo a basso consumo della memoria DDR5. Memoria, banda e potenza di calcolo sono i valori di picco del data sheet del modulo. La memoria massima richiede moduli da 128&nbsp;GB. Questi moduli non hanno una memoria di archiviazione interna e il loro avvio non è ancora verificato. Per questo le prime schede sono previste con moduli da 32 o 64&nbsp;GB, fino a 256&nbsp;GB per scheda.
+LPDDR5X è il tipo a basso consumo della memoria DDR5. Memoria, banda e potenza di calcolo sono i valori di picco del data sheet del modulo. La memoria massima richiede moduli da 128&nbsp;GB. Questi moduli non hanno una memoria di archiviazione interna. Per questo le prime schede sono previste con moduli da 32 o 64&nbsp;GB, fino a 256&nbsp;GB per scheda.
 
 <p>
 <picture>
@@ -221,8 +221,6 @@ Sbroglio e assemblaggio 3D sono completi. La produzione è ferma finché questi 
 - **Connettore e viti del modulo.** Axera deve confermare il codice del componente, il land pattern e il modo di fissare il modulo.
 - **Collegamenti a 32 GT/s.** Il ponticello aggiunge perdite. Il segnale va verificato con i modelli elettrici di Axera e del produttore dei connettori, e l'anello proposto a due schede richiede un materiale migliore o piste più corte.
 - **Uscite di clock dello switch PCIe.** La scheda tecnica pubblica non dice se servono resistenze verso massa. Diodes deve rispondere prima della produzione, perché la risposta può cambiare le schede.
-- **Anello a due schede (A8).** Proposta, in attesa dell'approvazione di Axera: serve il supporto nel software Axera.
-- **Moduli da 128&nbsp;GB.** Non hanno una memoria di archiviazione interna. Il modo in cui si avvia il sistema va verificato.
 - **Flusso d'aria e temperatura.** I margini sono ridotti. Serve una misura su un campione.
 - **Produttore dei circuiti stampati.** Stack, impedenza e contatti dorati richiedono una conferma e un coupon di prova.
 - **Land pattern.** Alcuni connettori e componenti di potenza non sono ancora stati confrontati con i loro disegni.

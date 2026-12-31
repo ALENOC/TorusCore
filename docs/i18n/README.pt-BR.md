@@ -63,7 +63,7 @@ TorusCore é uma placa portadora de hardware aberto que executa grandes modelos 
 | Computação, TOPS (FP4) | 1.024 | 2.048 |
 | Calor em carga nominal | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X é o tipo de memória DDR5 de baixo consumo. Memória, largura de banda e computação são valores de pico da folha de dados do módulo. A maior memória exige módulos com 128&nbsp;GB. Esses módulos não têm armazenamento interno e sua inicialização ainda não foi verificada. Por isso, as primeiras placas são planejadas com módulos de 32 ou 64&nbsp;GB, até 256&nbsp;GB por placa.
+LPDDR5X é o tipo de memória DDR5 de baixo consumo. Memória, largura de banda e computação são valores de pico da folha de dados do módulo. A maior memória exige módulos com 128&nbsp;GB. Esses módulos não têm armazenamento interno. Por isso, as primeiras placas são planejadas com módulos de 32 ou 64&nbsp;GB, até 256&nbsp;GB por placa.
 
 <p>
 <picture>
@@ -221,8 +221,6 @@ O roteamento e a montagem 3D estão concluídos. A fabricação está suspensa a
 - **Conector do módulo e parafusos.** A Axera precisa confirmar o código da peça, o land pattern e a forma de fixar o módulo.
 - **Links de 32 GT/s.** A ponte aumenta a perda. O sinal precisa ser verificado com os modelos elétricos da Axera e do fabricante do soquete, e o anel proposto de duas placas precisa de um material melhor ou de trilhas mais curtas.
 - **Saídas de clock do switch PCIe.** A folha de dados pública não diz se elas precisam de resistores para o terra. A Diodes precisa responder antes da fabricação, porque a resposta pode mudar as placas.
-- **Anel de duas placas (A8).** Proposta, aguardando aprovação da Axera: precisa de suporte no software da Axera.
-- **Módulos de 128&nbsp;GB.** Eles não têm armazenamento interno. É preciso verificar como o sistema inicia.
 - **Fluxo de ar e temperatura.** As margens são pequenas. Elas precisam de uma medição em uma amostra.
 - **Fabricante das PCBs.** O empilhamento, a impedância e os contatos dourados precisam de confirmação e de um cupom de teste.
 - **Land patterns.** Alguns conectores e componentes de potência ainda não foram conferidos com seus desenhos.

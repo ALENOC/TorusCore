@@ -136,6 +136,6 @@ python3 hardware/scripts/build_bom.py --check
 ## Next steps
 
 1. Close the open points with Axera and Diodes (see [the questions for the suppliers](gate0_vendor_checklist.md)), then with TE and the board maker (`FAB-1`, `FAB-2`).
-2. Clarify the support of a ring of eight modules (A8 proposal), then decide on the material for the A8 bridge.
+2. The A8 bridge stays a proposal, pending Axera approval. Decide on its material only after that.
 3. Check the remaining footprints against manufacturer drawings.
 4. Reserve the bulk capacitors, and find a second source for the parts that are hard to buy.

@@ -27,7 +27,7 @@ The boards are a routed Rev. 1.7 draft on fabrication HOLD. Read [../docs/status
 
 ## Gate 0 / Pre-Fabrication Holds (DO NOT FABRICATE)
 
-- `AX-1..AX-6` (Axera): the official STEP uses a `1.00 mm` socket body. The carriers have windows under the lower memory of the modules (`D-31`). The land pattern follows the public Axera drawing R4 (`D-40`). The connector part number and the windows must be confirmed by Axera, so `AX-5` stays open.
+- `AX-4..AX-6` (Axera): the official STEP uses a `1.00 mm` socket body. The carriers have windows under the lower memory of the modules (`D-31`). The land pattern follows the public Axera drawing R4 (`D-40`). The connector part number and the windows must be confirmed by Axera, so `AX-5` stays open.
 - `DI-1` (Diodes): termination of the clock outputs of the PCIe switch (`F-24`). The answer can change the boards.
 - `FAB-1..FAB-2`: the points that the board maker must confirm in writing are in [../docs/gate0_vendor_checklist.md](../docs/gate0_vendor_checklist.md#3-board-maker). JLCPCB online quotes of 2026-12-29 are in `DESIGN_SPEC.md` Section 3.1. Still open: confirmation of the `NP-175F` stack-up and of `85 Ohm +/-10%` by the fabricator, with a TDR and Delta-L coupon.
 - `MECH-1`: **CLOSED locally (Rev. 1.4)** - `PCB-B` mirrored in X (`X_new = 245.0 - X_old`) across PCBs & SolidCraft CAD; re-confirm pin-1 against `AX-5` STEP before G5.

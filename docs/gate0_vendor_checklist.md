@@ -7,14 +7,11 @@ These questions must be answered before boards, module connectors or heatsinks a
 
 ## 1. Axera: module A256S with AX8860P
 
-The technical questions are in the public request `AXERA-TECH/a256s-docs#1`, open since 2026-12-28.
+Heights, connector and electrical data are also in the public request `AXERA-TECH/a256s-docs#1`, open since 2026-12-28.
 
 | ID | Question | Effect | State |
 | :---: | :--- | :--- | :---: |
-| **AX-1** | **AXLink ring with 8 modules.** The public documents describe systems of 2 and 4 modules only. Is a ring of 8 modules on two cards with a rigid bridge supported? | Only for the A8 bridge (**proposal, pending Axera approval**, `D-38`). One card with 4 modules is a documented configuration | Open, does not block A4 |
-| **AX-2** | **`PHY0` as PCIe Gen 3 x1 endpoint together with AXLink on `PHY1` and `PHY2`.** Each port can be root, endpoint or AXLink. The use of all three at the same time, with a start from eMMC or NOR, is not confirmed. The only documented start as an endpoint is x8 and joins `PHY0` and `PHY1` | **Blocking** for the structure of the card | Open |
-| **AX-3** | **Modules with 128 GB.** They have no eMMC. Can U-Boot load the system from an NVMe SSD on `PHY3` (PCIe 3.0 x1)? | Only for the 128 GB version. The first cards use 32 or 64 GB modules with eMMC | Open |
-| **AX-4** | **Electrical data of AXLink.** IBIS-AMI models and S-parameters of the module, with the traces between chip and connector. Largest channel loss at 16 GHz, impedance and termination of the receiver, clock rules between modules, largest jitter of the 100 MHz clock | **Blocking** for the 32 GT/s sign-off (`F-14`). The margin of the chosen bridge is only 0.76 dB, and the loss inside the module is not in it | Open |
+| **AX-4** | **Electrical data of AXLink.** IBIS-AMI models and S-parameters of the module, with the traces between chip and connector. Largest channel loss at 16 GHz, termination of the receiver, largest jitter of the 100 MHz clock | **Blocking** for the 32 GT/s sign-off (`F-14`). The margin of the chosen bridge is only 0.76 dB, and the loss inside the module is not in it | Open |
 | **AX-5** | **Heights and connector (`F-11`, `F-16`).** Which height is right for the main chip (3.97 mm in the 3D model, 2.00 mm in the drawing) and for the inductors (6.95 or 4.84 mm, 2.77 or 1.80 mm)? Confirmation of the connector TE `2513069-1`, its contacts, the torque and the board windows under the memory chips (`D-40`). Price, minimum order and delivery time of the modules. Is the connector sold with the module? | **Blocking** for the heatsink and for the connectors | Open |
 | **AX-6** | **Signals and supply inside the module (`F-25`, `F-27`).** Which voltage range and which largest load step are allowed at `VSYS_5V0`, and how much capacitance has the module at this input? Which common-mode voltage has the input `PHY3 RX0` when it is connected directly to the switch chip `TMUXHS4212` (0 to 1.8 V)? The Axera carrier board has 220 nF there. Does the UART0 input `N4` have a pull-up inside the module? | Small change of parts on the next board version | Open |
 

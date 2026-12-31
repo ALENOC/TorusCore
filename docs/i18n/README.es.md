@@ -63,7 +63,7 @@ TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes model
 | Cómputo, TOPS (FP4) | 1.024 | 2.048 |
 | Calor con carga nominal | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X es el tipo de bajo consumo de la memoria DDR5. La memoria, el ancho de banda y el cómputo son valores de pico de la hoja de datos del módulo. La memoria máxima necesita módulos de 128&nbsp;GB. Estos módulos no tienen almacenamiento interno y su arranque aún no está verificado. Por eso las primeras tarjetas se prevén con módulos de 32 o 64&nbsp;GB, hasta 256&nbsp;GB por tarjeta.
+LPDDR5X es el tipo de bajo consumo de la memoria DDR5. La memoria, el ancho de banda y el cómputo son valores de pico de la hoja de datos del módulo. La memoria máxima necesita módulos de 128&nbsp;GB. Estos módulos no tienen almacenamiento interno. Por eso las primeras tarjetas se prevén con módulos de 32 o 64&nbsp;GB, hasta 256&nbsp;GB por tarjeta.
 
 <p>
 <picture>
@@ -221,8 +221,6 @@ El ruteado y el montaje 3D están completos. La fabricación está detenida hast
 - **Conector y tornillos del módulo.** Axera debe confirmar la referencia, la huella y la forma de fijar el módulo.
 - **Enlaces de 32 GT/s.** El puente añade pérdidas. La señal debe comprobarse con los modelos eléctricos de Axera y del fabricante de los zócalos, y el anillo propuesto de dos tarjetas necesita un material mejor o pistas más cortas.
 - **Salidas de reloj del switch PCIe.** La hoja de datos pública no dice si necesitan resistencias a masa. Diodes debe responder antes de la fabricación, porque la respuesta puede cambiar las placas.
-- **Anillo de dos tarjetas (A8).** Propuesta, pendiente de la aprobación de Axera: necesita soporte en el software de Axera.
-- **Módulos de 128&nbsp;GB.** No tienen almacenamiento interno. Hay que verificar cómo arranca el sistema.
 - **Flujo de aire y temperatura.** Los márgenes son pequeños. Hace falta una medición en una muestra.
 - **Fabricante de las placas.** El apilado, la impedancia y los contactos dorados necesitan confirmación y un cupón de prueba.
 - **Huellas.** Algunos conectores y componentes de potencia aún no se han comprobado contra sus planos.

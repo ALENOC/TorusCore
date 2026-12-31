@@ -671,7 +671,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
             "INTERCONNECT: MCIO 4i AXLink Bridge + 1x2 SFP+ 10GbE Optical Cage + 2x M.2 2230 NVMe",
             "STACK-UP: 8L JLC08161H-3313, laminate Nan Ya NP-175F TG170 (3313 Dk=4.1, Df=0.016 at 10 GHz)",
             "CRITICAL: D-19 1.8V switch I/Os translated via PCA9306DC + 74LVC2G07GW; SENSE0/1 on S3/S4!",
-            "HOLD BEFORE FAB: AX-1..AX-5 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S",
+            "HOLD BEFORE FAB: AX-4..AX-6 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S",
         ],
     )
     audit = []
@@ -1266,7 +1266,7 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
             "STATUS: Rev. 1.6 engineering draft, G6 HOLD",
             "INTERCONNECT: 3x RA MCIO 4i (J_INT1_B, J_INT2_B, J_BRIDGE_B) + 2x M.2 2230 NVMe (M2/M3)",
             "STACK-UP: 8L JLC08161H-3313, laminate Nan Ya NP-175F TG170 (3313 Dk=4.1, Df=0.016 at 10 GHz)",
-            "HOLD BEFORE FAB: AX-1..AX-5 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S",
+            "HOLD BEFORE FAB: AX-4..AX-6 (LPCAMM2 socket MPN), D-27 CNC cutouts, FAB-1/2 live W/S",
         ],
     )
     audit = []

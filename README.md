@@ -61,7 +61,7 @@ TorusCore is an open hardware carrier card that runs large language models on a 
 | Compute, TOPS (FP4) | 1,024 | 2,048 |
 | Heat at nominal load | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X is the low-power type of DDR5 memory. Memory, bandwidth and compute are peak values from the module data sheet. The largest memory needs modules with 128&nbsp;GB. These modules have no built-in storage and their start-up is not verified yet, so the first cards are planned with 32 or 64&nbsp;GB modules, up to 256&nbsp;GB per card.
+LPDDR5X is the low-power type of DDR5 memory. Memory, bandwidth and compute are peak values from the module data sheet. The largest memory needs modules with 128&nbsp;GB. These modules have no built-in storage, so the first cards are planned with 32 or 64&nbsp;GB modules, up to 256&nbsp;GB per card.
 
 <p>
 <picture>
@@ -199,8 +199,6 @@ Routing and 3D assembly are complete. Fabrication is on hold until these points 
 - **Module connector and screws.** Axera must confirm the part number, the land pattern and the way the module is fixed.
 - **32 GT/s links.** The bridge adds loss. The signal must be checked with the electrical models of Axera and of the socket maker, and the proposed two-card ring needs a better material or shorter traces.
 - **Clock outputs of the PCIe switch.** The public data sheet does not say if they need resistors to ground. Diodes must answer before fabrication, because the answer can change the boards.
-- **Two-card ring (A8).** Proposal, pending Axera approval: it needs support in the Axera software.
-- **128&nbsp;GB modules.** They have no built-in storage. The way the system starts must be verified.
 - **Airflow and temperature.** The margins are small. They need a measurement on a sample.
 - **Board maker.** The stack, the impedance and the gold contacts need confirmation and a test coupon.
 - **Land patterns.** Some connectors and power parts are not yet checked against their drawings.

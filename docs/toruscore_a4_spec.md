@@ -3,13 +3,13 @@
 
 > **Historical document (in Italian).** It explains how the project started. The current values are in [DESIGN_SPEC.md](../DESIGN_SPEC.md) and in the [status page](status.md).
 
-> **`TorusCore-A8` e una proposta, da approvare da Axera (`D-38`):** il software Axera attuale supporta anelli fino a 4 moduli. Tutte le parti di questo documento su 8 moduli, 1 TB per un solo modello e `TorusBridge_A8` descrivono la proposta, non una funzione disponibile.
+> **`TorusCore-A8` e una proposta, da approvare da Axera (`D-38`):** i documenti pubblici di Axera descrivono solo sistemi da 2 e 4 moduli. Tutte le parti di questo documento su 8 moduli, 1 TB per un solo modello e `TorusBridge_A8` descrivono la proposta, non una funzione disponibile.
 >
 > **Rev. 1.7 (30/12/2026, `D-34`..`D-37`):** i collegamenti tra le schede non usano piu connettori MCIO e cavi. Entrambi i carrier hanno contatti a pettine sul bordo superiore e un ponticello rigido rimovibile: `TorusBridge_A4` per una scheda, `TorusBridge_A8` per due. Descrizione, piedinatura e verifiche: [bridges.md](bridges.md). Le parti di questo documento non citate qui restano storiche dove `DESIGN_SPEC.md` dice altro.
 
 - **Obiettivo, in ordine di priorita:** massima capacita RAM su scheda PCIe standard, massima banda di memoria e potenza di calcolo (prefill + decode), compatibilita universale con schede madri datate (senza PCIe bifurcation, es. PCIe 3.0 x4) e moderne, **switch PCIe economico zero-NDA**, **minimo costo di produzione PCB** (stack-up unificato 8-layer `JLC08161H-3313`) e **BOM carrier `$337.47/scheda`** (`docs/bom_carrier_a4.md`).
 - **Architettura:** carrier PCIe FHFL Dual-Slot a sandwich (`PCB-A` + `PCB-B`) per **4 moduli Axera A256S (AX8860P SOM)** con switch PCIe 3.1 Gen 3 zero-NDA **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (`DS43471`) e **Ring AXLink 1.0 a 32 GT/s** apribile su bordo superiore per accoppiare **2 schede insieme fino a 1 TB (`TorusCore-A8`)**.
-- **Stato:** baseline **Rev. 1.3** arbitrata dai **6 specialisti `pcb-pm`** (`D-01..D-18`, `pcb-emc` G2/G3 PASS, `pcb-dfm-ipc` G1/G2 PASS, `pcb-power` G1/G3 PASS); **NON rilasciata per fabbricazione PCB** (bloccata su Gate 0 Axera `AX-1..AX-5` incl. altezza socket `1.69 mm`, PDF pubblico `DS43471` `DI-1..DI-3` e quotazione fab 8L `FAB-1..FAB-2`).
+- **Stato:** baseline **Rev. 1.3** arbitrata dai **6 specialisti `pcb-pm`** (`D-01..D-18`, `pcb-emc` G2/G3 PASS, `pcb-dfm-ipc` G1/G2 PASS, `pcb-power` G1/G3 PASS); **NON rilasciata per fabbricazione PCB** (bloccata su Gate 0 Axera `AX-4..AX-6` incl. altezza socket `1.69 mm`, PDF pubblico `DS43471` `DI-1..DI-3` e quotazione fab 8L `FAB-1..FAB-2`).
 - **Master CAD/DRC/Stack-up:** `DESIGN_SPEC.md`. **BOM Carrier:** `docs/bom_carrier_a4.md` e `hardware/bom_toruscore_a4_rev1_3.csv`. **Verifiche numeriche:** `docs/calc/check_a4.py`.
 - **Sostituisce:** intera linea FPGA Agilex 5 (Rev. 5.2, 5.3, 6.0), documentazione eliminata.
 - **Razionale decisioni:** `docs/decisions_a4.md`. **Verifiche numeriche:** `docs/calc/check_a4.py`. **Verifiche Gate 0:** `docs/gate0_vendor_checklist.md`.
@@ -229,7 +229,7 @@ Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10
 
 Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32 GT/s anche con schede madri datate PCIe 3.0 (il cui REFCLK puo arrivare a `<= 1000 fs RMS` con SSC):
 - **Dominio A (Host Common Clock):** clock 100 MHz HCSL dallo slot PCIe host -> `PI7C9X3G808GP` (buffer Gen 3 integrato) + `M0..M3 PHY0`.
-- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** (es. `SiT9365`/`Si545`) -> `M0..M3 PHY1/2/3` (`[VERIFY supporto REFCLK indipendenti per-PHY / SRIS su AX8860P]`). Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
+- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** (es. `SiT9365`/`Si545`) -> `M0..M3 PHY1/2/3`. Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
 - **Fanout `PCB-A` (`U_CLK_A`) e `PCB-B` (`U_CLK_B`):** usare **buffer 1:12 `85 Ohm` LP-HCSL** su **entrambe** le schede (riuso BOM + uscite di riserva per misure jitter) con filtri VDD LC smorzati e accoppiamento AC (`100 nF 0402`) sul feed `REFCLK` in `J_INT1` per evitare backfeed cross-domain.
 
 ### 6.2 Boot dei Moduli (32/64 GB e 128 GB) e Recovery
@@ -237,7 +237,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 - **Varianti 32 GB / 64 GB:** boot diretto da eMMC interna (nessun override necessario sui `BOOTMODE`).
 - **Variante 128 GB (senza eMMC, solo 16 MB QSPI NOR):**
   - Ogni modulo dispone di uno slot **M.2 2230 (Key M, PCIe 3.0 x1)** collegato al proprio **`PHY3`** (`PCIE3_USB3_USXGMII`, ~900 MB/s per modulo = ~3.6 GB/s aggregati su A4, ~7.2 GB/s su A8).
-  - Questo permette di avviare l'OS locale e conservare i pesi dei modelli direttamente sui moduli senza sacrificare nessuna delle 3 porte PCIe 5.0/AXLink e senza dipendere dalla banda PCIe della scheda madre host. `[VERIFY con Axera che BootROM/U-Boot della variante 128 GB supporti il boot NVMe su PHY3]`.
+  - Questo permette di conservare i pesi dei modelli direttamente sui moduli senza sacrificare nessuna delle 3 porte PCIe 5.0/AXLink e senza dipendere dalla banda PCIe della scheda madre host. Le prime schede usano moduli da 32 o 64 GB, che partono da eMMC.
 - **Override Boot Strap:** requisito rimosso (`D-45`). I soli resistori non danno un link x8 funzionante; i moduli usano le impostazioni predefinite.
 - **Flashing / Recovery:** l'MCU di gestione puo forzare `BOOT_MODE4` (`N33`) a `0` al rilascio di `SYS_RSTN` (`L34`) e instradare la porta `USB_DP/DM` (`M1/L1`) del modulo selezionato verso la porta **USB-C di servizio sul bracket** (via mux USB 2.0 4:1, es. `TS3USB3000` / `FSUSB74`).
 
@@ -315,7 +315,7 @@ Nessun PCB viene mandato in fabbricazione prima di chiudere **G0, G1 e G2**.
 
 | Gate | Condizione di superamento |
 | :--- | :--- |
-| **G0 Vendor & Fab** | Risposte scritte da Axera (`AX-1..AX-4` + verifica quota STEP LPCAMM2 e prezzo A256S), ingestion PDF pubblico **`DS43471`** (`PI7C9X3G808GPCHFCEX`) e quotazione 8L `JLC08161H-3313` (`FAB-1/FAB-2`). *(`MC-1..MC-5` Microchip chiusi/superati da `D-12`.)* |
+| **G0 Vendor & Fab** | Risposte scritte da Axera (`AX-4..AX-6`, verifica quota STEP LPCAMM2 e prezzo A256S), ingestion PDF pubblico **`DS43471`** (`PI7C9X3G808GPCHFCEX`) e quotazione 8L `JLC08161H-3313` (`FAB-1/FAB-2`). *(`MC-1..MC-5` Microchip chiusi/superati da `D-12`.)* |
 | **G1 Eval A256S** | Test su 1-2 devkit Axera A256S: misura banda LPDDR5X, test boot 128 GB, verifica AXLink 1.0 tra 2 (e idealmente 4) moduli, validazione stime decode/prefill |
 | **G2 Eval Switch Gen 3** | Test di una scheda eval **`PI7C9X3G808GP`** su un host con chipset Z370 (slot PCIe 3.0 x4) e su un host PCIe Gen 4/5: enumerazione 4 endpoint e misura DMA/P2P |
 | **G3 Freeze Schemi & PCB** | ERC/DRC a 0 errori su `PCB-A` e `PCB-B` (8L unificato), tutti i tag `[VERIFY]` chiusi, simulazione SI canali 32 GT/s (IBIS-AMI `S1000-2M` vs `FR408HR`) e termica Dual-Slot a `~220 W`, DFM fab approvato |
@@ -326,7 +326,7 @@ Nessun PCB viene mandato in fabbricazione prima di chiudere **G0, G1 e G2**.
 ### 10.1 Rischi Principali e Mitigazioni
 
 1. **Limite software AXLink 1.0 a 4 nodi per dominio:** mitigato dal piano B integrato (`2x TP=4` intra-scheda + `PP=2` via `PI7C9X3G808GP`), che mantiene `< 0.2%` overhead decode su modelli da 1 TB.
-2. **Incompatibilita tra PCIe EP x1/x4 su `PHY0` e AXLink su `PHY1`:** da chiarire tassativamente a G0 prima del layout. Fallback in caso di blocco hardware `PHY0+PHY1`: usare `PHY3` PCIe 3.0 x1 verso `PI7C9X3G808GP` liberando tutte e 3 le porte PCIe 5.0 per un Cubo 3D `Q_3` puro.
-3. **Boot della variante 128 GB senza eMMC:** se `PHY3` (PCIe 3.0 x1) non fosse bootabile da BootROM/U-Boot, servirebbe boot da rete/host via QSPI NOR+PCIe oppure variante 64 GB (eMMC) per i prototipi iniziali.
+2. **Incompatibilita tra PCIe EP x1/x4 su `PHY0` e AXLink su `PHY1`:** da provare su devkit o sulla prima scheda. Fallback in caso di blocco hardware `PHY0+PHY1`: usare `PHY3` PCIe 3.0 x1 verso `PI7C9X3G808GP` liberando tutte e 3 le porte PCIe 5.0 per un Cubo 3D `Q_3` puro.
+3. **Variante 128 GB senza eMMC:** i prototipi iniziali usano la variante da 32 o 64 GB con eMMC.
 4. **Margine SI 32 GT/s su FR-4 High-Tg (`S1000-2M`):** mitigato dalle tracce corte `<= 60 mm` totali (`-20.4 dB`, `+7.6 dB` margine) + `10 deg` weave + verifica IBIS-AMI pre-G4; opzione drop-in immediata a **Tier B (`FR408HR` / `TU-872SLK`)** sugli stessi Gerber (`+9.4 dB` margine).
 5. **Costo dei moduli A256S da 128 GB:** il costo della LPDDR5X domina il BOM finale; la modularita LPCAMM2 (`CMM5C1001001A` / `2513067-1`) permette bring-up con moduli da **32 GB** e upgrade a **128 GB** (512 GB / 1 TB) solo a scheda validata.

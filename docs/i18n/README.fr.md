@@ -63,7 +63,7 @@ TorusCore est une carte porteuse en matériel libre qui fait tourner de grands m
 | Calcul, TOPS (FP4) | 1 024 | 2 048 |
 | Chaleur à charge nominale | 234&nbsp;W | 468&nbsp;W |
 
-LPDDR5X est la version basse consommation de la mémoire DDR5. La mémoire, la bande passante et le calcul sont les valeurs de crête de la fiche technique du module. La mémoire maximale demande des modules de 128&nbsp;GB. Ces modules n'ont pas de stockage interne et leur démarrage n'est pas encore vérifié. Les premières cartes sont donc prévues avec des modules de 32 ou 64&nbsp;GB, jusqu'à 256&nbsp;GB par carte.
+LPDDR5X est la version basse consommation de la mémoire DDR5. La mémoire, la bande passante et le calcul sont les valeurs de crête de la fiche technique du module. La mémoire maximale demande des modules de 128&nbsp;GB. Ces modules n'ont pas de stockage interne. Les premières cartes sont donc prévues avec des modules de 32 ou 64&nbsp;GB, jusqu'à 256&nbsp;GB par carte.
 
 <p>
 <picture>
@@ -221,8 +221,6 @@ Le routage et l'assemblage 3D sont terminés. La fabrication est suspendue tant 
 - **Connecteur et vis du module.** Axera doit confirmer la référence, l'empreinte et la façon de fixer le module.
 - **Liens à 32 GT/s.** Le pont ajoute des pertes. Le signal doit être vérifié avec les modèles électriques d'Axera et du fabricant des connecteurs, et l'anneau proposé à deux cartes demande un meilleur matériau ou des pistes plus courtes.
 - **Sorties d'horloge du switch PCIe.** La fiche technique publique ne dit pas s'il faut des résistances vers la masse. Diodes doit répondre avant la fabrication, car la réponse peut changer les cartes.
-- **Anneau à deux cartes (A8).** Proposition, en attente de l'approbation d'Axera : elle demande une prise en charge par le logiciel Axera.
-- **Modules de 128&nbsp;GB.** Ils n'ont pas de stockage interne. Le mode de démarrage du système doit être vérifié.
 - **Circulation de l'air et température.** Les marges sont faibles. Une mesure sur un échantillon est nécessaire.
 - **Fabricant des circuits.** L'empilage, l'impédance et les contacts dorés demandent une confirmation et un coupon de test.
 - **Empreintes.** Certains connecteurs et composants de puissance ne sont pas encore vérifiés par rapport à leurs plans.

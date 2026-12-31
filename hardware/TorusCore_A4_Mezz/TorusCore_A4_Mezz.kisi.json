@@ -6,7 +6,7 @@
     "Layer dielectrics: 3313 prepreg and thin cores er=4.1, Df=0.016; thick cores er=4.3, Df=0.015 at 10 GHz (supplier table, exact JLC08161H-3313 thicknesses [MODEL][TO-VERIFY on FAB-1/2]).",
     "D-28 BOM: U_3V3_B upgraded to Silergy SY8388ARHC (8 A 600 kHz FCCM); U_POL_M2/M3 remain TI TPS548B28RWWR (waiver).",
     "Power feed enters via J_PWR_INT_B (6-pin Micro-Fit+ from PCB-A eFuse B); continuous max design budget ~115.5 W.",
-    "HOLD before fabrication: AX-1..AX-5 (LPCAMM2 socket MPN and actual standoff), D-27 CNC SOM cutouts, FAB-1/2 live W/S & coupons, THM-1."
+    "HOLD before fabrication: AX-4..AX-6 (LPCAMM2 socket MPN and actual standoff), D-27 CNC SOM cutouts, FAB-1/2 live W/S & coupons, THM-1."
   ],
   "stackup": {
     "solder_mask": {
