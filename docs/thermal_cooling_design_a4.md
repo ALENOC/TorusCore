@@ -35,15 +35,15 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
 - **Bracket:** dual-slot PCIe CEM face, `38.74 mm` wide, `0.86 mm` sheet, vent grille with `1055 mm2` of free area (`D-35`), chassis ear `11.43 mm` that points out of the PC case, with two `4.42 mm` screw holes, and a bottom tongue. SFP+ opening `29.90 x 10.40 mm` for the Molex cage and USB-C opening `10.30 x 4.40 mm`. The cage front passes through the bracket.
 - **Backplate windows:** both plates have through windows around the pin tails of through-hole connectors, at least `1.5 mm` from pin centre to metal. Plate B also has two windows over the rows of 0805 capacitors and two pockets over the input capacitors of the `M2` and `M3` converters, because the capacitors are almost as tall as the plate is thick. Cover all windows with Kapton.
 - **Seals against small parts of `PCB-B`:** the upper seal stops `0.65 mm` below the board to clear the row of 0402 and 0201 parts, and has a relief over the I2C switch `U_I2C_MUX_SOM_B`. The rear seal has a relief over the same chip and a notch over the capacitor `C_SSDB_B2`. The gap is part of the `12%` bypass assumed in the simulation `[MODEL][TO-VERIFY on THM-1]`.
-- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`393` bodies) and `0` between cooling parts, both routed boards and the bridge (`2268` bodies). In Rev. 1.6 each of the four official SOM models was also checked against the cooling parts and its board, with `0` clashes; this last check was not repeated for Rev. 1.7. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
+- **Clash check (SolidCraft 0.47.0):** `0` clashes in the cooling assembly (`402` bodies) and `0` between cooling parts, both routed boards and the bridge (`2268` bodies). In Rev. 1.6 each of the four official SOM models was also checked against the cooling parts and its board, with `0` clashes; this last check was not repeated for Rev. 1.7. Contacts between parts and pads of the same board, and inside a SOM model, are not counted.
 - **SOM socket against the board:** the exact solid check of this one pair does not finish, so it was checked from the STEP vertices of `M1`. The three guide pegs fit their holes with `0.06` to `0.12 mm` radial clearance. The `666` spring contacts reach `0.28 mm` below the board surface because the model shows them uncompressed. The module uses `644` of them. No copper track, via or pour lies within `0.25 mm` of the `22` unused contacts on any of the four sites.
 - **How to repeat:** `hardware/scripts/build_cooling_solidcraft.py --mode both` rebuilds the files and checks cooling parts against both boards. The boards must first be exported with `kicad-cli pcb export step --subst-models`. Run KiCad STEP exports one at a time in the same folder, because they share one temporary file name.
 
 | Component | Mass (g) |
 | :--- | ---: |
 | Heatsink core (vapor chamber, fins and memory blocks) | `509.1` |
-| Backplate `PCB-A`, with memory blocks | `88.1` |
-| Backplate `PCB-B`, with memory blocks | `76.6` |
+| Backplate `PCB-A`, with memory blocks | `87.8` |
+| Backplate `PCB-B`, with memory blocks | `76.5` |
 | SSD heatsinks | `26.7` |
 | Thermal pads and compound | `15.3` |
 | PCIe switch heatsink | `3.5` |
@@ -51,10 +51,10 @@ Complete cooling, airflow, thermal-interface, and Dual-Slot mechanical dissipati
 | Intake plenum and fans | `75.0` |
 | Exhaust duct | `14.7` |
 | Module screws and standoffs | `24.1` |
-| 12 V harness between the boards | `5.1` |
+| 12 V harness between the boards | `5.7` |
 | Bridge with sockets | `36.0` |
-| Bare boards, SOM envelopes and other reference parts | `336.2` |
-| **Total** | **1247.6** |
+| Bare boards, SOM envelopes and other reference parts | `331.8` |
+| **Total** | **1243.6** |
 
 Simulation with this geometry: SoC case `74.2 C` at 215 W and 45 C inlet (1D axial model), transient peak `77.2 C`, limit `80 C`. These are model values; 3D CFD (`THM-1`) remains open.
 
@@ -146,6 +146,7 @@ Airflow enters at **tail (`X = 312 mm`) -> front Dual-Slot bracket (`X = 0 mm`)*
 *(Low-RPM `40x20`/`40x28` fans physically stall against a dense Dual-Slot fin core. High-SP server fans throttled to `26..62%` PWM run whisper-quiet while holding `20%` emergency reserve!)*
 
 ### Quiet `STM32G030C8T6` `25 kHz` PWM Curve (Mode B1: `2x 9GA0412P3J01`, `PA9` + `10 kOhm` Fail-Safe Pull-Up -> `100%`)
+- **The firmware uses its own curve since 2026-12-31**, the highest of four values: module case (`45 C -> 26%`, `60 C -> 50%`, `70 C -> 100%`), exhaust (`48 C -> 26%`, `58 C -> 100%`), board (`60 C -> 26%`, `70 C -> 100%`) and input power (`60 W -> 26%`, `140 W -> 45%`, `235 W -> 65%`, `253 W -> 82%`, `270 W -> 100%`). Lowest setting `35%` with the quiet kit. It asks the modules to slow down at `75 C` and stops the card at `78 C`. The table below was computed with the older curve in the next line.
 - Piecewise curve: `<= 45 C -> 24%` | `45..60 C -> 24..36%` | `60..72 C -> 36..55%` | `72..78 C -> 55..80%` | `78..82 C -> 80..100%` | `>= 85 C -> THROTTLE_N` | `>= 92 C -> EN shutdown`.
 - Anti-hunting acoustics: **`3.0 C` ramp-down hysteresis deadband**, asymmetric slew (**`+6.0%/s` rise, `-2.5%/s` fall**), tach-fault escalation (`< 1000 RPM` -> `100%` surviving fan + `ALERT`).
 

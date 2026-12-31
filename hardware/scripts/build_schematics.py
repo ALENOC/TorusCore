@@ -594,9 +594,9 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
     # Unit 7: 453x GND + 4x NC
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 165, 225, {"GND": "GND"}, unit=7)
 
-    # PDN 3-tier decoupling right at VSYS_5V0 (4x 330 uF 10 V 6 mOhm Case X + 16x 2.2 uF 0402 HF caps on L1)
-    for i in range(4):
-        sb.place_two_pin("C", f"C_{tag}_BLK{i}", "330uF_10V_6mR", 240 + i * 20, 225, pwr_rail, "GND", "TorusCore_A4:KEMET_CaseX_7343")
+    # PDN 3-tier decoupling right at VSYS_5V0 (5x 330 uF 6.3 V 9 mOhm, D-62, + 16x 2.2 uF 0402 HF caps on L1)
+    for i in range(5):
+        sb.place_two_pin("C", f"C_{tag}_BLK{i}", "330uF_6V3_9mR", 240 + i * 20 - (5 if i == 4 else 0), 225, pwr_rail, "GND", "TorusCore_A4:Panasonic_POSCAP_D3L_7343")
     for i in range(4):
         sb.place_two_pin("C", f"C_{tag}_MID{i}", "47uF_10V_0805", 330 + i * 16, 225, pwr_rail, "GND", "Capacitor_SMD:C_0805_2012Metric")
     for i in range(16):
@@ -679,7 +679,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     # ---- Sheet 01: Power ----
     s1 = SheetBuilder("PCB-A: 01_Power_12V_Aux_Slot", sheets[0][2], f"/{sheets[0][2]}", "2", raw_blocks, pins_map, "TorusCore_A4_Base")
     s1.note("P1 SAFETY: +12V_AUX and +12V_SLOT strictly isolated (>= 0.508 mm). CEM 5.1 SENSE0/1 on S3/S4 pulled up to +3V3_STBY -> MCU.", 20, 15, 2.0)
-    s1.place_part("Conn_12V_2x6_219116_1161", "J_PWR_AUX", "219116-1161", 55, 65, {
+    s1.place_part("Conn_12V_2x6_219116", "J_PWR_AUX", "219116-0161", 55, 65, {
         "1":"+12V_AUX","2":"+12V_AUX","3":"+12V_AUX","4":"+12V_AUX","5":"+12V_AUX","6":"+12V_AUX",
         "7":"GND","8":"GND","9":"GND","10":"GND","11":"GND","12":"GND",
         "S1":"NC","S2":"NC","S3":"SENSE0_12V2X6","S4":"SENSE1_12V2X6",
@@ -722,7 +722,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         s1.place_two_pin("C", f"C_EFUSE_IREF_{tag}", "1nF_0402", 140, yy + 28, f"IREF_{tag}", "GND", c0402)
 
     # J_PWR_INT (6P Micro-Fit+ to PCB-B)
-    s1.place_part("Conn_MicroFitPlus_6P_215760", "J_PWR_INT", "215760-1006", 190, 230, {
+    s1.place_part("Conn_MicroFitPlus_6P_212528", "J_PWR_INT", "212528-0600", 190, 230, {
         "1":"+12V_AUX_B","2":"+12V_AUX_B","3":"+12V_AUX_B","4":"GND","5":"GND","6":"GND",
     })
 
@@ -933,14 +933,14 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
 
     # ---- Sheet 03: Clock Tree (Split Domains A & B, ZERO multi-drop LP-HCSL!) ----
     s3 = SheetBuilder("PCB-A: 03_Clock_Gen5_Tree", sheets[2][2], f"/{sheets[2][2]}", "4", raw_blocks, pins_map, "TorusCore_A4_Base")
-    s3.note("DOMAIN A (Host CC): U_SW REFCLKOP[4..7] -> M0/M1 direct, M2/M3 DC-coupled (0 Ohm) via J_INT1. DOMAIN B: AK7HAF1 (OE=+3V3_CLK_A) + PI6CB33802 + PI6CB33402!", 20, 15, 2.0)
+    s3.note("DOMAIN A (Host CC): U_SW REFCLKOP[4..7] -> M0/M1 direct, M2/M3 DC-coupled (0 Ohm) via J_INT1. DOMAIN B: LMK6HA10000ADLER (enable = +3V3_CLK_A) + PI6CB33802 + PI6CB33402!", 20, 15, 2.0)
     s3.place_two_pin("L", "FL_CLK_A", "FB_600R_0603", 55, 65, "+3V3_A", "+3V3_CLK_A", c0603)
     s3.place_pwr_flag("+3V3_CLK_A", 25.4, 65.0)
     s3.place_two_pin("C", "C_CLK_A_LC", "10uF_0805", 75, 65, "+3V3_CLK_A", "GND", c0805)
     s3.place_two_pin("C", "C_YCLK_HF", "100nF_0402", 95, 65, "+3V3_CLK_A", "GND", c0402)
     for i in range(4):
         s3.place_two_pin("C", f"C_CLK_A_HF{i}", "100nF_0402", 115 + i * 16, 65, "+3V3_CLK_A", "GND", c0402)
-    s3.place_part("AK7HAF1_100MHz_XO", "Y_CLK", "AK7HAF1-100.0000T2", 65, 115, {
+    s3.place_part("XO_100MHz_HCSL_LMK6H", "Y_CLK", "LMK6HA10000ADLER", 65, 115, {
         "1":"+3V3_CLK_A","2":"NC","3":"GND","6":"+3V3_CLK_A","4":"XO_100M_P","5":"XO_100M_N",
     })
     s3.place_two_pin("R", "R_XO_TERM_P", "49.9R_1%_0402", 105, 110, "XO_100M_P", "GND", r0402)
@@ -1064,7 +1064,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s6.place_two_pin("R", "R_M2_1_RST_PU", "10k_0402", 216, 285, "+3V3_A", "M2_1_PERST_N", r0402)
 
     # 1x2 Ganged SFP+ 10GbE optical cage + NXP PCA9543APW + NXP PCA9535PW
-    s6.place_part("SFP_Plus_1x2_40P_SFF8431", "J_SFP01", "100113-0220+2x1888247-1", 380, 125, {
+    s6.place_part("SFP_Plus_1x2_40P_SFF8431", "J_SFP01", "UMAX7212401+2x1888247-1", 380, 125, {
         "SH":"CHASSIS_GND",
         "A1":"GND","A10":"GND","A11":"GND","A14":"GND","A17":"GND","A20":"GND",
         "A15":"+3V3_SFP0","A16":"+3V3_SFP0","A18":"SFP0_TD_P","A19":"SFP0_TD_N","A13":"SFP0_RD_P","A12":"SFP0_RD_N",
@@ -1277,7 +1277,7 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
 
     # ---- Sheet 01: Power ----
     s1 = SheetBuilder("PCB-B: 01_Power_12V_5V_3V3", sheets[0][2], f"/{sheets[0][2]}", "2", raw_blocks, pins_map, "TorusCore_A4_Mezz")
-    s1.place_part("Conn_MicroFitPlus_6P_215760", "J_PWR_INT_B", "215760-1006", 55, 95, {
+    s1.place_part("Conn_MicroFitPlus_6P_212528", "J_PWR_INT_B", "212528-0600", 55, 95, {
         "1":"+12V_AUX_B","2":"+12V_AUX_B","3":"+12V_AUX_B","4":"GND","5":"GND","6":"GND",
     })
     s1.place_two_pin("C", "C_DAMP_B0", "220uF_25V", 95, 95, "+12V_AUX_B", "GND", "Capacitor_SMD:CP_Elec_8x10.5")

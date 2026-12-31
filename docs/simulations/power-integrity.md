@@ -16,17 +16,17 @@ Current through copper loses a little voltage on the way to each chip. This test
 </picture>
 </p>
 
-The largest drop is 2.29%, on the 3.3 V rail of PCB-A. It was 2.08% before the [retimer](../sfp1_retimer.md) got its real load of 0.3 A. The project limit is 5%.
+The largest drop is 2.37%, on the 3.3 V rail of PCB-A. It includes the [retimer](../sfp1_retimer.md) with 0.3 A and the 100 MHz oscillator with 0.1 A. The project limit is 5%.
 
 | Rail | Board | Load | Drop |
 | :--- | :---: | ---: | ---: |
-| `+12V_AUX_A` | A | 11.0&nbsp;A | 178.7&nbsp;mV |
-| `+12V_AUX_B` | B | 9.6&nbsp;A | 134.2&nbsp;mV |
-| `+3V3_A` | A | 3.3&nbsp;A | 75.7&nbsp;mV |
-| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.5&nbsp;mV |
-| `+5V0_M3` | B | 10.0&nbsp;A | 26.9&nbsp;mV |
+| `+12V_AUX_A` | A | 11.0&nbsp;A | 178.8&nbsp;mV |
+| `+12V_AUX_B` | B | 9.6&nbsp;A | 134.5&nbsp;mV |
+| `+3V3_A` | A | 3.4&nbsp;A | 78.3&nbsp;mV |
+| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.1&nbsp;mV |
+| `+5V0_M3` | B | 10.0&nbsp;A | 26.6&nbsp;mV |
 | `+5V0_M1` | A | 10.0&nbsp;A | 19.4&nbsp;mV |
-| `+0V95_SW` | A | 2.6&nbsp;A | 12.7&nbsp;mV |
+| `+0V95_SW` | A | 2.6&nbsp;A | 12.6&nbsp;mV |
 
 No via carries more than its estimated capacity for a 10 °C rise.
 
@@ -36,8 +36,8 @@ The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes
 
 | | PCB-A | PCB-B |
 | :--- | ---: | ---: |
-| Power in | 251.2&nbsp;W | 115.1&nbsp;W |
-| Power to the loads | 240.9&nbsp;W | 106.5&nbsp;W |
+| Power in | 251.4&nbsp;W | 115.1&nbsp;W |
+| Power to the loads | 241.1&nbsp;W | 106.5&nbsp;W |
 | Lost on the board | 10.2&nbsp;W | 8.6&nbsp;W |
 
 PCB-A also feeds PCB-B, so the input of PCB-A is the total of the card. It includes 50 W for each module. The 12 V cable connector carries 20.6 A.
@@ -55,10 +55,10 @@ Each single fault has at least one way to turn the modules off:
 | One fan stops | Its tachometer, then the controller |
 | Fan supply fails | Hardware turns branch B off. Both tachometers, then the controller, turn A off |
 | Grille blocked, fans turn | Module temperatures over I2C, then the controller. The exhaust sensor turns A off at 80 °C in hardware |
-| Temperature data missing or old | The controller treats it as a fault |
+| Temperature data missing or old | Exhaust and board: the controller stops the card. Modules: full fan speed, and above 150 W the controller stops the card |
 | Controller frozen | Watchdog reset. The enable resistors then turn both branches off |
 
-Two faults together, for example a frozen controller without a working watchdog and a stopped fan, are not covered. The [cooling guard](../../firmware/cooling_guard.h) contains the decision logic and a test. The complete firmware is not written yet, and the card must not run without it.
+Two faults together, for example a frozen controller without a working watchdog and a stopped fan, are not covered. The [cooling guard](../../firmware/cooling_guard.h) is the last check of the [firmware](../../firmware/README.md). Its tests simulate each line of this table. The card must not run without it.
 
 On the first boards test each line of the table. Record both eFuse enables, the fan supply, the resets and the memory temperature. The shutdown must come before the hottest part reaches its limit.
 
@@ -77,7 +77,7 @@ This is the worst of 16 cases: 0.15 and 0.8 µH of cable, 42 and 84 A, two capac
 
 TI asks for a 1 µF capacitor directly at two pins of each converter, VIN pin 21 and VIN pin 10. Both are now on all four converters, 0.2 to 1.8 mm from the pins (`D-49`, `D-58`). The first layout had only a 22 µF capacitor 2.9 mm away. Check the ringing of the switch node on the first boards.
 
-The output capacitors of each module add up to about 1.5 mF. TI allows so much only if the control loop is measured. **Measure the phase margin of all four converters with the modules fitted: at least 50 degrees.** The empty places `C_FF_M0` to `C_FF_M3` can correct the loop.
+The output capacitors of each module add up to about 1.8 mF. TI allows so much only if the control loop is measured. **Measure the phase margin of all four converters with the modules fitted: at least 50 degrees.** The empty places `C_FF_M0` to `C_FF_M3` can correct the loop.
 
 The output voltage is 4.83 to 5.16 V in the worst case, with resistors of 1%.
 
@@ -85,21 +85,21 @@ The output voltage is 4.83 to 5.16 V in the worst case, with resistors of 1%.
 
 When a module starts a heavy calculation, its current rises within microseconds. The capacitors beside the module must supply this current until the converter reacts. The project allows a change of 50 mV for one step. Axera publishes 5.0 V and at least 15 A for this supply, but no tolerance.
 
-The calculation uses the parts that are fitted for each module: four bulk capacitors of 330 µF, four ceramic capacitors of 47 µF and sixteen of 2.2 µF. It compares two types of bulk capacitor, new and old. Old means after the endurance test of KEMET, which allows twice the resistance and 20% less capacitance ([T52X/T530 data sheet, p. 5](https://yageogroup.com/download/datasheet/T521B336M020ATE070#page=5)).
+The calculation uses the parts that are fitted for each module: five bulk capacitors of 330 µF and 9 mOhm ([Panasonic `6TPF330M9L`](https://jlcpcb.com/partdetail/C403808), `D-62`), four ceramic capacitors of 47 µF and sixteen of 2.2 µF. It compares them with four of the same type, and with four of 6 mOhm, the choice before. Old means twice the resistance and 20% less capacitance. KEMET allows this after its endurance test ([T52X/T530 data sheet, p. 5](https://yageogroup.com/download/datasheet/T521B336M020ATE070#page=5)). Panasonic also allows 20% less capacitance and gives no value for the resistance.
 
 | Bulk capacitors | Step of 10 A | Step of 15 A | Voltage at the module |
 | :--- | ---: | ---: | ---: |
-| 6 mOhm, new | 38 mV | 58 mV | 4.77 to 5.22 V |
-| **6 mOhm, old** | **47 mV** | 71 mV | 4.76 to 5.23 V |
-| 10 mOhm, new | 40 mV | 61 mV | 4.77 to 5.22 V |
-| 10 mOhm, old | 62 mV | 93 mV | 4.73 to 5.26 V |
+| Five of 9 mOhm, new | 33 mV | 50 mV | 4.78 to 5.21 V |
+| **Five of 9 mOhm, old** | **49 mV** | 73 mV | 4.75 to 5.24 V |
+| Four of 9 mOhm, old | 58 mV | 87 mV | 4.74 to 5.25 V |
+| Four of 6 mOhm, old | 47 mV | 71 mV | 4.76 to 5.23 V |
 
 Each value is the worst of six cases: three speeds of the converter loop (30, 50 and 80 kHz) and two rise times of the load (1 and 5 µs). A module takes 10 A at its full continuous power. 15 A is the peak that the supply must deliver.
 
-- **The 6 mOhm type is needed to guarantee the limit.** With it a step of 10 A stays under 50 mV for the whole life. With the type of 10 mOhm this is true only for new parts. The highest value that still passes is 7 mOhm. This is the reason for the cost decision `D-61`.
-- **A measurement can still allow the cheaper type.** The calculation uses the highest resistance that the data sheets allow, also for the contacts. With typical values (70% of the limit, contacts of 20 mOhm, less inductance) old capacitors of 10 mOhm give 44 mV. Measure this on the first boards.
-- **A step of 15 A can be over 50 mV also with 6 mOhm,** when the converter loop is slow or the capacitors are old. The voltage then stays within 5% of 5 V.
-- **The impedance limit of 3.33 mOhm is not met at every frequency (`F-25`).** Without the converter, the value at the socket is 1.7 mOhm at 0.2 MHz, 3.9 mOhm at 0.8 MHz and 9.5 mOhm near 3 MHz. The first plan had more ceramic capacitors, but it also reaches 5.1 mOhm. The capacitors inside the module can cover this range, but Axera does not publish them. Ask Axera (`AX-6`) and measure at the test pads `TP_M0_PDN1` to `TP_M3_PDN1` on the first boards.
+- **Five capacitors are needed.** With them a step of 10 A stays under 50 mV for the whole life. With four of the same type this is true only for new parts. The highest resistance that still passes is about 9.2 mOhm.
+- **The margin is small.** The value is 48.9 mV with ideal connections. With the copper between each capacitor and its vias, measured on the board files, it is 49.6 mV at most. The calculation uses the highest resistance that the data sheets allow, also for the contacts. Typical parts are better. Measure this on the first boards.
+- **A step of 15 A can be over 50 mV** when the converter loop is slow or the capacitors are old. The voltage then stays within 5% of 5 V.
+- **The impedance limit of 3.33 mOhm is not met at every frequency (`F-25`).** Without the converter, the value at the socket is 1.9 mOhm at 0.2 MHz, 3.3 mOhm at 0.8 MHz and 8.9 mOhm near 3 MHz. With old capacitors it is 3.6 mOhm below 0.5 MHz. The first plan had more ceramic capacitors, but it also reaches 5.0 mOhm. The capacitors inside the module can cover this range, but Axera does not publish them. Ask Axera (`AX-6`) and measure at the test pads `TP_M0_PDN1` to `TP_M3_PDN1` on the first boards.
 
 Data: [load steps](data/pdn_5v.csv), [impedance](data/pdn_5v_impedance.csv), script `docs/calc/pdn_5v.py`. The values of the ceramic capacitors at 5 V and the inductances are estimates. `[MODEL][TO-VERIFY]`
 

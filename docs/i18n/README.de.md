@@ -77,7 +77,7 @@ LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite u
 - **Schneller Ring.** Die Module tauschen Daten über AXLink mit 32 GT/s aus und belasten den Steckplatz des PCs nicht.
 - **Eigener Massenspeicher.** Jedes Modul hat einen Steckplatz für eine M.2-2230-SSD.
 - **Eigenes Netzwerk.** Zwei SFP+-Ports bieten Verbindungen mit 10 Gb/s zu anderen Rechnern. Die Module M0 und M1 nutzen entweder ihre SSD oder ihren SFP+-Port, nicht beides zugleich.
-- **Günstige Platinen.** Alle Trägerplatinen verwenden denselben Aufbau mit 8 Lagen. Bauteile und unbestückte Platinen kosten etwa $499 pro Karte. Die Buchsen der Brücke kommen mit etwa $39 dazu. Module, Kühlung und die unbestückte Brückenplatine sind nicht enthalten.
+- **Günstige Platinen.** Alle Trägerplatinen verwenden denselben Aufbau mit 8 Lagen. Bauteile und unbestückte Platinen kosten etwa $396 pro Karte. Die Buchsen der Brücke kommen mit etwa $39 dazu. Module, Kühlung und die unbestückte Brückenplatine sind nicht enthalten.
 
 > [!NOTE]
 > **Bauteile können sich mit der Zeit ändern.** TorusCore hat ein Ziel: eine Plattform für KI-Inferenz zum niedrigstmöglichen Preis, gebaut mit Bauteilen, die man wirklich kaufen kann. Preise und Lagerbestände ändern sich mit dem Markt. Spätere Revisionen können daher einige Bauteile durch günstigere oder leichter erhältliche ersetzen. Ein Ersatz muss dieselbe Funktion erfüllen und dieselben Prüfungen bestehen. Die [Stückliste](../bom_carrier_a4.md) zeigt die aktuelle Auswahl und das Datum der Preise.
@@ -268,7 +268,7 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 | KI-Modul | Axera A256S (AX8860P) |
 | PCIe-Switch | Diodes PI7C9X3G808GP |
 | Controller | STM32G030C8T6 |
-| Taktversorgung | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Taktversorgung | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Modulversorgung | 4x TPS548B28, 5 V |
 | Buchsen der Brücke | TE 2327679-1 |
 | Lüfter | 2x San Ace 40 9GA0412P3J01 |

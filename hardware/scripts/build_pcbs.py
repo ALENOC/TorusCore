@@ -910,7 +910,7 @@ def add_board_zones(board: pcbnew.BOARD, edge_pts: list[tuple[float, float]], ne
     # Power copper comes from the shared table; GND floods fill the rest of L4, L5 and L8
     geom.add_power_zones(board, net_objs, is_pcb_a)
     if is_pcb_a:
-        # L1 CHASSIS_GND around Molex 100113-0220 SFP+, GCT USB4105, H_BRACKET0/1, R_CHASSIS_0..3 (rear x>43.2 open on L1; rear SH pins united on B.Cu)
+        # L1 CHASSIS_GND around UMAX7212401 SFP+, GCT USB4105, H_BRACKET0/1, R_CHASSIS_0..3 (rear x>43.2 open on L1; rear SH pins united on B.Cu)
         add_zone_rect(board, pcbnew.F_Cu, None, 30.0, 7.0, 43.4, 18.0, priority=600, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
         add_zone_rect(board, pcbnew.F_Cu, None, 30.0, 21.0, 43.4, 32.0, priority=601, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
         chassis_pts = [
@@ -919,7 +919,7 @@ def add_board_zones(board: pcbnew.BOARD, edge_pts: list[tuple[float, float]], ne
         ]
         zc = add_zone_poly(board, pcbnew.F_Cu, net_objs["CHASSIS_GND"], chassis_pts, priority=2, clearance_mm=0.22)
         zc.SetMinThickness(MM(0.20))
-        # Matching B.Cu CHASSIS_GND shield plane uniting ALL Molex 100113-0220 press-fit shield pins (open over signal bay + L8 +3V3_SFP0/1 exit notches!)
+        # Matching B.Cu CHASSIS_GND shield plane uniting ALL SFP+ cage press-fit shield pins (open over signal bay + L8 +3V3_SFP0/1 exit notches!)
         add_zone_rect(board, pcbnew.B_Cu, None, 33.2, 7.2, 43.8, 18.2, priority=602, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
         add_zone_rect(board, pcbnew.B_Cu, None, 33.2, 20.8, 43.8, 31.8, priority=603, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
         add_zone_rect(board, pcbnew.B_Cu, None, 43.6, 9.4, 46.4, 10.9, priority=604, clearance_mm=0.20, min_thick_mm=0.18, keepout=True)
@@ -1605,7 +1605,7 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
 
     # Partition remaining passives
     rem = sorted(r for r in fp_map if r not in fixed_pos and r not in pinned)
-    tall_bulk = [r for r in rem if "KEMET_CaseX_7343" in fp_map[r].GetFPIDAsString() or "CP_Elec" in fp_map[r].GetFPIDAsString()]
+    tall_bulk = [r for r in rem if "Panasonic_POSCAP_D3L_7343" in fp_map[r].GetFPIDAsString() or "CP_Elec" in fp_map[r].GetFPIDAsString()]
     m_small = [
         r for r in rem
         if r not in tall_bulk and (

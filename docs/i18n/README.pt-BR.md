@@ -77,7 +77,7 @@ LPDDR5X é o tipo de memória DDR5 de baixo consumo. Memória, largura de banda 
 - **Anel rápido.** Os módulos trocam dados pelo AXLink a 32 GT/s e não ocupam o slot do PC.
 - **Armazenamento próprio.** Cada módulo tem um slot para SSD M.2 2230.
 - **Rede própria.** Duas portas SFP+ oferecem links de 10 Gb/s com outras máquinas. Os módulos M0 e M1 usam o SSD ou a porta SFP+, não os dois ao mesmo tempo.
-- **PCBs de baixo custo.** Todas as portadoras usam o mesmo empilhamento de 8 camadas. Componentes e PCBs nuas custam cerca de $499 por placa. Os soquetes da ponte somam cerca de $39. Módulos, refrigeração e a PCB nua da ponte não estão incluídos.
+- **PCBs de baixo custo.** Todas as portadoras usam o mesmo empilhamento de 8 camadas. Componentes e PCBs nuas custam cerca de $396 por placa. Os soquetes da ponte somam cerca de $39. Módulos, refrigeração e a PCB nua da ponte não estão incluídos.
 
 > [!NOTE]
 > **Os componentes podem mudar com o tempo.** TorusCore tem um objetivo: uma plataforma para inferência de IA com o menor preço possível, feita com componentes que você realmente consegue comprar. Preços e estoques variam com o mercado, então revisões futuras podem trocar alguns componentes por outros mais baratos ou mais fáceis de encontrar. O substituto precisa manter a função e passar nas mesmas verificações. A [lista de componentes](../bom_carrier_a4.md) mostra a escolha atual e a data dos preços.
@@ -268,7 +268,7 @@ Se você encontrar algo para corrigir, [abra uma issue](https://github.com/ALENO
 | Módulo de IA | Axera A256S (AX8860P) |
 | Switch PCIe | Diodes PI7C9X3G808GP |
 | Controlador | STM32G030C8T6 |
-| Clocks | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Clocks | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Alimentação dos módulos | 4x TPS548B28, 5 V |
 | Soquetes da ponte | TE 2327679-1 |
 | Ventoinhas | 2x San Ace 40 9GA0412P3J01 |

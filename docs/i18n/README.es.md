@@ -77,7 +77,7 @@ LPDDR5X es el tipo de bajo consumo de la memoria DDR5. La memoria, el ancho de b
 - **Anillo rápido.** Los módulos intercambian datos por AXLink a 32 GT/s y no cargan la ranura del PC.
 - **Almacenamiento propio.** Cada módulo tiene una ranura para SSD M.2 2230.
 - **Red propia.** Dos puertos SFP+ ofrecen enlaces de 10 Gb/s con otras máquinas. Los módulos M0 y M1 usan su SSD o su puerto SFP+, no ambos a la vez.
-- **Placas de bajo coste.** Todas las placas portadoras usan el mismo apilado de 8 capas. Los componentes y las placas desnudas cuestan unos $499 por tarjeta. Los zócalos del puente añaden unos $39. No se incluyen los módulos, la refrigeración ni la placa desnuda del puente.
+- **Placas de bajo coste.** Todas las placas portadoras usan el mismo apilado de 8 capas. Los componentes y las placas desnudas cuestan unos $396 por tarjeta. Los zócalos del puente añaden unos $39. No se incluyen los módulos, la refrigeración ni la placa desnuda del puente.
 
 > [!NOTE]
 > **Los componentes pueden cambiar con el tiempo.** TorusCore tiene un objetivo: una plataforma de inferencia de IA al precio más bajo posible, hecha con componentes que de verdad se puedan comprar. Los precios y las existencias cambian con el mercado, así que las revisiones posteriores pueden sustituir algunos componentes por otros más baratos o más fáciles de encontrar. El sustituto debe mantener la función y superar las mismas comprobaciones. La [lista de componentes](../bom_carrier_a4.md) muestra la elección actual y la fecha del precio.
@@ -268,7 +268,7 @@ Si encuentra algo que corregir, [abra una issue](https://github.com/ALENOC/Torus
 | Módulo de IA | Axera A256S (AX8860P) |
 | Switch PCIe | Diodes PI7C9X3G808GP |
 | Controlador | STM32G030C8T6 |
-| Relojes | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Relojes | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Alimentación de los módulos | 4x TPS548B28, 5 V |
 | Zócalos del puente | TE 2327679-1 |
 | Ventiladores | 2x San Ace 40 9GA0412P3J01 |

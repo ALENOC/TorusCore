@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """5 V supply of one A256S module: impedance and load step with the parts that are fitted (F-25).
 
-Compares the bulk capacitors of 6 mOhm (T530X337M010ATE006) and of 10 mOhm (T530X337M010ATE010),
-new and at the end of life: after the endurance test KEMET allows 2.0 times the ESR limit and
-20 % less capacitance. CSV on stdout. All values are [MODEL][TO-VERIFY].
+Compares five bulk capacitors of 9 mOhm (Panasonic 6TPF330M9L, fitted, D-62) with four of the same type
+and with four of 6 mOhm (KEMET T530X337M010ATE006, the choice before), new and at the end of life.
+End of life: 2.0 times the ESR limit and 20 % less capacitance. KEMET allows this after the endurance
+test. Panasonic allows 20 % less capacitance and 1.5 times the loss factor, and gives no ESR value.
+CSV on stdout. All values are [MODEL][TO-VERIFY].
 
 Network: converter -> bulk capacitors -> plane -> ceramic capacitors at the socket -> contacts -> module.
 The converter is an averaged model: a controlled current with the crossover frequency given below, a delay
@@ -27,11 +29,11 @@ V_LOW, V_HIGH = 4.827, 5.162                         # DC range of the converter
 R_CONTACT = 50e-3 / 82 + 50e-3 / 453                 # 82 supply and 453 ground contacts, 50 mOhm each at most
 LIMIT = 50e-3                                        # project target for one load step
 R_PLANE, L_PLANE = 0.114e-3, 0.06e-9
-BULK_N, BULK_C, BULK_L = 4, 330e-6, 2.5e-9           # one capacitor: body and connection to the planes
+BULK_C, BULK_L = 330e-6, 2.5e-9                      # one capacitor: body and connection to the planes
 MID = (4, 47e-6 * 0.25, 3e-3, 1.1e-9)                # 47 uF 0805 X5R at 5 V, on the other side of the board
 HF = (16, 2.2e-6 * 0.40, 8e-3, 0.58e-9)              # 2.2 uF 0402 X5R at 5 V
-CASES = [("6 mOhm", "new", 6e-3, 1.0), ("6 mOhm", "end of life", 12e-3, 0.8),
-         ("10 mOhm", "new", 10e-3, 1.0), ("10 mOhm", "end of life", 20e-3, 0.8)]
+CASES = [(f"{n} x {esr} mOhm", age, n, esr * 1e-3 * k, cap)
+         for n, esr in ((5, 9), (4, 9), (4, 6)) for age, k, cap in (("new", 1.0, 1.0), ("end of life", 2.0, 0.8))]
 CROSSOVERS = (30e3, 50e3, 80e3)
 STEPS = (10.0, 15.0)
 EDGES = (1e-6, 5e-6)
@@ -103,18 +105,18 @@ def main():
     out = csv.writer(sys.stdout, lineterminator="\n")
     if "--impedance" in sys.argv:
         freq = [1e5, 2e5, 5e5, 8e5, 1e6, 2e6, 5e6, 1e7, 2e7]
-        out.writerow(["bulk_ESR", "age", "ceramics"] + [f"{f/1e6:g}_MHz_mOhm" for f in freq] + ["largest_0.1_to_20_MHz_mOhm", "at_MHz"])
+        out.writerow(["bulk", "age", "ceramics"] + [f"{f/1e6:g}_MHz_mOhm" for f in freq] + ["largest_0.1_to_20_MHz_mOhm", "at_MHz"])
         dense = np.logspace(5, np.log10(2e7), 4000)
-        for part, age, esr, cap in CASES:
-            bulk = branch(BULK_N, BULK_C * cap, esr, BULK_L)
+        for part, age, n_bulk, esr, cap in CASES:
+            bulk = branch(n_bulk, BULK_C * cap, esr, BULK_L)
             for name, nm, nh in (("fitted: 4 x 47 uF, 16 x 2.2 uF", 4, 16), ("first plan: 10 x 47 uF, 24 x 2.2 uF", 10, 24)):
                 z = [abs(impedance(f, bulk, (nm,) + MID[1:], (nh,) + HF[1:])[1]) for f in np.r_[freq, dense]]
                 i = int(np.argmax(z[len(freq):]))
                 out.writerow([part, age, name] + [f"{v*1e3:.2f}" for v in z[:len(freq)]] + [f"{z[len(freq)+i]*1e3:.2f}", f"{dense[i]/1e6:.2f}"])
         return 0
     rows, jobs = [], []
-    for part, age, esr, cap in CASES:
-        bulk = branch(BULK_N, BULK_C * cap, esr, BULK_L)
+    for part, age, n_bulk, esr, cap in CASES:
+        bulk = branch(n_bulk, BULK_C * cap, esr, BULK_L)
         for fc in CROSSOVERS:
             g, wi, pm = controller(fc, bulk)
             for edge in EDGES:
@@ -122,7 +124,7 @@ def main():
                     rows.append([part, age, fc, pm, edge, amp])
                     jobs.append((bulk, g, wi, amp, edge))
     drop, rise = step(jobs, +1), step(jobs, -1)
-    out.writerow(["bulk_ESR", "age", "loop_crossover_kHz", "phase_margin_deg", "load_edge_us", "load_step_A",
+    out.writerow(["bulk", "age", "loop_crossover_kHz", "phase_margin_deg", "load_edge_us", "load_step_A",
                   "largest_drop_mV", "largest_rise_mV", "lowest_module_V", "highest_module_V", "inside_50_mV"])
     for (part, age, fc, pm, edge, amp), d, r in zip(rows, drop, rise):
         out.writerow([part, age, f"{fc/1e3:.0f}", f"{pm:.0f}", f"{edge*1e6:.0f}", f"{amp:.0f}", f"{d*1e3:.1f}", f"{r*1e3:.1f}",

@@ -4028,16 +4028,16 @@
 			)
 		)
 	)
-	(symbol "AK7HAF1_100MHz_XO"
+	(symbol "XO_100MHz_HCSL_LMK6H"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "Y" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "AK7HAF1-100.0000T2" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "TorusCore_A4:Abracon_AK7HAF1_7050_6P" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Value" "LMK6HA10000ADLER" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "TorusCore_A4:Oscillator_HCSL_3225_6P" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Description" "Abracon ClearClock AK7HAF1 3.3 V 100 MHz HCSL XO (<= 80 fs RMS, SMD 7050-6P; Pin 1 OE active-HIGH to +3V3_CLK_A!)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(symbol "AK7HAF1_100MHz_XO_1_1"
+		(property "Description" "TI LMK6HA10000ADLER 3.3 V 100 MHz HCSL oscillator (70 fs RMS max with the PCIe 5.0 filter, 3.2 x 2.5 mm; pin 1 = enable, active high, to +3V3_CLK_A)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(symbol "XO_100MHz_HCSL_LMK6H_1_1"
 			(rectangle (start -10.16 7.62) (end 10.16 -7.62)
 				(stroke (width 0.254) (type default))
 				(fill (type background))
@@ -5337,10 +5337,10 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "100113-0220+2x1888247-1" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "TorusCore_A4:SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Value" "UMAX7212401+2x1888247-1" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "TorusCore_A4:SFP_Plus_1x2_UMAX7212401_TE_1888247-1" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Description" "SFF-8431 1x2 ganged SFP+ 10GbE: Molex 100113-0220 press-fit cage (CHASSIS_GND) + 2x TE 1888247-1 20P SMT connectors" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Description" "SFF-8431 1x2 ganged SFP+ 10GbE: UMAX UMAX7212401 press-fit cage (CHASSIS_GND) + 2x TE 1888247-1 20P SMT connectors" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "SFP_Plus_1x2_40P_SFF8431_1_1"
 			(rectangle (start -15.24 30.48) (end 15.24 -30.48)
 				(stroke (width 0.254) (type default))
@@ -5512,16 +5512,16 @@
 			)
 		)
 	)
-	(symbol "Conn_12V_2x6_219116_1161"
+	(symbol "Conn_12V_2x6_219116"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "219116-1161" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "TorusCore_A4:Molex_12V-2x6_RA_219116-1161" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Value" "219116-0161" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "TorusCore_A4:Molex_12V-2x6_RA_219116" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Description" "Molex 12V-2x6 RA 300 W AUX power connector (CEM 5.1: S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1)." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(symbol "Conn_12V_2x6_219116_1161_1_1"
+		(property "Description" "Molex 219116 12V-2x6 RA power connector, 9.5 A per contact (CEM 5.1: S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1)." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(symbol "Conn_12V_2x6_219116_1_1"
 			(rectangle (start -12.70 12.70) (end 12.70 -12.70)
 				(stroke (width 0.254) (type default))
 				(fill (type background))
@@ -5592,16 +5592,16 @@
 			)
 		)
 	)
-	(symbol "Conn_MicroFitPlus_6P_215760"
+	(symbol "Conn_MicroFitPlus_6P_212528"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "J" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "215760-1006" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "TorusCore_A4:Molex_MicroFitPlus_6P_RA_215760-1006" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Value" "212528-0600" (at 0 -2.54 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "TorusCore_A4:Molex_MicroFitPlus_6P_RA_212528-0600" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Description" "Molex Micro-Fit+ 6-pin RA 3.00 mm pitch (3x +12V, 3x GND, 13 A/ckt = 39 A rated)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(symbol "Conn_MicroFitPlus_6P_215760_1_1"
+		(property "Description" "Molex Micro-Fit+ 212528-0600, 2x3 RA 3.00 mm pitch (3x +12V, 3x GND, 10.6 A per contact with 16 AWG = 31.8 A)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(symbol "Conn_MicroFitPlus_6P_212528_1_1"
 			(rectangle (start -10.16 7.62) (end 10.16 -7.62)
 				(stroke (width 0.254) (type default))
 				(fill (type background))

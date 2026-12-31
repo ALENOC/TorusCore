@@ -985,17 +985,17 @@ z
    </g>
    <g id="patch_10">
     <path d="M 104.271719 160.848 
-L 146.121719 160.848 
-L 146.121719 190.608 
+L 140.143147 160.848 
+L 140.143147 190.608 
 L 104.271719 190.608 
 z
 " clip-path="url(#p899b3fb021)" style="fill: #1e8e5a"/>
    </g>
    <g id="patch_11">
-    <path d="M 146.121719 160.848 
+    <path d="M 140.143147 160.848 
 L 289.607433 160.848 
 L 289.607433 190.608 
-L 146.121719 190.608 
+L 140.143147 190.608 
 z
 " clip-path="url(#p899b3fb021)" style="fill: #d99a00"/>
    </g>
@@ -1066,16 +1066,16 @@ L 606.471719 249.696
     </g>
    </g>
    <g id="text_22">
-    <!-- 7 -->
-    <g style="fill: #ffffff" transform="translate(121.659609 180.275119) scale(0.125 -0.125)">
-     <use xlink:href="#Inter-Regular-546"/>
+    <!-- 6 -->
+    <g style="fill: #ffffff" transform="translate(118.331456 180.275119) scale(0.125 -0.125)">
+     <use xlink:href="#Inter-Regular-545"/>
     </g>
    </g>
    <g id="text_23">
-    <!-- 24 -->
-    <g style="fill: #1f2937" transform="translate(210.113599 180.275119) scale(0.125 -0.125)">
+    <!-- 25 -->
+    <g style="fill: #1f2937" transform="translate(207.355759 180.275119) scale(0.125 -0.125)">
      <use xlink:href="#Inter-Regular-53f"/>
-     <use xlink:href="#Inter-Regular-542" transform="translate(59.421875 0)"/>
+     <use xlink:href="#Inter-Regular-543" transform="translate(60.984375 0)"/>
     </g>
    </g>
    <g id="text_24">

@@ -77,7 +77,7 @@ LPDDR5X è il tipo a basso consumo della memoria DDR5. Memoria, banda e potenza 
 - **Anello veloce.** I moduli si scambiano i dati tramite AXLink a 32 GT/s e non caricano lo slot del PC.
 - **Archiviazione propria.** Ogni modulo ha uno slot per SSD M.2 2230.
 - **Rete propria.** Due porte SFP+ offrono collegamenti a 10 Gb/s verso altre macchine. I moduli M0 e M1 usano l'SSD oppure la porta SFP+, non entrambi insieme.
-- **Circuiti stampati economici.** Tutte le schede carrier usano lo stesso stack a 8 strati. Componenti e circuiti stampati nudi costano circa $499 per scheda. I connettori del ponticello aggiungono circa $39. Moduli, raffreddamento e circuito stampato nudo del ponticello non sono inclusi.
+- **Circuiti stampati economici.** Tutte le schede carrier usano lo stesso stack a 8 strati. Componenti e circuiti stampati nudi costano circa $396 per scheda. I connettori del ponticello aggiungono circa $39. Moduli, raffreddamento e circuito stampato nudo del ponticello non sono inclusi.
 
 > [!NOTE]
 > **I componenti possono cambiare nel tempo.** TorusCore ha un solo obiettivo: una piattaforma per l'inferenza AI al prezzo più basso possibile, costruita con componenti che si possono davvero comprare. Prezzi e disponibilità seguono il mercato, quindi le revisioni successive potranno sostituire alcuni componenti con altri più economici o più facili da trovare. Il sostituto deve mantenere la funzione e superare le stesse verifiche. La [lista dei componenti](../bom_carrier_a4.md) mostra la scelta attuale e la data del prezzo.
@@ -268,7 +268,7 @@ Se trovi qualcosa da correggere, [apri una issue](https://github.com/ALENOC/Toru
 | Modulo AI | Axera A256S (AX8860P) |
 | Switch PCIe | Diodes PI7C9X3G808GP |
 | Controller | STM32G030C8T6 |
-| Clock | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Clock | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Alimentazione dei moduli | 4x TPS548B28, 5 V |
 | Connettori del ponticello | TE 2327679-1 |
 | Ventole | 2x San Ace 40 9GA0412P3J01 |

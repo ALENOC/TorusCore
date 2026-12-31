@@ -77,7 +77,7 @@ LPDDR5X est la version basse consommation de la mémoire DDR5. La mémoire, la b
 - **Anneau rapide.** Les modules échangent leurs données par AXLink à 32 GT/s et ne chargent pas le slot du PC.
 - **Stockage propre.** Chaque module a un emplacement pour SSD M.2 2230.
 - **Réseau propre.** Deux ports SFP+ offrent des liens à 10 Gb/s vers d'autres machines. Les modules M0 et M1 utilisent soit leur SSD, soit leur port SFP+, pas les deux à la fois.
-- **Circuits imprimés peu coûteux.** Toutes les cartes porteuses utilisent le même empilage à 8 couches. Les composants et les circuits nus coûtent environ $499 par carte. Les connecteurs du pont ajoutent environ $39. Les modules, le refroidissement et le circuit nu du pont ne sont pas inclus.
+- **Circuits imprimés peu coûteux.** Toutes les cartes porteuses utilisent le même empilage à 8 couches. Les composants et les circuits nus coûtent environ $396 par carte. Les connecteurs du pont ajoutent environ $39. Les modules, le refroidissement et le circuit nu du pont ne sont pas inclus.
 
 > [!NOTE]
 > **Les composants peuvent changer avec le temps.** TorusCore a un seul but : une plateforme d'inférence IA au prix le plus bas possible, faite de composants que l'on peut réellement acheter. Les prix et les stocks suivent le marché, les révisions suivantes pourront donc remplacer certains composants par d'autres moins chers ou plus faciles à trouver. Un remplaçant doit garder la même fonction et passer les mêmes vérifications. La [liste des composants](../bom_carrier_a4.md) indique le choix actuel et la date du prix.
@@ -268,7 +268,7 @@ Si vous trouvez quelque chose à corriger, [ouvrez une issue](https://github.com
 | Module d'IA | Axera A256S (AX8860P) |
 | Switch PCIe | Diodes PI7C9X3G808GP |
 | Contrôleur | STM32G030C8T6 |
-| Horloges | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Horloges | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Alimentation des modules | 4x TPS548B28, 5 V |
 | Connecteurs du pont | TE 2327679-1 |
 | Ventilateurs | 2x San Ace 40 9GA0412P3J01 |

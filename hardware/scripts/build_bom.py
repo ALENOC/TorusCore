@@ -22,7 +22,7 @@ CSV = ROOT / "hardware" / "bom_toruscore_a4_rev1_7.csv"
 DOC = ROOT / "docs" / "bom_carrier_a4.md"
 BOARDS = {"A": "TorusCore_A4_Base", "B": "TorusCore_A4_Mezz", "Bridge": "TorusBridge_A4"}
 NOT_A_PART = re.compile(r"(TestPoint_|MountingHole_|PCIe_CEM_|Edge_)")
-L, D, E = "LCSC", "DigiKey", "estimate"
+L, J, D, E = "LCSC", "JLCPCB", "DigiKey", "estimate"
 
 # value on the board, start of the footprint name: section, maker, part number, price in USD, source, stock, note
 P = {
@@ -31,7 +31,7 @@ P = {
     ("STM32G030C8T6", ""): ("Chips", "ST", "STM32G030C8T6", 1.73, L, "5,781", "Controller"),
     ("PI6CB33802ZLIEX", ""): ("Chips", "Diodes", "PI6CB33802ZLIEX", 4.21, D, "24,000", "Clock buffer, 8 outputs, 85 Ohm, 48-TQFN 6 x 6 mm. Price from 10 pieces"),
     ("PI6CB33402ZHIEX", ""): ("Chips", "Diodes", "PI6CB33402ZHIEX", 3.80, D, "4,090", "Clock buffer of the two SSDs of PCB-A, 4 outputs, 85 Ohm. Not PI6CB33401 (100 Ohm)"),
-    ("AK7HAF1-100.0000T2", ""): ("Chips", "Abracon", "AK7HAF1-100.0000T2", 5.00, E, "none found", "100 MHz oscillator, 3.3 V. Ask for loose parts (from 50 pieces). AK7HBF1 is a 2.5 V part: do not use it"),
+    ("LMK6HA10000ADLER", ""): ("Chips", "TI", "LMK6HA10000ADLER", 5.55, D, "1,508", "100 MHz oscillator, HCSL, 3.3 V, 3.2 x 2.5 mm. 4.25 USD from 10 pieces. Alternates on the same pads: Abracon AX3HAF1-100.0000T (380 at JLCPCB, 5.59 USD), SiTime SIT9375AI-04B2-3310-100.000000"),
     ("DS110DF111SQ/NOPB", ""): ("Chips", "TI", "DS110DF111SQ/NOPB", 17.10, L, "161", "Retimer of SFP+ port 1. 24.50 USD at DigiKey (2,521 in stock)"),
     ("ECS-2520MV-250-CN-TR", ""): ("Chips", "ECS", "ECS-2520MV-250-CN-TR", 1.59, L, "1,228", "25 MHz oscillator of the retimer. Alternate with the same pins: YXC OT252025MJBA4SL, 0.64 USD, 8,138 in stock"),
     ("TMUXHS4212RKSR", ""): ("Chips", "TI", "TMUXHS4212RKSR", 0.95, L, "12,479", "10 Gb/s switch between SFP+ and SSD"),
@@ -66,15 +66,15 @@ P = {
     # connectors
     ("A256S_LPCAMM2_644P", ""): ("Connectors", "TE", "2513069-1", 22.50, E, "", "Module connector. HOLD: do not buy before Axera confirms the part (AX-5)"),
     ("1-2199230-6", ""): ("Connectors", "TE", "1-2199230-6", 2.00, L, "2,119", "M.2 socket, key M"),
-    ("219116-1161", ""): ("Connectors", "Molex", "219116-1161", 2.75, L, "22", "12V-2x6 input. 379 in stock at element14"),
-    ("215760-1006", ""): ("Connectors", "Molex", "215760-1006", 1.69, L, "2", "12 V between the boards"),
+    ("219116-0161", ""): ("Connectors", "Molex", "219116-0161", 2.46, J, "95", "12V-2x6 input. 2191161161 (22 at LCSC, 379 at element14) has the same body and the same holes"),
+    ("212528-0600", ""): ("Connectors", "Molex", "212528-0600", 1.50, J, "700", "12 V between the boards, Micro-Fit+ 2 x 3, right angle"),
     ("USB4105-GF-A", ""): ("Connectors", "GCT", "USB4105-GF-A", 1.02, L, "749", "USB-C"),
     ("47053-1000", ""): ("Connectors", "Molex", "470531000", 0.20, L, "35,481", "Fan connector"),
     ("HDR_1x04_SWD", ""): ("Connectors", "any", "pin header 1 x 4, 2.54 mm", 0.05, E, "", "Controller programming"),
     ("HDR_1x06_JTAG", ""): ("Connectors", "any", "pin header 1 x 6, 2.54 mm", 0.05, E, "", "Switch test"),
     ("DLW21SN900SQ2L", ""): ("Connectors", "Murata", "DLW21SN900SQ2L", 0.13, L, "43,925", "USB-C filter"),
     # capacitors
-    ("330uF_10V_6mR", ""): ("Bulk", "KEMET", "T530X337M010ATE006", 8.34, D, "none, 500 expected on 2027-01-12", "330 uF, 10 V, 6 mOhm, 125 C, case X. Price from 10 pieces. Also T530X337M010AHE006"),
+    ("330uF_6V3_9mR", ""): ("Bulk", "Panasonic", "6TPF330M9L", 1.886, J, "5,120", "330 uF, 6.3 V, 9 mOhm, 7.3 x 4.3 x 2.8 mm. Price from 10 pieces, five for each module (D-62)"),
     ("220uF_25V", "CP_Elec_8x10.5"): ("Capacitors", "any", "220 uF 25 V, hybrid aluminium", 0.32, L, "3,416", "ESR 20 to 35 mOhm, 8 x 10.5 mm"),
     ("100uF_25V", "CP_Elec_6.3x7.7"): ("Capacitors", "any", "PM101M025E077PTR", 0.22, L, "8,442", ""),
     ("47uF_10V_0805", ""): ("Capacitors", "any", "CGA0805X5R476M100MT", 0.175, L, "169,573", "X5R"),
@@ -106,7 +106,7 @@ P = {
     ("100nF_0201", ""): ("Capacitors", "Murata", "GRM033R61E104KE14D", 0.012, L, "2,939,971", "X5R 25 V"),
     ("22nF_0201", ""): ("Capacitors", "Taiyo Yuden", "EMK063B7223KP-F", 0.006, L, "747", "X7R 16 V, loop filter of the retimer"),
     # resistors and small parts
-    ("10k_NTC_0402", ""): ("Resistors", "any", "10 kOhm NTC 1 % 0402", 0.03, E, "", ""),
+    ("10k_NTC_0402", ""): ("Resistors", "Murata", "NCP15XH103F03RC", 0.017, J, "1,454,592", "10 kOhm NTC, 1 %. The firmware uses its table (B = 3434 K)"),
     ("FB_600R_0603", ""): ("Resistors", "Murata", "BLM18KG601SN1D", 0.018, L, "1,272,069", "Ferrite bead"),
     ("BLU_0603", ""): ("Resistors", "any", "LED blue 0603", 0.01, E, "", ""),
     ("GRN_0603", ""): ("Resistors", "any", "LED green 0603", 0.01, E, "", ""),
@@ -116,13 +116,13 @@ P = {
 EXTRA = [
     ("Boards", 1, "PCB_A, PCB_B", "JLCPCB", "8 layers, JLC08161H-3313, NP-175F", 76.46, "quote 2026-12-29", "", "Set of the two bare boards, five sets 382.28 USD, without shipping and tax"),
     ("Chips", 1, "HS_SW", "any", "heatsink 15 x 15 x 10 mm", 0.80, E, "", "On the PCIe switch"),
-    ("Connectors", 1, "J_SFP01 cage", "Molex", "100113-0220", 10.45, "e-Sonic", "133", "SFP+ cage 1 x 2. DigiKey lists it as obsolete: ask Molex for the status and for a successor"),
+    ("Connectors", 1, "J_SFP01 cage", "UMAX", "UMAX7212401", 2.34, J, "337", "SFP+ cage 1 x 2, press-fit. Alternates in the same holes: TE 2007263-1 (327 at DigiKey), TE 2007263-3, Molex 74754-0210"),
     ("Connectors", 2, "J_SFP01 connector", "TE", "1888247-1", 0.72, L, "7,560", "SFP+ connector"),
     ("Connectors", 4, "M.2 standoff", "Wurth", "9774025243R", 1.31, D, "", "M2 nut for each SSD"),
-    ("Connectors", 1, "J_PWR_INT harness", "any", "6 wires 16 AWG, 65 mm", 2.00, E, "", "With two Micro-Fit+ housings"),
+    ("Connectors", 1, "J_PWR_INT harness", "any", "6 wires 16 AWG, 65 mm", 3.00, E, "", "Two Molex housings 206461-0600 (0.64 USD) and twelve terminals 206460-0041 (0.09 USD)"),
     ("Connectors", 1, "J_USBC gasket", "any", "conductive gasket", 0.50, E, "", "Between USB-C shell and bracket"),
 ]
-SPLIT = {"100113-0220+2x1888247-1"}      # one footprint, listed as two parts in EXTRA
+SPLIT = {"UMAX7212401+2x1888247-1"}      # one footprint, listed as two parts in EXTRA
 SECTIONS = ["Boards", "Chips", "Power", "Connectors", "Bulk", "Capacitors", "Resistors"]
 TITLES = {"Boards": "Bare boards", "Chips": "Chips", "Power": "Power", "Connectors": "Connectors", "Bulk": "Bulk capacitors of the modules"}
 

@@ -17,11 +17,11 @@ Prices are for 1 to 10 pieces, in US dollars, without shipping and tax. They wer
 | :--- | ---: | :--- | ---: | ---: | :--- | :--- |
 | **Bare boards** | | | | **$76.46** | | |
 | `PCB_A, PCB_B` | 1 | JLCPCB `8 layers, JLC08161H-3313, NP-175F` | $76.46 | $76.46 | quote 2026-12-29 | Set of the two bare boards, five sets 382.28 USD, without shipping and tax |
-| **Chips** | | | | **$106.27** | | |
+| **Chips** | | | | **$106.82** | | |
 | `U_SW` | 1 | Diodes `PI7C9X3G808GPCHFCEX` | $56.04 | $56.04 | DigiKey, 340 | PCIe switch. 45.91 USD from 10 pieces. New stock takes 40 weeks. No second source |
 | `U_RT_SFP1` | 1 | TI `DS110DF111SQ/NOPB` | $17.10 | $17.10 | LCSC, 161 | Retimer of SFP+ port 1. 24.50 USD at DigiKey (2,521 in stock) |
 | `U_CLK_A`, `U_CLK_B` | 2 | Diodes `PI6CB33802ZLIEX` | $4.21 | $8.42 | DigiKey, 24,000 | Clock buffer, 8 outputs, 85 Ohm, 48-TQFN 6 x 6 mm. Price from 10 pieces |
-| `Y_CLK` | 1 | Abracon `AK7HAF1-100.0000T2` | $5.00 | $5.00 | estimate, none found | 100 MHz oscillator, 3.3 V. Ask for loose parts (from 50 pieces). AK7HBF1 is a 2.5 V part: do not use it |
+| `Y_CLK` | 1 | TI `LMK6HA10000ADLER` | $5.55 | $5.55 | DigiKey, 1,508 | 100 MHz oscillator, HCSL, 3.3 V, 3.2 x 2.5 mm. 4.25 USD from 10 pieces. Alternates on the same pads: Abracon AX3HAF1-100.0000T (380 at JLCPCB, 5.59 USD), SiTime SIT9375AI-04B2-3310-100.000000 |
 | `U_I2C_MUX_SFP`, `U_I2C_MUX_SOM_A`, `U_I2C_MUX_SOM_B` | 3 | TI or NXP `PCA9543APW` | $1.65 | $4.95 | LCSC, 84 + 27 | I2C switch |
 | `U_CLK_M2` | 1 | Diodes `PI6CB33402ZHIEX` | $3.80 | $3.80 | DigiKey, 4,090 | Clock buffer of the two SSDs of PCB-A, 4 outputs, 85 Ohm. Not PI6CB33401 (100 Ohm) |
 | `U_MUX_SFP0`, `U_MUX_SFP1` | 2 | TI `TMUXHS4212RKSR` | $0.95 | $1.90 | LCSC, 12,479 | 10 Gb/s switch between SFP+ and SSD |
@@ -55,14 +55,14 @@ Prices are for 1 to 10 pieces, in US dollars, without shipping and tax. They wer
 | `L_SFP0`, `L_SFP1`, `L_SW_3V3` | 3 | Changjiang `FNR3015S4R7MT` | $0.04 | $0.12 | LCSC, 73,325 |  |
 | `D_EFUSE_OUT_B`, `D_FAN_FLY` | 2 | any `SS34` | $0.04 | $0.08 | LCSC, 380,471 | Schottky diode in SMA, surge current above 50 A (LCSC C908680: 80 A) |
 | `D_ESD_USB` | 1 | Semtech or compatible `RCLAMP0524PATCT` | $0.06 | $0.06 | LCSC, 156,058 | USB-C protection |
-| **Connectors** | | | | **$125.41** | | |
+| **Connectors** | | | | **$117.63** | | |
 | `M0`, `M1`, `M2`, `M3` | 4 | TE `2513069-1` | $22.50 | $90.00 | estimate | Module connector. HOLD: do not buy before Axera confirms the part (AX-5) |
-| `J_SFP01 cage` | 1 | Molex `100113-0220` | $10.45 | $10.45 | e-Sonic, 133 | SFP+ cage 1 x 2. DigiKey lists it as obsolete: ask Molex for the status and for a successor |
 | `J_M2_0`, `J_M2_1`, `J_M2_2`, `J_M2_3` | 4 | TE `1-2199230-6` | $2.00 | $8.00 | LCSC, 2,119 | M.2 socket, key M |
 | `M.2 standoff` | 4 | Wurth `9774025243R` | $1.31 | $5.24 | DigiKey | M2 nut for each SSD |
-| `J_PWR_INT`, `J_PWR_INT_B` | 2 | Molex `215760-1006` | $1.69 | $3.38 | LCSC, 2 | 12 V between the boards |
-| `J_PWR_AUX` | 1 | Molex `219116-1161` | $2.75 | $2.75 | LCSC, 22 | 12V-2x6 input. 379 in stock at element14 |
-| `J_PWR_INT harness` | 1 | any `6 wires 16 AWG, 65 mm` | $2.00 | $2.00 | estimate | With two Micro-Fit+ housings |
+| `J_PWR_INT`, `J_PWR_INT_B` | 2 | Molex `212528-0600` | $1.50 | $3.00 | JLCPCB, 700 | 12 V between the boards, Micro-Fit+ 2 x 3, right angle |
+| `J_PWR_INT harness` | 1 | any `6 wires 16 AWG, 65 mm` | $3.00 | $3.00 | estimate | Two Molex housings 206461-0600 (0.64 USD) and twelve terminals 206460-0041 (0.09 USD) |
+| `J_PWR_AUX` | 1 | Molex `219116-0161` | $2.46 | $2.46 | JLCPCB, 95 | 12V-2x6 input. 2191161161 (22 at LCSC, 379 at element14) has the same body and the same holes |
+| `J_SFP01 cage` | 1 | UMAX `UMAX7212401` | $2.34 | $2.34 | JLCPCB, 337 | SFP+ cage 1 x 2, press-fit. Alternates in the same holes: TE 2007263-1 (327 at DigiKey), TE 2007263-3, Molex 74754-0210 |
 | `J_SFP01 connector` | 2 | TE `1888247-1` | $0.72 | $1.44 | LCSC, 7,560 | SFP+ connector |
 | `J_USBC` | 1 | GCT `USB4105-GF-A` | $1.02 | $1.02 | LCSC, 749 | USB-C |
 | `J_USBC gasket` | 1 | any `conductive gasket` | $0.50 | $0.50 | estimate | Between USB-C shell and bracket |
@@ -70,43 +70,56 @@ Prices are for 1 to 10 pieces, in US dollars, without shipping and tax. They wer
 | `FL_USB_CMC` | 1 | Murata `DLW21SN900SQ2L` | $0.13 | $0.13 | LCSC, 43,925 | USB-C filter |
 | `J_SWD` | 1 | any `pin header 1 x 4, 2.54 mm` | $0.05 | $0.05 | estimate | Controller programming |
 | `J_SW_JTAG` | 1 | any `pin header 1 x 6, 2.54 mm` | $0.05 | $0.05 | estimate | Switch test |
-| **Bulk capacitors of the modules** | | | | **$133.44** | | |
-| `C_M0_BLK0` and 15 more | 16 | KEMET `T530X337M010ATE006` | $8.34 | $133.44 | DigiKey, none, 500 expected on 2027-01-12 | 330 uF, 10 V, 6 mOhm, 125 C, case X. Price from 10 pieces. Also T530X337M010AHE006 |
-| **Small parts** | | | | **$14.11** | | |
+| **Bulk capacitors of the modules** | | | | **$37.72** | | |
+| `C_M0_BLK0` and 19 more | 20 | Panasonic `6TPF330M9L` | $1.89 | $37.72 | JLCPCB, 5,120 | 330 uF, 6.3 V, 9 mOhm, 7.3 x 4.3 x 2.8 mm. Price from 10 pieces, five for each module (D-62) |
+| **Small parts** | | | | **$14.10** | | |
 | Ceramic and electrolytic capacitors | 362 | 23 types, see the CSV file | | $13.02 | | |
-| Resistors, ferrite beads and LEDs | 180 | 39 types, see the CSV file | | $1.09 | | |
-| **Total for one card, without the bridge** | | | | **$499.33** | | |
+| Resistors, ferrite beads and LEDs | 180 | 39 types, see the CSV file | | $1.08 | | |
+| **Total for one card, without the bridge** | | | | **$396.37** | | |
 <!-- PARTS:END -->
 
 Four places stay empty on purpose: `C_FF_M0`, `C_FF_M1`, `C_FF_M2` and `C_FF_M3`. They can correct the control loop of the 5 V converters after the first measurements.
 
-## Why the total is higher than before
+## Why the first exact list was more expensive
 
-The older total was $371.13. It had all capacitors and small parts in one line of $34.00. The new list counts every part with its own price:
+The estimate before 2026-12-31 was $371.13. It had all capacitors and small parts in one line of $34.00. The new list counts every part with its own price. Its first total was $499.33:
 
-- **Bulk capacitors.** Each module needs four capacitors of 330 µF, 10 V and 6 mOhm. Sixteen of them cost $133.44. They were hidden in the line of $34.00.
+- **Bulk capacitors.** The sixteen capacitors of 6 mOhm cost $133.44. They were hidden in the line of $34.00.
 - **Parts that were missing in the list:** the clock buffer of the SSDs, fuses, voltage clamps, inductors, fan connectors, the temperature sensor and the reset chips.
 - **Wrong part names.** The older list named six chips of revision 1.4 that are not on the boards.
 - **Cheaper sources.** The retimer costs $17.10 at LCSC, before $24.50. The SFP+ connectors cost $0.72, before about $2.00.
 
-## Is the expensive capacitor necessary?
+## How the cost went from $499 to $396
 
-**Yes, to guarantee the supply limit.** The version with 10 mOhm (`T530X337M010ATE010`, $3.99) would save about $70 for each card. But the resistance of this type can double during its life. A load step of 10 A then changes the 5 V supply of a module by 62 mV, and the project limit is 50 mV. With 6 mOhm it is 47 mV. The highest resistance that still passes is 7 mOhm. These are worst-case values: with typical parts the cheaper version gives 44 mV, so a measurement on the first boards can still allow it. See [load steps on the 5 V supply](simulations/power-integrity.md#load-steps-on-the-5-v-supply).
+On 2026-12-31 the parts that were expensive or hard to buy were replaced. Each new part does the same job in the calculation or in the data sheet.
 
-**Cost decision (`D-61`, 2026-12-31).** The owner accepts $499.33 for one card, for the parts that correct function needs. A cheaper part can still replace another one when a calculation or a measurement shows that it does the same job. Two small savings are possible now, about $6 for each card. The inductor [`SRP7028AA-R47M`](https://www.bourns.com/docs/Product-Datasheets/SRP7028AA.pdf) (about $0.80) fits the same pads and carries 18 A, saturation 20 A. This place needs about 7 A at the 15 A peak of a module. The other one is the alternate oscillator of the retimer, see the note in the table. If Axera allows a wider range of the supply voltage, calculate the capacitors again.
+| Part | Before | Now | Saving for one card |
+| :--- | :--- | :--- | ---: |
+| Bulk capacitors of the modules (`D-62`) | 16 KEMET `T530X337M010ATE006`, 6 mOhm, $8.34 each, no stock | 20 Panasonic [`6TPF330M9L`](https://jlcpcb.com/partdetail/C403808), 9 mOhm, $1.89 each, 5,120 in stock | $95.72 |
+| SFP+ cage (`D-64`) | Molex `100113-0220`, obsolete | UMAX [`UMAX7212401`](https://jlcpcb.com/partdetail/C19267508), 337 in stock | $8.11 |
+| 100 MHz oscillator (`D-63`) | Abracon `AK7HAF1`, no stock, price estimated | TI [`LMK6HA10000ADLER`](https://www.ti.com/lit/ds/symlink/lmk6h.pdf), 1,508 in stock | -$0.55 |
+| 12 V connectors and harness (`D-65`) | Two part numbers with a wrong footprint | Molex `219116-0161` and `212528-0600` | -$0.33 |
+
+**Why five capacitors of 9 mOhm.** A load step of 10 A may change the 5 V supply of a module by 50 mV at most. With five new parts of 9 mOhm the change is 33 mV, and 49 mV when they are old. Four of them are not enough: 58 mV. The four expensive ones gave 47 mV. All these are worst-case values of a model, so measure them on the first boards. See [load steps on the 5 V supply](simulations/power-integrity.md#load-steps-on-the-5-v-supply).
+
+**More savings that are possible:**
+
+- The inductor [`SRP7028AA-R47M`](https://www.bourns.com/docs/Product-Datasheets/SRP7028AA.pdf) (about $0.80) fits the same pads and carries 18 A, saturation 20 A. This place needs about 7 A at the 15 A peak of a module.
+- The alternate oscillator of the retimer, see the note in the table.
+- Round polymer capacitors with wires would save about $35 more. They were not chosen: they are 8 mm high, and only 6.7 mm are free under the heatsink.
 
 ## Parts to check before an order
 
 | Part | Situation on 2026-12-31 | What to do |
 | :--- | :--- | :--- |
-| Bulk capacitors, 6 mOhm | DigiKey has no stock, 500 pieces are expected on 2027-01-12 | Reserve 16 for each card. Another type needs at most 7 mOhm, 330 µF, 10 V and the same land pattern |
 | PCIe switch | 340 at DigiKey, new stock takes 40 weeks, no second source | Buy early |
-| 100 MHz oscillator `Y_CLK` | No stock found. The reel starts at 250 or 1,000 pieces, loose parts at 50 | Ask a distributor |
-| SFP+ cage | DigiKey calls it obsolete, 133 pieces at e-Sonic | Ask Molex for the status and for a successor with the same holes |
-| 12V-2x6 and Micro-Fit+ connectors | Few pieces in the shops that were checked | Ask a distributor |
+| 12V-2x6 connector `219116-0161` | 95 at JLCPCB, 379 of `2191161161` at element14 | Enough for the first boards. Buy early |
+| SFP+ cage | 337 at JLCPCB. TE `2007263-1` (327 at DigiKey) has the same holes | Nothing |
+| 100 MHz oscillator `Y_CLK` | 1,508 at DigiKey. The pads also take Abracon `AX3HAF1-100.0000T` and SiTime `SIT9375AI-04B2-3310-100.000000` | Nothing |
+| Bulk capacitors | 5,120 at JLCPCB. Another type needs at most 9 mOhm, 330 µF, 6.3 V, 7.3 x 4.3 mm and at most 4 mm of height | Nothing |
 | Clock buffers | In stock, new stock takes 28 to 52 weeks | Buy early |
 
-**These parts do not fit in place of the listed ones,** because their contacts are different: `LM5069MM-2`, `MP8796`, `RC19008A` and `XAL7070`.
+**These parts do not fit in place of the listed ones,** because their contacts are different: `LM5069MM-2`, `MP8796`, `RC19008A`, `XAL7070` and the Molex connector `215760-1006`, which has only one row.
 
 ## What is not in the total
 

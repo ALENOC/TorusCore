@@ -209,7 +209,7 @@ Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10
 - **1 buck sincrono dedicato `12 V -> 5.0 V` da 20 A** posizionato a `< 10 mm` dagli 82 pin `VSYS_5V0` di **ciascun** socket LPCAMM2 (2 buck su `PCB-A`, 2 buck su `PCB-B`), con interleaving di fase `180 deg` (`M0/M1`, `M2/M3`).
 - **2 buck sincroni `12 V -> 3.3 V` da 6 A** (1 su `PCB-A` per 2x M.2 2230 + ventole; 1 su `PCB-B` per 2x M.2 2230 + `U_CLK_B`).
 - **Candidati PoL 20 A:** TI **`TPS548B28`** (20 A, 4.5-18 V input) oppure MPS **`MP8796`** / **`MPQ8633B`** `[VERIFY efficienza, interleaving SYNC, ripple < 50 mVpp e risposta al gradino di carico 0->15 A]`.
-- **Trasferimento `12 V` da `PCB-A` a `PCB-B` (`J_PWR_INT`):** connettore/cavo **6-pin `>= 25 A`** (`3x +12V, 3x GND`, 16 AWG corto e twistato, es. **Micro-Fit+ 6-pin** `<= 10 mm` Z). Carico `PCB-B` completo (2x A256S + 2x M.2 2230 + `U_CLK_B`): `115.5 W` cont (`10.46 A @ 11.04 V`) / `171.3 W` pk (`15.52 A @ 11.04 V`, SF `61%`).
+- **Trasferimento `12 V` da `PCB-A` a `PCB-B` (`J_PWR_INT`):** connettore/cavo **6-pin `>= 25 A`** (`3x +12V, 3x GND`, 16 AWG corto e twistato, montato: Molex **Micro-Fit+ 2 x 3 `212528-0600`**, `D-65`). Carico `PCB-B` completo (2x A256S + 2x M.2 2230 + `U_CLK_B`): `115.5 W` cont (`10.46 A @ 11.04 V`) / `171.3 W` pk (`15.52 A @ 11.04 V`, SF `61%`).
 
 ### 5.3 Budget Elettrico Complessivo (`TorusCore-A4`)
 
@@ -229,7 +229,7 @@ Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10
 
 Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32 GT/s anche con schede madri datate PCIe 3.0 (il cui REFCLK puo arrivare a `<= 1000 fs RMS` con SSC):
 - **Dominio A (Host Common Clock):** clock 100 MHz HCSL dallo slot PCIe host -> `PI7C9X3G808GP` (buffer Gen 3 integrato) + `M0..M3 PHY0`.
-- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** (es. `SiT9365`/`Si545`) -> `M0..M3 PHY1/2/3`. Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
+- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** con il filtro PCIe 5.0 (montato: TI `LMK6HA10000ADLER`, `70 fs` max, `D-63`) -> `M0..M3 PHY1/2/3`. Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
 - **Fanout `PCB-A` (`U_CLK_A`) e `PCB-B` (`U_CLK_B`):** usare **buffer 1:12 `85 Ohm` LP-HCSL** su **entrambe** le schede (riuso BOM + uscite di riserva per misure jitter) con filtri VDD LC smorzati e accoppiamento AC (`100 nF 0402`) sul feed `REFCLK` in `J_INT1` per evitare backfeed cross-domain.
 
 ### 6.2 Boot dei Moduli (32/64 GB e 128 GB) e Recovery

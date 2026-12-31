@@ -10,7 +10,7 @@ Rev. 1.7 D-35 cooling & sealed aero duct assembly:
   - Bracket with a vent grille (holes from docs/calc/thermal_a4.py, same as the flow model)
   - Bridge PCB TorusBridge_A4 with its eight sockets, and the windows it needs in both backplates
   - Real connector envelopes & bracket cutouts:
-    Molex 100113-0220 1x2 SFP+ (9.98 mm H, 29.70x10.40 bezel cut), GCT USB4105-GF-A,
+    1x2 SFP+ cage UMAX7212401 (9.80 mm H, 29.70x10.40 bezel cut), GCT USB4105-GF-A,
     4x TE 1-2199230-6 M.2 Key-M 2230 + Wurth 9774025243R standoffs, dual J_FAN0/1 headers
   - Dual-slot PCIe CEM I/O bracket: 38.74 mm wide, 112.93 mm flat, 0.86 mm sheet,
     chassis ear 11.43 mm with two 4.42 mm screw holes, bottom tongue into the slot
@@ -38,6 +38,7 @@ Coordinate convention (right-handed mm):
 import argparse
 import gzip
 import json
+import math
 import pathlib
 import shutil
 import subprocess
@@ -129,8 +130,8 @@ BOSS_0V_COORDS = [(147.0, 17.65), (147.0, 66.15), (233.0, 17.65), (233.0, 67.15)
 THT_TAILS_A = [
     ("J_FAN1", 274.80, 282.42, 63.15, 63.15),
     ("J_FAN0", 288.20, 295.82, 63.15, 63.15),
-    ("J_PWR_INT", 268.50, 274.50, 101.15, 104.15),
-    ("J_PWR_AUX", 289.00, 304.00, 99.65, 105.95),
+    ("J_PWR_INT", 268.50, 274.50, 101.15, 108.45),   # with the peg, open to the top edge
+    ("J_PWR_AUX", 289.00, 304.00, 99.23, 108.00),    # with the two pegs at Y = 106.55, open to the top edge
     ("J_SW_JTAG", 31.00, 31.00, 53.45, 66.15),
 ]
 # Bridge PCB (Rev. 1.7): four stations on the top edge of each board, one TE 2327679-1 socket per station and board
@@ -389,18 +390,28 @@ def ssd_heatsink_commands() -> list[dict]:
 
 
 # 12 V harness between the boards (Rev. 1.7): both 6-pin headers face the top edge, so the harness stays out of the air duct.
-# Envelopes: plug on PCB-A, plug on PCB-B, loop of six 16 AWG wires (about 65 mm long).
-HARNESS = [
-    ("Harness_Plug_A", 266.60, 107.62, 2.10, 9.80, 9.70, 7.10),
-    ("Harness_Plug_B", 262.60, 107.47, 23.30, 9.80, 9.80, 7.10),
-    ("Harness_Wires", 263.40, 117.40, 3.20, 12.20, 7.60, 26.20),
-]
+# Plugs Molex 206461-0600: 9.65 mm outside the header (mated length 19.56 mm, sales drawing 2125280600-SD). Six 16 AWG wires, about 65 mm.
+HARNESS_PLUGS = [("Harness_Plug_A", 266.575, 113.07, 1.64, 9.85, 9.65, 7.50), ("Harness_Plug_B", 262.575, 112.92, 23.34, 9.85, 9.65, 7.50)]
+HARNESS_WIRES = [(268.5 + 3.0 * i, 264.5 + 3.0 * i, za, zb) for i in range(3) for za, zb in ((3.84, 28.64), (6.84, 25.64))]
 
 
 def harness_commands() -> list[dict]:
     cmds: list[dict] = [{"command": "component.create", "params": {"name": "Power_Harness", "parent": 0, "activate": True}}]
-    cmds += [box_cmd(*part) for part in HARNESS]
-    cmds.append({"command": "material.assign", "params": {"bodies": [part[0] for part in HARNESS], "material": "Plastic_Conn"}})
+    cmds += [box_cmd(*part) for part in HARNESS_PLUGS]
+    cmds.append({"command": "material.assign", "params": {"bodies": [part[0] for part in HARNESS_PLUGS], "material": "Plastic_Conn"}})
+    names = []
+    for i, (xa, xb, za, zb) in enumerate(HARNESS_WIRES):          # half circle from one plug to the other
+        d = math.hypot(xb - xa, zb - za)
+        ux, uz = (xb - xa) / d, (zb - za) / d                      # from plug A to plug B; the axis stands at right angles to it and to Y
+        names.append(f"Harness_Wire_{i}")
+        cmds += [
+            {"command": "sketch.create", "params": {"plane": {"origin": [xa, 122.75, za], "x_dir": [round(ux, 9), 0, round(uz, 9)], "y_dir": [round(uz, 9), 0, round(-ux, 9)]}, "name": f"{names[-1]}_Sk"}},
+            {"command": "sketch.circle.center", "params": {"center": [0, 0], "radius": 1.2}},
+            {"command": "sketch.finish", "params": {}},
+            {"command": "solid.revolve", "params": {"sketch": f"{names[-1]}_Sk", "axis": {"origin": [round((xa + xb) / 2, 4), 122.75, round((za + zb) / 2, 4)], "dir": [round(uz, 9), 0, round(-ux, 9)]},
+                                                    "angle": "180 deg", "operation": "new", "body_name": names[-1]}},
+        ]
+    cmds.append({"command": "material.assign", "params": {"bodies": names, "material": "Wire_16AWG"}})
     return cmds
 
 
@@ -482,6 +493,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         {"command": "material.create", "params": {"name": "Kapton_Liner", "density_g_cm3": 1.42, "color": "#c98b1e", "pbr": {"metallic": 0.02, "roughness": 0.45, "dielectric_ior": 1.6}}},
         {"command": "material.create", "params": {"name": "Silicon_IC", "density_g_cm3": 2.33, "color": "#3d4043", "pbr": {"metallic": 0.20, "roughness": 0.35, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Plastic_Conn", "density_g_cm3": 1.35, "color": "#22252a", "pbr": {"metallic": 0.02, "roughness": 0.60, "dielectric_ior": 1.5}}},
+        {"command": "material.create", "params": {"name": "Wire_16AWG", "density_g_cm3": 4.00, "color": "#1b1c1e", "pbr": {"metallic": 0.02, "roughness": 0.55, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Steel_Zinc", "density_g_cm3": 7.85, "color": "#c5c8cc", "pbr": {"metallic": 0.85, "roughness": 0.32, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Thermal_Pad", "density_g_cm3": 3.10, "color": "#8fa7bd", "pbr": {"metallic": 0.0, "roughness": 0.8, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Thermal_Compound", "density_g_cm3": 2.80, "color": "#8b8f94", "pbr": {"metallic": 0.1, "roughness": 0.7, "dielectric_ior": 1.5}}},
@@ -673,10 +685,10 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         sw_bodies.append(fn)
     cmds.append({"command": "material.assign", "params": {"bodies": sw_bodies, "material": "Anodized_Al_Black"}})
 
-    # 5. DualSlot_Bracket_Shroud (PCIe faceplate w/ real Molex SFP+ & GCT USB4105 cuts + core side walls + EPDM seals)
+    # 5. DualSlot_Bracket_Shroud (PCIe faceplate w/ real SFP+ cage & GCT USB4105 cuts + core side walls + EPDM seals)
     cmds.append({"command": "component.create", "params": {"name": "DualSlot_Bracket_Shroud", "parent": 0, "activate": True}})
     cmds.extend(bracket_commands())
-    # Molex 100113-0220 bezel opening: 29.70 x 10.40 mm (+0.10/side B-Rep clearance), bottom 0.09 mm below PCB top
+    # SFP+ cage bezel opening (UMAX and TE drawings): 29.70 x 10.40 mm (+0.10/side B-Rep clearance), bottom 0.16 mm below PCB top
     cmds.append(box_cmd("Cut_SFP01", -2.0, 76.70, 1.48, 2.5, 29.90, 10.40, op="cut", targets=["PCIe_DualSlot_Bracket"]))
     # GCT USB4105-GF-A bezel opening: clears 8.94 x 3.31 mm shell at Y=54.68..63.62, Z=1.64..4.95
     cmds.append(box_cmd("Cut_USBC", -2.0, 54.00, 1.50, 2.5, 10.30, 4.40, op="cut", targets=["PCIe_DualSlot_Bracket"]))
@@ -775,7 +787,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.extend(ssd_heatsink_commands())
     cmds.extend(interface_commands())
 
-    # 7. Exhaust_Nozzle_Duct (Sealed front exhaust expanding over real 9.98 mm Molex SFP+ + SW_HS sub-duct)
+    # 7. Exhaust_Nozzle_Duct (Sealed front exhaust expanding over the 9.80 mm SFP+ cage + SW_HS sub-duct)
     cmds.append({"command": "component.create", "params": {"name": "Exhaust_Nozzle_Duct", "parent": 0, "activate": True}})
     pa12_ex = [
         "Exh_Roof", "Exh_Wall_Bot", "Exh_Wall_Top_Rear", "Exh_Wall_Top_Front", "Exh_Wall_Top_Step",
@@ -806,7 +818,7 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     for nm, y0, z0, dy, dz in gasket:
         cmds.append(box_cmd(f"EPDM_Exh_{nm}", -0.62, y0, z0, 0.35, dy, dz))
     cmds.append({"command": "material.assign", "params": {"bodies": [f"EPDM_Exh_{g[0]}" for g in gasket], "material": "EPDM_Seal_Foam"}})
-    # Stepped SFP+ floor at Z=12.60 (clears real 9.98 mm Molex 100113-0220 cage top Z=11.62 by 0.98 mm!)
+    # Stepped SFP+ floor at Z=12.60 (clears the cage top at Z=11.44 by 1.16 mm)
     cmds.append(box_cmd("Exh_Floor_SFP", -0.25, 74.50, 12.60, 49.75, 19.30, 0.90))
     cmds.append(box_cmd("Exh_Floor_SFP_Step", 49.55, 74.50, Z_HS_BOT, 0.85, 19.30, 13.50 - Z_HS_BOT))
     cmds.append(box_cmd("Exh_Floor_SFP_Rear", 50.45, 74.50, Z_HS_BOT, 8.50, 19.30, 0.90))
@@ -888,6 +900,9 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("PCB_B", PCB_B_X0, PCB_B_Y0, Z_PCBB_BOT, PCB_B_L, PCB_B_W, PCB_B_T))
     cmds.append(box_cmd("PCB_B_KO", PCB_B_KO_X0, PCB_B_KO_Y0, Z_PCBB_BOT - 0.1, 34.0, 52.0, PCB_B_T + 0.2,
                         op="cut", targets=["PCB_B"]))
+    # Board edge under the SFP+ cage and notch of the 12V-2x6 connector
+    for nm, x, y, dx, dy in (("SFP", -0.1, 75.65, 3.30, 32.00), ("AUX", 290.35, PCB_A_W - 5.95, 12.30, 6.05)):
+        cmds.append(box_cmd(f"PCB_A_Notch_{nm}", x, y, Z_PCBA_BOT - 0.1, dx, dy, PCB_A_T + 0.2, op="cut", targets=["PCB_A"]))
     # Recessed finger stations: a notch with a tongue in the middle, tip 2.7 mm below the edge
     for body, y_edge, z in (("PCB_A", PCB_A_W, Z_PCBA_BOT), ("PCB_B", PCB_B_Y0 + PCB_B_W, Z_PCBB_BOT)):
         for i, xc in enumerate(BRIDGE_X):
@@ -950,13 +965,19 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 
     conn_bodies = []
     conns = [
-        # Real Molex 100113-0220 1x2 SFP+ (49.0 x 29.4 x 9.98 mm, X=-3.8..45.2, Y=76.95..106.35)
-        ("J_SFP01", -3.80, 76.95, Z_PCBA_TOP, 49.00, 29.40, 9.98),
+        # 1x2 SFP+ cage UMAX7212401 (48.73 x 28.95 x 9.80 mm, X=-3.53..45.2, Y=77.175..106.125)
+        ("J_SFP01", -3.53, 77.175, Z_PCBA_TOP, 48.73, 28.95, 9.80),
         # Real GCT USB4105-GF-A (7.35 x 8.94 x 3.31 mm, X=-0.80..6.55, Y=54.68..63.62)
         ("J_USBC", -0.80, 54.68, Z_PCBA_TOP, 7.35, 8.94, 3.31),
-        ("J_PWR_INT", 266.0, 98.5, Z_PCBA_TOP, 11.0, 8.60, 8.00),
-        ("J_PWR_INT_B", 262.0, 98.4, Z_PCBB_BOT - 8.00, 11.0, 8.60, 8.00),
-        ("J_PWR_AUX", 284.0, PCB_A_W - 17.5, Z_PCBA_TOP, 25.0, 15.0, 14.0),
+        # Molex 212528-0600 and 219116-0161 with latch and bent contacts, sales drawings 2125280600-SD and 2191161161-SD
+        ("J_PWR_INT", 266.575, 100.83, Z_PCBA_TOP, 9.85, 12.22, 8.80),
+        ("J_PWR_INT_B", 262.575, 100.68, Z_PCBB_BOT - 8.80, 9.85, 12.22, 8.80),
+        ("J_PWR_AUX", 287.075, 98.91, Z_PCBA_TOP, 18.85, 12.24, 8.80),
+        # Fifth bulk capacitor of each module (7.3 x 4.3 x 2.8 mm)
+        ("C_M0_BLK4", 126.55, 95.40, Z_PCBA_TOP, 7.30, 4.30, 2.80),
+        ("C_M1_BLK4", 197.85, 94.70, Z_PCBA_TOP, 7.30, 4.30, 2.80),
+        ("C_M2_BLK4", 131.20, 93.95, Z_PCBB_BOT - 2.80, 7.30, 4.30, 2.80),
+        ("C_M3_BLK4", 219.65, 94.55, Z_PCBB_BOT - 2.80, 7.30, 4.30, 2.80),
         # Real TE 1-2199230-6 M.2 Key-M 2230 + SSD envelopes (H 4.30 mm)
         ("J_M2_0", 239.0, 17.40, Z_PCBA_TOP, 22.0, 34.0, 4.30),
         ("J_M2_1", 272.0, 17.40, Z_PCBA_TOP, 22.0, 34.0, 4.30),
@@ -985,7 +1006,7 @@ def check_full_assembly() -> tuple[int, int]:
     cmd_json, out_json = SCRATCH_RENDER / "sc_clash.json", SCRATCH_RENDER / "sc_clash_out.json"
     cmd_json.write_text(json.dumps(cmds), encoding="utf-8")
     subprocess.run(["solidcraft-cli", "run", str(cmd_json), "--validation", "off", "--results",
-                    "--json-out", str(out_json), "--quiet"], check=True, capture_output=True)
+                    "--json-out", str(out_json), "--quiet"], check=True, capture_output=True, cwd=ROOT)
     res = json.loads(out_json.read_text(encoding="utf-8"))[-1]
     for h in res["interferences"][:30]:
         print(f"  CLASH: {h['a'][:70]} <-> {h['b'][:70]} vol={h['volume_mm3']:.3f} mm3")

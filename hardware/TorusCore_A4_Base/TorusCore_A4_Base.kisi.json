@@ -531,11 +531,11 @@
     {
       "ref": "Y_CLK",
       "name": "PI_LOAD",
-      "value": "+3V3_CLK_A=0.05A",
+      "value": "+3V3_CLK_A=0.10A",
       "source": {
-        "kind": "estimate",
-        "document": "Abracon AK7HAF1-100.0000T2",
-        "note": "3.3 V HCSL XO typical current estimate [MODEL][TO-VERIFY]"
+        "kind": "datasheet",
+        "document": "Texas Instruments LMK6HA10000ADLER",
+        "note": "82 mA maximum without load, plus 15 mA into the 49.9 Ohm resistors"
       }
     },
     {
@@ -831,11 +831,11 @@
     {
       "ref": "Y_CLK",
       "name": "PI_THERMAL",
-      "value": "theta_jb=40.0 theta_jc=30.0 tj_max=105",
+      "value": "theta_jb=31.3 theta_jc=58.6 tj_max=125",
       "source": {
-        "kind": "estimate",
-        "document": "Abracon AK7HAF1-100.0000T2 7050",
-        "note": "Ceramic 7050 XO thermal estimate [MODEL][TO-VERIFY]"
+        "kind": "datasheet",
+        "document": "Texas Instruments LMK6HA10000ADLER",
+        "note": "Thermal table of the DLE package, 3.2 x 2.5 mm"
       }
     },
     {
@@ -884,7 +884,7 @@
       "value": "p=0.40 theta_jb=25.0 theta_jc=25.0 tj_max=105",
       "source": {
         "kind": "estimate",
-        "document": "Molex 215760-1006 Micro-Fit+",
+        "document": "Molex 212528-0600 Micro-Fit+",
         "note": "Power leaves board to PCB-B; ~0.40 W contact loss at 9.6 A [MODEL][TO-VERIFY]"
       }
     },

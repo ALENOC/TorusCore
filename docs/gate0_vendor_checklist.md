@@ -40,15 +40,17 @@ Points that the board maker must confirm in writing:
 - Bridge vias with 0.15 mm drill and 0.30 mm pad: ring 0.075 mm, depth to width 10.7 to 1.
 - Black solder mask with openings almost equal to the pads: smallest bridge 0.13 mm.
 - Panel rails with three marks (fiducials), added by the assembler. The boards have none.
+- Notch of the 12V-2x6 connector in the top edge of PCB-A: 12.30 ±0.08 mm wide. Its two round corners have a radius of 1.50 ±0.05 mm, with centres 10.70 ±0.05 mm apart (Molex drawing [`2191161161-SD`](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/219/219116/2191161161_sd.pdf)). Molex asks for a board of 1.57 ±0.05 mm at this place. The real tolerance of the board is larger: agree on it.
+- Step of 3.2 mm in the edge under the SFP+ cage: at most 35.4 mm from the guide holes to the edge.
 
 ## 4. Connectors and other parts
 
 | ID | Question | Effect | State |
 | :---: | :--- | :--- | :---: |
 | **TE-1** | Drawing of the socket `2327679-1`: board thickness, insertion force of eight sockets on one bridge, plug cycles | Bridges | Open |
-| **SRC-1** | SFP+ cage Molex `100113-0220`: is it still made, and which part has the same holes? | Shops call it obsolete | Open |
-| **SRC-2** | Oscillator Abracon `AK7HAF1-100.0000T2`: stock, and jitter with the PCIe 5.0 filter (`F-26`) | Clock of the 32 GT/s lanes | Open |
-| **SRC-3** | Bulk capacitors of 6 mOhm: stock, or a cheaper type of at most 7 mOhm with the same land pattern | $133 of each card, accepted by the owner (`D-61`), see [parts list](bom_carrier_a4.md#is-the-expensive-capacitor-necessary) | Open |
+| SRC-1 | SFP+ cage that is still made. Answer: UMAX `UMAX7212401`, with TE `2007263-1` in the same holes (`D-64`) | None | Closed |
+| SRC-2 | 100 MHz oscillator in stock, with a known jitter for PCIe 5.0. Answer: TI `LMK6HA10000ADLER`, 70 fs at most, limit 150 fs (`D-63`) | None | Closed |
+| SRC-3 | Cheaper bulk capacitors in stock. Answer: five Panasonic `6TPF330M9L` for each module (`D-62`), see [parts list](bom_carrier_a4.md#how-the-cost-went-from-499-to-396) | None | Closed |
 
 ## 5. Mechanics and temperature
 

@@ -75,7 +75,7 @@ LPDDR5X is the low-power type of DDR5 memory. Memory, bandwidth and compute are 
 - **Fast ring.** The modules exchange data over AXLink at 32 GT/s and do not load the PC slot.
 - **Own storage.** Every module has an M.2 2230 SSD slot.
 - **Own network.** Two SFP+ ports give 10 Gb/s links to other machines. Modules M0 and M1 use either their SSD or their SFP+ port, not both at once.
-- **Low-cost boards.** All carriers use the same 8-layer stack. Parts and bare boards cost about $499 per card. The sockets of the bridge add about $39. Modules, cooling and the bare bridge board are not included.
+- **Low-cost boards.** All carriers use the same 8-layer stack. Parts and bare boards cost about $396 per card. The sockets of the bridge add about $39. Modules, cooling and the bare bridge board are not included.
 
 > [!NOTE]
 > **Parts may change over time.** TorusCore has one goal: a platform for AI inference at the lowest possible price, built with parts that you can really buy. Prices and stock move with the market, so later revisions may replace some parts with cheaper or easier to find ones. A replacement must keep the function and pass the same checks. The [parts list](docs/bom_carrier_a4.md) shows the current choice and its price date.
@@ -242,7 +242,7 @@ If you find something to correct, please [open an issue](https://github.com/ALEN
 | AI module | Axera A256S (AX8860P) |
 | PCIe switch | Diodes PI7C9X3G808GP |
 | Controller | STM32G030C8T6 |
-| Clocks | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
+| Clocks | LMK6H, 2x PI6CB33802, PI6CB33402 |
 | Module supply | 4x TPS548B28, 5 V |
 | Bridge sockets | TE 2327679-1 |
 | Fans | 2x San Ace 40 9GA0412P3J01 |

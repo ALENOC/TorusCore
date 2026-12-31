@@ -2,7 +2,7 @@
   "PCB_A": [
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "1",
       "pname": "+12V_1",
@@ -10,7 +10,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "2",
       "pname": "+12V_2",
@@ -18,7 +18,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "3",
       "pname": "+12V_3",
@@ -26,7 +26,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "4",
       "pname": "+12V_4",
@@ -34,7 +34,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "5",
       "pname": "+12V_5",
@@ -42,7 +42,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "6",
       "pname": "+12V_6",
@@ -50,7 +50,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "S1",
       "pname": "CARD_PWR_STABLE",
@@ -58,7 +58,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "S2",
       "pname": "CARD_CBL_PRES#",
@@ -66,7 +66,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "7",
       "pname": "GND_1",
@@ -74,7 +74,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "8",
       "pname": "GND_2",
@@ -82,7 +82,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "9",
       "pname": "GND_3",
@@ -90,7 +90,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "10",
       "pname": "GND_4",
@@ -98,7 +98,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "11",
       "pname": "GND_5",
@@ -106,7 +106,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "12",
       "pname": "GND_6",
@@ -114,7 +114,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "S3",
       "pname": "SENSE0",
@@ -122,7 +122,7 @@
     },
     {
       "ref": "J_PWR_AUX",
-      "sym": "Conn_12V_2x6_219116_1161",
+      "sym": "Conn_12V_2x6_219116",
       "unit": 1,
       "pin": "S4",
       "pname": "SENSE1",
@@ -978,7 +978,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "1",
       "pname": "+12V_1",
@@ -986,7 +986,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "2",
       "pname": "+12V_2",
@@ -994,7 +994,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "3",
       "pname": "+12V_3",
@@ -1002,7 +1002,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "4",
       "pname": "GND_4",
@@ -1010,7 +1010,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "5",
       "pname": "GND_5",
@@ -1018,7 +1018,7 @@
     },
     {
       "ref": "J_PWR_INT",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "6",
       "pname": "GND_6",
@@ -6290,7 +6290,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "1",
       "pname": "OE",
@@ -6298,7 +6298,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "2",
       "pname": "NC",
@@ -6306,7 +6306,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "3",
       "pname": "GND",
@@ -6314,7 +6314,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "6",
       "pname": "VDD_3V3",
@@ -6322,7 +6322,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "4",
       "pname": "OUT+",
@@ -6330,7 +6330,7 @@
     },
     {
       "ref": "Y_CLK",
-      "sym": "AK7HAF1_100MHz_XO",
+      "sym": "XO_100MHz_HCSL_LMK6H",
       "unit": 1,
       "pin": "5",
       "pname": "OUT-",
@@ -12833,6 +12833,22 @@
       "net": "GND"
     },
     {
+      "ref": "C_M0_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+5V0_M0"
+    },
+    {
+      "ref": "C_M0_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "C_M0_MID0",
       "sym": "C",
       "unit": 1,
@@ -18778,6 +18794,22 @@
     },
     {
       "ref": "C_M1_BLK3",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_M1_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+5V0_M1"
+    },
+    {
+      "ref": "C_M1_BLK4",
       "sym": "C",
       "unit": 1,
       "pin": "2",
@@ -24876,7 +24908,7 @@
   "PCB_B": [
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "1",
       "pname": "+12V_1",
@@ -24884,7 +24916,7 @@
     },
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "2",
       "pname": "+12V_2",
@@ -24892,7 +24924,7 @@
     },
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "3",
       "pname": "+12V_3",
@@ -24900,7 +24932,7 @@
     },
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "4",
       "pname": "GND_4",
@@ -24908,7 +24940,7 @@
     },
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "5",
       "pname": "GND_5",
@@ -24916,7 +24948,7 @@
     },
     {
       "ref": "J_PWR_INT_B",
-      "sym": "Conn_MicroFitPlus_6P_215760",
+      "sym": "Conn_MicroFitPlus_6P_212528",
       "unit": 1,
       "pin": "6",
       "pname": "GND_6",
@@ -32299,6 +32331,22 @@
       "net": "GND"
     },
     {
+      "ref": "C_M2_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+5V0_M2"
+    },
+    {
+      "ref": "C_M2_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
       "ref": "C_M2_MID0",
       "sym": "C",
       "unit": 1,
@@ -38244,6 +38292,22 @@
     },
     {
       "ref": "C_M3_BLK3",
+      "sym": "C",
+      "unit": 1,
+      "pin": "2",
+      "pname": "~",
+      "net": "GND"
+    },
+    {
+      "ref": "C_M3_BLK4",
+      "sym": "C",
+      "unit": 1,
+      "pin": "1",
+      "pname": "~",
+      "net": "+5V0_M3"
+    },
+    {
+      "ref": "C_M3_BLK4",
       "sym": "C",
       "unit": 1,
       "pin": "2",

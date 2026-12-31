@@ -72,13 +72,20 @@ def mat(bodies: list[str], name: str) -> dict:
 def build_specs() -> dict[str, list[dict]]:
     specs: dict[str, list[dict]] = {}
 
-    # 1. Abracon_AK7HAF1_7050_6P (7.0 x 5.0 x 1.30 mm)
-    specs["Abracon_AK7HAF1_7050_6P"] = [
-        bx("Base", -3.5, -2.5, 0.0, 7.0, 5.0, 0.55),
-        bx("Lid", -3.2, -2.2, 0.55, 6.4, 4.4, 0.75),
-        mat(["Base"], "Ceramic_Tan"),
-        mat(["Lid"], "Gold_Plating"),
+    # 1. Oscillator_HCSL_3225_6P (TI LMK6H, package DLE: 3.2 x 2.5 x 1.00 mm)
+    specs["Oscillator_HCSL_3225_6P"] = [
+        bx("Body", -1.60, -1.25, 0.03, 3.20, 2.50, 0.95),
+        cy("Pin1", -1.15, -0.80, 0.98, 0.16, 0.02),
+        mat(["Body"], "Black_Pkg"),
+        mat(["Pin1"], "Ceramic_Tan"),
     ]
+    osc_pads = []
+    for i, px in enumerate((-1.15, 0.0, 1.15)):
+        for row, py in (("S", -0.80), ("N", 0.80)):
+            pn = f"Pad_{row}_{i}"
+            specs["Oscillator_HCSL_3225_6P"].append(bx(pn, px - 0.30, py - 0.30, 0.0, 0.60, 0.60, 0.03))
+            osc_pads.append(pn)
+    specs["Oscillator_HCSL_3225_6P"].append(mat(osc_pads, "Solder_Silver"))
 
     # 2. Amphenol_MCIO_4i_RA_G97R21312HR (20.4 x 12.4 x 6.0 mm, mouth facing +Y_3d)
     mcio_pins = []
@@ -163,12 +170,12 @@ def build_specs() -> dict[str, list[dict]]:
         mat(["Pin1"], "Ceramic_Tan"),
     ]
 
-    # 8. KEMET_CaseX_7343 (7.3 x 4.3 x 4.00 mm)
-    specs["KEMET_CaseX_7343"] = [
-        bx("Body", -3.45, -2.15, 0.15, 6.9, 4.3, 3.85),
-        bx("Term_L", -3.65, -1.25, 0.0, 0.95, 2.5, 2.10),
-        bx("Term_R", 2.70, -1.25, 0.0, 0.95, 2.5, 2.10),
-        bx("Stripe", -3.45, -2.15, 3.98, 1.1, 4.3, 0.04),
+    # 8. Panasonic_POSCAP_D3L_7343 (7.3 x 4.3 x 2.80 mm, plus mark at pad 1)
+    specs["Panasonic_POSCAP_D3L_7343"] = [
+        bx("Body", -3.65, -2.15, 0.10, 7.30, 4.30, 2.68),
+        bx("Term_L", -3.65, -1.20, 0.0, 1.30, 2.40, 0.10),
+        bx("Term_R", 2.35, -1.20, 0.0, 1.30, 2.40, 0.10),
+        bx("Stripe", -3.65, -2.15, 2.78, 1.10, 4.30, 0.02),
         mat(["Body"], "Black_Pkg"),
         mat(["Term_L", "Term_R"], "Solder_Silver"),
         mat(["Stripe"], "Ceramic_Tan"),
@@ -191,42 +198,48 @@ def build_specs() -> dict[str, list[dict]]:
         mat(["M2_Screw"], "Stainless_Steel"),
     ]
 
-    # 10. Molex_12V-2x6_RA_219116-1161 (25.0 x 15.0 x 14.0 mm, mouth facing +Y_3d)
+    # 10. Molex_12V-2x6_RA_219116 (sales drawing 2191161161-SD: 18.85 x 9.91 x 7.40 mm, latch 1.40 mm,
+    # 1.51 mm below the board top inside the notch of the board, tails 3.18 mm, mouth facing +Y_3d)
     p12 = [
-        bx("Body", -12.5, -7.5, 0.0, 25.0, 15.0, 14.0),
-        bx("Mouth_Cut", -10.6, -1.0, 1.8, 21.2, 8.8, 9.2, op="cut", targets=["Body"]),
-        bx("Latch", -3.0, 2.0, 13.8, 6.0, 5.2, 0.9),
-        mat(["Body", "Latch"], "Dark_Conn"),
+        bx("Body", -9.425, 0.51, 0.0, 18.85, 9.91, 7.40),
+        bx("Mouth_Cut", -8.45, 2.60, 0.90, 16.90, 8.00, 5.60, op="cut", targets=["Body"]),
+        bx("Latch", -2.20, 3.20, 7.40, 4.40, 7.22, 1.40),
+        bx("Keel", -5.95, 7.40, -1.51, 11.90, 3.02, 1.51),
+        cy("Peg_L", -5.35, 5.82, -3.24, 1.40, 3.24),
+        cy("Peg_R", 5.35, 5.82, -3.24, 1.40, 3.24),
+        mat(["Body", "Latch", "Keel", "Peg_L", "Peg_R"], "Dark_Conn"),
     ]
     pins12 = []
     for i in range(6):
         px = -7.5 + i * 3.0
-        for row, py in (("N", 1.5), ("S", -1.5)):
-            pn = f"Pin_{row}_{i}"
-            p12.append(cy(pn, px, py, -2.2, 0.55, 2.4))
-            pins12.append(pn)
+        p12.append(cy(f"Pin_N_{i}", px, 1.5, -3.18, 0.45, 3.18))
+        p12.append(cy(f"Pin_S_{i}", px, -1.5, -3.18, 0.45, 8.08))
+        p12.append(bx(f"Arm_{i}", px - 0.40, -1.90, 4.90, 0.80, 2.41, 0.80))
+        pins12 += [f"Pin_N_{i}", f"Pin_S_{i}", f"Arm_{i}"]
     for i in range(4):
-        pn = f"Sense_{i}"
-        p12.append(cy(pn, -3.0 + i * 2.0, 4.8, -2.2, 0.30, 2.4))
-        pins12.append(pn)
+        p12.append(cy(f"Sense_{i}", -3.0 + i * 2.0, 3.17, -3.18, 0.22, 3.18))
+        pins12.append(f"Sense_{i}")
     p12.append(mat(pins12, "Brass_Metal"))
-    specs["Molex_12V-2x6_RA_219116-1161"] = p12
+    specs["Molex_12V-2x6_RA_219116"] = p12
 
-    # 11. Molex_MicroFitPlus_6P_RA_215760-1006 (12.6 x 9.9 x 8.0 mm, mouth facing +Y_3d)
+    # 11. Molex_MicroFitPlus_6P_RA_212528-0600 (sales drawing 2125280600-SD: 9.85 x 9.91 x 7.40 mm,
+    # latch 1.40 mm, tails 3.18 mm, plastic peg 3.25 mm, mouth facing +Y_3d)
     mf = [
-        bx("Body", -6.3, -4.95, 0.0, 12.6, 9.9, 8.0),
-        bx("Mouth_Cut", -4.9, -0.5, 1.2, 9.8, 5.7, 5.6, op="cut", targets=["Body"]),
-        mat(["Body"], "Dark_Conn"),
+        bx("Body", -4.925, 0.49, 0.0, 9.85, 9.91, 7.40),
+        bx("Mouth_Cut", -3.95, 2.60, 0.90, 7.90, 8.00, 5.60, op="cut", targets=["Body"]),
+        bx("Latch", -1.70, 3.20, 7.40, 3.40, 7.20, 1.40),
+        cy("Peg", 0.0, 5.80, -3.25, 1.45, 3.25),
+        mat(["Body", "Latch", "Peg"], "Dark_Conn"),
     ]
     mfpins = []
     for i in range(3):
         px = -3.0 + i * 3.0
-        for row, py in (("N", 1.5), ("S", -1.5)):
-            pn = f"Pin_{row}_{i}"
-            mf.append(cy(pn, px, py, -2.2, 0.50, 2.4))
-            mfpins.append(pn)
+        mf.append(cy(f"Pin_N_{i}", px, 1.5, -3.18, 0.45, 3.18))
+        mf.append(cy(f"Pin_S_{i}", px, -1.5, -3.18, 0.45, 8.08))
+        mf.append(bx(f"Arm_{i}", px - 0.40, -1.90, 4.90, 0.80, 2.39, 0.80))
+        mfpins += [f"Pin_N_{i}", f"Pin_S_{i}", f"Arm_{i}"]
     mf.append(mat(mfpins, "Brass_Metal"))
-    specs["Molex_MicroFitPlus_6P_RA_215760-1006"] = mf
+    specs["Molex_MicroFitPlus_6P_RA_212528-0600"] = mf
 
     # 12. MountingHole_3.2mm_Pad_6.0mm_GND (thin annular gold ring, zero PCB clash)
     specs["MountingHole_3.2mm_Pad_6.0mm_GND"] = [
@@ -268,32 +281,27 @@ def build_specs() -> dict[str, list[dict]]:
     fingers.append(mat(fnames, "Gold_Plating"))
     specs["PCIe_CEM_x16_EdgeFinger"] = fingers
 
-    # 15. SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1 (Molex 100113-0220: 49.0 x 29.4 x 9.98 mm, origin = datum A, front x=-7.0, rear x=+42.0)
+    # 15. SFP_Plus_1x2_UMAX7212401_TE_1888247-1 (cage drawing C-UMAX7D01117: 48.73 x 28.95 x 9.80 mm, tails 2.05 mm,
+    # origin = datum A, front x = -6.73, rear x = +42.0; the spring fingers at the front, 30.51 mm wide when free, are not drawn)
     sfp = [
-        bx("Cage", -7.0, -14.7, 0.0, 49.0, 29.4, 9.98),
-        bx("Bay_0", -7.2, -14.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
-        bx("Bay_1", -7.2, 0.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
+        bx("Cage", -6.73, -14.475, 0.0, 48.73, 28.95, 9.80),
+        bx("Bay_0", -6.93, -14.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
+        bx("Bay_1", -6.93, 0.125, 0.60, 36.0, 14.0, 8.95, op="cut", targets=["Cage"]),
         bx("Conn_0", 30.5, -12.0, 0.15, 9.8, 9.8, 6.2),
         bx("Conn_1", 30.5, 2.2, 0.15, 9.8, 9.8, 6.2),
         mat(["Cage"], "Stainless_Steel"),
         mat(["Conn_0", "Conn_1"], "Dark_Conn"),
     ]
     shpins = []
-    idx_sh = 0
-    for cy_, xs in ((-14.25, (4.5, 14.5, 24.5, 27.3, 32.0, 37.0)), (0.0, (9.5, 19.5, 29.5, 39.5)), (14.25, (9.5, 19.5, 27.3, 29.5, 39.5))):
+    for cy_, xs in ((-14.25, (4.5, 14.5, 24.5, 27.3, 32.0, 37.0)), (0.0, (9.5, 19.5, 29.5, 39.5)), (14.25, (9.5, 19.5, 27.3, 29.5, 39.5)),
+                    (-5.675, (4.5,)), (8.575, (4.5,)), (-8.575, (19.5,)), (-3.175, (19.5,)), (5.675, (19.5,)), (11.075, (19.5,)),
+                    *((py, (41.6,)) for py in (-11.925, -7.125, -2.325, 2.325, 7.125, 11.925))):
         for px in xs:
-            pn = f"SH_{idx_sh}"
-            idx_sh += 1
-            # Press-fit tails 3.05 mm below PCB top -> Z=-1.45 mm below 1.60 mm PCB (clears Kapton liner at Z=-1.55)
-            sfp.append(cy(pn, px, -cy_, -2.95, 0.42, 3.00))
+            pn = f"SH_{len(shpins)}"
+            sfp.append(cy(pn, px, -cy_, -2.05, 0.42, 2.10))
             shpins.append(pn)
-    for py in (-11.925, -7.125, -2.325, 2.325, 7.125, 11.925):
-        pn = f"SH_{idx_sh}"
-        idx_sh += 1
-        sfp.append(cy(pn, 41.6, -py, -2.95, 0.42, 3.00))
-        shpins.append(pn)
     sfp.append(mat(shpins, "Solder_Silver"))
-    specs["SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1"] = sfp
+    specs["SFP_Plus_1x2_UMAX7212401_TE_1888247-1"] = sfp
 
     # 16..19. QFN packages (TI retained + Silergy SY8388ARHC)
     for nm, w, l, h in [
@@ -367,26 +375,28 @@ def build_one(item: tuple[str, list[dict]]) -> tuple[str, int]:
         if res.returncode != 0:
             raise RuntimeError(f"{name} failed:\n{res.stderr}\n{res.stdout}")
         # Keep STEP headers independent of working directories and exporter identity.
-        if name.startswith("TI_VQFN") or name.endswith("_envelope"):
-            data = step_path.read_text()
-            start = data.index("FILE_NAME(")
-            end = data.index("FILE_SCHEMA(", start)
-            header = f"FILE_NAME('{step_path.name}','',(''),(''),'SolidCraft','SolidCraft','');\n"
-            step_path.write_text(data[:start] + header + data[end:])
+        data = step_path.read_text()
+        start = data.index("FILE_NAME(")
+        end = data.index("FILE_SCHEMA(", start)
+        header = f"FILE_NAME('{step_path.name}','',(''),(''),'SolidCraft','SolidCraft','');\n"
+        step_path.write_text(data[:start] + header + data[end:])
     finally:
         jpath.unlink(missing_ok=True)
     return name, step_path.stat().st_size
 
 
 def main() -> None:
+    """All the models, or only the names given on the command line."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     specs = build_specs()
+    assert len(specs) == 24, f"Expected 24 models, got {len(specs)}"
+    if sys.argv[1:]:
+        specs = {name: specs[name] for name in sys.argv[1:]}
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         for nm, sz in ex.map(build_one, sorted(specs.items())):
             results.append((nm, sz))
             print(f"  STEP {nm:44s} {sz:8d} bytes")
-    assert len(results) == 24, f"Expected 24 STEP models, got {len(results)}"
     print(f"Generated {len(results)} custom 3D STEP models -> {OUT_DIR}")
 
 

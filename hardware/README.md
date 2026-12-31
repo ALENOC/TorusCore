@@ -5,7 +5,7 @@ The boards are a routed Rev. 1.7 draft on fabrication HOLD. Read [../docs/status
 
 ## Contents
 
-- `bom_toruscore_a4_rev1_7.csv`: Parts list of Rev. 1.7, made from the board files with `scripts/build_bom.py`. The total is `$499.33/card` with bare boards, without the bridge. See [../docs/bom_carrier_a4.md](../docs/bom_carrier_a4.md).
+- `bom_toruscore_a4_rev1_7.csv`: Parts list of Rev. 1.7, made from the board files with `scripts/build_bom.py`. The total is `$396.37/card` with bare boards, without the bridge. See [../docs/bom_carrier_a4.md](../docs/bom_carrier_a4.md).
 - `bom_toruscore_a4_rev1_4.csv`: Older parts list of Rev. 1.4, kept only for the history. **Do not order from it.**
 - `libraries/`:
   - `a256s_pinout_verified.json`: Verified 644-pin A256S LPCAMM2 pinout (`AXERA-TECH/a256s-docs`).

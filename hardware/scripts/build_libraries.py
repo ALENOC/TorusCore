@@ -14,7 +14,7 @@ All pin mappings trace directly to verified official datasheets:
 - Retained under D-28 owner lock (3 parts): TI TPS548B28RWWR (4x 20 A PoL),
   TI TPS259850RQPR (2x 60 A 0.65 mOhm eFuse), TI TMUXHS4212RKSR (2x 16 Gbps 11 GHz mux).
 - Standard specs: SFF-TA-1016 (MCIO 4i 38P), SFF-8431 (SFP+ 20P x2), PCIe CEM x16 (164P),
-  M.2 Key-M 2230 (75P), CEM 5.1 12V-2x6 (16P), Micro-Fit+ 6P, Abracon AK7HAF1 (3.3 V HCSL).
+  M.2 Key-M 2230 (75P), CEM 5.1 12V-2x6 (16P), Micro-Fit+ 6P, TI LMK6H (3.3 V HCSL).
 """
 
 import json
@@ -490,11 +490,11 @@ def generate_symbol_lib() -> None:
         "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm", clk4_l, clk4_r, half_w=17.78
     ))
 
-    # AK7HAF1-100.0000T2 (3.3 V 100 MHz HCSL 7x5mm 6P XO; Pin 1 OE is active-HIGH!)
+    # LMK6HA10000ADLER (3.3 V 100 MHz HCSL 7x5mm 6P XO; Pin 1 OE is active-HIGH!)
     parts.append(build_box_symbol(
-        "AK7HAF1_100MHz_XO", "Y", "AK7HAF1-100.0000T2",
-        "Abracon ClearClock AK7HAF1 3.3 V 100 MHz HCSL XO (<= 80 fs RMS, SMD 7050-6P; Pin 1 OE active-HIGH to +3V3_CLK_A!)",
-        "TorusCore_A4:Abracon_AK7HAF1_7050_6P",
+        "XO_100MHz_HCSL_LMK6H", "Y", "LMK6HA10000ADLER",
+        "TI LMK6HA10000ADLER 3.3 V 100 MHz HCSL oscillator (70 fs RMS max with the PCIe 5.0 filter, 3.2 x 2.5 mm; pin 1 = enable, active high, to +3V3_CLK_A)",
+        "TorusCore_A4:Oscillator_HCSL_3225_6P",
         [("OE","1","input"),("NC","2","no_connect"),("GND","3","power_in")],
         [("VDD_3V3","6","power_in"),("OUT+","4","output"),("OUT-","5","output")],
         half_w=10.16,
@@ -566,7 +566,7 @@ def generate_symbol_lib() -> None:
         half_w=10.16,
     ))
 
-    # Diodes AP7361C-18Y5-13 (SOT-89-5, 1.8 V 1 A +/-1%, 75 dB PSRR, R_thJA ~60 C/W, thermal tab = pin 2 GND)
+    # Diodes AP7361C-18Y5-13 (SOT-89-5, 1.8 V 1 A +/-1%, 75 dB PSRR, thermal tab = pin 2 GND, R_thJA 150 C/W on the minimum land: 0.25 A gives 0.38 W and 56 K)
     parts.append(build_box_symbol(
         "AP7361C_18Y5", "U", "AP7361C-18Y5-13",
         "Diodes AP7361C-18Y5-13 1.8 V 1 A +/-1% 75 dB PSRR LDO (SOT-89-5 thermal tab; EN abs max VIN+0.3V)",
@@ -698,26 +698,26 @@ def generate_symbol_lib() -> None:
     sfp_l = [(f"P0_{n}", f"A{p}", t) for n, p, t in sfp_names] + [("CAGE_SHIELD","SH","power_in")]
     sfp_r = [(f"P1_{n}", f"B{p}", t) for n, p, t in sfp_names]
     parts.append(build_box_symbol(
-        "SFP_Plus_1x2_40P_SFF8431", "J", "100113-0220+2x1888247-1",
-        "SFF-8431 1x2 ganged SFP+ 10GbE: Molex 100113-0220 press-fit cage (CHASSIS_GND) + 2x TE 1888247-1 20P SMT connectors",
-        "TorusCore_A4:SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", sfp_l, sfp_r, half_w=15.24
+        "SFP_Plus_1x2_40P_SFF8431", "J", "UMAX7212401+2x1888247-1",
+        "SFF-8431 1x2 ganged SFP+ 10GbE: UMAX UMAX7212401 press-fit cage (CHASSIS_GND) + 2x TE 1888247-1 20P SMT connectors",
+        "TorusCore_A4:SFP_Plus_1x2_UMAX7212401_TE_1888247-1", sfp_l, sfp_r, half_w=15.24
     ))
 
-    # 12V-2x6 CEM 5.1 (Molex 219116-1161) - passive multi-pin power contacts; S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1
+    # 12V-2x6 CEM 5.1 (Molex 219116-0161) - passive multi-pin power contacts; S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1
     parts.append(build_box_symbol(
-        "Conn_12V_2x6_219116_1161", "J", "219116-1161",
-        "Molex 12V-2x6 RA 300 W AUX power connector (CEM 5.1: S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1).",
-        "TorusCore_A4:Molex_12V-2x6_RA_219116-1161",
+        "Conn_12V_2x6_219116", "J", "219116-0161",
+        "Molex 219116 12V-2x6 RA power connector, 9.5 A per contact (CEM 5.1: S1=CARD_PWR_STABLE, S2=CARD_CBL_PRES#, S3=SENSE0, S4=SENSE1).",
+        "TorusCore_A4:Molex_12V-2x6_RA_219116",
         [(f"+12V_{i}", str(i), "passive") for i in range(1, 7)] + [("CARD_PWR_STABLE","S1","passive"),("CARD_CBL_PRES#","S2","passive")],
         [(f"GND_{i}", str(i+6), "passive") for i in range(1, 7)] + [("SENSE0","S3","output"),("SENSE1","S4","output")],
         half_w=12.70,
     ))
 
-    # Micro-Fit+ 6P RA (Molex 215760-1006)
+    # Micro-Fit+ 6P RA (Molex 212528-0600)
     parts.append(build_box_symbol(
-        "Conn_MicroFitPlus_6P_215760", "J", "215760-1006",
-        "Molex Micro-Fit+ 6-pin RA 3.00 mm pitch (3x +12V, 3x GND, 13 A/ckt = 39 A rated)",
-        "TorusCore_A4:Molex_MicroFitPlus_6P_RA_215760-1006",
+        "Conn_MicroFitPlus_6P_212528", "J", "212528-0600",
+        "Molex Micro-Fit+ 212528-0600, 2x3 RA 3.00 mm pitch (3x +12V, 3x GND, 10.6 A per contact with 16 AWG = 31.8 A)",
+        "TorusCore_A4:Molex_MicroFitPlus_6P_RA_212528-0600",
         [("+12V_1","1","passive"),("+12V_2","2","passive"),("+12V_3","3","passive")],
         [("GND_4","4","passive"),("GND_5","5","passive"),("GND_6","6","passive")],
         half_w=10.16,
@@ -1039,10 +1039,12 @@ def generate_footprints() -> None:
     body.append(pad_npth("", 7.0, 4.8, 1.10))
     write_fp("Amphenol_MCIO_4i_RA_G97R21312HR", "".join(body))
 
-    # 5. Molex 100113-0220 1x2 SFP+ press-fit cage (drawing 1001130220 PSD rev B1) + 2x TE 1888247-1 (SFF-8083 pads).
-    # Origin = drawing datum A (board edge side of the cage) at x = 0, middle ground column at y = 0. Bezel faces -X.
-    # Bezel rear face sits 3.50 +/- 0.30 mm in front of datum A.
-    body = [fp_hdr("SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", "Molex 100113-0220 1x2 SFP+ press-fit cage + 2x TE 1888247-1 20P SMT connectors", "through_hole")]
+    # 5. 1x2 SFP+ press-fit cage UMAX UMAX7212401 + 2x TE 1888247-1 (SFF-8083 pads). The holes also fit TE 2007263-1
+    # (drawing C-2007263 rev E1), TE 2007263-3 and Molex 74754-0210.
+    # Origin = drawing datum A at x = 0, middle ground column at y = 0. Bezel faces -X.
+    # The guide pins are at x = 35.4. The board must end 35.4 mm before them (x = 0.0, not more than 4.5 mm in front of
+    # the first holes), or the lower springs of the cage hit the board. The bezel rear face sits 38.9 +/- 0.3 mm before them.
+    body = [fp_hdr("SFP_Plus_1x2_UMAX7212401_TE_1888247-1", "1x2 SFP+ press-fit cage UMAX7212401 (same holes: TE 2007263-1, Molex 74754-0210) + 2x TE 1888247-1 20P SMT connectors. Board edge at x = 0 of this footprint", "through_hole")]
     body.append(fp_rect(-7.25, -15.35, 43.25, 15.35, "F.CrtYd", 0.05))
     body.append(fp_rect(-7.0, -14.7, 42.0, 14.7, "F.Fab", 0.12))
     for port, py in (("A", -7.125), ("B", 7.125)):
@@ -1060,7 +1062,10 @@ def generate_footprints() -> None:
             body.append(pad_thru("SH", px, cy_, 2.00, 2.00, 1.05, "rect"))
         for px in small:
             body.append(pad_thru("SH", px, cy_, 1.50, 1.50, 0.95))
-    write_fp("SFP_Plus_1x2_Molex_100113-0220_TE_1888247-1", "".join(body))
+    # Six tails in the floor of the cage (UMAX7212401 and TE 2007263-1)
+    for px, py in ((4.5, -5.675), (4.5, 8.575), (19.5, -8.575), (19.5, -3.175), (19.5, 5.675), (19.5, 11.075)):
+        body.append(pad_thru("SH", px, py, 2.00, 2.00, 1.05, "rect"))
+    write_fp("SFP_Plus_1x2_UMAX7212401_TE_1888247-1", "".join(body))
 
     # 6. PCIe CEM x16 Edge Finger (164P, 1.00 mm pitch, A on B.Cu, B on F.Cu, exact Pin A1/B1 origin)
     short_b = {17, 31, 48, 81}
@@ -1077,27 +1082,31 @@ def generate_footprints() -> None:
         body.append(pad_smd(f"A{pin}", x, ay, 0.70, ah, '"B.Cu" "B.Mask"', "rect"))
     write_fp("PCIe_CEM_x16_EdgeFinger", "".join(body))
 
-    # 7. Molex 12V-2x6 RA (219116-1161, 12 power THT + 4 sideband S1..S4 per Molex 2191160001-SD [MODEL][TO-VERIFY])
-    body = [fp_hdr("Molex_12V-2x6_RA_219116-1161", "Molex 12V-2x6 RA 300 W THT (sideband S1..S4 0.61 mm drill / 1.14 mm pad [MODEL][TO-VERIFY])", "through_hole")]
-    body.append(fp_rect(-12.5, -7.5, 12.5, 7.5, "F.CrtYd", 0.05))
+    # 7. Molex 219116 12V-2x6 RA (drawing 2191161161-SD). Origin = centre of the 12 power pins, plug side at -Y.
+    # Front face and board edge are at y = -10.42. The housing goes 1.51 mm below the top of the board: the board needs
+    # the notch of the drawing (12.30 mm wide, corner centres at x = +/-5.35, y = -5.82, R1.50, flat side at y = -4.47).
+    # The notch is drawn in Edge.Cuts of the board.
+    body = [fp_hdr("Molex_12V-2x6_RA_219116", "Molex 219116-0161 (tray) or 219116-1161 (tape) 12V-2x6 RA, drawing 2191161161-SD. The board needs the edge notch of the drawing", "through_hole")]
+    body.append(fp_rect(-9.93, -10.92, 9.93, 2.80, "F.CrtYd", 0.05))
+    body.append(fp_rect(-9.43, -10.42, 9.43, -0.51, "F.Fab", 0.12))
     for i in range(6):
         x = -7.5 + i * 3.00
-        body.append(pad_thru(str(i + 1), x, -1.5, 2.20, 2.20, 1.30))
-        body.append(pad_thru(str(i + 7), x, 1.5, 2.20, 2.20, 1.30))
+        body.append(pad_thru(str(i + 1), x, -1.5, 1.60, 1.60, 1.05))
+        body.append(pad_thru(str(i + 7), x, 1.5, 1.60, 1.60, 1.05))
     for i in range(4):
-        body.append(pad_thru(f"S{i+1}", -3.0 + i * 2.0, -4.8, 1.14, 1.14, 0.61))
-    body.append(pad_npth("", -10.5, 0.0, 3.00))
-    body.append(pad_npth("", 10.5, 0.0, 3.00))
-    write_fp("Molex_12V-2x6_RA_219116-1161", "".join(body))
+        body.append(pad_thru(f"S{i+1}", -3.0 + i * 2.0, -3.17, 1.10, 1.10, 0.60))
+    write_fp("Molex_12V-2x6_RA_219116", "".join(body))
 
-    # 8. Molex Micro-Fit+ 6P RA (215760-1006, 3.00 mm pitch)
-    body = [fp_hdr("Molex_MicroFitPlus_6P_RA_215760-1006", "Molex Micro-Fit+ 6P RA 3.00 mm pitch (39 A rated)", "through_hole")]
-    body.append(fp_rect(-6.0, -4.5, 6.0, 4.5, "F.CrtYd", 0.05))
+    # 8. Molex 212528-0600 Micro-Fit+ 2x3 RA with one plastic peg (drawing 2125280600-SD). Plug side at -Y, front face at y = -10.40.
+    body = [fp_hdr("Molex_MicroFitPlus_6P_RA_212528-0600", "Molex 212528-0600 Micro-Fit+ 2x3 RA, 3.00 mm pitch, one peg (drawing 2125280600-SD)", "through_hole")]
+    body.append(fp_rect(-5.43, -10.90, 5.43, 2.80, "F.CrtYd", 0.05))
+    body.append(fp_rect(-4.925, -10.40, 4.925, -0.49, "F.Fab", 0.12))
     for i in range(3):
         x = -3.0 + i * 3.00
-        body.append(pad_thru(str(i + 1), x, -1.5, 2.10, 2.10, 1.20))
-        body.append(pad_thru(str(i + 4), x, 1.5, 2.10, 2.10, 1.20))
-    write_fp("Molex_MicroFitPlus_6P_RA_215760-1006", "".join(body))
+        body.append(pad_thru(str(i + 1), x, -1.5, 2.10, 2.10, 1.10))
+        body.append(pad_thru(str(i + 4), x, 1.5, 2.10, 2.10, 1.10))
+    body.append(pad_npth("", 0.0, -5.80, 3.00))
+    write_fp("Molex_MicroFitPlus_6P_RA_212528-0600", "".join(body))
 
     generate_ti_footprints()
 
@@ -1127,23 +1136,20 @@ def generate_footprints() -> None:
     body.append(pad_smd("", 0.0, 0.0, 0.56, 0.66, '"F.Paste"', "rect"))
     write_fp(name, "".join(body))
 
-    # 13. Diodes AP7361C-18Y5-13 SOT-89-5 (exact KiCad 10 SOT-89-5 pad geometry + thermal tab pad 2 + custom B-Rep STEP)
-    body = [fp_hdr("Diodes_SOT-89-5_AP7361C", "Diodes AP7361C-18Y5-13 SOT-89-5 1 A LDO (pad 2 thermal tab GND, exact KiCad SOT-89-5 pads)")]
-    body.append(fp_rect(-2.85, -2.50, 2.85, 2.50, "F.CrtYd", 0.05))
+    # 13. Diodes AP7361C-18Y5-13 SOT-89-5, land pattern of the data sheet (DS37274 Rev. 5-2, page 20). Pad 2 = lead and thermal tab.
+    body = [fp_hdr("Diodes_SOT-89-5_AP7361C", "Diodes AP7361C-18Y5-13 SOT-89-5 1 A LDO, land pattern of the data sheet, pad 2 with thermal tab (GND)")]
+    body.append(fp_rect(-2.50, -2.50, 2.50, 2.50, "F.CrtYd", 0.05))
     body.append(fp_rect(-1.25, -2.25, 1.25, 2.25, "F.Fab", 0.12))
-    body.append(pad_smd("1", -1.85, -1.50, 1.50, 0.70))
+    for num, sx, sy in (("1", -1, -1), ("3", -1, 1), ("4", 1, 1), ("5", 1, -1)):
+        body.append(pad_smd(num, sx * 1.65, sy * 1.50, 1.20, 0.68, shape="rect"))
     body.append(
-        '\t(pad "2" smd custom (at 0.000 0.000) (size 0.800 2.000) (layers "F.Cu" "F.Mask" "F.Paste")\n'
+        '\t(pad "2" smd custom (at 0.000 0.000) (size 1.800 1.800) (layers "F.Cu" "F.Mask" "F.Paste")\n'
         '\t\t(zone_connect 2) (thermal_bridge_angle 45)\n'
         '\t\t(options (clearance outline) (anchor rect))\n'
-        '\t\t(primitives (gr_poly (pts (xy 0.9 -0.5) (xy 2.6 -0.5) (xy 2.6 0.5) (xy 0.9 0.5) (xy 0.4 1.0) '
-        '(xy -0.4 1.0) (xy -0.9 0.5) (xy -2.6 0.5) (xy -2.6 -0.5) (xy -0.9 -0.5) (xy -0.4 -1.0) (xy 0.4 -1.0)) '
-        '(width 0) (fill yes)))\n'
+        '\t\t(primitives (gr_poly (pts (xy -2.25 -0.38) (xy -1.05 -0.38) (xy -1.05 -0.965) (xy 2 -0.965) '
+        '(xy 2 0.965) (xy -1.05 0.965) (xy -1.05 0.38) (xy -2.25 0.38)) (width 0) (fill yes)))\n'
         '\t)\n'
     )
-    body.append(pad_smd("3", -1.85, 1.50, 1.50, 0.70))
-    body.append(pad_smd("4", 1.85, 1.50, 1.50, 0.70))
-    body.append(pad_smd("5", 1.85, -1.50, 1.50, 0.70))
     write_fp("Diodes_SOT-89-5_AP7361C", "".join(body))
 
     # 14. TE 1-2199230-6 M.2 Key-M H4.2 (drawing C-2199230 rev B3 sheet 3) + Wurth 9774025243R standoff at 2230
@@ -1171,20 +1177,21 @@ def generate_footprints() -> None:
     body.append(pad_npth("", 0.0, 29.75, 3.00))
     write_fp("TE_1-2199230-6_M.2_KeyM_2230", "".join(body))
 
-    # 15. Bourns SRP1038A / SRP7028A / KEMET CaseX 7343 / Abracon AK7HAF1 / Murata DLW21SN / USB-C / TestPoint
+    # 15. Bourns SRP1038A / SRP7028A / Panasonic POSCAP D3L / HCSL oscillator 3225 / Murata DLW21SN / USB-C / TestPoint
     for nm, sx, sy, px, pw, ph, desc in [
         ("Bourns_SRP1038A", 10.6, 10.2, 4.1, 3.0, 4.2, "Bourns SRP1038A 1.2 uH shielded inductor (10x10x3.8 mm)"),
         ("Bourns_SRP7028A", 7.4, 6.8, 2.8, 2.2, 3.2, "Bourns SRP7028A 0.47 uH DM choke (7x7x2.8 mm)"),
-        ("KEMET_CaseX_7343", 8.8, 5.0, 3.1, 2.0, 2.6, "KEMET T530 Case X 7343 330 uF 10 V 6 mOhm polymer"),
+        ("Panasonic_POSCAP_D3L_7343", 8.8, 5.0, 3.1, 2.0, 2.6, "Panasonic POSCAP 6TPF330M9L 330 uF 6.3 V 9 mOhm, 7.3 x 4.3 x 2.8 mm (pad 1 = plus)"),
     ]:
         b = [fp_hdr(nm, desc), fp_rect(-sx/2, -sy/2, sx/2, sy/2, "F.CrtYd", 0.05), pad_smd("1", -px, 0, pw, ph), pad_smd("2", px, 0, pw, ph)]
         write_fp(nm, "".join(b))
 
-    b = [fp_hdr("Abracon_AK7HAF1_7050_6P", "Abracon AK7 7.0x5.0 mm 6-pin HCSL XO"), fp_rect(-3.8, -2.8, 3.8, 2.8, "F.CrtYd", 0.05)]
-    for i, x in enumerate((-2.54, 0.0, 2.54)):
-        b.append(pad_smd(str(i + 1), x, 2.1, 1.4, 1.6))
-        b.append(pad_smd(str(6 - i), x, -2.1, 1.4, 1.6))
-    write_fp("Abracon_AK7HAF1_7050_6P", "".join(b))
+    # 3.2 x 2.5 mm, 6 pads: universal land pattern of TI SNAA379. Fits TI LMK6H, Abracon AX3H, SiTime SiT9375 and others.
+    b = [fp_hdr("Oscillator_HCSL_3225_6P", "HCSL oscillator 3.2 x 2.5 mm, 6 pads, universal land pattern of TI SNAA379 (LMK6HA10000ADLER)"), fp_rect(-1.95, -1.60, 1.95, 1.60, "F.CrtYd", 0.05), fp_rect(-1.60, -1.25, 1.60, 1.25, "F.Fab", 0.12)]
+    for i, (x, w) in enumerate(((-1.15, 1.10), (0.0, 0.70), (1.15, 1.10))):
+        b.append(pad_smd(str(i + 1), x, 0.80, w, 1.10))
+        b.append(pad_smd(str(6 - i), x, -0.80, w, 1.10))
+    write_fp("Oscillator_HCSL_3225_6P", "".join(b))
 
     b = [fp_hdr("Murata_DLW21SN_0805_4P", "Murata DLW21SN900SQ2L 0805 4-pin CM choke"), fp_rect(-1.4, -1.0, 1.4, 1.0, "F.CrtYd", 0.05)]
     for p, x, y in [("1",-0.95,-0.45),("2",0.95,-0.45),("3",0.95,0.45),("4",-0.95,0.45)]:

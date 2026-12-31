@@ -189,6 +189,19 @@
   {
     "command": "material.create",
     "params": {
+      "name": "Wire_16AWG",
+      "density_g_cm3": 4.0,
+      "color": "#1b1c1e",
+      "pbr": {
+        "metallic": 0.02,
+        "roughness": 0.55,
+        "dielectric_ior": 1.5
+      }
+    }
+  },
+  {
+    "command": "material.create",
+    "params": {
       "name": "Steel_Zinc",
       "density_g_cm3": 7.85,
       "color": "#c5c8cc",
@@ -2491,7 +2504,7 @@
     "command": "solid.box",
     "params": {
       "length": 9.6,
-      "width": 6.6,
+      "width": 10.9,
       "height": 0.2,
       "corner": [
         266.7,
@@ -2508,7 +2521,7 @@
     "command": "solid.box",
     "params": {
       "length": 9.6,
-      "width": 6.6,
+      "width": 10.9,
       "height": 1.1,
       "corner": [
         266.7,
@@ -2525,11 +2538,11 @@
     "command": "solid.box",
     "params": {
       "length": 18.6,
-      "width": 9.9,
+      "width": 12.37,
       "height": 0.2,
       "corner": [
         287.2,
-        97.85,
+        97.43,
         -1.6
       ],
       "operation": "cut",
@@ -2542,11 +2555,11 @@
     "command": "solid.box",
     "params": {
       "length": 18.6,
-      "width": 9.9,
+      "width": 12.37,
       "height": 1.1,
       "corner": [
         287.2,
-        97.85,
+        97.43,
         -2.6
       ],
       "operation": "cut",
@@ -11231,13 +11244,13 @@
   {
     "command": "solid.box",
     "params": {
-      "length": 9.8,
-      "width": 9.7,
-      "height": 7.1,
+      "length": 9.85,
+      "width": 9.65,
+      "height": 7.5,
       "corner": [
-        266.6,
-        107.62,
-        2.1
+        266.575,
+        113.07,
+        1.64
       ],
       "operation": "new",
       "body_name": "Harness_Plug_A"
@@ -11246,31 +11259,16 @@
   {
     "command": "solid.box",
     "params": {
-      "length": 9.8,
-      "width": 9.8,
-      "height": 7.1,
+      "length": 9.85,
+      "width": 9.65,
+      "height": 7.5,
       "corner": [
-        262.6,
-        107.47,
-        23.3
+        262.575,
+        112.92,
+        23.34
       ],
       "operation": "new",
       "body_name": "Harness_Plug_B"
-    }
-  },
-  {
-    "command": "solid.box",
-    "params": {
-      "length": 12.2,
-      "width": 7.6,
-      "height": 26.2,
-      "corner": [
-        263.4,
-        117.4,
-        3.2
-      ],
-      "operation": "new",
-      "body_name": "Harness_Wires"
     }
   },
   {
@@ -11278,10 +11276,371 @@
     "params": {
       "bodies": [
         "Harness_Plug_A",
-        "Harness_Plug_B",
-        "Harness_Wires"
+        "Harness_Plug_B"
       ],
       "material": "Plastic_Conn"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          268.5,
+          122.75,
+          3.84
+        ],
+        "x_dir": [
+          -0.159232439,
+          0,
+          0.987241121
+        ],
+        "y_dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "name": "Harness_Wire_0_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_0_Sk",
+      "axis": {
+        "origin": [
+          266.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_0"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          268.5,
+          122.75,
+          6.84
+        ],
+        "x_dir": [
+          -0.208107644,
+          0,
+          0.978105929
+        ],
+        "y_dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "name": "Harness_Wire_1_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_1_Sk",
+      "axis": {
+        "origin": [
+          266.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_1"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          271.5,
+          122.75,
+          3.84
+        ],
+        "x_dir": [
+          -0.159232439,
+          0,
+          0.987241121
+        ],
+        "y_dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "name": "Harness_Wire_2_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_2_Sk",
+      "axis": {
+        "origin": [
+          269.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_2"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          271.5,
+          122.75,
+          6.84
+        ],
+        "x_dir": [
+          -0.208107644,
+          0,
+          0.978105929
+        ],
+        "y_dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "name": "Harness_Wire_3_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_3_Sk",
+      "axis": {
+        "origin": [
+          269.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_3"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          274.5,
+          122.75,
+          3.84
+        ],
+        "x_dir": [
+          -0.159232439,
+          0,
+          0.987241121
+        ],
+        "y_dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "name": "Harness_Wire_4_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_4_Sk",
+      "axis": {
+        "origin": [
+          272.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.987241121,
+          0,
+          0.159232439
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_4"
+    }
+  },
+  {
+    "command": "sketch.create",
+    "params": {
+      "plane": {
+        "origin": [
+          274.5,
+          122.75,
+          6.84
+        ],
+        "x_dir": [
+          -0.208107644,
+          0,
+          0.978105929
+        ],
+        "y_dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "name": "Harness_Wire_5_Sk"
+    }
+  },
+  {
+    "command": "sketch.circle.center",
+    "params": {
+      "center": [
+        0,
+        0
+      ],
+      "radius": 1.2
+    }
+  },
+  {
+    "command": "sketch.finish",
+    "params": {}
+  },
+  {
+    "command": "solid.revolve",
+    "params": {
+      "sketch": "Harness_Wire_5_Sk",
+      "axis": {
+        "origin": [
+          272.5,
+          122.75,
+          16.24
+        ],
+        "dir": [
+          0.978105929,
+          0,
+          0.208107644
+        ]
+      },
+      "angle": "180 deg",
+      "operation": "new",
+      "body_name": "Harness_Wire_5"
+    }
+  },
+  {
+    "command": "material.assign",
+    "params": {
+      "bodies": [
+        "Harness_Wire_0",
+        "Harness_Wire_1",
+        "Harness_Wire_2",
+        "Harness_Wire_3",
+        "Harness_Wire_4",
+        "Harness_Wire_5"
+      ],
+      "material": "Wire_16AWG"
     }
   },
   {
