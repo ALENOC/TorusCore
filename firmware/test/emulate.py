@@ -124,7 +124,7 @@ class Controller:
 
     def need_clock(self, address):
         page = address & ~0x3FF
-        clock = {0x40004400: (0x3C, 17), 0x40005400: (0x3C, 21), 0x40007000: (0x3C, 28), 0x4000B000: (0x3C, 10),
+        clock = {0x40004400: (0x3C, 17), 0x40005400: (0x3C, 21), 0x40007000: (0x3C, 28), 0x40015800: (0x3C, 27), 0x4000B000: (0x3C, 10),
                  0x40012400: (0x40, 20), 0x40012C00: (0x40, 11), 0x40014800: (0x40, 18), 0x40010000: (0x40, 0),
                  0x40020000: (0x38, 0), 0x40020800: (0x38, 0)}.get(page)
         if address >= 0x50000000 and address < 0x50002000:
@@ -485,7 +485,13 @@ def main():
     chip.run(0.02)
     check(off() and chip.bits >> 3 & 15 == 0 and chip.duty() == 100, "after power-up both branches are off and the modules are in reset")
     check(chip.domain == 0 and chip.backup == [0, 0], "old values in the backup registers are ignored")
+    chip.reg[0x40015808] = 0x1800                                       # OpenOCD does this at every connection
+    chip.run(0.05)
+    check(chip.reg[0x40015808] == 0x1800, "modules off: a debugger can stop the program")
     check(chip.run(3, lambda: chip.enable[0]), "branch A on")
+    chip.reg[0x40015808] = 0x1800
+    chip.run(0.02)
+    check(chip.reg[0x40015808] == 0x800, "modules on: the watchdog also runs when a debugger stops the program")
     check(chip.run(3, lambda: chip.bits >> 3 & 3 == 3) and min(card.get("rpm", 0), card.get("rpm", 1)) > 8500, "M0 and M1 start with both fans at speed")
     check(int(card.get("expander", 2)) == 0x80 and int(card.get("expander", 3)) == 0x30 and int(card.get("expander", 7)) == 0x0D, "port 1 uses SFP+, port 0 the SSD")
     check(chip.run(3, lambda: chip.enable[1]), "branch B on")

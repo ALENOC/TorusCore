@@ -38,6 +38,8 @@ python3 tools/torusctl.py flash build/torus_a4.elf
 python3 tools/torusctl.py status
 ```
 
+**Do not stop the program with a debugger while the modules run.** The watchdog keeps running, resets the controller after 0.5 s and both 12 V branches go off.
+
 If the controller does not start after the first programming, switch the PC off and on once. An empty chip starts its boot loader until then.
 
 ## Lights

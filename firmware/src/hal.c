@@ -216,7 +216,7 @@ void hal_init(void)
     pins();
     watchdog();
     RCC_AHBENR |= BIT(0);                                           // DMA1
-    RCC_APBENR1 |= BIT(28) | BIT(21) | BIT(17) | BIT(10);           // PWR, I2C1, USART2, backup registers
+    RCC_APBENR1 |= BIT(28) | BIT(27) | BIT(21) | BIT(17) | BIT(10); // PWR, DBG, I2C1, USART2, backup registers
     RCC_APBENR2 |= BIT(20) | BIT(18) | BIT(11) | BIT(0);            // ADC, TIM17, TIM1, SYSCFG
     (void)RCC_APBENR2;
     PWR_CR1 |= BIT(8);                                              // backup registers can be written
@@ -260,6 +260,11 @@ void hal_read(struct inputs *in)
 void hal_write(const struct outputs *out)
 {
     const uint32_t low = PWM_STEPS - PWM_STEPS * out->duty / 100;   // the stage on the board inverts
+
+    // Debuggers make the watchdog stop together with the program. Not while the modules have power:
+    // then a stopped program must end in a reset, and the reset switches both branches off.
+    if (out->enable_a)
+        DBG_APB_FZ1 &= ~BIT(12);
 
     // Switching off comes first, branch B before A
     if (!out->enable_b)
