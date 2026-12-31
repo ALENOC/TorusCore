@@ -77,7 +77,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - **高速环路。** 模块之间通过 AXLink 以 32 GT/s 交换数据，不占用 PC 插槽的带宽。
 - **独立存储。** 每个模块都有一个 M.2 2230 SSD 插槽。
 - **独立网络。** 两个 SFP+ 端口提供连接其他机器的 10 Gb/s 链路。模块 M0 和 M1 只能使用自己的 SSD 或 SFP+ 端口，不能同时使用。
-- **低成本电路板。** 所有载板使用相同的 8 层叠层。每张卡的元器件和裸板成本约为 $341。桥接板的插座另加约 $39。不含模块、散热部件和桥接板裸板。
+- **低成本电路板。** 所有载板使用相同的 8 层叠层。每张卡的元器件和裸板成本约为 $499。桥接板的插座另加约 $39。不含模块、散热部件和桥接板裸板。
 
 > [!NOTE]
 > **元器件以后可能更换。** TorusCore 只有一个目标：用真正买得到的元器件，以尽可能低的价格做出一个 AI 推理平台。价格和库存随市场变化，所以后续版本可能会把某些元器件换成更便宜或更容易买到的型号。替代件必须保持原有功能，并通过同样的检查。[元器件清单](../bom_carrier_a4.md)列出了当前的选型和价格日期。
@@ -118,11 +118,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-A"></p>
 
-**PCB-A，下板。** 312 x 111 mm，471 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
+**PCB-A，下板。** 312 x 111 mm，467 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-B"></p>
 
-**PCB-B，上板。** 245 x 98 mm，190 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
+**PCB-B，上板。** 245 x 98 mm，188 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
 
 <a id="modules"></a>
 
@@ -188,11 +188,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 | 模型回答时的风扇噪声 | 38&nbsp;dBA | 38&nbsp;dBA |
 | 最差 32 GT/s 通道的损耗，单卡，标称值 | 26.8&nbsp;dB | 28&nbsp;dB |
 | 同一通道，最差情况的板材 | 29.7&nbsp;dB | 28&nbsp;dB |
-| 最大电压降 | 2.0% | 5% |
+| 最大电压降 | 2.3% | 5% |
 | 电路板规则错误（DRC 和 ERC） | 0 | 0 |
 | 3D 中的元件干涉 | 0 | 0 |
 
-目前还没有做过任何独立评审。表中有一行超出限值：在最差情况的板材下，部分高速通道的信号损耗过大。在提议的双卡环路中，有一条通道即使按标称值也超出限值。在 10 Gb/s 时，NP-175F 上仍有两段铜线超出 8.2 dB 限值：端口 0 的发送，以及端口 1 从笼子到重定时器的接收。两段在光滑铜上都通过。端口 1 的其余路径低于限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
+目前还没有做过任何独立评审。表中有一行超出限值：在最差情况的板材下，部分高速通道的信号损耗过大。在提议的双卡环路中，有一条通道即使按标称值也超出限值。在 10 Gb/s 时，按模型计算，使用标准板材时两个 SFP+ 端口的所有铜线路径都低于 8.2 dB 限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
 
 <p>
 <picture>
@@ -220,6 +220,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - **模块高度。** Axera 的两份文档相差 1.97 mm。散热器取决于这个数值。
 - **模块连接器和螺丝。** 需要 Axera 确认料号、焊盘图形和模块的固定方式。
 - **32 GT/s 链路。** 桥接板会增加损耗。必须用 Axera 和插座厂商的电气模型检查信号，提议的双卡环路还需要更好的板材或更短的走线。
+- **PCIe 交换芯片的时钟输出。** 公开的数据手册没有说明它们是否需要对地电阻。Diodes 必须在制造前答复，因为答复可能会改变电路板。
 - **双卡环路 (A8)。** 提案，尚待 Axera 批准：它需要 Axera 软件支持。
 - **128&nbsp;GB 模块。** 它们没有内置存储，系统的启动方式需要验证。
 - **气流和温度。** 余量很小。需要在样机上实测。
@@ -269,7 +270,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 | AI 模块 | Axera A256S (AX8860P) |
 | PCIe 交换芯片 | Diodes PI7C9X3G808GP |
 | 控制器 | STM32G030C8T6 |
-| 时钟 | AK7HAF1, 2x PI6CB33802 |
+| 时钟 | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
 | 模块供电 | 4x TPS548B28, 5 V |
 | 桥接插座 | TE 2327679-1 |
 | 风扇 | 2x San Ace 40 9GA0412P3J01 |
@@ -283,11 +284,13 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 ```bash
 python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
+python3 docs/calc/lane_coupling.py --boards
+python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb
 done
 ```
 

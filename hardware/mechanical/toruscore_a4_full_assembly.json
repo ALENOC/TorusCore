@@ -3502,6 +3502,42 @@
     }
   },
   {
+    "command": "solid.box",
+    "params": {
+      "length": 3.4,
+      "width": 3.4,
+      "height": 0.85,
+      "corner": [
+        103.05,
+        93.3,
+        32.48
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B",
+        "Kapton_Liner_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 3.4,
+      "width": 3.4,
+      "height": 0.85,
+      "corner": [
+        174.25,
+        93.35,
+        32.48
+      ],
+      "operation": "cut",
+      "targets": [
+        "Al_Backplate_B",
+        "Kapton_Liner_B"
+      ]
+    }
+  },
+  {
     "command": "solid.cylinder",
     "params": {
       "radius": 2.47,
@@ -5185,6 +5221,23 @@
   {
     "command": "solid.box",
     "params": {
+      "length": 5.7,
+      "width": 1.0,
+      "height": 0.65,
+      "corner": [
+        230.3,
+        92.2,
+        29.55
+      ],
+      "operation": "cut",
+      "targets": [
+        "Seal_Core_Top_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
       "length": 1.4,
       "width": 71.7,
       "height": 6.45,
@@ -5225,6 +5278,40 @@
       ],
       "operation": "new",
       "body_name": "Seal_Rear_Z_B"
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 0.4,
+      "width": 4.6,
+      "height": 0.2,
+      "corner": [
+        235.95,
+        88.3,
+        30.6
+      ],
+      "operation": "cut",
+      "targets": [
+        "Seal_Rear_Z_B"
+      ]
+    }
+  },
+  {
+    "command": "solid.box",
+    "params": {
+      "length": 1.5,
+      "width": 2.2,
+      "height": 1.0,
+      "corner": [
+        235.95,
+        42.5,
+        29.8
+      ],
+      "operation": "cut",
+      "targets": [
+        "Seal_Rear_Z_B"
+      ]
     }
   },
   {

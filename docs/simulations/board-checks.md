@@ -3,7 +3,7 @@
 
 # Board and assembly checks
 
-These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run on 2026-12-30 with KiCad 10.0.9.
+These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run on 2026-12-31 with KiCad 10.0.9, on the final board files.
 
 ## Electrical and layout rules
 
@@ -13,9 +13,22 @@ These checks compare the boards with their rules, their schematics and the mecha
 | Missing connections | 0 | 0 |
 | Schematic errors (ERC) | 0 | 0 |
 | Pads that differ from the schematic | 0 | 0 |
-| Parts equal to the library | 471 of 471 | 190 of 190 |
+| Parts equal to the library | 496 of 496 | 209 of 209 |
 
-All severities are on, together with 13 project rules for each board. The library test inside KiCad is switched off, because some silkscreen text was moved. A separate comparison of all pads replaces it.
+All severities are on, together with the project rules: 18 for PCB-A, 15 for PCB-B. The library test inside KiCad is switched off, because some silkscreen text was moved. A separate comparison of all pads replaces it.
+
+> [!IMPORTANT]
+> **The earlier results of 0 errors were not complete.** Two of the project rules, for the distance of the SFP+ pairs and for the silkscreen, contained a wrong condition and never reported anything. They were corrected on 2026-12-31 (`D-56`). With the corrected rule the older PCB-A had three errors: 0.2395 mm where the rule asks for 0.254 mm. The boards were changed, and the table above is made with the corrected rules.
+
+The rules cannot find everything. These extra checks also pass on both boards:
+
+| Check | Result |
+| :--- | :--- |
+| Copper areas that hang on a connection thinner than 0.09 mm | None on 433 nets of PCB-A and 190 nets of PCB-B, without the ground net |
+| Switch nodes of the converters | One piece of copper each |
+| Copper under the edge contacts and in their bevel | None, except the contacts |
+| Vias in pads | Marked as filled and capped on all four boards |
+| Distance of 32 GT/s lanes of opposite direction | At least 0.30 mm on every run of 1.8 mm or more ([script](../calc/lane_coupling.py)) |
 
 Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B [DRC](data/pcb-b_drc.json) and [ERC](data/pcb-b_erc.json).
 
@@ -26,7 +39,9 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 | Pair of parts | Bodies | Clashes |
 | :--- | ---: | ---: |
 | Cooling parts, pads, screws and module envelopes with each other | 393 | 0 |
-| The same parts with both boards and the bridge | 2,187 | 0 |
+| The same parts with both boards and the bridge | 2,268 | 0 |
+
+The run of 2026-12-31 first found one contact: the new capacitor `C_SSDB_B2` touched the rear seal of the duct. The seal now has a notch there, and the table shows the result after the change.
 
 The detailed Axera model of each module has thousands of bodies and is not part of the second check. It was checked against the card in revision 1.6 (0 clashes). In revision 1.7 the modules are represented by envelopes with the official heights and by their memory chips.
 

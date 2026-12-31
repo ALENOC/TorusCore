@@ -77,7 +77,7 @@ LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite u
 - **Schneller Ring.** Die Module tauschen Daten über AXLink mit 32 GT/s aus und belasten den Steckplatz des PCs nicht.
 - **Eigener Massenspeicher.** Jedes Modul hat einen Steckplatz für eine M.2-2230-SSD.
 - **Eigenes Netzwerk.** Zwei SFP+-Ports bieten Verbindungen mit 10 Gb/s zu anderen Rechnern. Die Module M0 und M1 nutzen entweder ihre SSD oder ihren SFP+-Port, nicht beides zugleich.
-- **Günstige Platinen.** Alle Trägerplatinen verwenden denselben Aufbau mit 8 Lagen. Bauteile und unbestückte Platinen kosten etwa $341 pro Karte. Die Buchsen der Brücke kommen mit etwa $39 dazu. Module, Kühlung und die unbestückte Brückenplatine sind nicht enthalten.
+- **Günstige Platinen.** Alle Trägerplatinen verwenden denselben Aufbau mit 8 Lagen. Bauteile und unbestückte Platinen kosten etwa $499 pro Karte. Die Buchsen der Brücke kommen mit etwa $39 dazu. Module, Kühlung und die unbestückte Brückenplatine sind nicht enthalten.
 
 > [!NOTE]
 > **Bauteile können sich mit der Zeit ändern.** TorusCore hat ein Ziel: eine Plattform für KI-Inferenz zum niedrigstmöglichen Preis, gebaut mit Bauteilen, die man wirklich kaufen kann. Preise und Lagerbestände ändern sich mit dem Markt. Spätere Revisionen können daher einige Bauteile durch günstigere oder leichter erhältliche ersetzen. Ein Ersatz muss dieselbe Funktion erfüllen und dieselben Prüfungen bestehen. Die [Stückliste](../bom_carrier_a4.md) zeigt die aktuelle Auswahl und das Datum der Preise.
@@ -118,11 +118,11 @@ Zwei Trägerplatinen liegen sich gegenüber, dazwischen sitzt der Kühlkörper. 
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A mit Bauteilen, ohne Module"></p>
 
-**PCB-A, untere Platine.** 312 x 111 mm, 471 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
+**PCB-A, untere Platine.** 312 x 111 mm, 467 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B mit Bauteilen, ohne Module"></p>
 
-**PCB-B, obere Platine.** 245 x 98 mm, 190 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
+**PCB-B, obere Platine.** 245 x 98 mm, 188 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
 
 <a id="modules"></a>
 
@@ -188,11 +188,11 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 | Lüftergeräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
 | Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,8&nbsp;dB | 28&nbsp;dB |
 | Dieselbe Lane, ungünstigster Fall beim Platinenmaterial | 29,7&nbsp;dB | 28&nbsp;dB |
-| Größter Spannungsabfall | 2,0% | 5% |
+| Größter Spannungsabfall | 2,3% | 5% |
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
-Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen auf NP-175F noch zwei Kupferwege über dem Grenzwert von 8,2 dB: das Senden von Port 0, und der Empfang von Port 1 vom Käfig zum Retimer. Beide bestehen mit glattem Kupfer. Die anderen Wege von Port 1 liegen unter dem Grenzwert. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
 
 <p>
 <picture>
@@ -220,6 +220,7 @@ Routing und 3D-Zusammenbau sind abgeschlossen. Die Fertigung ist zurückgestellt
 - **Modulhöhe.** Zwei Axera-Dokumente weichen um 1,97 mm voneinander ab. Der Kühlkörper hängt von diesem Wert ab.
 - **Modulverbinder und Schrauben.** Axera muss die Teilenummer, das Landmuster und die Befestigung des Moduls bestätigen.
 - **32-GT/s-Verbindungen.** Die Brücke erhöht die Dämpfung. Das Signal muss mit den elektrischen Modellen von Axera und vom Buchsenhersteller geprüft werden. Der vorgeschlagene Ring aus zwei Karten braucht ein besseres Material oder kürzere Leiterbahnen.
+- **Taktausgänge des PCIe-Switches.** Das öffentliche Datenblatt sagt nicht, ob sie Widerstände nach Masse brauchen. Diodes muss vor der Fertigung antworten, denn die Antwort kann die Platinen ändern.
 - **Ring aus zwei Karten (A8).** Vorschlag, die Zustimmung von Axera steht noch aus: Er braucht Unterstützung in der Axera-Software.
 - **Module mit 128&nbsp;GB.** Sie haben keinen eingebauten Massenspeicher. Der Systemstart muss geprüft werden.
 - **Luftstrom und Temperatur.** Die Reserven sind klein. Sie müssen an einem Muster gemessen werden.
@@ -269,7 +270,7 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 | KI-Modul | Axera A256S (AX8860P) |
 | PCIe-Switch | Diodes PI7C9X3G808GP |
 | Controller | STM32G030C8T6 |
-| Taktversorgung | AK7HAF1, 2x PI6CB33802 |
+| Taktversorgung | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
 | Modulversorgung | 4x TPS548B28, 5 V |
 | Buchsen der Brücke | TE 2327679-1 |
 | Lüfter | 2x San Ace 40 9GA0412P3J01 |
@@ -283,11 +284,13 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 ```bash
 python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
+python3 docs/calc/lane_coupling.py --boards
+python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb
 done
 ```
 

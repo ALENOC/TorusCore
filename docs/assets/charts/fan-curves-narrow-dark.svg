@@ -1426,7 +1426,7 @@ L 48.938867 365.871478
 " style="fill: none; stroke: #98a2ff; stroke-width: 2.2; stroke-linecap: square"/>
     </g>
     <g id="text_19">
-     <!-- 2x San Ace 38 (A8) -->
+     <!-- 2x San Ace 38 (A8 proposal) -->
      <g style="fill: #e8edf3" transform="translate(58.938867 370.246478) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-547" d="M 1978 -63 
@@ -1472,7 +1472,16 @@ z
       <use xlink:href="#Inter-Regular-5a6" transform="translate(715.515625 0)"/>
       <use xlink:href="#Inter-Regular-2" transform="translate(751.984375 0)"/>
       <use xlink:href="#Inter-Regular-547" transform="translate(820.984375 0)"/>
-      <use xlink:href="#Inter-Regular-5a7" transform="translate(882.84375 0)"/>
+      <use xlink:href="#Inter-Regular-6f1" transform="translate(882.84375 0)"/>
+      <use xlink:href="#Inter-Regular-34b" transform="translate(910.96875 0)"/>
+      <use xlink:href="#Inter-Regular-354" transform="translate(972.203125 0)"/>
+      <use xlink:href="#Inter-Regular-316" transform="translate(1008.1875 0)"/>
+      <use xlink:href="#Inter-Regular-34b" transform="translate(1068.15625 0)"/>
+      <use xlink:href="#Inter-Regular-316" transform="translate(1129.390625 0)"/>
+      <use xlink:href="#Inter-Regular-367" transform="translate(1189.359375 0)"/>
+      <use xlink:href="#Inter-Regular-1fb" transform="translate(1242.140625 0)"/>
+      <use xlink:href="#Inter-Regular-2e0" transform="translate(1298.296875 0)"/>
+      <use xlink:href="#Inter-Regular-59e" transform="translate(1322.515625 0)"/>
      </g>
     </g>
     <g id="line2d_43">

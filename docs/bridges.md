@@ -24,7 +24,7 @@ The A8 bridge takes the place of both A4 bridges: with it, the two cards no long
 
 - **Fingers on the carriers.** The top edge of both boards has four rows of contacts, at `X = 77`, `125.25`, `195` and `244 mm`. The contacts are recessed in the board edge between milled notches, so the card does not become taller at those points and the fingers are protected. The two boards have the same positions.
 - **Sockets on the bridge.** TE Connectivity `2327679-1`, 56 contacts at `0.60 mm` pitch, for boards `1.57 mm` thick.
-- **Solder mask black, print white**, like the carriers.
+- **Solder mask black, print white**, like the carriers. The outer face shows which edge belongs to which board and where the PCIe and the management ends are. The A8 bridge also carries the words "PROPOSAL, PENDING AXERA APPROVAL".
 - **No parts on the bridge** except the sockets. It has no supply of its own.
 - **Fit or remove it only with the PC switched off and the cables unplugged.** The contacts are not made for hot plug: `+3V3_STBY` is present as soon as the power supply is connected.
 
@@ -49,7 +49,7 @@ The 12 V supply of the Mezz board does not pass through the bridge. It uses a sh
 
 The laminate is a low-loss type with Dk about 3.6 and Df about 0.005 (`D-46`). Pairs are 0.19 mm wide, USB 0.18 mm, with short necks of 0.10 mm between the contacts. This gives 84.7 Ω on `In6` and `In8` in the field solver.
 
-Ground planes are on layers 2, 4, 6, 8 and 10. The fast pairs are on the deep layers, because a trace close to the sockets leaves most of the via barrel unused, and that unused part acts as a stub.
+Ground planes are on layers 2, 4, 6, 8 and 10. Layer 1 also has ground copper around the sockets, so that both faces have a similar amount of copper and the board stays flat. The fast pairs are on the deep layers, because a trace close to the sockets leaves most of the via barrel unused, and that unused part acts as a stub.
 
 | Link | Layer | Trace (mm) | Unused via length (mm) |
 |---|---|---:|---:|
@@ -74,7 +74,7 @@ With the A4 bridge every lane is inside the limit with nominal material, and 8 o
 
 | Part | A4 bridge | A8 bridge (proposal) |
 |---|---:|---:|
-| Sockets, TE `2327679-1` at `$4.83` (DigiKey, 10 pieces) | `$38.62` | `$77.25` |
+| Sockets, TE `2327679-1` at `$4.83` (DigiKey, 10 pieces) | `$38.64` | `$77.28` |
 | Bridge board | No quote yet | No quote yet |
 
 The A4 bridge replaces six MCIO connectors (`$36.00`), three twinax cables (`$45` to `$75`) and one ribbon cable of Rev. 1.6.
@@ -87,7 +87,7 @@ From the repository root, with the Python of KiCad 10:
 python docs/calc/check_bridge17.py     # contacts, orientation, continuity of the ring
 python docs/calc/si_bridge17.py        # loss of every lane through carriers and bridge
 for a in A4 A8; do
-  kicad-cli pcb drc --severity-all --schematic-parity hardware/TorusBridge_$a/TorusBridge_$a.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity hardware/TorusBridge_$a/TorusBridge_$a.kicad_pcb
 done
 ```
 

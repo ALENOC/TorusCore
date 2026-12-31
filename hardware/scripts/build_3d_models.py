@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Generate multi-material B-Rep 3D STEP models for all 22 custom TorusCore-A4 footprints.
+"""Generate multi-material B-Rep 3D STEP models for all 24 custom TorusCore-A4 parts.
 
 Outputs .step files into hardware/libraries/TorusCore_A4.3dshapes/ using SolidCraft v0.47.0.
 Coordinate convention (verified empirically against KiCad 10 stdlib STEP exports):
@@ -297,7 +297,7 @@ def build_specs() -> dict[str, list[dict]]:
 
     # 16..19. QFN packages (TI retained + Silergy SY8388ARHC)
     for nm, w, l, h in [
-        ("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", 2.5, 2.5, 0.75),
+        ("Silergy_QFN-16_2.5x2.5mm_P0.45mm_SY8388A", 2.5, 2.5, 0.75),
         # TI RKS0020A, RWW0021A, RQP0026A. Nominal XY and maximum Z including the 0.02 mm mark.
         ("TI_VQFN-20_RKS_TMUXHS4212", 2.5, 4.5, 0.98),
         ("TI_VQFN-HR-21_RWW_TPS548B28", 3.0, 4.0, 0.98),
@@ -344,6 +344,10 @@ def build_specs() -> dict[str, list[dict]]:
     usbc.append(mat(legs, "Solder_Silver"))
     specs["GCT_USB4105-GF-A_16P"] = usbc
 
+    # 23, 24. Envelopes of standard parts without a model in the KiCad library (size from the data sheets)
+    for nm, w, l, h in [("ECS_2520MV_envelope", 2.60, 2.10, 0.90), ("Littelfuse_0453010_envelope", 6.30, 2.94, 2.94)]:
+        specs[nm] = [bx("Body", -w * 0.5, -l * 0.5, 0.0, w, l, h), mat(["Body"], "Black_Pkg")]
+
     return specs
 
 
@@ -363,7 +367,7 @@ def build_one(item: tuple[str, list[dict]]) -> tuple[str, int]:
         if res.returncode != 0:
             raise RuntimeError(f"{name} failed:\n{res.stderr}\n{res.stdout}")
         # Keep STEP headers independent of working directories and exporter identity.
-        if name.startswith("TI_VQFN"):
+        if name.startswith("TI_VQFN") or name.endswith("_envelope"):
             data = step_path.read_text()
             start = data.index("FILE_NAME(")
             end = data.index("FILE_SCHEMA(", start)
@@ -382,7 +386,7 @@ def main() -> None:
         for nm, sz in ex.map(build_one, sorted(specs.items())):
             results.append((nm, sz))
             print(f"  STEP {nm:44s} {sz:8d} bytes")
-    assert len(results) == 22, f"Expected 22 STEP models, got {len(results)}"
+    assert len(results) == 24, f"Expected 24 STEP models, got {len(results)}"
     print(f"Generated {len(results)} custom 3D STEP models -> {OUT_DIR}")
 
 

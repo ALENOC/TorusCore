@@ -4,7 +4,7 @@
   "notes": [
     "TorusCore-A4 Rev. 1.7 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 thicknesses on the low-cost standard laminate Nan Ya NP-175F (TG170), D-30.",
     "Layer dielectrics: 3313 prepreg and thin cores er=4.1, Df=0.016; thick cores er=4.3, Df=0.015 at 10 GHz (supplier table, exact JLC08161H-3313 thicknesses [MODEL][TO-VERIFY on FAB-1/2]).",
-    "D-28 BOM: 10 TI MPNs replaced with equal/higher-performance non-TI parts (TCKE812NA, SY8388ARHC, SY8303AIC, AP7361C-18Y5-13, SGM7227YMS10G/TR, RClamp0524P, PCA9306DC, PCA9543APW, PCA9535PW, 74CBTLV3253PW, 74LVC2G07GW, PI6CB33401ZHEX); only TPS548B28RWWR, TPS259850RQPR, and TMUXHS4212RKSR retained.",
+    "D-28 BOM: 10 TI MPNs replaced with equal/higher-performance non-TI parts (TCKE812NA, SY8388ARHC, SY8303AIC, AP7361C-18Y5-13, SGM7227YMS10G/TR, RClamp0524P, PCA9306DC, PCA9543APW, PCA9535PW, 74CBTLV3253PW, 74LVC2G07GW, PI6CB33402ZHIEX); only TPS548B28RWWR, TPS259850RQPR, and TMUXHS4212RKSR retained.",
     "Mode B1 continuous loads with two fans at rated current. Nominal input, no inrush or cable loss. Efficiencies and package thermal resistances are [MODEL][TO-VERIFY] unless datasheet-cited.",
     "HOLD before fabrication: AX-1..AX-5 (LPCAMM2 socket MPN and actual standoff), D-27 CNC SOM cutouts, FAB-1/2 live W/S & coupons, THM-1."
   ],
@@ -137,7 +137,7 @@
       "source": {
         "kind": "design",
         "document": "DESIGN_SPEC.md Sec. 2 / D-18",
-        "note": "PI6CB33802ZLIEX and PI6CB33401ZHEX 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
+        "note": "PI6CB33802ZLIEX and PI6CB33402ZHIEX 85 Ohm LP-HCSL REFCLK target overrides generic 100 Ohm default"
       }
     },
     "NC_USB2_90D": {
@@ -944,7 +944,7 @@
       "value": "+3V3_CLK_A=0.065A",
       "source": {
         "kind": "estimate",
-        "document": "Diodes PI6CB33401AZEEX",
+        "document": "Diodes PI6CB33402ZHIEX",
         "note": "LP-HCSL 1:4 NVMe clock buffer (2 active outputs) estimate [MODEL][TO-VERIFY]"
       }
     },
@@ -954,7 +954,7 @@
       "value": "theta_jb=18.0 theta_jc=22.0 tj_max=125",
       "source": {
         "kind": "estimate",
-        "document": "Diodes PI6CB33401AZEEX QFN-32",
+        "document": "Diodes PI6CB33402ZHIEX QFN-32",
         "note": "QFN-32 EPAD thermal estimate [MODEL][TO-VERIFY]"
       }
     },
@@ -986,6 +986,26 @@
         "kind": "estimate",
         "document": "Nexperia 74LVC2G07GW",
         "note": "Dual open-drain M.2 PERST# buffer supply current [MODEL][TO-VERIFY]"
+      }
+    },
+    {
+      "ref": "U_RT_SFP1",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.3A",
+      "source": {
+        "kind": "datasheet",
+        "document": "TI DS110DF111 SNLS461A",
+        "note": "Largest supply current of both channels while the clock recovery searches for lock (typical 170 mA in normal use)"
+      }
+    },
+    {
+      "ref": "Y_RT_SFP1",
+      "name": "PI_LOAD",
+      "value": "+3V3_A=0.007A",
+      "source": {
+        "kind": "datasheet",
+        "document": "ECS-2520MV data sheet",
+        "note": "25 MHz oscillator of the retimer, largest value at 3.3 V"
       }
     }
   ]

@@ -6,7 +6,7 @@
 The modules talk to each other at 32 GT/s. At this speed the copper and the board material weaken the signal, so length, impedance and symmetry matter.
 
 > [!IMPORTANT]
-> This is **not a sign-off**. With nominal board material every lane of one card is inside the limit. With worst-case material 8 of the 16 lanes between the boards are over it. The final answer needs the electrical models from Axera (`F-14`).
+> This is **not a sign-off**. With nominal board material every lane of one card is inside the limit. With worst-case material 8 of the 16 lanes between the boards are over it. The final answer needs the electrical models from Axera (`F-14`). The model does not include the traces inside the two modules, between the AX8860P and the module connector, nor the crosstalk between lanes. Every margin on this page is reduced by them.
 
 ## Loss between the boards
 
@@ -78,28 +78,42 @@ The loss changes by less than 0.1 dB, because the two wires of a pair carry the 
 
 ### SFP+ at 10.3125 Gb/s
 
-Port 0 is copper from the cage to the switch chip and from there to the module, plus 1.3 dB for the connector and the switch chip. The retimer divides each direction of port 1 into two paths. Each of those paths has 0.65 dB for the connector or for the switch chip. The project limit is 8.2 dB at 5.156 GHz. [All values](data/sfp_options.csv).
+Port 0 is copper from the cage to the switch chip and from there to the module, plus 1.3 dB for the connector and the switch chip. The [retimer](../sfp1_retimer.md) divides each direction of port 1 into two paths. Each of those paths has 0.65 dB for the connector or for the switch chip.
 
-| Path | NP-175F | NP-175F, smooth copper | Low-loss laminate, smooth copper |
-| :--- | ---: | ---: | ---: |
-| Port 0, receive | 7.44 | 6.73 | 4.30 |
-| Port 0, transmit | **8.57** | 7.91 | 5.10 |
-| Port 1, receive, cage to retimer | **8.38** | 7.51 | **12.47** |
-| Port 1, receive, retimer to module | 5.11 | 4.76 | 2.99 |
-| Port 1, transmit, module to retimer | 4.02 | 3.69 | 2.48 |
-| Port 1, transmit, retimer to cage | 6.75 | 6.04 | 3.47 |
+The project limit is 8.2 dB from 0.05 to 5.156 GHz. The table shows the largest loss in this band in dB. [All values](data/sfp_options.csv).
 
-- The older value of 8.5 dB for port 1 was wrong. It came from the screen below, which uses 6.25 Gb/s.
-- Port 0 transmit passes only with smooth copper (HVLP), with 0.29 dB of margin.
-- The receive path from the port 1 cage to the retimer is 8.38 dB on NP-175F, 0.18 dB over the screen, and 7.51 dB with smooth copper. The equalizer of the retimer accepts that input.
-- The low-loss laminate row is worse on that cage path. The prototype laminate stays NP-175F.
-- The [retimer](../sfp1_retimer.md) (`D-47`) is on the schematic and on PCB-A.
+| Path | First layout, only at 5.156 GHz | Now, NP-175F | Now, smooth copper | Now, low-loss laminate, smooth copper |
+| :--- | ---: | ---: | ---: | ---: |
+| Port 0, receive | 7.44 | **6.75** | 6.08 | 3.70 |
+| Port 0, transmit | 8.57 | **6.98** | 6.32 | 4.13 |
+| Port 1, receive, cage to retimer | 8.38 | **6.09** | 5.35 | 2.99 |
+| Port 1, receive, retimer to module | 5.11 | **3.98** | 3.65 | 2.16 |
+| Port 1, transmit, module to retimer | 4.02 | **3.78** | 3.44 | 2.29 |
+| Port 1, transmit, retimer to cage | 6.75 | **5.81** | 5.07 | 2.87 |
+
+- **All paths are under the limit with the standard laminate.** The smallest margin is 1.2 dB. Smooth copper or a better laminate is not needed.
+- **The old check used one frequency and missed an error.** The receive path of port 1 had 13 vias on each wire. They made a dip of 13.8 dB at 4.6 GHz, but only 7.7 dB at 5.156 GHz (copper alone, without the connector). All SFP+ pairs were routed again (`D-51`) with 2 to 4 vias on each wire. The loss is now flat, and the script judges the whole band.
+- The largest computed near-end crosstalk between SFP+ pairs is -33 dB, on one piece of 4 mm. On the long runs to the cages it is below -45 dB.
+
+### Coupling between 32 GT/s lanes
+
+Two lanes that run side by side disturb each other. The disturbance is worst when they work in opposite directions, because the strong signal of a transmitter passes beside a weak received one. The review found 15 runs of up to 23 mm where such lanes were closer than 0.30 mm, some only 0.12 mm. The lanes were moved (`D-57`): every run of 1.8 mm or more now has at least 0.30 mm.
+
+| Distance between the pairs | Near-end coupling (opposite direction) | Far-end coupling after 24 mm (same direction) |
+| ---: | ---: | ---: |
+| 0.12 mm | -25.1 dB | -44.7 dB |
+| 0.16 mm | -27.4 dB | -45.6 dB |
+| 0.23 mm | -32.4 dB | -47.2 dB |
+| **0.30 mm** | **-37.0 dB** | -49.9 dB |
+| 0.51 mm | -49.7 dB | -59.4 dB |
+
+These are the largest values between 1 and 16 GHz, from a 2D field solution of two pairs on layer 6. Lanes of the same direction are still as close as 0.11 mm in a few places. Their coupling is about 20 dB weaker, so they stay. Vias and connectors are not in this model: they belong to the 3D model of `F-14`. [Data](data/lane_coupling.csv), script `docs/calc/lane_coupling.py`. `[MODEL][TO-VERIFY]`
 
 ## Length match inside the pairs
 
 The two wires of a pair must have the same length. The target is 0.10 mm. All 32 GT/s lanes meet it from end to end, except `M0-M2.1` with 0.175 mm. This is 1.2 ps, about 4% of one bit. At 8 GT/s the largest difference is 0.147 mm.
 
-In some lanes the two wires differ before the coupling capacitors and match again after them. The mismatch still turns part of the signal into common-mode noise, so these lanes should be checked with the vendor models.
+In some lanes the two wires differ before the coupling capacitors and match again after them. The largest difference in one section is about 2.2 mm (`M1-M3.3`), about 15 ps. The mismatch still turns part of the signal into common-mode noise, so these lanes should be checked with the vendor models.
 
 ## Impedance
 
@@ -114,14 +128,14 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 
 | Class | Target | Median A | Median B |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 85&nbsp;Ω | 88.5&nbsp;Ω | 88.6&nbsp;Ω |
-| PCIe Gen 3, modules | 85&nbsp;Ω | 87.9&nbsp;Ω | 88.1&nbsp;Ω |
+| AXLink 32 GT/s | 85&nbsp;Ω | 88.4&nbsp;Ω | 88.6&nbsp;Ω |
+| PCIe Gen 3, modules | 85&nbsp;Ω | 87.8&nbsp;Ω | 88.1&nbsp;Ω |
 | PCIe Gen 3, PC slot | 85&nbsp;Ω | 89.7&nbsp;Ω | - |
-| Clocks | 85&nbsp;Ω | 87.1&nbsp;Ω | 85.8&nbsp;Ω |
+| Clocks | 85&nbsp;Ω | 87.2&nbsp;Ω | 85.7&nbsp;Ω |
 | USB 2.0 | 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
-| SFP+ | 100&nbsp;Ω | 97.2&nbsp;Ω | 94.3&nbsp;Ω |
+| SFP+ | 100&nbsp;Ω | 96.9&nbsp;Ω | 94.4&nbsp;Ω |
 
-26 sections are more than 10% away from the target. Most of them are short pieces that join a module to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The solver now covers the whole length of every section, so a few values moved without a change of the copper.
+28 sections are more than 10% away from the target. Most of them are short pieces that join a module or the retimer to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` is not routed as a pair and has 99.6 Ω. At this frequency and length no failure is expected.
 
 ## Screen of every section
 
@@ -136,18 +150,18 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 
 | Class | All met | Outside target | Red |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 0 | 24 | 56 |
+| AXLink 32 GT/s | 0 | 23 | 57 |
 | PCIe Gen 3 | 7 | 27 | 2 |
-| SFP+ 10G | 1 | 14 | 1 |
-| Clocks | 6 | 24 | 0 |
+| SFP+ 10G | 5 | 15 | 0 |
+| Clocks | 7 | 24 | 0 |
 | USB 2.0 | 9 | 1 | 0 |
 
-The tables and charts show the boards after `D-45`. The new ground vias next to the 32 GT/s lanes lower the loss of about 28 sections in this model, by up to 4 dB. One section, `AX_M3_M2_L2_RAW`, loses 0.3 dB more than before.
+The tables and charts show the final boards of 2026-12-31 (`D-51` to `D-60`). The older table was made before the retimer was placed, so it did not show that board. One section moved over the red line: the eye of `BA_M1_TX1` goes from 40.3% to 39.4%, because its wires are now farther from a neighbour and 0.2 dB longer. The largest gains are in the SFP+ paths of port 1.
 
 How to read it:
 
 - **Red** means that the eye height is under 40% of the signal in a linear model. The model has no vendor equaliser, which is essential at 32 GT/s.
-- The SFP+ profile uses 6.25 Gb/s. Its 7.27 dB for `SFP1_RD` is at 3.125 GHz. Use the [10G calculation](#sfp-at-103125-gbs) instead.
+- The SFP+ profile uses 6.25 Gb/s, so its values are at 3.125 GHz. Use the [10G calculation](#sfp-at-103125-gbs) instead.
 - All clock sections are compared with a 100 Ω profile, but this project uses 85 Ω on purpose.
 - The screen looks at each copper section alone, without the devices at its ends. Its skew is a phase value that includes reflections, so it is larger than the copper mismatch above.
 
@@ -158,6 +172,8 @@ The first command needs the Python module of KiCad 10.
 ```bash
 python3 docs/calc/si_bridge17.py --out docs/simulations/data/channels_cross_board.csv
 python3 docs/calc/return_vias.py > docs/simulations/data/return_vias.csv
+python3 docs/calc/lane_coupling.py > docs/simulations/data/lane_coupling.csv        # needs numpy and scipy
+python3 docs/calc/lane_coupling.py --boards                                         # distances on both boards
 python3 docs/calc/axlink_options.py > docs/simulations/data/axlink_options.csv      # needs scikit-rf
 python3 docs/calc/sfp_options.py /tmp/toruscore --extract > docs/simulations/data/sfp_options.csv
 kisi check hardware/TorusCore_A4_Base/TorusCore_A4_Base.kicad_pcb --all

@@ -484,7 +484,7 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
   (constraint clearance (min 0.508mm)))
 
 (rule "SFP_10G_Diff_Clearance"
-  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SFP_10G_100D' && B.NetName != A.NetName && !A.isCoupledDiffPair(B)")
+  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SFP_10G_100D' && B.NetName != A.NetName && !A.isCoupledDiffPair()")
   (constraint clearance (min 0.254mm)))
 
 (rule "AXLink_32G_Guard_Clearance"
@@ -492,8 +492,8 @@ def update_kicad_pro_and_dru(proj_dir: pathlib.Path, proj_name: str) -> None:
   (constraint clearance (min 0.508mm)))
 
 (rule "Min_Silkscreen_Mask_Clearance"
-  (condition "A.Layer == 'F.Silkscreen' && B.Layer == 'F.Mask' || A.Layer == 'B.Silkscreen' && B.Layer == 'B.Mask'")
-  (constraint silk_clearance (min 0.100mm)))
+  (condition "A.Type == 'Pad' || B.Type == 'Pad'")
+  (constraint silk_clearance (min 0.150mm)))
 """
     (proj_dir / f"{proj_name}.kicad_dru").write_text(dru_text, encoding="utf-8")
 
@@ -564,9 +564,9 @@ def build_som_sheet(sb: SheetBuilder, tag: str, phy0_prefix: str, phy1_tx_net: s
         sigs["USB_DM"]: f"{usb_prefix}_DN",
     }
     sb.place_part("Axera_A256S_LPCAMM2", tag, "A256S_LPCAMM2_644P", 165, 135, p3_nets, unit=4)
-    # 100 nF 0201 AC caps on PHY3 TX before mux / M.2 (compatible with PCIe 3.0 & 10GBASE-R)
-    sb.place_two_pin("C", f"C_{tag}_P3TXP", "100nF", 320, 122, f"{phy3_prefix}_TX_RAW_P", f"{phy3_prefix}_TX_P", "Capacitor_SMD:C_0201_0603Metric")
-    sb.place_two_pin("C", f"C_{tag}_P3TXM", "100nF", 320, 138, f"{phy3_prefix}_TX_RAW_N", f"{phy3_prefix}_TX_N", "Capacitor_SMD:C_0201_0603Metric")
+    # 220 nF 0201 AC caps on PHY3 TX before mux / M.2 (PCIe 8 GT/s asks for 176 to 265 nF, 10GBASE-R accepts it)
+    sb.place_two_pin("C", f"C_{tag}_P3TXP", "220nF", 320, 122, f"{phy3_prefix}_TX_RAW_P", f"{phy3_prefix}_TX_P", "Capacitor_SMD:C_0201_0603Metric")
+    sb.place_two_pin("C", f"C_{tag}_P3TXM", "220nF", 320, 138, f"{phy3_prefix}_TX_RAW_N", f"{phy3_prefix}_TX_N", "Capacitor_SMD:C_0201_0603Metric")
 
     # Unit 5: GPIO / Boot / Reset / VDDIO anti-backfeed references
     g_nets = {
@@ -762,7 +762,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s1.place_two_pin("C", "C_DVDT_SLOT", "10nF_0402", 405, 72, "DVDT_SLOT", "GND", c0402)
     # Local +12V_SLOT_PROT UVLO divider (~9.3 V threshold) enabling U_SW_0V95 and U_SW_3V3
     s1.place_two_pin("R", "R_EN_SW_H", "100k_1%_0402", 475, 72, "+12V_SLOT_PROT", "EN_SW_VRMS", r0402)
-    s1.place_two_pin("R", "R_EN_SW_L", "14.7k_1%_0402", 490, 72, "EN_SW_VRMS", "GND", r0402)
+    s1.place_two_pin("R", "R_EN_SW_L", "20.0k_0.1%_0402", 490, 72, "EN_SW_VRMS", "GND", r0402)
     # U_SLOT_MON (74LVC2G07GW): Gate 1 monitors +12V_SLOT_PROT -> FLT_SLOT_N (to MCU.25); Gate 2 sequences U_SW_1V8 EN safely to +3V3_SW
     s1.place_two_pin("R", "R_SLOT_SNS_H", "100k_1%_0402", 515, 55, "+12V_SLOT_PROT", "SLOT_12V_SNS", r0402)
     s1.place_two_pin("R", "R_SLOT_SNS_L", "33.2k_1%_0402", 515, 72, "SLOT_12V_SNS", "GND", r0402)
@@ -782,7 +782,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s1.place_two_pin("L", "L_SW_0V95", "1.0uH_SRP7028A", 480, 145, "SW_0V95", "+0V95_SW", "TorusCore_A4:Bourns_SRP7028A")
     s1.place_two_pin("C", "C_BST_SW095", "100nF_0402", 480, 162, "BST_0V95", "SW_0V95", c0402)
     s1.place_two_pin("C", "C_VCC_SW095", "2.2uF_0402", 405, 155, "VCC_SW095", "GND", c0402)
-    s1.place_two_pin("R", "R_FBH_SW095", "5.83k_1%_0402", 500, 145, "+0V95_SW", "FB_0V95", r0402)
+    s1.place_two_pin("R", "R_FBH_SW095", "5.90k_1%_0402", 500, 145, "+0V95_SW", "FB_0V95", r0402)
     s1.place_two_pin("R", "R_FBL_SW095", "10k_1%_0402", 500, 162, "FB_0V95", "GND", r0402)
 
     s1.place_part("SY8303AIC", "U_SW_3V3", "SY8303AIC", 440, 235, {
@@ -791,7 +791,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     })
     s1.place_two_pin("R", "R_FS_SW33", "180k_1%_0402", 405, 235, "FS_SW33", "GND", r0402)
     s1.place_two_pin("L", "L_SW_3V3", "4.7uH_3015", 480, 228, "SW_SW33", "+3V3_SW", "Inductor_SMD:L_Changjiang_FNR3015S")
-    s1.place_two_pin("C", "C_BST_SW33", "100nF_0402", 480, 245, "BST_SW33", "SW_SW33", c0402)
+    s1.place_two_pin("C", "C_BST_SW33", "10nF_0402", 480, 245, "BST_SW33", "SW_SW33", c0402)
     s1.place_two_pin("R", "R_FBH_SW33", "45.3k_1%_0402", 500, 228, "+3V3_SW", "FB_SW33", r0402)
     s1.place_two_pin("R", "R_FBL_SW33", "10k_1%_0402", 500, 245, "FB_SW33", "GND", r0402)
 
@@ -909,7 +909,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s2.place_two_pin("R", "R_HPERST_PD", "100k_0402", 450, 275, "HOST_PERST_N", "GND", r0402)
     s2.place_two_pin("R", "R_MPERST_PU", "100k_0402", 450, 315, "+3V3_STBY", "SW_PERST_N_DRV", r0402)
     s2.place_two_pin("C", "C_PERST", "100nF_0402", 510, 315, "+3V3_STBY", "GND", c0402)
-    s2.place_two_pin("R", "R_PERST_PU", "5.1k_0402", 510, 285, "+1V8_SW", "SW_PERST_1V8_N", r0402)
+    s2.place_two_pin("R", "R_PERST_PU", "1k_0402", 510, 285, "+1V8_SW", "SW_PERST_1V8_N", r0402)
 
     # JTAG header + PCIe x16 Edge Finger + local +3V3_STBY input decoupling
     s2.place_part("Conn_01x06", "J_SW_JTAG", "HDR_1x06_JTAG", 480, 200, {
@@ -933,7 +933,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
 
     # ---- Sheet 03: Clock Tree (Split Domains A & B, ZERO multi-drop LP-HCSL!) ----
     s3 = SheetBuilder("PCB-A: 03_Clock_Gen5_Tree", sheets[2][2], f"/{sheets[2][2]}", "4", raw_blocks, pins_map, "TorusCore_A4_Base")
-    s3.note("DOMAIN A (Host CC): U_SW REFCLKOP[4..7] -> M0/M1 direct, M2/M3 AC-coupled via J_INT1. DOMAIN B: AK7HAF1 (OE=+3V3_CLK_A) + PI6CB33802 + PI6CB33401!", 20, 15, 2.0)
+    s3.note("DOMAIN A (Host CC): U_SW REFCLKOP[4..7] -> M0/M1 direct, M2/M3 DC-coupled (0 Ohm) via J_INT1. DOMAIN B: AK7HAF1 (OE=+3V3_CLK_A) + PI6CB33802 + PI6CB33402!", 20, 15, 2.0)
     s3.place_two_pin("L", "FL_CLK_A", "FB_600R_0603", 55, 65, "+3V3_A", "+3V3_CLK_A", c0603)
     s3.place_pwr_flag("+3V3_CLK_A", 25.4, 65.0)
     s3.place_two_pin("C", "C_CLK_A_LC", "10uF_0805", 75, 65, "+3V3_CLK_A", "GND", c0805)
@@ -946,7 +946,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s3.place_two_pin("R", "R_XO_TERM_P", "49.9R_1%_0402", 105, 110, "XO_100M_P", "GND", r0402)
     s3.place_two_pin("R", "R_XO_TERM_N", "49.9R_1%_0402", 105, 126, "XO_100M_N", "GND", r0402)
     s3.place_part("PI6CB33802ZLIEX", "U_CLK_A", "PI6CB33802ZLIEX", 170, 120, {
-        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_A","6":"XO_100M_P","7":"XO_100M_N",
+        "1":"GND","2":"NC","3":"NC","4":"NC","5":"+3V3_CLK_A","6":"XO_100M_P","7":"XO_100M_N",
         "8":"GND","9":"GND","10":"CLKA_SCLK","11":"CLKA_SDATA","12":"+3V3_CLK_A","20":"+3V3_CLK_A","38":"+3V3_CLK_A",
         "30":"+3V3_CLK_A","29":"GND","13":"+3V3_CLK_A","21":"+3V3_CLK_A","31":"+3V3_CLK_A",
         "39":"+3V3_CLK_A","47":"+3V3_CLK_A","22":"GND","40":"GND","48":"PG_3V3_A","49":"GND",
@@ -961,9 +961,9 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     })
     s3.place_two_pin("R", "R_CLKA_SCLK_PU", "10k_0402", 125, 145, "+3V3_CLK_A", "CLKA_SCLK", r0402)
     s3.place_two_pin("R", "R_CLKA_SDATA_PU", "10k_0402", 125, 162, "+3V3_CLK_A", "CLKA_SDATA", r0402)
-    # Dedicated Gen 5 1:4 buffer U_CLK_M2 (PI6CB33401ZHEX) feeding J_M2_0 & J_M2_1 point-to-point (eliminates multi-drop!)
-    s3.place_part("PI6CB33401ZHEX", "U_CLK_M2", "PI6CB33401ZHEX", 330, 120, {
-        "1":"GND","2":"NC","3":"NC","4":"+3V3_CLK_A","5":"CLK_M2BUF_IN_P","6":"CLK_M2BUF_IN_N",
+    # Dedicated Gen 5 1:4 buffer U_CLK_M2 (PI6CB33402ZHIEX, same pins as the symbol PI6CB33401ZHEX) feeding J_M2_0 & J_M2_1 point-to-point (eliminates multi-drop!)
+    s3.place_part("PI6CB33401ZHEX", "U_CLK_M2", "PI6CB33402ZHIEX", 330, 120, {
+        "1":"NC","2":"NC","3":"NC","4":"+3V3_CLK_A","5":"CLK_M2BUF_IN_P","6":"CLK_M2BUF_IN_N",
         "7":"NC","8":"GND","9":"CLKM2_SCLK","10":"CLKM2_SDATA","11":"+3V3_CLK_A",
         "12":"GND","13":"CLK_M0_NVME_P","14":"CLK_M0_NVME_N","15":"+3V3_CLK_A","16":"NC",
         "17":"CLK_M1_NVME_P","18":"CLK_M1_NVME_N","19":"GND","20":"NC","21":"+3V3_CLK_A",
@@ -977,10 +977,10 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     # 100 nF 0402 AC-coupling caps across J_INT1: Domain B (U_CLK_B) + Domain A Host CC (M2.PHY0 & M3.PHY0)
     s3.place_two_pin("C", "C_AC_CLKBP", "100nF", 240, 230, "CLK_J1_CLKB_RAW_P", "J1_CLKB_P", c0402)
     s3.place_two_pin("C", "C_AC_CLKBM", "100nF", 265, 230, "CLK_J1_CLKB_RAW_N", "J1_CLKB_N", c0402)
-    s3.place_two_pin("C", "C_AC_M2CLKP", "100nF", 295, 230, "CLK_J1_M2_RAW_P", "J1_M2_CLK_P", c0402)
-    s3.place_two_pin("C", "C_AC_M2CLKM", "100nF", 320, 230, "CLK_J1_M2_RAW_N", "J1_M2_CLK_N", c0402)
-    s3.place_two_pin("C", "C_AC_M3CLKP", "100nF", 350, 230, "CLK_J1_M3_RAW_P", "J1_M3_CLK_P", c0402)
-    s3.place_two_pin("C", "C_AC_M3CLKM", "100nF", 375, 230, "CLK_J1_M3_RAW_N", "J1_M3_CLK_N", c0402)
+    s3.place_two_pin("C", "C_AC_M2CLKP", "0R_0402", 295, 230, "CLK_J1_M2_RAW_P", "J1_M2_CLK_P", c0402)
+    s3.place_two_pin("C", "C_AC_M2CLKM", "0R_0402", 320, 230, "CLK_J1_M2_RAW_N", "J1_M2_CLK_N", c0402)
+    s3.place_two_pin("C", "C_AC_M3CLKP", "0R_0402", 350, 230, "CLK_J1_M3_RAW_P", "J1_M3_CLK_P", c0402)
+    s3.place_two_pin("C", "C_AC_M3CLKM", "0R_0402", 375, 230, "CLK_J1_M3_RAW_N", "J1_M3_CLK_N", c0402)
     s3.write(BASE_DIR / sheets[2][1])
     audit.extend(s3.audit_records)
 
@@ -1195,7 +1195,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
     s7.place_two_pin("C", "C_FAN_DVDT", "10nF_0402", 40, fy, "DVDT_FAN", "GND", c0402)
     s7.place_two_pin("R", "R_FAN_ILIM", "30.1k_1%_0402", 160, fy + 12, "ILIM_FAN", "GND", r0402)
     s7.place_two_pin("C", "C_FAN_PRE", "10uF_25V_0805", 175, fy - 12, "+12V_FAN_RAW", "GND", c0805)
-    s7.place_two_pin("C", "C_FAN_PRE_HF", "100nF_0402", 190, fy - 12, "+12V_FAN_RAW", "GND", c0402)
+    s7.place_two_pin("C", "C_FAN_PRE_HF", "100nF_25V_0402", 190, fy - 12, "+12V_FAN_RAW", "GND", c0402)
     s7.place_two_pin("L", "L_FAN", "2.2uH_SRP7028A", 205, fy - 12, "+12V_FAN_RAW", "+12V_FAN", "TorusCore_A4:Bourns_SRP7028A")
     s7.place_two_pin("C", "C_FAN_BLK", "100uF_25V", 220, fy - 12, "+12V_FAN", "GND", "Capacitor_SMD:CP_Elec_6.3x7.7")
     s7.place_two_pin("C", "C_FAN_MID", "10uF_25V_0805", 235, fy - 12, "+12V_FAN", "GND", c0805)
@@ -1207,7 +1207,7 @@ def generate_pcb_a(raw_blocks, pins_map) -> list[dict]:
         hdr_t, hdr_p = f"FAN{i}_TACH_HDR", f"FAN{i}_PWM_HDR"
         s7.place_part("Conn_01x04", f"J_FAN{i}", "47053-1000", 305, yy, {"1":"GND","2":"+12V_FAN","3":hdr_t,"4":hdr_p},
                       footprint="Connector:FanPinHeader_1x04_P2.54mm_Vertical")
-        s7.place_two_pin("C", f"C_FAN_HF{i}", "100nF_0402", 325, yy, "+12V_FAN", "GND", c0402)
+        s7.place_two_pin("C", f"C_FAN_HF{i}", "100nF_25V_0402", 325, yy, "+12V_FAN", "GND", c0402)
         # MCU reset leaves the MOSFET off: the fan internal pull-up then drives full speed
         s7.place_part("Q_NMOS", f"Q_FAN{i}_PWM", "BSS138", 375, yy, {"1":f"FAN{i}_PWM_G","2":"GND","3":f"FAN{i}_PWM_D"})
         s7.place_two_pin("R", f"R_PWM{i}_G", "100R_0402", 345, yy, f"FAN{i}_PWM", f"FAN{i}_PWM_G", r0402)
@@ -1314,7 +1314,7 @@ def generate_pcb_b(raw_blocks, pins_map) -> list[dict]:
     for i in range(4):
         s2.place_two_pin("C", f"C_CLK_B_HF{i}", "100nF_0402", 95 + i * 16, 65, "+3V3_CLK_B", "GND", c0402)
     s2.place_part("PI6CB33802ZLIEX", "U_CLK_B", "PI6CB33802ZLIEX", 155, 130, {
-        "1":"GND","2":"GND","3":"NC","4":"NC","5":"+3V3_CLK_B","6":"J1_CLKB_P","7":"J1_CLKB_N",
+        "1":"GND","2":"NC","3":"NC","4":"NC","5":"+3V3_CLK_B","6":"J1_CLKB_P","7":"J1_CLKB_N",
         "8":"GND","9":"GND","10":"CLKB_SCLK","11":"CLKB_SDATA","12":"+3V3_CLK_B","20":"+3V3_CLK_B","38":"+3V3_CLK_B",
         "30":"+3V3_CLK_B","29":"GND","13":"+3V3_CLK_B","21":"+3V3_CLK_B","31":"+3V3_CLK_B",
         "39":"+3V3_CLK_B","47":"+3V3_CLK_B","22":"GND","40":"GND","48":"PG_3V3_B","49":"GND",

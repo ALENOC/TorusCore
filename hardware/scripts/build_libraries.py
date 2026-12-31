@@ -543,11 +543,11 @@ def generate_symbol_lib() -> None:
         "TorusCore_A4:TI_VQFN-HR-21_RWW_TPS548B28", pol_l, pol_r, half_w=15.24
     ))
 
-    # Silergy SY8388ARHC (QFN2.5x2.5-16 + EP, 0.40 mm pitch, 4-24 V 8 A 600 kHz FCCM, V_REF=0.6 V)
+    # Silergy SY8388ARHC (QFN2.5x2.5-16 + EP, 0.45 mm pitch, 4-24 V 8 A 600 kHz FCCM, V_REF=0.6 V)
     parts.append(build_box_symbol(
         "SY8388ARHC", "U", "SY8388ARHC",
         "Silergy SY8388ARHC 4-24 V 8 A 600 kHz FCCM synchronous buck w/ PG (QFN2.5x2.5-16, V_REF=0.6 V)",
-        "TorusCore_A4:Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A",
+        "TorusCore_A4:Silergy_QFN-16_2.5x2.5mm_P0.45mm_SY8388A",
         [("IN_2","2","power_in"),("IN_3","3","power_in"),("IN_4","4","power_in"),
          ("EN","9","input"),("MODE","8","input"),("ILMT","10","input"),("BYP","12","passive"),
          ("VCC","13","power_out"),("GND_6","6","power_in"),("GND_14","14","power_in"),("EPAD","17","power_in")],
@@ -1101,19 +1101,31 @@ def generate_footprints() -> None:
 
     generate_ti_footprints()
 
-    # 11. Silergy SY8388ARHC (QFN2.5x2.5-16, 0.40 mm pitch + 2x2 60% cross-hatch EPAD paste)
-    smm = " (solder_mask_margin 0.025)"
-    body = [fp_hdr("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "Silergy QFN2.5x2.5-16 0.40 mm pitch w/ 2x2 60% cross-hatch EPAD paste")]
-    body.append(fp_rect(-1.6, -1.6, 1.6, 1.6, "F.CrtYd", 0.05))
+    # 11. Silergy SY8388ARHC, land pattern of AN_SY8388A page 20: 0.45 mm pitch, lands 0.80 x 0.25 mm,
+    #     3.20 mm overall, centre land 0.70 x 0.80 mm, both lands at each corner chamfered
+    smm = " (solder_mask_margin 0.01)"
+    name = "Silergy_QFN-16_2.5x2.5mm_P0.45mm_SY8388A"
+    body = [fp_hdr(name, "Silergy QFN2.5x2.5-16 0.45 mm pitch, one 66% paste window on the centre land")]
+    body.append(fp_rect(-1.75, -1.75, 1.75, 1.75, "F.CrtYd", 0.05))
     body.append(fp_rect(-1.25, -1.25, 1.25, 1.25, "F.Fab", 0.12))
+    corner = {1: "top_right", 4: "bottom_right", 5: "top_left", 8: "top_right",
+              9: "bottom_left", 12: "top_left", 13: "bottom_right", 16: "bottom_left"}
+
+    def sy_pad(n: int, x: float, y: float, w: float, h: float) -> str:
+        if n in corner:
+            return (f'\t(pad "{n}" smd roundrect (at {x:.3f} {y:.3f}) (size {w:.3f} {h:.3f}) (layers "F.Cu" "F.Paste" "F.Mask")'
+                    f' (roundrect_rratio 0) (chamfer_ratio 0.5) (chamfer {corner[n]}){smm})\n')
+        return pad_smd(str(n), x, y, w, h, extra=smm)
+
     for i in range(4):
-        off = -0.60 + i * 0.40
-        body.append(pad_smd(str(1 + i), -1.20, off, 0.55, 0.20, extra=smm))
-        body.append(pad_smd(str(5 + i), off, 1.20, 0.20, 0.55, extra=smm))
-        body.append(pad_smd(str(9 + i), 1.20, -off, 0.55, 0.20, extra=smm))
-        body.append(pad_smd(str(13 + i), -off, -1.20, 0.20, 0.55, extra=smm))
-    body.append(pad_epad_crosshatch("17", 1.20, 1.20, 2, 2, 0.60))
-    write_fp("Silergy_QFN-16_2.5x2.5mm_P0.4mm_SY8388A", "".join(body))
+        off = -0.675 + i * 0.45
+        body.append(sy_pad(1 + i, -1.20, off, 0.80, 0.25))
+        body.append(sy_pad(5 + i, off, 1.20, 0.25, 0.80))
+        body.append(sy_pad(9 + i, 1.20, -off, 0.80, 0.25))
+        body.append(sy_pad(13 + i, -off, -1.20, 0.25, 0.80))
+    body.append(pad_smd("17", 0.0, 0.0, 0.70, 0.80, '"F.Cu" "F.Mask"', "rect"))
+    body.append(pad_smd("", 0.0, 0.0, 0.56, 0.66, '"F.Paste"', "rect"))
+    write_fp(name, "".join(body))
 
     # 13. Diodes AP7361C-18Y5-13 SOT-89-5 (exact KiCad 10 SOT-89-5 pad geometry + thermal tab pad 2 + custom B-Rep STEP)
     body = [fp_hdr("Diodes_SOT-89-5_AP7361C", "Diodes AP7361C-18Y5-13 SOT-89-5 1 A LDO (pad 2 thermal tab GND, exact KiCad SOT-89-5 pads)")]

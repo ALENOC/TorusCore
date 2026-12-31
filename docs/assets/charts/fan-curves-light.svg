@@ -1236,14 +1236,14 @@ z
    </g>
    <g id="legend_1">
     <g id="line2d_40">
-     <path d="M 364.318164 18.978615 
-L 374.318164 18.978615 
-L 384.318164 18.978615 
+     <path d="M 336.66582 18.978615 
+L 346.66582 18.978615 
+L 356.66582 18.978615 
 " style="fill: none; stroke: #c8561f; stroke-width: 3.2; stroke-linecap: square"/>
     </g>
     <g id="text_17">
      <!-- 2x San Ace 40 (chosen) -->
-     <g style="fill: #1f2937" transform="translate(394.318164 23.353615) scale(0.125 -0.125)">
+     <g style="fill: #1f2937" transform="translate(366.66582 23.353615) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-3e1" d="M 203 0 
 L 853 0 
@@ -1338,14 +1338,14 @@ z
      </g>
     </g>
     <g id="line2d_41">
-     <path d="M 364.318164 40.353127 
-L 374.318164 40.353127 
-L 384.318164 40.353127 
+     <path d="M 336.66582 40.353127 
+L 346.66582 40.353127 
+L 356.66582 40.353127 
 " style="fill: none; stroke: #0b7f7b; stroke-width: 2.2; stroke-linecap: square"/>
     </g>
     <g id="text_18">
      <!-- 1x San Ace B97 blower -->
-     <g style="fill: #1f2937" transform="translate(394.318164 44.728127) scale(0.125 -0.125)">
+     <g style="fill: #1f2937" transform="translate(366.66582 44.728127) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-41" d="M 563 0 
 L 2266 0 
@@ -1436,14 +1436,14 @@ z
      </g>
     </g>
     <g id="line2d_42">
-     <path d="M 364.318164 61.727638 
-L 374.318164 61.727638 
-L 384.318164 61.727638 
+     <path d="M 336.66582 61.727638 
+L 346.66582 61.727638 
+L 356.66582 61.727638 
 " style="fill: none; stroke: #5661c9; stroke-width: 2.2; stroke-linecap: square"/>
     </g>
     <g id="text_19">
-     <!-- 2x San Ace 38 (A8) -->
-     <g style="fill: #1f2937" transform="translate(394.318164 66.102638) scale(0.125 -0.125)">
+     <!-- 2x San Ace 38 (A8 proposal) -->
+     <g style="fill: #1f2937" transform="translate(366.66582 66.102638) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-547" d="M 1978 -63 
 C 2916 -63 3578 478 3578 1238 
@@ -1488,18 +1488,27 @@ z
       <use xlink:href="#Inter-Regular-5a6" transform="translate(715.515625 0)"/>
       <use xlink:href="#Inter-Regular-2" transform="translate(751.984375 0)"/>
       <use xlink:href="#Inter-Regular-547" transform="translate(820.984375 0)"/>
-      <use xlink:href="#Inter-Regular-5a7" transform="translate(882.84375 0)"/>
+      <use xlink:href="#Inter-Regular-6f1" transform="translate(882.84375 0)"/>
+      <use xlink:href="#Inter-Regular-34b" transform="translate(910.96875 0)"/>
+      <use xlink:href="#Inter-Regular-354" transform="translate(972.203125 0)"/>
+      <use xlink:href="#Inter-Regular-316" transform="translate(1008.1875 0)"/>
+      <use xlink:href="#Inter-Regular-34b" transform="translate(1068.15625 0)"/>
+      <use xlink:href="#Inter-Regular-316" transform="translate(1129.390625 0)"/>
+      <use xlink:href="#Inter-Regular-367" transform="translate(1189.359375 0)"/>
+      <use xlink:href="#Inter-Regular-1fb" transform="translate(1242.140625 0)"/>
+      <use xlink:href="#Inter-Regular-2e0" transform="translate(1298.296875 0)"/>
+      <use xlink:href="#Inter-Regular-59e" transform="translate(1322.515625 0)"/>
      </g>
     </g>
     <g id="line2d_43">
-     <path d="M 364.318164 83.10215 
-L 374.318164 83.10215 
-L 384.318164 83.10215 
+     <path d="M 336.66582 83.10215 
+L 346.66582 83.10215 
+L 356.66582 83.10215 
 " style="fill: none; stroke: #9aa7b6; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_20">
      <!-- 2x Arctic S4028-15K -->
-     <g style="fill: #1f2937" transform="translate(394.318164 87.47715) scale(0.125 -0.125)">
+     <g style="fill: #1f2937" transform="translate(366.66582 87.47715) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-5bf" d="M 2494 2581 
 L 450 2581 
@@ -1548,14 +1557,14 @@ z
      </g>
     </g>
     <g id="line2d_44">
-     <path d="M 364.318164 104.476662 
-L 374.318164 104.476662 
-L 384.318164 104.476662 
+     <path d="M 336.66582 104.476662 
+L 346.66582 104.476662 
+L 356.66582 104.476662 
 " style="fill: none; stroke-dasharray: 3,2.25; stroke-dashoffset: 0; stroke: #5b6b7f; stroke-width: 1.5"/>
     </g>
     <g id="text_21">
      <!-- 2x Arctic S4028-6K -->
-     <g style="fill: #1f2937" transform="translate(394.318164 108.851662) scale(0.125 -0.125)">
+     <g style="fill: #1f2937" transform="translate(366.66582 108.851662) scale(0.125 -0.125)">
       <use xlink:href="#Inter-Regular-53f"/>
       <use xlink:href="#Inter-Regular-3e1" transform="translate(60.984375 0)"/>
       <use xlink:href="#Inter-Regular-6f1" transform="translate(115.578125 0)"/>
@@ -1577,14 +1586,14 @@ L 384.318164 104.476662
      </g>
     </g>
     <g id="line2d_45">
-     <path d="M 364.318164 125.851174 
-L 374.318164 125.851174 
-L 384.318164 125.851174 
+     <path d="M 336.66582 125.851174 
+L 346.66582 125.851174 
+L 356.66582 125.851174 
 " style="fill: none; stroke-dasharray: 3,2.25; stroke-dashoffset: 0; stroke: #d99a00; stroke-width: 1.5"/>
     </g>
     <g id="text_22">
      <!-- 2x Noctua NF-A4x20 -->
-     <g style="fill: #1f2937" transform="translate(394.318164 130.226174) scale(0.125 -0.125)">
+     <g style="fill: #1f2937" transform="translate(366.66582 130.226174) scale(0.125 -0.125)">
       <defs>
        <path id="Inter-Regular-12c" d="M 563 0 
 L 1159 0 

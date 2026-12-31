@@ -113,7 +113,7 @@ def fan_curves():
     fig, ax = plt.subplots(figsize=(5.0, 4.6) if NARROW else (9, 5.2))
     q = np.linspace(0.01, 48, 240)
     show = [("sanace_40_9ga_x2", T["a"], "2x San Ace 40 (chosen)", 3.2), ("sanace_b97_s01", T["b"], "1x San Ace B97 blower", 2.2),
-            ("sanace_38_9ga_x2", T["c"], "2x San Ace 38 (A8)", 2.2), ("arctic_s4028_15k_x2", T["mute"], "2x Arctic S4028-15K", 2.0),
+            ("sanace_38_9ga_x2", T["c"], "2x San Ace 38 (A8 proposal)", 2.2), ("arctic_s4028_15k_x2", T["mute"], "2x Arctic S4028-15K", 2.0),
             ("arctic_s4028_6k_x2", T["sub"], "2x Arctic S4028-6K", 1.5), ("noctua_4020_x2", T["warn"], "2x Noctua NF-A4x20", 1.5)]
     for fid, col, lab, lw in show:
         f = sim.FAN_BY_ID[fid]

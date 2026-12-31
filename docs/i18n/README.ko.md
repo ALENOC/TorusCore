@@ -77,7 +77,7 @@ LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, �
 - **빠른 링.** 모듈은 AXLink를 통해 32 GT/s로 데이터를 주고받으며 PC 슬롯에 부하를 주지 않습니다.
 - **전용 저장 장치.** 모든 모듈에 M.2 2230 SSD 슬롯이 있습니다.
 - **전용 네트워크.** SFP+ 포트 두 개로 다른 컴퓨터와 10 Gb/s 링크를 만들 수 있습니다. 모듈 M0과 M1은 SSD 또는 SFP+ 포트 중 하나만 사용하며 동시에 둘 다 쓸 수 없습니다.
-- **저비용 기판.** 모든 캐리어는 같은 8층 적층 구조를 사용합니다. 부품과 베어 보드 비용은 카드당 약 $341입니다. 브리지용 소켓은 약 $39가 추가됩니다. 모듈, 냉각 부품, 브리지 베어 보드는 포함하지 않습니다.
+- **저비용 기판.** 모든 캐리어는 같은 8층 적층 구조를 사용합니다. 부품과 베어 보드 비용은 카드당 약 $499입니다. 브리지용 소켓은 약 $39가 추가됩니다. 모듈, 냉각 부품, 브리지 베어 보드는 포함하지 않습니다.
 
 > [!NOTE]
 > **부품은 시간이 지나면서 바뀔 수 있습니다.** TorusCore의 목표는 하나입니다. 실제로 살 수 있는 부품으로 가능한 한 가장 낮은 가격의 AI 추론 플랫폼을 만드는 것입니다. 가격과 재고는 시장에 따라 변하므로, 이후 리비전에서는 일부 부품을 더 싸거나 구하기 쉬운 것으로 바꿀 수 있습니다. 대체 부품은 기능을 유지하고 같은 검사를 통과해야 합니다. 현재 선택한 부품과 가격 기준일은 [부품 목록](../bom_carrier_a4.md)에 있습니다.
@@ -118,11 +118,11 @@ LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, �
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-A"></p>
 
-**PCB-A, 아래 기판.** 312 x 111 mm, 부품 471개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
+**PCB-A, 아래 기판.** 312 x 111 mm, 부품 467개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-B"></p>
 
-**PCB-B, 위 기판.** 245 x 98 mm, 부품 190개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
+**PCB-B, 위 기판.** 245 x 98 mm, 부품 188개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
 
 <a id="modules"></a>
 
@@ -188,11 +188,11 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 | 모델이 답하는 동안의 팬 소음 | 38&nbsp;dBA | 38&nbsp;dBA |
 | 최악의 32 GT/s 레인 손실, 카드 한 장, 공칭값 | 26.8&nbsp;dB | 28&nbsp;dB |
 | 같은 레인, 최악 조건의 기판 소재 | 29.7&nbsp;dB | 28&nbsp;dB |
-| 최대 전압 강하 | 2.0% | 5% |
+| 최대 전압 강하 | 2.3% | 5% |
 | 기판 규칙 오류 (DRC와 ERC) | 0 | 0 |
 | 3D상의 부품 간섭 | 0 | 0 |
 
-아직 독립적인 검토는 이루어지지 않았습니다. 표의 한 줄은 한계값을 넘습니다. 최악 조건의 소재에서는 일부 고속 레인의 신호 손실이 너무 큽니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 한계값을 넘습니다. 10 Gb/s에서 NP-175F 위의 구리 경로 두 개가 아직 8.2 dB 한계값을 넘습니다. 포트 0의 송신과, 포트 1에서 케이지부터 리타이머까지의 수신입니다. 둘 다 매끄러운 구리에서는 통과합니다. 포트 1의 나머지 경로는 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
+아직 독립적인 검토는 이루어지지 않았습니다. 표의 한 줄은 한계값을 넘습니다. 최악 조건의 소재에서는 일부 고속 레인의 신호 손실이 너무 큽니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 한계값을 넘습니다. 10 Gb/s에서는 표준 소재를 사용한 모델 계산에서 두 SFP+ 포트의 모든 구리 경로가 8.2 dB 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
 
 <p>
 <picture>
@@ -220,6 +220,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 - **모듈 높이.** Axera 문서 두 건의 값이 1.97 mm 차이 납니다. 방열판은 이 값에 따라 달라집니다.
 - **모듈 커넥터와 나사.** 부품 번호, 랜드 패턴, 모듈 고정 방식을 Axera가 확인해야 합니다.
 - **32 GT/s 링크.** 브리지가 손실을 더합니다. Axera와 소켓 제조사의 전기 모델로 신호를 확인해야 하며, 제안된 카드 두 장의 링에는 더 좋은 소재나 더 짧은 배선이 필요합니다.
+- **PCIe 스위치의 클록 출력.** 공개 데이터시트에는 접지로 가는 저항이 필요한지 나와 있지 않습니다. 답에 따라 기판이 바뀔 수 있으므로 제작 전에 Diodes의 답변이 필요합니다.
 - **카드 두 장의 링 (A8).** 제안 단계이며 Axera의 승인을 기다리고 있습니다. Axera 소프트웨어의 지원이 필요합니다.
 - **128&nbsp;GB 모듈.** 내장 저장 장치가 없습니다. 시스템 부팅 방식을 검증해야 합니다.
 - **공기 흐름과 온도.** 여유가 작습니다. 시제품에서 측정해야 합니다.
@@ -269,7 +270,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 | AI 모듈 | Axera A256S (AX8860P) |
 | PCIe 스위치 | Diodes PI7C9X3G808GP |
 | 컨트롤러 | STM32G030C8T6 |
-| 클록 | AK7HAF1, 2x PI6CB33802 |
+| 클록 | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
 | 모듈 전원 | 4x TPS548B28, 5 V |
 | 브리지 소켓 | TE 2327679-1 |
 | 팬 | 2x San Ace 40 9GA0412P3J01 |
@@ -283,11 +284,13 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 ```bash
 python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
+python3 docs/calc/lane_coupling.py --boards
+python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb
 done
 ```
 

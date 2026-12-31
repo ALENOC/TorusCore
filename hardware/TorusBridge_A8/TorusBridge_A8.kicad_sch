@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid "c8938859-6d86-434c-b635-ef26c29758fe") (paper "A1")
- (title_block (title "TorusCore A8 | Removable bridge, connector side") (rev "1.7") (comment 1 "Prototype only. Disconnect both cards before removal."))
+ (title_block (title "TorusCore A8 | Removable bridge, connector side") (rev "1.7") (comment 1 "Prototype only. Disconnect both cards before removal.") (comment 2 "Proposal, pending Axera approval."))
  (lib_symbols (symbol "TorusCore_A4:TE_2327679_1" (exclude_from_sim no) (in_bom yes) (on_board yes)
 (property "Reference" "J" (at 0.000 46.000 0) (effects (font (size 1.27 1.27)) )) (property "Value" "2327679-1" (at 0.000 44.000 0) (effects (font (size 1.27 1.27)) ))
 (property "Footprint" "TorusCore_A4:TE_2327679_1" (at 0.000 0.000 0) (effects (font (size 1.27 1.27)) hide))

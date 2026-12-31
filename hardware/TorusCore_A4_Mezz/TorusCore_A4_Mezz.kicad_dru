@@ -37,7 +37,7 @@
   (constraint clearance (min 0.508mm)))
 
 (rule "SFP_10G_Diff_Clearance"
-  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SFP_10G_100D' && B.NetName != A.NetName && !A.isCoupledDiffPair(B)")
+  (condition "A.Type == 'Track' && B.Type == 'Track' && A.NetClass == 'NC_SFP_10G_100D' && B.NetName != A.NetName && !A.isCoupledDiffPair()")
   (constraint clearance (min 0.254mm)))
 
 (rule "AXLink_32G_Guard_Clearance"
@@ -45,10 +45,11 @@
   (constraint clearance (min 0.508mm)))
 
 (rule "Min_Silkscreen_Mask_Clearance"
-  (condition "A.Layer == 'F.Silkscreen' && B.Layer == 'F.Mask' || A.Layer == 'B.Silkscreen' && B.Layer == 'B.Mask'")
-  (constraint silk_clearance (min 0.100mm)))
+  (condition "A.Type == 'Pad' || B.Type == 'Pad'")
+  (constraint silk_clearance (min 0.150mm)))
 
-# Milling and handling keepout: every soldered part stays 0.95 mm or more from the outline and the notches
+# Milling and handling keepout: every soldered part, connectors excepted, stays 0.85 mm or more from the outline
+# and the notches (smallest distance today: 0.89 mm)
 (rule "Part_Pad_To_Edge"
   (condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && !A.memberOfFootprint('J_*')")
   (constraint edge_clearance (min 0.850mm)))

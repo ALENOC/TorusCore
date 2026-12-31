@@ -204,14 +204,14 @@
       "name": "PA8",
       "type": "I/O",
       "io": "FT",
-      "net": "FAN0_PWM"
+      "net": "EFUSE_A_EN"
     },
     {
       "pin": 29,
       "name": "PA9",
       "type": "I/O",
       "io": "FT_f",
-      "net": "EFUSE_A_EN"
+      "net": "FAN0_PWM"
     },
     {
       "pin": 30,
@@ -225,14 +225,14 @@
       "name": "PC7",
       "type": "I/O",
       "io": "FT",
-      "net": "J_BRIDGE_B_PRSNT_N"
+      "net": "EFUSE_B_EN"
     },
     {
       "pin": 32,
       "name": "PA10",
       "type": "I/O",
       "io": "FT_f",
-      "net": "EFUSE_B_EN"
+      "net": "J_BRIDGE_B_PRSNT_N"
     },
     {
       "pin": 33,

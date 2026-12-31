@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # TorusCore-A4 / A8 (Rev. 1.4): Registro delle Decisioni
 
+> **Historical document (in Italian).** It explains how the project started. The current values are in [DESIGN_SPEC.md](../DESIGN_SPEC.md) and in the [status page](status.md).
+
 Obiettivo del progetto: abbandonare la strada FPGA (economicamente insostenibile per costo BOM, NRE HDI, lead time e sviluppo RTL/driver da zero), mantenere una **scheda PCIe modulare** con **512 GB per scheda** ed espansione a **1 TB con 2 schede collegate**, e garantire il **funzionamento anche su schede madri datate** (senza PCIe bifurcation, es. chipset Intel Z370 con slot PCIe 3.0 x4).
 
 La documentazione storica FPGA (Rev. 5.2, Rev. 5.3, Rev. 6.0) e stata eliminata il 2026-12-29.

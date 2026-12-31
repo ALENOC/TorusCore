@@ -77,7 +77,7 @@ LPDDR5X est la version basse consommation de la mémoire DDR5. La mémoire, la b
 - **Anneau rapide.** Les modules échangent leurs données par AXLink à 32 GT/s et ne chargent pas le slot du PC.
 - **Stockage propre.** Chaque module a un emplacement pour SSD M.2 2230.
 - **Réseau propre.** Deux ports SFP+ offrent des liens à 10 Gb/s vers d'autres machines. Les modules M0 et M1 utilisent soit leur SSD, soit leur port SFP+, pas les deux à la fois.
-- **Circuits imprimés peu coûteux.** Toutes les cartes porteuses utilisent le même empilage à 8 couches. Les composants et les circuits nus coûtent environ $341 par carte. Les connecteurs du pont ajoutent environ $39. Les modules, le refroidissement et le circuit nu du pont ne sont pas inclus.
+- **Circuits imprimés peu coûteux.** Toutes les cartes porteuses utilisent le même empilage à 8 couches. Les composants et les circuits nus coûtent environ $499 par carte. Les connecteurs du pont ajoutent environ $39. Les modules, le refroidissement et le circuit nu du pont ne sont pas inclus.
 
 > [!NOTE]
 > **Les composants peuvent changer avec le temps.** TorusCore a un seul but : une plateforme d'inférence IA au prix le plus bas possible, faite de composants que l'on peut réellement acheter. Les prix et les stocks suivent le marché, les révisions suivantes pourront donc remplacer certains composants par d'autres moins chers ou plus faciles à trouver. Un remplaçant doit garder la même fonction et passer les mêmes vérifications. La [liste des composants](../bom_carrier_a4.md) indique le choix actuel et la date du prix.
@@ -118,11 +118,11 @@ Deux cartes porteuses se font face, avec le dissipateur entre elles. Un troisiè
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A avec ses composants, sans les modules"></p>
 
-**PCB-A, carte inférieure.** 312 x 111 mm, 471 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
+**PCB-A, carte inférieure.** 312 x 111 mm, 467 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B avec ses composants, sans les modules"></p>
 
-**PCB-B, carte supérieure.** 245 x 98 mm, 190 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
+**PCB-B, carte supérieure.** 245 x 98 mm, 188 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
 
 <a id="modules"></a>
 
@@ -188,11 +188,11 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 | Bruit des ventilateurs pendant qu'un modèle répond | 38&nbsp;dBA | 38&nbsp;dBA |
 | Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
 | La même ligne, matériau du circuit dans le pire cas | 29,7&nbsp;dB | 28&nbsp;dB |
-| Plus grande chute de tension | 2,0% | 5% |
+| Plus grande chute de tension | 2,3% | 5% |
 | Erreurs de règles du circuit (DRC et ERC) | 0 | 0 |
 | Collisions entre pièces en 3D | 0 | 0 |
 
-Aucune revue indépendante n'a encore été faite. Une ligne du tableau dépasse sa limite : avec le matériau dans le pire cas, certaines lignes rapides perdent trop de signal. Dans l'anneau proposé de deux cartes, une ligne dépasse la limite aussi avec les valeurs nominales. À 10 Gb/s, deux trajets de cuivre restent au-dessus de la limite de 8,2 dB sur NP-175F : l'émission du port 0, et la réception du port 1 de la cage jusqu'au retimer. Les deux passent avec du cuivre lisse. Les autres trajets du port 1 restent sous la limite. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
+Aucune revue indépendante n'a encore été faite. Une ligne du tableau dépasse sa limite : avec le matériau dans le pire cas, certaines lignes rapides perdent trop de signal. Dans l'anneau proposé de deux cartes, une ligne dépasse la limite aussi avec les valeurs nominales. À 10 Gb/s, tous les trajets de cuivre des deux ports SFP+ sont sous la limite de 8,2 dB dans le modèle, avec le stratifié standard. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
 
 <p>
 <picture>
@@ -220,6 +220,7 @@ Le routage et l'assemblage 3D sont terminés. La fabrication est suspendue tant 
 - **Hauteur du module.** Deux documents Axera diffèrent de 1,97 mm. Le dissipateur dépend de cette valeur.
 - **Connecteur et vis du module.** Axera doit confirmer la référence, l'empreinte et la façon de fixer le module.
 - **Liens à 32 GT/s.** Le pont ajoute des pertes. Le signal doit être vérifié avec les modèles électriques d'Axera et du fabricant des connecteurs, et l'anneau proposé à deux cartes demande un meilleur matériau ou des pistes plus courtes.
+- **Sorties d'horloge du switch PCIe.** La fiche technique publique ne dit pas s'il faut des résistances vers la masse. Diodes doit répondre avant la fabrication, car la réponse peut changer les cartes.
 - **Anneau à deux cartes (A8).** Proposition, en attente de l'approbation d'Axera : elle demande une prise en charge par le logiciel Axera.
 - **Modules de 128&nbsp;GB.** Ils n'ont pas de stockage interne. Le mode de démarrage du système doit être vérifié.
 - **Circulation de l'air et température.** Les marges sont faibles. Une mesure sur un échantillon est nécessaire.
@@ -269,7 +270,7 @@ Si vous trouvez quelque chose à corriger, [ouvrez une issue](https://github.com
 | Module d'IA | Axera A256S (AX8860P) |
 | Switch PCIe | Diodes PI7C9X3G808GP |
 | Contrôleur | STM32G030C8T6 |
-| Horloges | AK7HAF1, 2x PI6CB33802 |
+| Horloges | AK7HAF1, 2x PI6CB33802, PI6CB33402 |
 | Alimentation des modules | 4x TPS548B28, 5 V |
 | Connecteurs du pont | TE 2327679-1 |
 | Ventilateurs | 2x San Ace 40 9GA0412P3J01 |
@@ -283,11 +284,13 @@ Si vous trouvez quelque chose à corriger, [ouvrez une issue](https://github.com
 ```bash
 python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
+python3 docs/calc/lane_coupling.py --boards
+python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
-  kicad-cli pcb drc --severity-all --exit-code-violations hardware/$f/$f.kicad_pcb
+  kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb
 done
 ```
 

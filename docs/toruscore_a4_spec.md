@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # TorusCore-A4 / TorusCore-A8 (TCA-4M / TCA-8M): Specifica Ingegneristica Completa, Rev. 1.7
 
+> **Historical document (in Italian).** It explains how the project started. The current values are in [DESIGN_SPEC.md](../DESIGN_SPEC.md) and in the [status page](status.md).
+
 > **`TorusCore-A8` e una proposta, da approvare da Axera (`D-38`):** il software Axera attuale supporta anelli fino a 4 moduli. Tutte le parti di questo documento su 8 moduli, 1 TB per un solo modello e `TorusBridge_A8` descrivono la proposta, non una funzione disponibile.
 >
 > **Rev. 1.7 (30/12/2026, `D-34`..`D-37`):** i collegamenti tra le schede non usano piu connettori MCIO e cavi. Entrambi i carrier hanno contatti a pettine sul bordo superiore e un ponticello rigido rimovibile: `TorusBridge_A4` per una scheda, `TorusBridge_A8` per due. Descrizione, piedinatura e verifiche: [bridges.md](bridges.md). Le parti di questo documento non citate qui restano storiche dove `DESIGN_SPEC.md` dice altro.
@@ -101,7 +103,7 @@ Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief`
 | **PHY2 (AXLink Inter-PCB / Bridge)** | `RX[0..3]_P/M` | `J38/K38`, `K40/J40`, `K42/J42`, `J44/K44` | `I` Diff | `M0<->M2` via `J_INT2`; `M1->J_BRIDGE_A`; `M3->J_BRIDGE_B` |
 | | `TX[0..3]_P/M` | `M38/N38`, `M40/N40`, `N42/M42`, `N44/M44` | `O` Diff | **220 nF 0201 su carrier** lato TX |
 | | `REFCLK_P/M` | `J36/K36` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
-| **PHY3 (Boot NVMe x1)** | `RX0_P/M`, `TX0_P/M` | `E41/F41`, `E43/F43` | `I/O` Diff | Slot M.2 2230 NVMe locale (PCIe 3.0 x1, **100-220 nF** su TX) |
+| **PHY3 (Boot NVMe x1)** | `RX0_P/M`, `TX0_P/M` | `E41/F41`, `E43/F43` | `I/O` Diff | Slot M.2 2230 NVMe locale (PCIe 3.0 x1, **220 nF** su TX) |
 | | `REFCLK_P/M` | `E45/F45` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
 | **USB 2.0 (Recovery)** | `USB_DP`, `USB_DM` | `M1`, `L1` | `I/O` 3.3 V | Mux USB 2.0 verso porta debug USB-C sul bracket |
 | **Controllo / Reset / Boot** | `SYS_RSTN` | `L34` | `I` 1.8 V (G1) | Open-drain da MCU gestione (pull-up interno 4.7 kOhm) |
@@ -242,7 +244,7 @@ Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32
 ### 6.3 Microcontroller di Gestione (`U_MCU`, es. STM32G0 / RP2040)
 
 - Alimentato da `3.3V_STBY` (dallo slot PCIe), **totalmente fuori dal data path**.
-- Funzioni: sequenza di abilitazione eFuse (`PCB-A` poi `PCB-B`), monitoraggio `PGOOD` dei 4 buck 5 V e dello Switchtec, lettura telemetria/temperature via I2C (con isolatori/level-shifter riferiti a `VDDIO_G3`), controllo `SYS_RSTN` e `BOOT_MODE4`, mux `UART0` dei 4 moduli su USB-C seriale di debug, controllo PWM ventole con **fail-safe a 100% di velocita** se l'MCU va in fault o reset, rilevamento `TorusLoop-A4` vs `TorusBridge-A8`.
+- Funzioni: sequenza di abilitazione eFuse (`PCB-A` poi `PCB-B`), monitoraggio `PGOOD` dei 4 buck 5 V e dello Switchtec, lettura telemetria/temperature via I2C (con isolatori/level-shifter riferiti a `VDDIO_G3`), controllo `SYS_RSTN` e `BOOT_MODE4`, mux `UART0` dei 4 moduli verso l'MCU (la porta USB-C porta solo il recovery USB 2.0), controllo PWM ventole con **fail-safe a 100% di velocita** se l'MCU va in fault o reset, rilevamento `TorusLoop-A4` vs `TorusBridge-A8`.
 
 ---
 

@@ -1,51 +1,63 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Gate 0: Technical Verification Checklist (Axera, Diodes `DS43471` & 8L Fab)
+[TorusCore](../README.md) / Questions for the suppliers
 
-Nessun congelamento dello schematico o acquisto di PCB deve iniziare prima di aver chiuso i punti bloccanti di questa checklist e i relativi tag `[VERIFY]` in `DESIGN_SPEC.md` e `docs/toruscore_a4_spec.md`.
+# Questions for the suppliers
 
----
+These questions must be answered before boards, module connectors or heatsinks are ordered. "Blocking" means that nothing can be ordered without the answer. The results of the project itself are in the [status page](status.md).
 
-## 1. Axera Semiconductor (A256S / AX8860P SOM)
+## 1. Axera: module A256S with AX8860P
 
-### Punti Bloccanti da Chiudere
+The technical questions are in the public request `AXERA-TECH/a256s-docs#1`, open since 2026-12-28.
 
-| ID | Tema | Impatto su `TorusCore-A4 / A8` | Stato |
+| ID | Question | Effect | State |
 | :---: | :--- | :--- | :---: |
-| **AX-1** | **AXLink 1.0 a 8 nodi:** la documentazione pubblica descrive solo sistemi AXLink da 2 e 4 moduli. Un anello da 8 moduli su 2 schede con un ponticello rigido e supportato? | Riguarda solo la proposta `TorusCore-A8` (`D-38`). La singola scheda `A4` a 4 moduli e una configurazione documentata | OPEN (non blocca `A4`) |
-| **AX-2** | **`PHY0` come Endpoint PCIe Gen 3 x1 insieme ad AXLink su `PHY1` e `PHY2`:** ogni porta puo essere RC, EP o AXLink, ma l'uso contemporaneo con avvio da eMMC/NOR non e confermato. L'unico avvio EP documentato e x8 e unisce `PHY0` e `PHY1` | **BLOCCANTE** per l'architettura della scheda | OPEN |
-| **AX-3** | **Variante 128 GB:** avvio da NOR con sistema operativo da NVMe o da host PCIe (documentato). Lo slot SSD di riferimento e PCIe 5.0: serve conferma che U-Boot carichi il sistema da un NVMe su `PHY3` (PCIe 3.0 x1) | Riguarda solo la variante 128 GB; le versioni 32 e 64 GB hanno eMMC e sono previste per le prime schede | OPEN |
-| **AX-4** | **Dati elettrici AXLink 1.0:** modelli IBIS-AMI e S-parameter del modulo, perdita massima di canale a 16 GHz, impedenza e terminazione RX, clock comune o indipendente tra moduli e schede, jitter massimo del REFCLK. Gia pubblico: REFCLK 100 MHz fornito dalla scheda su ogni porta usata, `220 nF` solo lato TX | **BLOCCANTE** per il via libera a 32 GT/s (`F-14`) | OPEN |
-| **AX-5** | **Altezze e zoccolo (`F-11`, `F-16`):** quale altezza e giusta per il SoC (`3.97` nello STEP, `2.00 mm` nel disegno) e per le induttanze (`6.95` contro `4.84`, `2.77` contro `1.80 mm`). Conferma dello zoccolo TE `2513069-1`, impronta, uso dei 22 contatti in piu, coppia di serraggio. Conferma delle finestre sotto le memorie (`D-40`). Prezzo, MOQ e tempi di consegna dei moduli | **BLOCCANTE** per ordinare dissipatore e zoccoli | OPEN |
+| **AX-1** | **AXLink ring with 8 modules.** The public documents describe systems of 2 and 4 modules only. Is a ring of 8 modules on two cards with a rigid bridge supported? | Only for the A8 bridge (**proposal, pending Axera approval**, `D-38`). One card with 4 modules is a documented configuration | Open, does not block A4 |
+| **AX-2** | **`PHY0` as PCIe Gen 3 x1 endpoint together with AXLink on `PHY1` and `PHY2`.** Each port can be root, endpoint or AXLink. The use of all three at the same time, with a start from eMMC or NOR, is not confirmed. The only documented start as an endpoint is x8 and joins `PHY0` and `PHY1` | **Blocking** for the structure of the card | Open |
+| **AX-3** | **Modules with 128 GB.** They have no eMMC. Can U-Boot load the system from an NVMe SSD on `PHY3` (PCIe 3.0 x1)? | Only for the 128 GB version. The first cards use 32 or 64 GB modules with eMMC | Open |
+| **AX-4** | **Electrical data of AXLink.** IBIS-AMI models and S-parameters of the module, with the traces between chip and connector. Largest channel loss at 16 GHz, impedance and termination of the receiver, clock rules between modules, largest jitter of the 100 MHz clock | **Blocking** for the 32 GT/s sign-off (`F-14`). The margin of the chosen bridge is only 0.76 dB, and the loss inside the module is not in it | Open |
+| **AX-5** | **Heights and connector (`F-11`, `F-16`).** Which height is right for the main chip (3.97 mm in the 3D model, 2.00 mm in the drawing) and for the inductors (6.95 or 4.84 mm, 2.77 or 1.80 mm)? Confirmation of the connector TE `2513069-1`, its contacts, the torque and the board windows under the memory chips (`D-40`). Price, minimum order and delivery time of the modules. Is the connector sold with the module? | **Blocking** for the heatsink and for the connectors | Open |
+| **AX-6** | **Signals and supply inside the module (`F-25`, `F-27`).** Which voltage range and which largest load step are allowed at `VSYS_5V0`, and how much capacitance has the module at this input? Which common-mode voltage has the input `PHY3 RX0` when it is connected directly to the switch chip `TMUXHS4212` (0 to 1.8 V)? The Axera carrier board has 220 nF there. Does the UART0 input `N4` have a pull-up inside the module? | Small change of parts on the next board version | Open |
 
-### Richiesta pubblica
+## 2. Diodes Incorporated: PCIe switch and clock buffers
 
-Le domande tecniche sono nella richiesta pubblica `AXERA-TECH/a256s-docs#1`, aperta dal 2026-12-28.
-
----
-
-## 2. Microchip Technology (`PM40028` / `PM40036`) - **CLOSED / SUPERSEDED BY `D-12`**
-
-| ID | Tema | Stato |
-| :---: | :--- | :---: |
-| **MC-1..MC-5** | NDA portal, ball map `753-BBGA`, power rails, ChipLink Flash, eval board `PM40028`/`PM40036` | **CLOSED / N/A (`D-12`: migrato a `PI7C9X3G808GPCHFCEX` zero-NDA)** |
-
----
-
-## 3. Diodes Incorporated (`PI7C9X3G808GPCHFCEX`, Datasheet Pubblico `DS43471 Rev 7-2`)
-
-| ID | Tema | Impatto su `TorusCore-A4` | Stato |
+| ID | Question | Effect | State |
 | :---: | :--- | :--- | :---: |
-| **DI-1** | **Ingestion ball map 196-HFCBGA (`15 x 15 mm`) da `DS43471` PDF (`F-12`):** estratti 196/196 ball in `hardware/libraries/pi7c9x3g808gp_pinout_verified.json`. | Footprint & simbolo KiCad 10 generati e verificati (`0` ERC) | **CLOSED (Rev. 1.4)** |
-| **DI-2** | **Dimensionamento VRM `0.95 V` core e `1.8 V` I/O:** verificata Tabella 12-13 p. 310 (`0.95 V`: `3.70 A WC @ 125 C <= 6 A` `TPS566238PRQF`; `1.8 V`: `0.26 A WC <= 1 A` `TLV75718PDRV`) e Tabella 13-1 p. 311 (`theta_JA = 9.38 C/W` w/ HS). | Chiuso in `docs/calc/check_a4.py` e `docs/calc/thermal_a4.py` | **CLOSED (Rev. 1.4)** |
-| **DI-3** | **Configurazione Strapping / I2C / SPI / JTAG & REFCLK:** mapping porte e `PCA9306DCU` + `2N7002` `1.8 V` level shift (`D-19`). | Implementato su `02_Switch_PI7C9X3G808GP.kicad_sch` | **CLOSED (Rev. 1.4)** |
+| DI-1 | Contact map of the 196-ball package, from the public data sheet `DS43471 Rev 7-2` | In [pi7c9x3g808gp_pinout_verified.json](../hardware/libraries/pi7c9x3g808gp_pinout_verified.json) | Closed |
+| DI-2 | Supply currents: 3.70 A at 0.95 V and 0.26 A at 1.8 V, both at 125 °C (table 12-13) | `SY8388A` (8 A) and `AP7361C` (1 A) are large enough | Closed |
+| DI-3 | Straps, I2C and JTAG. The strap ball `H4` was open and has its 5.1 kOhm resistor since `D-54` | Balls `P3` and `P4` stay open, a known deviation | Closed |
+| **DI-4** | **Clock outputs `REFCLKOP/N` (`F-24`).** Do they need 49.9 Ohm to GND on each wire? The data sheet gives no termination and no current reference | **Blocking.** If yes, eight or more resistors must be added near `U_SW` | Open |
+| DI-5 | `REFCLKIP/N` is connected to GND without the 330 Ohm resistors of the data sheet. Is this allowed? | Known deviation (`D-54`) | Open |
 
----
+## 3. Board maker
 
-## 4. PCB Fab House & Mechanical / Thermal Pre-G5 Checks
-
-| ID | Tema | Impatto su Costo, SI & Meccanica | Stato |
+| ID | Question | Effect | State |
 | :---: | :--- | :--- | :---: |
-| **FAB-1** | **Quotazione 5 set (29/12/2026, senza spedizione e IVA):** JLCPCB `NP-175F` TG170 `$382.28`, `S1000-2M` `$491.98`; PCBWay Tg170 `$1,702.33`. Da confermare con il produttore: spessori reali `JLC08161H-3313` con `NP-175F`, tolleranza spessore, smusso `30 deg`, fresatura delle finestre. | Costo e tolleranze PCIe CEM | OPEN (prezzi acquisiti) |
-| **FAB-2** | **W/S con `NP-175F` (`Dk 4.1` sui `3313`):** larghezze ricentrate a `0.140 / 0.180 mm` (AXLink, PCIe, clock) e `0.110 / 0.274 mm` (SFP+). Il modello 2D da circa `84.5 Ohm` nei tratti accoppiati (obiettivo `85 Ohm +/-10%`). Serve la conferma del produttore e un coupon TDR + Delta-L. | Bloccante per release Gerber controllati `PCB-A` e `PCB-B` | OPEN |
-| **MECH-1** | **Check chiralita X `PCB-B` (prima di Gerber G5):** `PCB-B` specchiata in X (`X_new = 245.0 - X_old`) in `build_pcbs.py`, `route_astar.py` e `build_cooling_solidcraft.py` per il montaggio ribaltato `180 deg` faccia in giu su `M2/M3`. Tasche opposte deep+shallow non sovrapposte (`12.15 mm` core solido). | Chiuso localmente; verifica finale STEP con `AX-5` | **CLOSED (Rev. 1.4)** |
-| **THM-1** | **Sign-off 3D CFD coniugato:** validare `R_th,sa = 0.1337 C/W`, `dP = 24.82 mmH2O` (core `44` alette `0.15 mm`, `80 x 176 mm`), `TPS548B28` dual-side `14.5 C/W`, `1x2 SFP+` `T_case`, `PI7C9X3G808GP` in scarico e curva PWM `2x 9GA0412P3J01` / `1x 9BMB12P2S01` importando `hardware/mechanical/toruscore_a4_full_assembly.step.gz`. | Consigliato prima di tooling CNC/skiving produzione | OPEN |
+| **FAB-1** | **Stack and mechanics.** Prices of 2026-12-29 for five sets, without shipping and tax: JLCPCB `NP-175F` $382.28, `S1000-2M` $491.98, PCBWay Tg170 $1,702.33. Real layer thicknesses, thickness tolerance, milled windows, and the points of the list below | Cost and PCIe tolerances | Prices known, rest open |
+| **FAB-2** | **Impedance and loss.** 85 Ohm pairs of 0.140 mm with a gap of 0.180 mm, SFP+ pairs of 0.124 mm with a gap of 0.26 mm. The model gives about 84.5 Ohm (target 85 Ohm ±10 %). Test coupon for impedance and loss. Loss limits of `D-46`: carriers 0.090 dB/mm, bridge 0.050 dB/mm at 16 GHz | **Blocking** for the first order | Open |
+
+Points that the board maker must confirm in writing:
+
+- All vias in pads filled and capped, IPC-4761 type VII, on all four boards.
+- Edge tongues of 18.48 ±0.10 mm. Bevel of 30 ±5 degrees, 0.62 ±0.13 mm deep on both faces, also inside the recess of 2.7 mm.
+- Thickness over the gold contacts 1.57 ±0.13 mm.
+- Bridge vias with 0.15 mm drill and 0.30 mm pad: ring 0.075 mm, depth to width 10.7 to 1.
+- Black solder mask with openings almost equal to the pads: smallest bridge 0.13 mm.
+- Panel rails with three marks (fiducials), added by the assembler. The boards have none.
+
+## 4. Connectors and other parts
+
+| ID | Question | Effect | State |
+| :---: | :--- | :--- | :---: |
+| **TE-1** | Drawing of the socket `2327679-1`: board thickness, insertion force of eight sockets on one bridge, plug cycles | Bridges | Open |
+| **SRC-1** | SFP+ cage Molex `100113-0220`: is it still made, and which part has the same holes? | Shops call it obsolete | Open |
+| **SRC-2** | Oscillator Abracon `AK7HAF1-100.0000T2`: stock, and jitter with the PCIe 5.0 filter (`F-26`) | Clock of the 32 GT/s lanes | Open |
+| **SRC-3** | Bulk capacitors of 6 mOhm: stock, or a cheaper type of at most 7 mOhm with the same land pattern | $133 of each card, accepted by the owner (`D-61`), see [parts list](bom_carrier_a4.md#is-the-expensive-capacitor-necessary) | Open |
+
+## 5. Mechanics and temperature
+
+| ID | Question | Effect | State |
+| :---: | :--- | :--- | :---: |
+| MECH-1 | PCB-B is mounted upside down. Mirrored positions checked with the 3D assembly | 0 overlaps | Closed |
+| **THM-1** | Temperatures with a full 3D flow and heat simulation, or on the first card. The heatsink model gives 0.134 °C/W | Before the tools of the heatsink are paid | Open |
+
+Older questions about the Microchip switches `PM40028` and `PM40036` are closed: the project uses the Diodes switch (`D-12`).

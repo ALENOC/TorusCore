@@ -637,6 +637,10 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         for k, (hx, hy) in enumerate(SOM_BACK_CAPS):
             cmds.append(box_cmd(f"BP_B_Cap_{label}_{k}", sx + SOM_SIZE - hx - 3.4, sy + hy, Z_PCBB_TOP, 3.40, 3.40, 0.85,
                                 op="cut", targets=["Al_Backplate_B", "Kapton_Liner_B"]))
+    # Input capacitors of the two 5 V converters on B.Cu (C_IN_M2_5, C_IN_M3_5)
+    for nm, x, y in (("M2", 104.75, 95.00), ("M3", 175.95, 95.05)):
+        cmds.append(box_cmd(f"BP_B_CapIn_{nm}", x - 1.70, y - 1.70, Z_PCBB_TOP, 3.40, 3.40, 0.85,
+                            op="cut", targets=["Al_Backplate_B", "Kapton_Liner_B"]))
     for side, nm, x, y, _ in som_fixings():
         if side == "B":
             cmds.append(cyl_cmd(f"BP_B_Seat_{nm}", x, y, Z_PCBB_TOP + Z_BP_B_GAP - 0.002, 2.47, Z_BP_B_T + 0.2, op="cut", targets=["Al_Backplate_B"]))
@@ -697,9 +701,14 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Seal_Core_Bot_B", PCB_B_X0, 12.80, Z_HS_TOP + 0.05, HS_L - 4.0, 0.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
     cmds.append(box_cmd("Seal_Core_Top_A", HS_X0, 92.55, Z_PCBA_TOP + 0.70, 173.20, 1.20, Z_HS_BOT - Z_PCBA_TOP - 0.75))
     cmds.append(box_cmd("Seal_Core_Top_B", PCB_B_X0, 92.20, Z_HS_TOP + 0.05, 172.00, 1.55, Z_PCBB_BOT - Z_HS_TOP - 0.70))  # clears the 0402/0201 row
+    # Relief over the I2C switch U_I2C_MUX_SOM_B on PCB-B
+    cmds.append(box_cmd("Cut_Seal_B_MUX", 230.30, 92.20, 29.55, 5.70, 1.00, 0.65, op="cut", targets=["Seal_Core_Top_B"]))
     cmds.append(box_cmd("Seal_Rear_Z_A_Lo", 236.00, 13.80, Z_PCBA_TOP + 0.18, 1.40, 71.70, Z_HS_BOT - Z_PCBA_TOP - 0.25))
     cmds.append(box_cmd("Seal_Rear_Z_A_Hi", 236.00, 91.20, Z_PCBA_TOP + 0.60, 1.40, 2.55, Z_HS_BOT - Z_PCBA_TOP - 0.67))
     cmds.append(box_cmd("Seal_Rear_Z_B", 236.00, 13.80, Z_HS_TOP + 0.05, 1.40, 79.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
+    cmds.append(box_cmd("Cut_Seal_Rear_B_MUX", 235.95, 88.30, 30.60, 0.40, 4.60, 0.20, op="cut", targets=["Seal_Rear_Z_B"]))
+    # Notch over the capacitor C_SSDB_B2 on PCB-B (0603, 0.8 mm high)
+    cmds.append(box_cmd("Cut_Seal_Rear_B_CSSD", 235.95, 42.50, 29.80, 1.50, 2.20, 1.00, op="cut", targets=["Seal_Rear_Z_B"]))
     cmds.append({"command": "material.assign", "params": {"bodies": ["PCIe_DualSlot_Bracket"], "material": "Steel_Zinc"}})
     cmds.append({"command": "material.assign", "params": {"bodies": ["Core_Side_Bot", "Core_Side_Top"], "material": "Aluminum_6061_T6"}})
     cmds.append({"command": "material.assign", "params": {"bodies": epdm_bodies, "material": "EPDM_Seal_Foam"}})
@@ -1055,13 +1064,16 @@ def main() -> None:
     MECH_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH_RENDER.mkdir(parents=True, exist_ok=True)
 
+    results = []
     if args.mode in ("cooling", "both"):
-        run_build("toruscore_a4_cooling", include_full_pcbs=False)
+        results.append(run_build("toruscore_a4_cooling", include_full_pcbs=False))
     if args.mode in ("full", "both"):
         missing = [str(p) for p in (PCBA_STEP, PCBB_STEP, BRIDGE_STEP) if not p.exists()]
         if missing:
             sys.exit("Missing KiCad STEP exports: " + ", ".join(missing))
-        run_build("toruscore_a4_full_assembly", include_full_pcbs=True)
+        results.append(run_build("toruscore_a4_full_assembly", include_full_pcbs=True))
+    if any(r["interf"] or r.get("unchecked") for r in results):
+        sys.exit("Parts overlap or were not checked, see the list above")
 
 
 if __name__ == "__main__":
