@@ -1327,6 +1327,8 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
             ax_groups += [(f"P2T{i}", f"BB_M3_TX{i}_RAW", False, -4.3) for i in range(4)]
             g3_groups = [("P0TX", "J1_M3_TX_RAW"), ("P3TX", "M3_P3_TX_RAW")]
 
+        # D-67: the capacitor pairs of the bridge lanes of M2 stand behind their bridge contacts, not beside the module
+        at_contacts = {"P2T0": (186.565, 12.2), "P2T1": (184.16, 12.2), "P2T2": (179.365, 11.5), "P2T3": (176.965, 11.5)} if som_ref == "M2" else {}
         used_x_spans: list[tuple[float, float]] = []
         for ctag, base, swap_pn, x_shift in ax_groups:
             pp = pad_xy.get(base + "_P")
@@ -1334,6 +1336,12 @@ def place_and_export_dsn(cfg: tuple, scratch_dir: pathlib.Path) -> dict:
             if pp is None:
                 continue
             cx = pp[0] + x_shift
+            if ctag in at_contacts:
+                xc, yc = at_contacts[ctag]
+                pin_part(f"C_{som_ref}_{ctag}P", xc + 0.52, yc, 90.0, side="F")
+                pin_part(f"C_{som_ref}_{ctag}M", xc - 0.52, yc, 90.0, side="F")
+                used_x_spans.append((cx - 1.05, cx + 1.05))
+                continue
             # Slight Y offset (<= 0.15 mm) partially absorbs vertical Row M/N 1 mm delta while staying in 17.5..18.7 strip
             dy_p = 0.10 if (pn is not None and pp[1] > pn[1]) else -0.10
             dy_n = -dy_p

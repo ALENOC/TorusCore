@@ -21,7 +21,7 @@ The largest drop is 2.37%, on the 3.3 V rail of PCB-A. It includes the [retimer]
 | Rail | Board | Load | Drop |
 | :--- | :---: | ---: | ---: |
 | `+12V_AUX_A` | A | 11.0&nbsp;A | 178.8&nbsp;mV |
-| `+12V_AUX_B` | B | 9.6&nbsp;A | 134.5&nbsp;mV |
+| `+12V_AUX_B` | B | 9.6&nbsp;A | 133.9&nbsp;mV |
 | `+3V3_A` | A | 3.4&nbsp;A | 78.3&nbsp;mV |
 | `+12V_AUX_B` | A | 9.6&nbsp;A | 30.1&nbsp;mV |
 | `+5V0_M3` | B | 10.0&nbsp;A | 26.6&nbsp;mV |

@@ -166,8 +166,8 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 | Module temperature, 215 W, 35 °C air | 78.3&nbsp;°C | 80&nbsp;°C |
 | Hottest air at the fans, 215 W, quiet / hot fan kit | 35 / 45&nbsp;°C | - |
 | Fan noise while a model answers | 38&nbsp;dBA | 38&nbsp;dBA |
-| Loss of the worst 32 GT/s lane, one card, nominal | 26.8&nbsp;dB | 28&nbsp;dB |
-| The same lane, worst-case board material | 29.7&nbsp;dB | 28&nbsp;dB |
+| Loss of the worst 32 GT/s lane, one card, nominal | 26.2&nbsp;dB | 28&nbsp;dB |
+| The same lane, worst-case board material | 29.0&nbsp;dB | 28&nbsp;dB |
 | Largest voltage drop | 2.4% | 5% |
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |

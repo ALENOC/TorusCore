@@ -186,8 +186,8 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 | Temperatura de los módulos, 215 W, aire a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Aire más caliente en los ventiladores, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
 | Ruido de los ventiladores mientras responde un modelo | 38&nbsp;dBA | 38&nbsp;dBA |
-| Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
-| El mismo carril, material de placa en el peor caso | 29,7&nbsp;dB | 28&nbsp;dB |
+| Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
+| El mismo carril, material de placa en el peor caso | 29,0&nbsp;dB | 28&nbsp;dB |
 | Mayor caída de tensión | 2,4% | 5% |
 | Errores de reglas de la placa (DRC y ERC) | 0 | 0 |
 | Colisiones entre componentes en 3D | 0 | 0 |

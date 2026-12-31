@@ -186,8 +186,8 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 | Modultemperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
 | Wärmste Luft an den Lüftern, 215 W, leiser / starker Lüftersatz | 35 / 45&nbsp;°C | - |
 | Lüftergeräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
-| Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,8&nbsp;dB | 28&nbsp;dB |
-| Dieselbe Lane, ungünstigster Fall beim Platinenmaterial | 29,7&nbsp;dB | 28&nbsp;dB |
+| Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
+| Dieselbe Lane, ungünstigster Fall beim Platinenmaterial | 29,0&nbsp;dB | 28&nbsp;dB |
 | Größter Spannungsabfall | 2,4% | 5% |
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |

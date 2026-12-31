@@ -186,8 +186,8 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 | Temperatura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Ar mais quente nas ventoinhas, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
 | Ruído das ventoinhas enquanto um modelo responde | 38&nbsp;dBA | 38&nbsp;dBA |
-| Perda da pior lane de 32 GT/s, uma placa, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
-| A mesma lane, pior caso do material da PCB | 29,7&nbsp;dB | 28&nbsp;dB |
+| Perda da pior lane de 32 GT/s, uma placa, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
+| A mesma lane, pior caso do material da PCB | 29,0&nbsp;dB | 28&nbsp;dB |
 | Maior queda de tensão | 2,4% | 5% |
 | Erros de regras das PCBs (DRC e ERC) | 0 | 0 |
 | Colisões entre peças em 3D | 0 | 0 |

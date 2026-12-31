@@ -6,7 +6,7 @@
 The modules talk to each other at 32 GT/s. At this speed the copper and the board material weaken the signal, so length, impedance and symmetry matter.
 
 > [!IMPORTANT]
-> This is **not a sign-off**. With nominal board material every lane of one card is inside the limit. With worst-case material 8 of the 16 lanes between the boards are over it. The final answer needs the electrical models from Axera (`F-14`). The model does not include the traces inside the two modules, between the AX8860P and the module connector, nor the crosstalk between lanes. Every margin on this page is reduced by them.
+> This is **not a sign-off**. With nominal board material every lane of one card is inside the limit. With worst-case material 5 of the 16 lanes between the boards are over it. The final answer needs the electrical models from Axera (`F-14`). The model does not include the traces inside the two modules, between the AX8860P and the module connector, nor the crosstalk between lanes. Every margin on this page is reduced by them.
 
 ## Loss between the boards
 
@@ -23,31 +23,31 @@ Each dot is one lane, from module to module, with both boards and the link betwe
 
 | Link | Worst nominal | Worst case | Limit |
 | :--- | ---: | ---: | ---: |
-| 32 GT/s, one card, 16 lanes through the bridge | 26.8&nbsp;dB | 29.7&nbsp;dB | 28&nbsp;dB |
+| 32 GT/s, one card, 16 lanes through the bridge | 26.2&nbsp;dB | 29.0&nbsp;dB | 28&nbsp;dB |
 | 32 GT/s, 16 lanes that stay on one board | 23.1&nbsp;dB | 25.7&nbsp;dB | 28&nbsp;dB |
 | 8 GT/s, 4 lanes through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB | 22&nbsp;dB |
 | 32 GT/s, ring of two cards (proposal) | 29.5&nbsp;dB | 33.0&nbsp;dB | 28&nbsp;dB |
 
-The worst case uses 20% more loss in the board material. The longest 32 GT/s lane of one card has 128 mm of copper on the two boards, plus the bridge. Lanes that stay on one board are up to 149 mm long.
+The worst case uses 20% more loss in the board material. The longest 32 GT/s lane of one card has 121 mm of copper on the two boards, plus the bridge. Lanes that stay on one board are up to 149 mm long.
 
 ### Lowest-cost qualification path
 
-**Choice (`D-46`): a low-loss laminate for the small bridge only, and the standard laminate for both carriers.** The bridge needs at most 0.050 dB/mm at 16 GHz. The carriers need at most 0.090 dB/mm, between the nominal 0.080 and the worst case 0.096. All 16 lanes of the A4 card are then under 28 dB in the model. The worst lane has 27.24 dB, a margin of 0.76 dB (row PLP).
+**Choice (`D-46`): a low-loss laminate for the small bridge only, and the standard laminate for both carriers.** The bridge needs at most 0.050 dB/mm at 16 GHz. The carriers need at most 0.090 dB/mm, between the nominal 0.080 and the worst case 0.096. All 16 lanes of the A4 card are then under 28 dB in the model. The worst lane has 26.89 dB, a margin of 1.11 dB (row PLP).
 
-The better bridge alone is not enough: with worst-case carriers one lane is still at the limit (rows WLW and WHW). If the carrier lot is good, 0.080 dB/mm at most, a standard bridge also passes (row RWR). No supplier has confirmed these limits yet.
+Since the lanes of `M2` are shorter (`D-67`), one measure alone also brings all lanes under 28 dB: the better bridge (rows WLW and WHW), or carriers of at most 0.085 dB/mm (row QWQ). The margin is then only 0.3 to 0.5 dB, so the choice stays. If the carrier lot is good, 0.080 dB/mm at most, a standard bridge has a margin of 1.1 dB (row RWR). No supplier has confirmed these limits yet.
 
 | A / bridge / B | Worst dB | Over 28 dB | Minimum eye mV / UI |
 | :--- | ---: | ---: | ---: |
-| WWW, current worst case | 29.676 | 8 | 9.0 / 0.34 |
-| QWQ, qualify only the carriers at 0.085 | 28.163 | 2 | - |
-| QQQ, qualify all three at 0.085 | 27.721 | 0 | 18.8 / 0.516 |
-| RWR, qualify both carriers at 0.080 | 27.485 | 0 | 20.4 / 0.531 |
-| WLW, low loss bridge at 0.050 | 28.009 | 1 | - |
-| WHW, low loss bridge at 0.045 | 27.881 | 0 | 17.2 / 0.484 |
-| **PLP, low loss bridge at 0.050, carriers at 0.090 (chosen)** | **27.242** | **0** | **20.7 / 0.531** |
-| PHP, bridge at 0.045, carriers at 0.090 | 27.114 | 0 | 22.1 / 0.547 |
-| WWM, change only PCB-B to M | 26.260 | 0 | - |
-| MWM, both carriers M | 24.983 | 0 | - |
+| WWW, current worst case | 28.980 | 5 | 12.5 / 0.41 |
+| QWQ, qualify only the carriers at 0.085 | 27.555 | 0 | - |
+| QQQ, qualify all three at 0.085 | 27.132 | 0 | 21.8 / 0.547 |
+| RWR, qualify both carriers at 0.080 | 26.908 | 0 | 23.3 / 0.562 |
+| WLW, low loss bridge at 0.050 | 27.674 | 0 | - |
+| WHW, low loss bridge at 0.045 | 27.540 | 0 | 21.4 / 0.547 |
+| **PLP, low loss bridge at 0.050, carriers at 0.090 (chosen)** | **26.893** | **0** | **24.1 / 0.578** |
+| PHP, bridge at 0.045, carriers at 0.090 | 26.759 | 0 | 25.6 / 0.578 |
+| WWM, change only PCB-B to M | 26.169 | 0 | - |
+| MWM, both carriers M | 24.661 | 0 | - |
 
 [Lane results](data/axlink_options.csv) use positive insertion loss. N and W are the existing nominal and worst cases. P, Q and R keep the W dielectric inputs (4.25, 0.0192) and limit the total loss to 0.090, 0.085 and 0.080 dB/mm. M uses 3.68, 0.0074 and 0.062 dB/mm. L and H use 3.34, 0.0037 and the two bridge loss limits above. These are comparison points. The Dk and Df for M and L/H are based on Panasonic [R-5725](https://industrial.panasonic.com/content/data/EM/PDF/DataS_MEGTRON4_R-5725_jp_202410.pdf) and [R-5775(N)](https://industrial.panasonic.com/content/data/EM/PDF/CDS_MEGTRON6_R-5775%28N%29_220401.pdf) at 13 GHz. Total loss includes copper and is a coupon requirement, not a catalog value.
 
@@ -75,12 +75,13 @@ The eye shows how much room the receiver has to tell a 1 from a 0. Each dot is o
 | Lanes | Worst loss | Smallest height | Smallest width | Bit errors |
 | :--- | ---: | ---: | ---: | ---: |
 | 32 GT/s, 16 lanes on one board | 24.7&nbsp;dB | 36.1&nbsp;mV | 0.66&nbsp;UI | 0 |
-| 32 GT/s, 16 lanes through the bridge | 27.2&nbsp;dB | 20.7&nbsp;mV | 0.53&nbsp;UI | 0 |
+| 32 GT/s, 16 lanes through the bridge | 26.9&nbsp;dB | 24.1&nbsp;mV | 0.58&nbsp;UI | 0 |
 | 8 GT/s, 8 lanes between the PCIe switch and the modules | 14.9&nbsp;dB | 120.0&nbsp;mV | 0.81&nbsp;UI | 0 |
 
 - **All 40 eyes are open.** Axera does not publish a limit for AXLink. For comparison, the receiver test of PCIe 5.0 uses an eye of 15 mV and 0.3 UI ([Tektronix](https://www.tek.com.cn/-/media/china-marketing-documents/pcie/pci-express-gen-5-solving-32-gts-receiver-compliance-and-validation-challenges.pdf)). That eye already contains noise, jitter and crosstalk. The eyes of this model do not, so the real margin is smaller.
-- **The lanes through the bridge have little reserve.** The right side of the chart adds loss that is not known yet, for example inside the modules. With 1 dB more the smallest eye has 15.4 mV, with 2 dB 10.5 mV, and from 4 dB there are bit errors. The lanes on one board have no errors up to 5 dB.
-- **The layout can still improve.** Four lanes through the bridge are 22 to 27 mm longer than the shortest path, and three have 10 or 12 vias on each wire. Every mm costs about 0.09 dB. Shorter lanes would give more reserve without a better material.
+- **The lanes through the bridge have little reserve.** The right side of the chart adds loss that is not known yet, for example inside the modules. With 1 dB more the smallest eye has 18.6 mV, with 2 dB 13.4 mV, and from 4 dB there are bit errors. The lanes on one board have no errors up to 5 dB.
+- **The lanes of `M2` were routed again on 2027-01-01 (`D-67`).** They have up to 17 mm less copper and 6 vias on each wire, counted on both boards, before 6 to 12. The coupling capacitors of the four lanes that leave `M2` stand behind the bridge contacts. These eight lanes lose 0.5 to 2.3 dB less, and the smallest eye through the bridge grew from 20.7 to 24.1 mV without a better material.
+- **The layout can still improve a little.** Every mm costs about 0.09 dB. The longest detour through the bridge is now on `M1-M3.3`: 24 mm more than the direct path between its pads.
 
 [Values of every lane](data/lane_eye.csv), script `docs/calc/lane_eye.py`. `[MODEL][TO-VERIFY]`
 
@@ -92,7 +93,7 @@ The first bridge layout had traces of 0.10 mm. With the layers in the board file
 
 ### Ground vias next to the lane vias
 
-Seven ground vias were added without moving a trace, three on PCB-A and four on PCB-B. [Every lane via](data/return_vias.csv) is listed with its nearest ground via. Still farther than 0.80 mm: 50 of 208 on PCB-A and 68 of 248 on PCB-B, before 52 and 72. The largest distances stay 1.71 mm and 1.79 mm. The other vias have no free place near them.
+[Every lane via](data/return_vias.csv) is listed with its nearest ground via. Farther than 0.80 mm are 50 of 208 on PCB-A and 41 of 208 on PCB-B, at most 1.71 mm and 1.58 mm. Before the lanes of `M2` were routed again (`D-67`), PCB-B had 248 lane vias, 68 of them too far.
 
 A 3D simulation (openEMS, FDTD) shows that these vias can be accepted (`D-50`). It models one via pair from layer 1 to layer 6 with 4 mm of trace on each side. Results at 16 GHz:
 
@@ -157,14 +158,14 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 
 | Class | Target | Median A | Median B |
 | :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 85&nbsp;Ω | 88.4&nbsp;Ω | 88.6&nbsp;Ω |
+| AXLink 32 GT/s | 85&nbsp;Ω | 88.4&nbsp;Ω | 88.4&nbsp;Ω |
 | PCIe Gen 3, modules | 85&nbsp;Ω | 87.8&nbsp;Ω | 88.1&nbsp;Ω |
 | PCIe Gen 3, PC slot | 85&nbsp;Ω | 89.7&nbsp;Ω | - |
 | Clocks | 85&nbsp;Ω | 87.2&nbsp;Ω | 85.7&nbsp;Ω |
 | USB 2.0 | 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
 | SFP+ | 100&nbsp;Ω | 96.9&nbsp;Ω | 94.4&nbsp;Ω |
 
-27 sections are more than 10% away from the target. Most of them are short pieces that join a module or the retimer to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` has 91.2 Ω. One of its wires is 3 mm longer than the other. At this frequency and length no failure is expected.
+30 sections are more than 10% away from the target. Most of them are short pieces that join a module, the retimer or the bridge contacts to the coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` has 91.2 Ω. One of its wires is 3 mm longer than the other. At this frequency and length no failure is expected.
 
 ## Screen of every section
 
@@ -187,7 +188,7 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 | Clocks | 6 | 25 | 0 |
 | USB 2.0 | 9 | 1 | 0 |
 
-The table and the charts show the final boards of 2026-12-31. The chart is useful to find the pieces to improve first.
+The table and the charts show the boards of 2027-01-01. The chart is useful to find the pieces to improve first.
 
 How to read it:
 

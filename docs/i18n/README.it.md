@@ -186,8 +186,8 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 | Temperatura dei moduli, 215 W, aria a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Aria più calda alle ventole, 215 W, kit silenzioso / potente | 35 / 45&nbsp;°C | - |
 | Rumore delle ventole mentre un modello risponde | 38&nbsp;dBA | 38&nbsp;dBA |
-| Perdita della lane a 32 GT/s peggiore, una scheda, nominale | 26,8&nbsp;dB | 28&nbsp;dB |
-| La stessa lane, materiale del circuito nel caso peggiore | 29,7&nbsp;dB | 28&nbsp;dB |
+| Perdita della lane a 32 GT/s peggiore, una scheda, nominale | 26,2&nbsp;dB | 28&nbsp;dB |
+| La stessa lane, materiale del circuito nel caso peggiore | 29,0&nbsp;dB | 28&nbsp;dB |
 | Massima caduta di tensione | 2,4% | 5% |
 | Errori sulle regole del circuito (DRC e ERC) | 0 | 0 |
 | Interferenze tra componenti in 3D | 0 | 0 |

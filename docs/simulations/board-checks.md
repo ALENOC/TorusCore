@@ -3,7 +3,7 @@
 
 # Board and assembly checks
 
-These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run on 2026-12-31 with KiCad 10.0.9, on the final board files.
+These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run with KiCad 10.0.9 on the final board files. PCB-A and the bridges were checked on 2026-12-31. PCB-B and the complete card in 3D were checked again on 2027-01-01, after the change of its fast lanes (`D-67`).
 
 ## Electrical and layout rules
 

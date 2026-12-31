@@ -64,11 +64,11 @@ Both carriers, the sockets and the bridge together, from module to module. All v
 
 | Link | Speed | Nominal | Worst-case material | Limit |
 |---|---|---:|---:|---:|
-| One card, A4 bridge, 16 lanes | 32 GT/s | 26.8 dB | 29.7 dB | 28 dB |
+| One card, A4 bridge, 16 lanes | 32 GT/s | 26.2 dB | 29.0 dB | 28 dB |
 | One card, modules M2 and M3 to the PCIe switch | 8 GT/s | 14.5 dB | 16.3 dB | 22 dB |
 | Ring of two cards, A8 bridge (proposal) | 32 GT/s | 29.5 dB | 33.0 dB | 28 dB |
 
-With the A4 bridge every lane is inside the limit with nominal material, and 8 of 16 are over it with worst-case material. These rows use the standard laminate for the bridge too. With the limits of `D-46` (low-loss bridge at 0.050 dB/mm, carriers at 0.090 dB/mm) the worst lane has 27.2 dB and all 16 are inside the limit. See [fast signals](simulations/signal-integrity.md#lowest-cost-qualification-path). With the A8 bridge one lane is over the limit also with nominal material.
+With the A4 bridge every lane is inside the limit with nominal material, and 5 of 16 are over it with worst-case material. These rows use the standard laminate for the bridge too. With the limits of `D-46` (low-loss bridge at 0.050 dB/mm, carriers at 0.090 dB/mm) the worst lane has 26.9 dB and all 16 are inside the limit. See [fast signals](simulations/signal-integrity.md#lowest-cost-qualification-path). With the A8 bridge one lane is over the limit also with nominal material.
 
 ## Cost
 

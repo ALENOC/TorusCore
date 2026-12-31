@@ -96,11 +96,13 @@ def boards():
     root, bad = pathlib.Path(__file__).resolve().parents[2] / "hardware", 0
 
     def direction(net):
-        m = re.match(r"AX_(M\d)_(M\d)_", net)
-        if m:
-            return "AX", m[1] + m[2]
-        m = re.match(r"(BA|BB|J2)_(M\d)_(TX|RX)", net)
-        return m[1] + m[2], m[3]
+        """True for a signal that leaves M0 or M2, or that enters M1 or M3. Lanes side by side always lie near the same
+        module, so two links have the same direction when both leave it or both enter it."""
+        sender = re.match(r"AX_(M\d)_M\d_", net)
+        if sender:
+            return sender[1] in ("M0", "M2")
+        end = re.match(r"(?:BA|BB|J2)_(M\d)_(TX|RX)", net)
+        return (end[1] in ("M0", "M2")) == (end[2] == "TX")
 
     pair = lambda net: re.sub(r"_?[PN]$", "", net).replace("_RAW", "")
     for name in ("TorusCore_A4_Base", "TorusCore_A4_Mezz"):

@@ -12,7 +12,7 @@ All tests of the TorusCore-A4 card, revision 1.7. Each page shows the result, th
 | :--- | :--- | :--- |
 | [Temperature and noise](thermal.md) | 78.3&nbsp;°C at 215&nbsp;W in 35&nbsp;°C air, limit 80&nbsp;°C | passes in the model |
 | [Airflow in the duct](airflow.md) | The sealed duct lowers the modules by 2&nbsp;°C | 3D simulation open |
-| [Fast signals](signal-integrity.md) | 26.8&nbsp;dB nominal, 29.7&nbsp;dB worst case, limit 28&nbsp;dB | over the limit in the worst case, vendor models needed |
+| [Fast signals](signal-integrity.md) | 26.2&nbsp;dB nominal, 29.0&nbsp;dB worst case, limit 28&nbsp;dB | over the limit in the worst case, vendor models needed |
 | [Power supply](power-integrity.md) | 2.37% largest drop, limit 5% | passes in the model |
 | [Board and assembly checks](board-checks.md) | 0 rule errors, 0 clashes | module height open |
 

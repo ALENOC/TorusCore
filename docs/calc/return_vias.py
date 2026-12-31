@@ -53,7 +53,7 @@ def main():
     out = csv.writer(sys.stdout, lineterminator='\n')
     out.writerow(['board', 'net', 'x_mm', 'y_mm', 'ground_x_mm', 'ground_y_mm',
                   'distance_mm', 'over_limit', 'L1_connected'])
-    for side, expected in [('Base', 208), ('Mezz', 248)]:
+    for side, expected in [('Base', 208), ('Mezz', 208)]:
         board = f'TorusCore_A4_{side}'
         rows = scan(HW / board / (board + '.kicad_pcb'))
         if len(rows) != expected or not all(row[-1] for row in rows):

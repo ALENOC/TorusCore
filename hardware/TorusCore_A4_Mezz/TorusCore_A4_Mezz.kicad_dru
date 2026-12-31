@@ -54,7 +54,7 @@
   (condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && !A.memberOfFootprint('J_*')")
   (constraint edge_clearance (min 0.850mm)))
 
-# Rev 1.7: two tracks run past the corner of a bridge notch at 0.24 to 0.30 mm (fabrication limit 0.20 mm, routed edge)
+# Rev 1.7: one track runs past the corner of a bridge notch at 0.24 to 0.30 mm (fabrication limit 0.20 mm, routed edge)
 (rule "Notch_Corner_Tracks"
-  (condition "A.Type == 'Track' && (A.NetName == 'J2_M2_TX0_N' || A.NetName == 'M2_UART0_TX')")
+  (condition "A.Type == 'Track' && A.NetName == 'M2_UART0_TX'")
   (constraint edge_clearance (min 0.24mm)))

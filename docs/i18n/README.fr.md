@@ -186,8 +186,8 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 | Température des modules, 215 W, air à 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Air le plus chaud aux ventilateurs, 215 W, kit silencieux / puissant | 35 / 45&nbsp;°C | - |
 | Bruit des ventilateurs pendant qu'un modèle répond | 38&nbsp;dBA | 38&nbsp;dBA |
-| Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
-| La même ligne, matériau du circuit dans le pire cas | 29,7&nbsp;dB | 28&nbsp;dB |
+| Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
+| La même ligne, matériau du circuit dans le pire cas | 29,0&nbsp;dB | 28&nbsp;dB |
 | Plus grande chute de tension | 2,4% | 5% |
 | Erreurs de règles du circuit (DRC et ERC) | 0 | 0 |
 | Collisions entre pièces en 3D | 0 | 0 |
