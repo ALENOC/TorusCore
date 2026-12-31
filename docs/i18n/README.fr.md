@@ -118,11 +118,11 @@ Deux cartes porteuses se font face, avec le dissipateur entre elles. Un troisiè
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A avec ses composants, sans les modules"></p>
 
-**PCB-A, carte inférieure.** 312 x 111 mm, 467 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
+**PCB-A, carte inférieure.** 312 x 111 mm, 469 composants. Emplacements pour les modules M0 et M1, connecteur de bord PCIe et switch, entrée 12 V, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B avec ses composants, sans les modules"></p>
 
-**PCB-B, carte supérieure.** 245 x 98 mm, 188 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
+**PCB-B, carte supérieure.** 245 x 98 mm, 190 composants. Emplacements pour les modules M2 et M3 et deux disques M.2. Elle est montée face vers le bas.
 
 <a id="modules"></a>
 
@@ -184,11 +184,11 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 | Vérification | Résultat | Limite |
 | :--- | ---: | ---: |
 | Température des modules, 215 W, air à 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
-| Air le plus chaud aux ventilateurs, 215 W | 42&nbsp;°C | - |
+| Air le plus chaud aux ventilateurs, 215 W, kit silencieux / puissant | 35 / 45&nbsp;°C | - |
 | Bruit des ventilateurs pendant qu'un modèle répond | 38&nbsp;dBA | 38&nbsp;dBA |
 | Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,8&nbsp;dB | 28&nbsp;dB |
 | La même ligne, matériau du circuit dans le pire cas | 29,7&nbsp;dB | 28&nbsp;dB |
-| Plus grande chute de tension | 2,3% | 5% |
+| Plus grande chute de tension | 2,4% | 5% |
 | Erreurs de règles du circuit (DRC et ERC) | 0 | 0 |
 | Collisions entre pièces en 3D | 0 | 0 |
 
@@ -223,7 +223,7 @@ Le routage et l'assemblage 3D sont terminés. La fabrication est suspendue tant 
 - **Sorties d'horloge du switch PCIe.** La fiche technique publique ne dit pas s'il faut des résistances vers la masse. Diodes doit répondre avant la fabrication, car la réponse peut changer les cartes.
 - **Circulation de l'air et température.** Les marges sont faibles. Une mesure sur un échantillon est nécessaire.
 - **Fabricant des circuits.** L'empilage, l'impédance et les contacts dorés demandent une confirmation et un coupon de test.
-- **Empreintes.** Certains connecteurs et composants de puissance ne sont pas encore vérifiés par rapport à leurs plans.
+- **Firmware du contrôleur.** Il est écrit et réussit ses tests sur un PC et dans un émulateur, mais il n'a jamais tourné sur une carte.
 
 La liste complète se trouve dans [docs/status.md](../status.md). Les questions pour Axera sont dans [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -258,6 +258,7 @@ Si vous trouvez quelque chose à corriger, [ouvrez une issue](https://github.com
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md) : broches du microcontrôleur et séquence d'allumage
 - [docs/decisions_a4.md](../decisions_a4.md) : journal des décisions
 - [hardware](../../hardware/README.md) : projets KiCad 10, modèles 3D et CAO
+- [firmware](../../firmware/README.md) : firmware du contrôleur, tests et outil de service
 - [LICENSING.md](../../LICENSING.md) : les licences en détail
 
 <details>
@@ -284,6 +285,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

@@ -36,7 +36,7 @@ The 12 V rails lose more than in revision 1.6, because the 12 V layer now passes
 
 | | PCB-A | PCB-B |
 | :--- | ---: | ---: |
-| Power in | 251.4&nbsp;W | 115.1&nbsp;W |
+| Power in | 251.3&nbsp;W | 115.1&nbsp;W |
 | Power to the loads | 241.1&nbsp;W | 106.5&nbsp;W |
 | Lost on the board | 10.2&nbsp;W | 8.6&nbsp;W |
 

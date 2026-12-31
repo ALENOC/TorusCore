@@ -118,11 +118,11 @@ LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, �
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-A"></p>
 
-**PCB-A, 아래 기판.** 312 x 111 mm, 부품 467개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
+**PCB-A, 아래 기판.** 312 x 111 mm, 부품 469개. 모듈 M0과 M1 자리, PCIe 에지와 스위치, 12 V 입력, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="부품은 실장되고 모듈은 없는 PCB-B"></p>
 
-**PCB-B, 위 기판.** 245 x 98 mm, 부품 188개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
+**PCB-B, 위 기판.** 245 x 98 mm, 부품 190개. 모듈 M2와 M3 자리, M.2 드라이브 두 개. 앞면이 아래를 향하게 장착합니다.
 
 <a id="modules"></a>
 
@@ -184,11 +184,11 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 | 검사 항목 | 결과 | 한계값 |
 | :--- | ---: | ---: |
 | 모듈 온도, 215 W, 35 °C 공기 | 78.3&nbsp;°C | 80&nbsp;°C |
-| 팬 위치의 가장 뜨거운 공기, 215 W | 42&nbsp;°C | - |
+| 팬 위치의 가장 뜨거운 공기, 215 W, 저소음 / 고성능 팬 키트 | 35 / 45&nbsp;°C | - |
 | 모델이 답하는 동안의 팬 소음 | 38&nbsp;dBA | 38&nbsp;dBA |
 | 최악의 32 GT/s 레인 손실, 카드 한 장, 공칭값 | 26.8&nbsp;dB | 28&nbsp;dB |
 | 같은 레인, 최악 조건의 기판 소재 | 29.7&nbsp;dB | 28&nbsp;dB |
-| 최대 전압 강하 | 2.3% | 5% |
+| 최대 전압 강하 | 2.4% | 5% |
 | 기판 규칙 오류 (DRC와 ERC) | 0 | 0 |
 | 3D상의 부품 간섭 | 0 | 0 |
 
@@ -223,7 +223,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 - **PCIe 스위치의 클록 출력.** 공개 데이터시트에는 접지로 가는 저항이 필요한지 나와 있지 않습니다. 답에 따라 기판이 바뀔 수 있으므로 제작 전에 Diodes의 답변이 필요합니다.
 - **공기 흐름과 온도.** 여유가 작습니다. 시제품에서 측정해야 합니다.
 - **기판 제조사.** 적층 구조, 임피던스, 금 접점의 확인과 테스트 쿠폰이 필요합니다.
-- **랜드 패턴.** 일부 커넥터와 전원 부품은 아직 도면과 대조하지 않았습니다.
+- **컨트롤러 펌웨어.** 작성을 마쳤고 PC와 에뮬레이터에서 테스트를 통과했지만, 실제 카드에서는 아직 실행한 적이 없습니다.
 
 전체 목록은 [docs/status.md](../status.md)에 있습니다. Axera에 보낼 질문은 [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md)에 있습니다.
 
@@ -258,6 +258,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): 마이크로컨트롤러 핀과 전원 시퀀스
 - [docs/decisions_a4.md](../decisions_a4.md): 결정 기록
 - [hardware](../../hardware/README.md): KiCad 10 프로젝트, 3D 모델, CAD
+- [firmware](../../firmware/README.md): 컨트롤러 펌웨어, 테스트, 서비스 도구
 - [LICENSING.md](../../LICENSING.md): 라이선스 상세
 
 <details>
@@ -284,6 +285,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

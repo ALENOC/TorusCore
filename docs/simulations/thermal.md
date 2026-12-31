@@ -10,7 +10,7 @@ The module tops and the memory packages below them must stay at or below 80 °C.
 | Quiet | 2x San Ace 40 9GA0412P3J01, 18,000 rpm | Air up to 35 °C and up to 215 W |
 | Hot | 2x Mechatronics MR4028W12B1+6-RSR, 24,000 rpm | Up to 215 W at 45 °C, up to 233 W at 42 °C |
 
-**Do not use the quiet kit with air above 35 °C.** The hot kit is louder: about 4 dB more at the same airflow, and up to 66 dBA at 92% speed.
+**Do not use the quiet kit with air above 35 °C.** The hot kit is louder: about 5 dB more at the same airflow, and up to 66 dBA at 92% speed.
 
 > [!NOTE]
 > These are 1D models. The card has not been built or measured.
@@ -69,7 +69,7 @@ The stress case scales available pressure by 0.90 and increases package contact 
 </picture>
 </p>
 
-The load goes from idle to decode, then to 215 W and for one minute to 233 W. The controller changes the fan speed by at most 5% per second, so the noise has no sudden jumps.
+The load goes from idle to decode, then to 215 W and for one minute to 233 W. In this simulation the fan speed changes by at most 5% per second, so the noise has no sudden jumps. The [firmware](../../firmware/README.md) uses 6% per second up and 2.5% down, and full speed at once after a fault or above 70 °C.
 
 | Air | Highest temperature | Noise at 215&nbsp;W |
 | :--- | ---: | ---: |

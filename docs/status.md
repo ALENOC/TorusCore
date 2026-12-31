@@ -65,7 +65,7 @@ The retimer of SFP+ port 1 was checked first, then both carriers and both bridge
 - **Fast lanes (`D-57`).** 15 runs of 32 GT/s lanes with opposite direction were too close to each other. They are now at least 0.30 mm apart.
 - **Power (`D-58`, `D-59`).** Missing capacitors at the eFuses, converters, SSD sockets and clock buffers. A trip of one branch can no longer block the I2C bus.
 - **Parts list (`D-60`).** The older list named wrong parts and had a too low total. The list is now made from the board files.
-- **Cost (`D-61`).** The owner accepts $499.33 for one card, for the parts that correct function needs. A new calculation shows that the expensive bulk capacitors are needed to guarantee the 5 V limit. A measurement on the first boards can still allow a cheaper type.
+- **Cost (`D-61`).** The owner accepts $499.33 for one card, for the parts that correct function needs. On the same day `D-62` to `D-65` replaced the expensive parts, so one card now costs $396.37.
 
 The 32 GT/s lanes are no longer identical to the ones published before. Their loss changes by less than 0.1 dB.
 
@@ -82,17 +82,17 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 | Proposed ring of two cards, nominal and worst case | 29.5 dB and 33.0 dB | 28 dB |
 | SFP+ paths at 10 Gb/s, largest loss from 0.05 to 5.16 GHz | 7.0 dB | 8.2 dB |
 | Largest voltage drop | 2.37%, `+3V3_A` | 5% |
-| Change of the 5 V supply for a step of 10 A, old capacitors | 49 mV | 50 mV |
+| Change of the 5 V supply for a step of 10 A, old capacitors, with the copper of the boards | 49.6 mV | 50 mV |
 | Vias over their estimated current | 0 | 0 |
 
 **No external review has been done.** The review of 2026-12-31 was made inside the project, with its own scripts, KiCad and the data sheets. The numbers come from the project's own scripts and from KiCad. Reviews from other engineers are welcome as issues.
 
 ## Open points before fabrication
 
-1. **32 GT/s sign-off (`F-14`).** With a low-loss bridge (0.050 dB/mm) and standard carriers of at most 0.090 dB/mm, all 16 lanes of the A4 card are under 28 dB in the [model](simulations/signal-integrity.md#lowest-cost-qualification-path) (`D-46`). The margin is only 0.76 dB, and the model does not include the traces inside the modules nor the crosstalk. Still needed: the loss inside the module (`AX-4`), confirmation and price from the board makers, coupons, 3D models of vias and sockets, and vendor models (IBIS-AMI). A8 remains a proposal, pending Axera approval.
+1. **32 GT/s sign-off (`F-14`).** With a low-loss bridge (0.050 dB/mm) and standard carriers of at most 0.090 dB/mm, all 16 lanes of the A4 card are under 28 dB in the [model](simulations/signal-integrity.md#lowest-cost-qualification-path) (`D-46`). The margin is only 0.76 dB, and the model does not include the traces inside the modules nor the crosstalk. After a simple equaliser [all complete lanes](simulations/signal-integrity.md#eye-of-the-complete-lanes) have an open eye, at least 20.7 mV, but 4 dB more loss would close it. Still needed: the loss inside the module (`AX-4`), confirmation and price from the board makers, coupons, 3D models of vias and sockets, and vendor models (IBIS-AMI). A8 remains a proposal, pending Axera approval.
 2. **Clock outputs of the PCIe switch (`F-24`).** The public data sheet does not say if they need 49.9 Ohm resistors to ground. **Ask Diodes before fabrication:** if yes, resistors must be added.
 3. **Bridge.** The socket TE `2327679-1` is specified for a card edge of 1.57 mm. Board thickness, recess tolerance, the bevel inside the recess and hard gold on the contacts must be agreed with the board maker. The bridge must never be plugged or removed under power.
-4. **Bulk capacitors.** Five cheaper capacitors for each module replace four expensive ones (`D-62`). The [calculation](simulations/power-integrity.md#load-steps-on-the-5-v-supply) leaves a margin of only 1 mV with old parts. Measure the load step on the first boards.
+4. **Bulk capacitors.** Five cheaper capacitors for each module replace four expensive ones (`D-62`). The [calculation](simulations/power-integrity.md#load-steps-on-the-5-v-supply) leaves a margin of only 0.4 mV with old parts. Measure the load step on the first boards.
 5. **Parts that are hard to buy.** Only the PCIe switch: one source, 40 weeks for new stock. The oscillator, the SFP+ cage and the capacitors now have parts in stock (`D-62` to `D-64`). See the [parts page](bom_carrier_a4.md#parts-to-check-before-an-order).
 6. **SFP+ ports (`F-17`).** All paths are under the limit in the model. On the first board test the lock and the error rate of port 1, an SSD on `M1` with traffic on port 1, and the noise at the supply pin of the retimer.
 7. **Carrier windows.** The Axera drawing asks to keep the board intact under the memory chips. This design has windows there, because the raised blocks pass through them. Axera must confirm this (`AX-5`).
@@ -105,10 +105,10 @@ All values are `[MODEL][TO-VERIFY]`. Details and data are in [simulations](simul
 14. **Notch of the 12V-2x6 connector (`FAB-1`).** All footprints were compared with the drawings of the makers. The connector sits in a notch of the board edge: Molex allows 0.05 to 0.08 mm of tolerance on it and asks for a board of 1.57 mm. The board maker must confirm this.
 15. **Stack and impedance (`FAB-1`, `FAB-2`).** Require the D-46 loss limits, impedance control and a test coupon. Compare delivered cost for qualified lots. The [supplier page](gate0_vendor_checklist.md#3-board-maker) lists the points that the board maker must confirm in writing.
 16. **Fault tests (`F-18`, `F-20`).** The cooling interlock and the 12 V surge are checked by circuit and by model only. Measure both on the first boards. The [firmware](../firmware/README.md) of the controller is written and passes its tests on a PC and in an emulator (`D-66`), but it has never run on a card. The I2C target mode of the module software is not verified yet (`F-32`).
-17. **Ground vias and bottom layer of the 32 GT/s lanes (`F-21`).** 50 of 208 lane vias on PCB-A and 68 of 248 on PCB-B are farther than 0.80 mm from a ground via, at most 1.79 mm. A [3D simulation](simulations/signal-integrity.md#ground-vias-next-to-the-lane-vias) shows less than 0.1 dB of difference, so they are accepted (`D-50`). Some lanes run for more than 5 mm on the bottom layer, up to 31 mm on `J2_M2_TX3`: the list is in `F-21` of the [specification](../DESIGN_SPEC.md).
-18. **Known deviations.** Two unused I2C balls of the PCIe switch (`P3`, `P4`) stay open and its clock input goes to ground without resistors (`D-54`). One capacitor of the clock buffer on PCB-B is 4 mm from its pin, the goal is 3 mm. One via of the `M3` converter is 0.47 mm from a 32 GT/s lane, the goal is 0.76 mm. The 100 MHz pair of the oscillator is not length matched.
+17. **Ground vias and bottom layer of the 32 GT/s lanes (`F-21`).** 50 of 208 lane vias on PCB-A and 68 of 248 on PCB-B are farther than 0.80 mm from a ground via, at most 1.79 mm. A [3D simulation](simulations/signal-integrity.md#ground-vias-next-to-the-lane-vias) shows less than 0.1 dB of difference, so they are accepted (`D-50`). Some lanes run for more than 5 mm on the bottom layer, up to 31.5 mm on `J2_M2_TX3`: the list is in `F-21` of the [specification](../DESIGN_SPEC.md).
+18. **Known deviations.** Two unused I2C balls of the PCIe switch (`P3`, `P4`) stay open and its clock input goes to ground without resistors (`D-54`). Four supply pins of the clock buffer on PCB-B have their capacitor 3.2 to 4 mm away, the goal is 3 mm. The boot vias of three 5 V converters are close to a 32 GT/s lane on layer 6: 0.37 mm (`M2`), 0.47 mm (`M3`) and 0.60 mm (`M0`). The goal is 0.76 mm. The 100 MHz pair of the oscillator is not length matched.
 
-**Not checked in this review:** field solver or eye simulation of a complete 32 GT/s or SFP+ path, a test case for every single project rule, crosstalk inside the bridges, behaviour with a half inserted 12 V plug. There are no Gerber, drill, paste or placement files yet.
+**Not checked in this review:** a 3D field solution of a complete 32 GT/s or SFP+ path, eyes with the real equaliser of the chips, a test case for every single project rule, crosstalk inside the bridges, behaviour with a half inserted 12 V plug. There are no Gerber, drill, paste or placement files yet.
 
 ## Repeat the checks
 
@@ -123,6 +123,7 @@ python3 docs/calc/check_bridge17.py
 python3 docs/calc/check_a4.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 ```
 
 ## Rules for changes
@@ -130,6 +131,7 @@ python3 hardware/scripts/build_bom.py --check
 - Fabrication stays on hold. Do not order parts or boards from these files.
 - The KiCad files are the source of truth for parts and positions. Do not run `build_pcbs.py` on the project files: it discards the routed layout. `build_cooling_solidcraft.py` is safe to run.
 - After a change of parts, run `hardware/scripts/build_bom.py`: it makes the parts list from the boards.
+- After any change, run `docs/calc/check_docs.py`: it compares the numbers on the pages with the boards and with the data files.
 - For a layout change, work on a copy, refill the zones, repeat the DRC and confirm that each `SW_*` pour is still one island.
 - Every via on a 32 GT/s lane must reach layer 1. `docs/calc/check_a4.py` measures the lanes on the real boards.
 - Lanes of opposite direction keep 0.30 mm. `docs/calc/lane_coupling.py --boards` tests this.

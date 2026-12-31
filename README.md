@@ -108,11 +108,11 @@ Two carrier boards face each other with the heatsink between them. A third, smal
 
 <p><img src="docs/assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A with its parts, without modules"></p>
 
-**PCB-A, lower board.** 312 x 111 mm, 467 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
+**PCB-A, lower board.** 312 x 111 mm, 469 parts. Places for modules M0 and M1, PCIe edge and switch, 12 V input, SFP+, USB-C.
 
 <p><img src="docs/assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B with its parts, without modules"></p>
 
-**PCB-B, upper board.** 245 x 98 mm, 188 parts. Places for modules M2 and M3 and two M.2 drives. It is mounted face down.
+**PCB-B, upper board.** 245 x 98 mm, 190 parts. Places for modules M2 and M3 and two M.2 drives. It is mounted face down.
 
 ### Modules
 
@@ -164,11 +164,11 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 | Check | Result | Limit |
 | :--- | ---: | ---: |
 | Module temperature, 215 W, 35 °C air | 78.3&nbsp;°C | 80&nbsp;°C |
-| Hottest air at the fans, 215 W | 42&nbsp;°C | - |
+| Hottest air at the fans, 215 W, quiet / hot fan kit | 35 / 45&nbsp;°C | - |
 | Fan noise while a model answers | 38&nbsp;dBA | 38&nbsp;dBA |
 | Loss of the worst 32 GT/s lane, one card, nominal | 26.8&nbsp;dB | 28&nbsp;dB |
 | The same lane, worst-case board material | 29.7&nbsp;dB | 28&nbsp;dB |
-| Largest voltage drop | 2.3% | 5% |
+| Largest voltage drop | 2.4% | 5% |
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |
 
@@ -201,7 +201,7 @@ Routing and 3D assembly are complete. Fabrication is on hold until these points 
 - **Clock outputs of the PCIe switch.** The public data sheet does not say if they need resistors to ground. Diodes must answer before fabrication, because the answer can change the boards.
 - **Airflow and temperature.** The margins are small. They need a measurement on a sample.
 - **Board maker.** The stack, the impedance and the gold contacts need confirmation and a test coupon.
-- **Land patterns.** Some connectors and power parts are not yet checked against their drawings.
+- **Controller firmware.** It is written and passes its tests on a PC and in an emulator, but it has never run on a card.
 
 The full list is in [docs/status.md](docs/status.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
 
@@ -232,6 +232,7 @@ If you find something to correct, please [open an issue](https://github.com/ALEN
 - [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): microcontroller pins and power sequence
 - [docs/decisions_a4.md](docs/decisions_a4.md): decision log
 - [hardware](hardware/README.md): KiCad 10 projects, 3D models and CAD
+- [firmware](firmware/README.md): firmware of the controller, tests and service tool
 - [LICENSING.md](LICENSING.md): licences in detail
 
 <details>
@@ -258,6 +259,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

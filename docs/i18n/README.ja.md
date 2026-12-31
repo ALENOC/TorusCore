@@ -118,11 +118,11 @@ LPDDR5X は DDR5 メモリの低消費電力タイプです。メモリ、帯域
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-A"></p>
 
-**PCB-A、下側の基板。** 312 x 111 mm、部品数 467。モジュール M0 と M1 の搭載位置、PCIe エッジとスイッチ、12 V 入力、SFP+、USB-C。
+**PCB-A、下側の基板。** 312 x 111 mm、部品数 469。モジュール M0 と M1 の搭載位置、PCIe エッジとスイッチ、12 V 入力、SFP+、USB-C。
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="部品実装済みでモジュールのない PCB-B"></p>
 
-**PCB-B、上側の基板。** 245 x 98 mm、部品数 188。モジュール M2 と M3 の搭載位置と、二台の M.2 ドライブ。表面を下にして取り付けます。
+**PCB-B、上側の基板。** 245 x 98 mm、部品数 190。モジュール M2 と M3 の搭載位置と、二台の M.2 ドライブ。表面を下にして取り付けます。
 
 <a id="modules"></a>
 
@@ -184,11 +184,11 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 | 確認項目 | 結果 | 限度値 |
 | :--- | ---: | ---: |
 | モジュール温度、215 W、35 °C の空気 | 78.3&nbsp;°C | 80&nbsp;°C |
-| ファン位置で最も熱い空気、215 W | 42&nbsp;°C | - |
+| ファン位置で最も熱い空気、215 W、静音 / 強力ファンキット | 35 / 45&nbsp;°C | - |
 | モデルが応答中のファン騒音 | 38&nbsp;dBA | 38&nbsp;dBA |
 | 最悪の 32 GT/s レーンの損失、カード一枚、公称値 | 26.8&nbsp;dB | 28&nbsp;dB |
 | 同じレーン、基板材料が最悪条件の場合 | 29.7&nbsp;dB | 28&nbsp;dB |
-| 最大電圧降下 | 2.3% | 5% |
+| 最大電圧降下 | 2.4% | 5% |
 | 基板ルールエラー（DRC と ERC） | 0 | 0 |
 | 3D 上の部品干渉 | 0 | 0 |
 
@@ -223,7 +223,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 - **PCIe スイッチのクロック出力。** 公開データシートには、グラウンドへの抵抗が必要かどうかが書かれていません。答えによって基板が変わる可能性があるため、製造の前に Diodes の回答が必要です。
 - **気流と温度。** 余裕は小さいです。試作機で実測する必要があります。
 - **基板メーカー。** 層構成、インピーダンス、金接点の確認と、テストクーポンが必要です。
-- **ランドパターン。** 一部のコネクタと電源部品は、まだ図面との照合が済んでいません。
+- **コントローラのファームウェア。** 作成済みで、PC とエミュレータでのテストに合格していますが、実際のカードではまだ一度も動かしていません。
 
 完全な一覧は [docs/status.md](../status.md) にあります。Axera への質問は [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md) にあります。
 
@@ -258,6 +258,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：マイコンのピン配置と電源シーケンス
 - [docs/decisions_a4.md](../decisions_a4.md)：決定の記録
 - [hardware](../../hardware/README.md)：KiCad 10 プロジェクト、3D モデル、CAD
+- [firmware](../../firmware/README.md)：コントローラのファームウェア、テスト、保守ツール
 - [LICENSING.md](../../LICENSING.md)：ライセンスの詳細
 
 <details>
@@ -284,6 +285,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

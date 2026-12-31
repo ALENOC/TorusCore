@@ -118,11 +118,11 @@ Zwei Trägerplatinen liegen sich gegenüber, dazwischen sitzt der Kühlkörper. 
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="PCB-A mit Bauteilen, ohne Module"></p>
 
-**PCB-A, untere Platine.** 312 x 111 mm, 467 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
+**PCB-A, untere Platine.** 312 x 111 mm, 469 Bauteile. Plätze für die Module M0 und M1, PCIe-Kontaktleiste und Switch, 12-V-Eingang, SFP+, USB-C.
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="PCB-B mit Bauteilen, ohne Module"></p>
 
-**PCB-B, obere Platine.** 245 x 98 mm, 188 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
+**PCB-B, obere Platine.** 245 x 98 mm, 190 Bauteile. Plätze für die Module M2 und M3 und zwei M.2-Laufwerke. Sie wird mit der Bestückungsseite nach unten montiert.
 
 <a id="modules"></a>
 
@@ -184,11 +184,11 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 | Prüfung | Ergebnis | Grenzwert |
 | :--- | ---: | ---: |
 | Modultemperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
-| Wärmste Luft an den Lüftern, 215 W | 42&nbsp;°C | - |
+| Wärmste Luft an den Lüftern, 215 W, leiser / starker Lüftersatz | 35 / 45&nbsp;°C | - |
 | Lüftergeräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
 | Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,8&nbsp;dB | 28&nbsp;dB |
 | Dieselbe Lane, ungünstigster Fall beim Platinenmaterial | 29,7&nbsp;dB | 28&nbsp;dB |
-| Größter Spannungsabfall | 2,3% | 5% |
+| Größter Spannungsabfall | 2,4% | 5% |
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
@@ -223,7 +223,7 @@ Routing und 3D-Zusammenbau sind abgeschlossen. Die Fertigung ist zurückgestellt
 - **Taktausgänge des PCIe-Switches.** Das öffentliche Datenblatt sagt nicht, ob sie Widerstände nach Masse brauchen. Diodes muss vor der Fertigung antworten, denn die Antwort kann die Platinen ändern.
 - **Luftstrom und Temperatur.** Die Reserven sind klein. Sie müssen an einem Muster gemessen werden.
 - **Platinenhersteller.** Lagenaufbau, Impedanz und Goldkontakte brauchen eine Bestätigung und einen Testcoupon.
-- **Landmuster.** Einige Verbinder und Leistungsbauteile sind noch nicht mit ihren Zeichnungen verglichen.
+- **Controller-Firmware.** Sie ist geschrieben und besteht ihre Tests auf einem PC und in einem Emulator, lief aber noch nie auf einer Karte.
 
 Die vollständige Liste steht in [docs/status.md](../status.md). Die Fragen an Axera stehen in [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -258,6 +258,7 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): Pins des Mikrocontrollers und Einschaltreihenfolge
 - [docs/decisions_a4.md](../decisions_a4.md): Entscheidungsprotokoll
 - [hardware](../../hardware/README.md): KiCad-10-Projekte, 3D-Modelle und CAD
+- [firmware](../../firmware/README.md): Firmware des Controllers, Tests und Servicewerkzeug
 - [LICENSING.md](../../LICENSING.md): die Lizenzen im Detail
 
 <details>
@@ -284,6 +285,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

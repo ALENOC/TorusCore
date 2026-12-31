@@ -118,11 +118,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 <p><img src="../assets/renders/pcb-a-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-A"></p>
 
-**PCB-A，下板。** 312 x 111 mm，467 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
+**PCB-A，下板。** 312 x 111 mm，469 个元器件。有模块 M0 和 M1 的安装位、PCIe 金手指和交换芯片、12 V 输入、SFP+、USB-C。
 
 <p><img src="../assets/renders/pcb-b-assembled.webp" width="100%" alt="装好元器件、未装模块的 PCB-B"></p>
 
-**PCB-B，上板。** 245 x 98 mm，188 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
+**PCB-B，上板。** 245 x 98 mm，190 个元器件。有模块 M2 和 M3 的安装位和两个 M.2 硬盘。它正面朝下安装。
 
 <a id="modules"></a>
 
@@ -184,11 +184,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 | 检查项 | 结果 | 限值 |
 | :--- | ---: | ---: |
 | 模块温度，215 W，35 °C 空气 | 78.3&nbsp;°C | 80&nbsp;°C |
-| 风扇处最热空气，215 W | 42&nbsp;°C | - |
+| 风扇处最热空气，215 W，静音 / 强力风扇套件 | 35 / 45&nbsp;°C | - |
 | 模型回答时的风扇噪声 | 38&nbsp;dBA | 38&nbsp;dBA |
 | 最差 32 GT/s 通道的损耗，单卡，标称值 | 26.8&nbsp;dB | 28&nbsp;dB |
 | 同一通道，最差情况的板材 | 29.7&nbsp;dB | 28&nbsp;dB |
-| 最大电压降 | 2.3% | 5% |
+| 最大电压降 | 2.4% | 5% |
 | 电路板规则错误（DRC 和 ERC） | 0 | 0 |
 | 3D 中的元件干涉 | 0 | 0 |
 
@@ -223,7 +223,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - **PCIe 交换芯片的时钟输出。** 公开的数据手册没有说明它们是否需要对地电阻。Diodes 必须在制造前答复，因为答复可能会改变电路板。
 - **气流和温度。** 余量很小。需要在样机上实测。
 - **制板厂。** 叠层、阻抗和金触点需要确认，并制作测试样条。
-- **焊盘图形。** 部分连接器和电源元件尚未对照图纸核对。
+- **控制器固件。** 已编写完成，并通过了在电脑和仿真器中的测试，但从未在板卡上运行过。
 
 完整列表见 [docs/status.md](../status.md)。向 Axera 提出的问题见 [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md)。
 
@@ -258,6 +258,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：微控制器引脚和上电时序
 - [docs/decisions_a4.md](../decisions_a4.md)：决策记录
 - [hardware](../../hardware/README.md)：KiCad 10 工程、3D 模型和 CAD
+- [firmware](../../firmware/README.md)：控制器固件、测试和维护工具
 - [LICENSING.md](../../LICENSING.md)：许可证详情
 
 <details>
@@ -284,6 +285,7 @@ python3 docs/calc/check_a4.py
 python3 docs/calc/check_bridge17.py
 python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
+python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
 python3 docs/calc/thermal_sim_a4.py --no-plots
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do

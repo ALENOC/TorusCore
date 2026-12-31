@@ -29,7 +29,7 @@ Each row is one copper path plus 0.65 dB for the connector or for the switch chi
 
 | Path | First layout, at 5.156 GHz | Now, largest in the band | Limit |
 | :--- | ---: | ---: | ---: |
-| Receive, cage to retimer | 8.38 dB | **6.09 dB** | 8.2 dB |
+| Receive, cage to retimer | 8.38 dB | **6.08 dB** | 8.2 dB |
 | Receive, retimer to module | 5.11 dB | **3.98 dB** | 8.2 dB |
 | Transmit, module to retimer | 4.02 dB | **3.78 dB** | 8.2 dB |
 | Transmit, retimer to cage | 6.75 dB | **5.81 dB** | 8.2 dB |

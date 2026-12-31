@@ -100,7 +100,7 @@ On 2026-12-31 the parts that were expensive or hard to buy were replaced. Each n
 | 100 MHz oscillator (`D-63`) | Abracon `AK7HAF1`, no stock, price estimated | TI [`LMK6HA10000ADLER`](https://www.ti.com/lit/ds/symlink/lmk6h.pdf), 1,508 in stock | -$0.55 |
 | 12 V connectors and harness (`D-65`) | Two part numbers with a wrong footprint | Molex `219116-0161` and `212528-0600` | -$0.33 |
 
-**Why five capacitors of 9 mOhm.** A load step of 10 A may change the 5 V supply of a module by 50 mV at most. With five new parts of 9 mOhm the change is 33 mV, and 49 mV when they are old. Four of them are not enough: 58 mV. The four expensive ones gave 47 mV. All these are worst-case values of a model, so measure them on the first boards. See [load steps on the 5 V supply](simulations/power-integrity.md#load-steps-on-the-5-v-supply).
+**Why five capacitors of 9 mOhm.** A load step of 10 A may change the 5 V supply of a module by 50 mV at most. With five new parts of 9 mOhm the change is 33 mV, and 49 mV when they are old (49.6 mV with the copper of the boards). Four of them are not enough: 58 mV. The four expensive ones gave 47 mV. All these are worst-case values of a model, so measure them on the first boards. See [load steps on the 5 V supply](simulations/power-integrity.md#load-steps-on-the-5-v-supply).
 
 **More savings that are possible:**
 

@@ -13,7 +13,7 @@ These checks compare the boards with their rules, their schematics and the mecha
 | Missing connections | 0 | 0 |
 | Schematic errors (ERC) | 0 | 0 |
 | Pads that differ from the schematic | 0 | 0 |
-| Parts equal to the library | 496 of 496 | 209 of 209 |
+| Parts equal to the library | 498 of 498 | 211 of 211 |
 
 All severities are on, together with the project rules: 18 for PCB-A, 15 for PCB-B. The library test inside KiCad is switched off, because some silkscreen text was moved. A separate comparison of all pads replaces it.
 
@@ -24,7 +24,7 @@ The rules cannot find everything. These extra checks also pass on both boards:
 
 | Check | Result |
 | :--- | :--- |
-| Copper areas that hang on a connection thinner than 0.09 mm | None on 433 nets of PCB-A and 190 nets of PCB-B, without the ground net |
+| Copper areas that hang on a connection thinner than 0.09 mm | None on 432 nets of PCB-A and 189 nets of PCB-B, without the ground net |
 | Switch nodes of the converters | One piece of copper each |
 | Copper under the edge contacts and in their bevel | None, except the contacts |
 | Vias in pads | Marked as filled and capped on all four boards |
@@ -38,8 +38,8 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 
 | Pair of parts | Bodies | Clashes |
 | :--- | ---: | ---: |
-| Cooling parts, pads, screws and module envelopes with each other | 393 | 0 |
-| The same parts with both boards and the bridge | 2,268 | 0 |
+| Cooling parts, pads, screws and module envelopes with each other | 402 | 0 |
+| The same parts with both boards and the bridge | 2,320 | 0 |
 
 The run of 2026-12-31 first found one contact: the new capacitor `C_SSDB_B2` touched the rear seal of the duct. The seal now has a notch there, and the table shows the result after the change.
 
@@ -66,16 +66,16 @@ The margin is 0.91 mm, and 0.56 mm with normal production tolerances. If every t
 | Part | Mass |
 | :--- | ---: |
 | Heatsink | 509&nbsp;g |
-| Backplates | 165&nbsp;g |
+| Backplates | 164&nbsp;g |
 | SSD heatsinks, thermal pads and compound | 42&nbsp;g |
 | Fans and intake duct | 75&nbsp;g |
 | Bracket and seals | 37&nbsp;g |
 | Exhaust duct | 15&nbsp;g |
 | Bridge with sockets | 36&nbsp;g |
-| Screws, standoffs and 12 V harness | 29&nbsp;g |
+| Screws, standoffs and 12 V harness | 30&nbsp;g |
 | Switch heatsink | 4&nbsp;g |
-| Boards, modules and other parts | 336&nbsp;g |
-| **Total** | **1,248&nbsp;g** |
+| Boards, modules and other parts | 332&nbsp;g |
+| **Total** | **1,244&nbsp;g** |
 
 ## Repeat it
 
