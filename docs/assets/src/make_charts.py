@@ -204,13 +204,43 @@ def channel_loss():
     return fig
 
 
+def lane_eye():
+    d = [r for r in rows("lane_eye.csv") if r["rate_GT_s"] == "32"]
+    kinds = [("one board", "on one\nboard", T["b"]), ("through the bridge", "through\nthe bridge", T["a"])]
+    fig, (ax, bx) = two((9, 4.8), (4.9, 9.4), wspace=0.3, width_ratios=(1, 1.35))
+    for i, (k, _, col) in enumerate(kinds):
+        v = np.sort([float(r["eye_mV"]) for r in d if r["lanes"] == k and r["extra_loss_dB"] == "0"])
+        ax.plot(i + np.linspace(-0.2, 0.2, len(v)), v, "o", ms=6, color=col, alpha=0.9, mew=0)
+        ax.text(i - 0.2, v.min() - 1.4, f"{v.min():.1f}", ha="center", va="top", fontsize=12, color=T["fg"])
+        extra = sorted({int(r["extra_loss_dB"]) for r in d})
+        low = [min(float(r["eye_mV"]) for r in d if r["lanes"] == k and int(r["extra_loss_dB"]) == e) for e in extra]
+        bad = [sum(int(r["errors"]) for r in d if r["lanes"] == k and int(r["extra_loss_dB"]) == e) for e in extra]
+        bx.plot(extra, low, "-", lw=2.2, color=col)
+        bx.plot([e for e, b in zip(extra, bad) if not b], [y for y, b in zip(low, bad) if not b], "o", ms=7, color=col)
+        bx.plot([e for e, b in zip(extra, bad) if b], [y for y, b in zip(low, bad) if b], "X", ms=9.5, color=T["bad"], mew=0)
+    ax.set_xticks(range(len(kinds)), [n for _, n, _ in kinds])
+    ax.set_xlim(-0.5, 1.5)
+    for x in (ax, bx):
+        x.set_ylim(-1.5, 55)
+    bx.set_xticks(extra)
+    limit(ax, 15, "PCIe 5.0 test eye, 15 mV", pos=0.02, va="top")
+    ax.set_title("Every lane", fontsize=14, color=T["fg"], loc="left", pad=10)
+    style(ax, "", "Eye height (mV)")
+    limit(bx, 15, "", pos=0.02)
+    bx.set_title("Worst lane with more loss", fontsize=14, color=T["fg"], loc="left", pad=10)
+    style(bx, "Extra loss that is not in the model (dB)", "Eye height (mV)" if NARROW else "")
+    h = [plt.Line2D([], [], marker="o", lw=2.2, ms=7, color=c) for _, _, c in kinds] + [plt.Line2D([], [], marker="X", ls="", ms=9.5, color=T["bad"], mew=0)]
+    bx.legend(h, ["on one board", "through the bridge", "bit errors"], frameon=False, fontsize=12.5, loc="upper right")
+    return fig
+
+
 def channel_screen():
     d = rows("channel_screen.csv")
     cls = [("NC_AXLINK_32G", "AXLink 32 GT/s"), ("NC_PCIE", "PCIe Gen 3"), ("NC_SFP", "SFP+ 10G"), ("NC_CLK", "Clocks"), ("NC_USB2", "USB 2.0")]
     fig, ax = plt.subplots(figsize=(4.2, 4.2) if NARROW else (9, 4.4))
     for i, (k, lab) in enumerate(cls):
         x = 0
-        for s, col, tc in (("green", T["good"], T["on"]), ("yellow", T["warn"], "#1F2937"), ("red", T["bad"], T["on"])):
+        for s, col, tc in (("green", T["good"], T["on"]), ("yellow", T["warn"], "#1F2937"), ("red", T["c"], T["on"])):
             n = sum(r["status"] == s and r["net_class"].startswith(k) for r in d)
             if n:
                 ax.barh(i, n, left=x, color=col, height=0.62, edgecolor="none")
@@ -219,9 +249,9 @@ def channel_screen():
             x += n
     ax.set_yticks(range(len(cls)), [c[1] for c in cls])
     ax.invert_yaxis()
-    style(ax, "Nets checked on both boards", grid="x")
-    h = [plt.Rectangle((0, 0), 1, 1, color=T[k]) for k in ("good", "warn", "bad")]
-    ax.legend(h, ["all criteria met", "one or more outside target", "eye height under the red threshold"], frameon=False, fontsize=12.5,
+    style(ax, "Pieces of copper on both boards", grid="x")
+    h = [plt.Rectangle((0, 0), 1, 1, color=T[k]) for k in ("good", "warn", "c")]
+    ax.legend(h, ["all criteria met", "one or more outside target", "eye under 40% before the equaliser"], frameon=False, fontsize=12.5,
               **(dict(loc="upper left", bbox_to_anchor=(-0.45, -0.19)) if NARROW else dict(loc="lower right")))
     return fig
 
@@ -267,7 +297,7 @@ def dc_drop():
     return fig
 
 
-CHARTS = [operating_points, fin_sweep, fan_curves, axial, transient, channel_loss, channel_screen, impedance, dc_drop]
+CHARTS = [operating_points, fin_sweep, fan_curves, axial, transient, channel_loss, lane_eye, channel_screen, impedance, dc_drop]
 
 
 def main() -> None:

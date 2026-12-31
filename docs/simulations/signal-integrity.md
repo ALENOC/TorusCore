@@ -51,11 +51,40 @@ The better bridge alone is not enough: with worst-case carriers one lane is stil
 
 [Lane results](data/axlink_options.csv) use positive insertion loss. N and W are the existing nominal and worst cases. P, Q and R keep the W dielectric inputs (4.25, 0.0192) and limit the total loss to 0.090, 0.085 and 0.080 dB/mm. M uses 3.68, 0.0074 and 0.062 dB/mm. L and H use 3.34, 0.0037 and the two bridge loss limits above. These are comparison points. The Dk and Df for M and L/H are based on Panasonic [R-5725](https://industrial.panasonic.com/content/data/EM/PDF/DataS_MEGTRON4_R-5725_jp_202410.pdf) and [R-5775(N)](https://industrial.panasonic.com/content/data/EM/PDF/CDS_MEGTRON6_R-5775%28N%29_220401.pdf) at 13 GHz. Total loss includes copper and is a coupon requirement, not a catalog value.
 
-The bridge has 79 cm² of board, the two carriers have about 589 cm², so the expensive material stays on the small part. No price for the low-loss bridge is known yet. The price of the carriers in [the design specification](../../DESIGN_SPEC.md#31-low-cost-laminate-lock-d-14-d-30) does not include coupons or a guaranteed loss.
+The bridge has 79 cm² of board, the two carriers have about 486 cm², so the expensive material stays on the small part. No price for the low-loss bridge is known yet. The price of the carriers in [the design specification](../../DESIGN_SPEC.md#31-low-cost-laminate-lock-d-14-d-30) does not include coupons or a guaranteed loss.
 
 Use short and long 85 ohm differential coupons on the actual signal layers with the same foil, weave, plating and reference planes. Subtract fixture losses by Delta-L, divide the loss difference by the extra length and include measurement uncertainty and operating temperature in the upper bound. Check TDR within 85 ohm ±10%, re-solve track geometry after any stack change and repeat the channel sweep with measured material and socket data. Reject a lot that misses the agreed bound.
 
 **Cross-check.** A separate scikit-rf S-matrix cascade agrees with the ABCD solver within 0.000001 dB on every N and W lane at 16 GHz. Both share routed geometry, assumed via discontinuities, 1.2 dB per bridge mate and 5 dB per end. This checks the calculation, not the physical socket. The wideband reference model also finds zero decision errors in the 2,048-bit sequence for QQQ, RWR, WHW, PHP and PLP. The eye minima are separate minima across lanes. This short test cannot establish BER or cover crosstalk, jitter and manufacturing spread.
+
+## Eye of the complete lanes
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/lane-eye-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/lane-eye-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/lane-eye-dark.svg">
+  <img src="../assets/charts/lane-eye-light.svg" width="100%" alt="Eye height of every 32 GT/s lane and of the worst lane when more loss is added">
+</picture>
+</p>
+
+The eye shows how much room the receiver has to tell a 1 from a 0. Each dot is one complete lane, from module to module, with the chosen materials (`D-46`). The model has both boards, the bridge, the coupling capacitors, 5 dB at each end for the module and its connector, and a simple equaliser (12 dB and three taps).
+
+**What the equaliser is.** Copper weakens the fast parts of a signal more than the slow ones, so a signal of 32 GT/s arrives blurred. The equaliser is a circuit inside the receiving chip that lifts the fast parts again. Every receiver at this speed has one. It is not a part on these boards and costs nothing. Axera does not publish how strong the one in the module is, so this model uses a simple one. The [chart of the single pieces](#screen-of-every-section) is without equaliser, so use this chart to judge a lane.
+
+| Lanes | Worst loss | Smallest height | Smallest width | Bit errors |
+| :--- | ---: | ---: | ---: | ---: |
+| 32 GT/s, 16 lanes on one board | 24.7&nbsp;dB | 36.1&nbsp;mV | 0.66&nbsp;UI | 0 |
+| 32 GT/s, 16 lanes through the bridge | 27.2&nbsp;dB | 20.7&nbsp;mV | 0.53&nbsp;UI | 0 |
+| 8 GT/s, 8 lanes between the PCIe switch and the modules | 14.9&nbsp;dB | 120.0&nbsp;mV | 0.81&nbsp;UI | 0 |
+
+- **All 40 eyes are open.** Axera does not publish a limit for AXLink. For comparison, the receiver test of PCIe 5.0 uses an eye of 15 mV and 0.3 UI ([Tektronix](https://www.tek.com.cn/-/media/china-marketing-documents/pcie/pci-express-gen-5-solving-32-gts-receiver-compliance-and-validation-challenges.pdf)). That eye already contains noise, jitter and crosstalk. The eyes of this model do not, so the real margin is smaller.
+- **The lanes through the bridge have little reserve.** The right side of the chart adds loss that is not known yet, for example inside the modules. With 1 dB more the smallest eye has 15.4 mV, with 2 dB 10.5 mV, and from 4 dB there are bit errors. The lanes on one board have no errors up to 5 dB.
+- **The layout can still improve.** Four lanes through the bridge are 22 to 27 mm longer than the shortest path, and three have 10 or 12 vias on each wire. Every mm costs about 0.09 dB. Shorter lanes would give more reserve without a better material.
+
+[Values of every lane](data/lane_eye.csv), script `docs/calc/lane_eye.py`. `[MODEL][TO-VERIFY]`
+
+## Bridge, vias and coupling
 
 ### Impedance of the bridge
 
@@ -84,9 +113,9 @@ The project limit is 8.2 dB from 0.05 to 5.156 GHz. The table shows the largest 
 
 | Path | First layout, only at 5.156 GHz | Now, NP-175F | Now, smooth copper | Now, low-loss laminate, smooth copper |
 | :--- | ---: | ---: | ---: | ---: |
-| Port 0, receive | 7.44 | **6.75** | 6.08 | 3.70 |
+| Port 0, receive | 7.44 | **6.76** | 6.09 | 3.71 |
 | Port 0, transmit | 8.57 | **6.98** | 6.32 | 4.13 |
-| Port 1, receive, cage to retimer | 8.38 | **6.09** | 5.35 | 2.99 |
+| Port 1, receive, cage to retimer | 8.38 | **6.08** | 5.34 | 3.00 |
 | Port 1, receive, retimer to module | 5.11 | **3.98** | 3.65 | 2.16 |
 | Port 1, transmit, module to retimer | 4.02 | **3.78** | 3.44 | 2.29 |
 | Port 1, transmit, retimer to cage | 6.75 | **5.81** | 5.07 | 2.87 |
@@ -135,7 +164,7 @@ In some lanes the two wires differ before the coupling capacitors and match agai
 | USB 2.0 | 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
 | SFP+ | 100&nbsp;Ω | 96.9&nbsp;Ω | 94.4&nbsp;Ω |
 
-28 sections are more than 10% away from the target. Most of them are short pieces that join a module or the retimer to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` is not routed as a pair and has 99.6 Ω. At this frequency and length no failure is expected.
+27 sections are more than 10% away from the target. Most of them are short pieces that join a module or the retimer to its coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` has 91.2 Ω. One of its wires is 3 mm longer than the other. At this frequency and length no failure is expected.
 
 ## Screen of every section
 
@@ -144,23 +173,26 @@ In some lanes the two wires differ before the coupling capacitors and match agai
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/channel-screen-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/channel-screen-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/channel-screen-dark.svg">
-  <img src="../assets/charts/channel-screen-light.svg" width="100%" alt="Number of sections that meet or miss the criteria, by class">
+  <img src="../assets/charts/channel-screen-light.svg" width="100%" alt="Number of copper pieces that meet or miss the criteria, by class">
 </picture>
 </p>
 
-| Class | All met | Outside target | Red |
+**This chart compares pieces of copper. It does not say if a lane works.** A lane is cut into pieces at the coupling capacitors and at the bridge, and each piece is judged alone, without an equaliser. At 32 GT/s almost every piece longer than a few centimetres then has an eye under 40% of the signal. The result of the complete lanes is in [the section above](#eye-of-the-complete-lanes).
+
+| Class | All met | Outside target | Eye under 40% before the equaliser |
 | :--- | ---: | ---: | ---: |
 | AXLink 32 GT/s | 0 | 23 | 57 |
 | PCIe Gen 3 | 7 | 27 | 2 |
 | SFP+ 10G | 5 | 15 | 0 |
-| Clocks | 7 | 24 | 0 |
+| Clocks | 6 | 25 | 0 |
 | USB 2.0 | 9 | 1 | 0 |
 
-The tables and charts show the final boards of 2026-12-31 (`D-51` to `D-60`). The older table was made before the retimer was placed, so it did not show that board. One section moved over the red line: the eye of `BA_M1_TX1` goes from 40.3% to 39.4%, because its wires are now farther from a neighbour and 0.2 dB longer. The largest gains are in the SFP+ paths of port 1.
+The table and the charts show the final boards of 2026-12-31. The chart is useful to find the pieces to improve first.
 
 How to read it:
 
-- **Red** means that the eye height is under 40% of the signal in a linear model. The model has no vendor equaliser, which is essential at 32 GT/s.
+- **Eye under 40%** (`red` in the data file) is a value of a linear model. Some short pieces have it only because the two wires differ inside that piece and match again after the capacitor.
+- **The two pieces of PCIe Gen 3** are long: `J1_M3_RX` has 155 mm, `M1_P0_TX` 194 mm. Their complete lanes have an eye of at least 120 mV after the equaliser.
 - The SFP+ profile uses 6.25 Gb/s, so its values are at 3.125 GHz. Use the [10G calculation](#sfp-at-103125-gbs) instead.
 - All clock sections are compared with a 100 Ω profile, but this project uses 85 Ω on purpose.
 - The screen looks at each copper section alone, without the devices at its ends. Its skew is a phase value that includes reflections, so it is larger than the copper mismatch above.
@@ -171,6 +203,7 @@ The first command needs the Python module of KiCad 10.
 
 ```bash
 python3 docs/calc/si_bridge17.py --out docs/simulations/data/channels_cross_board.csv
+python3 docs/calc/lane_eye.py > docs/simulations/data/lane_eye.csv
 python3 docs/calc/return_vias.py > docs/simulations/data/return_vias.csv
 python3 docs/calc/lane_coupling.py > docs/simulations/data/lane_coupling.csv        # needs numpy and scipy
 python3 docs/calc/lane_coupling.py --boards                                         # distances on both boards
