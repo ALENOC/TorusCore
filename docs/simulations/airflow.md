@@ -44,6 +44,7 @@ What the calculation shows:
 - The fins are too fine for this grid. They are a porous block with the pressure drop of the fin formula in `thermal_a4.py`.
 - The bases of the four SSD heatsinks are in the model. Their fins are too thin for this grid, so their drag (26 Pa) is calculated in `thermal_a4.py`.
 - The fans are an even stream through their open ring, without swirl. A second run adds a swirl of half the axial speed at the rim, at 21.3 CFM: the loss at the grille becomes 1.58 times the even-flow value, against 1.53 without swirl. This is about 3% more at the grille. The real swirl of the fans is not known.
+- The [temperature model](thermal.md) uses 1.40 for this value. The holes of the grille are 4.4% too small on this grid, and with the right size the result is about 1.39.
 
 | Check | Result |
 | :--- | ---: |
@@ -108,8 +109,6 @@ python3 docs/assets/src/make_flow3d.py /tmp/flow3d.npz
 ```
 
 Full output: [fem_cfd_a4.txt](data/fem_cfd_a4.txt), [flow3d_a4.txt](data/flow3d_a4.txt), [flow3d_swirl_a4.txt](data/flow3d_swirl_a4.txt) (`--cfm 21.3 --swirl 0.5`).
-
-The output of the 3D run still names the old factor 1.35 for the uneven flow at the grille. This run gave a higher loss, so `thermal_a4.py` now uses 1.40.
 
 ---
 

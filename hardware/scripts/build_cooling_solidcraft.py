@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Generate parametric SolidCraft v0.47.0 3D CAD assemblies for TorusCore-A4 Rev. 1.7.
+"""Generate parametric SolidCraft v0.47.0 3D CAD assemblies for TorusCore-A4 Rev. 1.8.
 
 Rev. 1.7 D-35 cooling & sealed aero duct assembly:
   - Central C1100 Cu VC (2x 1.20 mm plates) + 44x 13.40 mm x 0.15 mm skived/zipper fins

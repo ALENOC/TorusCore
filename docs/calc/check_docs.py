@@ -55,6 +55,32 @@ def says(page, *want):
         test(w in t, f"{page}: '{w}' is missing")
 
 
+def revision():
+    """Boards, schematics, the text printed on the four boards, parts list, badge and pages name the same revision."""
+    files = [f for name in BOARDS.values() for f in sorted((ROOT / "hardware" / name).iterdir()) if f.suffix in (".kicad_pcb", ".kicad_sch")]
+    rev = re.search(r'\(rev "([\d.]+)"\)', (ROOT / f"hardware/{BOARDS['A']}/{BOARDS['A']}.kicad_pcb").read_text(encoding="utf-8"))[1]
+    for f in files:
+        t = f.read_text(encoding="utf-8")
+        shown = {n for mark in (r'\(rev "', "REV ", "Rev ", r"Rev\. ") for n in re.findall(mark + r"(\d+\.\d+)", t)}
+        test(shown == {rev}, f"{f.name}: revision {sorted(shown)}, PCB-A has {rev}")
+    for name in ("TorusBridge_A4", "TorusBridge_A8"):
+        says(f"hardware/{name}/{name}.kicad_pcb", f'(gr_text "REV {rev} ')
+    for k in "AB":
+        t = text(f"hardware/{BOARDS[k]}/{BOARDS[k]}.kicad_pcb")
+        sides = re.findall(rf'\(gr_text "[^"]*PCB-{k}   \|   REV {re.escape(rev)}"\s+\(at [^)]+\)\s+\(layer "([FB])\.SilkS"\)', t)
+        test(sorted(sides) == ["B", "F"] and t.count('(gr_text "TORUSCORE A4') == 2, f"PCB-{k}: name and revision {rev} must be printed on both sides, found on {sides}")
+    test((ROOT / f"hardware/bom_toruscore_a4_rev{rev.replace('.', '_')}.csv").exists(), f"no parts list of revision {rev}")
+    says("docs/assets/badges/revision.svg", f"<title>revision: {rev}</title>")
+    says("DESIGN_SPEC.md", f"# Design specification, revision {rev}\n")
+    says("docs/status.md", f"# Status of revision {rev}\n", f"## What changed in revision {rev}\n")
+    for page, *places in (("hardware/README.md", "all for", "STEP file of"), ("firmware/README.md", "boards of"), ("docs/bom_carrier_a4.md", "PCB-B of"),
+                          ("docs/bridges.md", "files of"), (SIM + "README.md", "card,")):
+        says(page, *(f"{x} revision {rev}" for x in places))
+    for page in README:
+        shown = [re.findall(r"(?<![\d.])1\.\d(?!\d|\.\d)", x) for x in text(page).splitlines() if "revision.svg" in x or x.startswith("> ")]
+        test([x for x in shown if x] == [[rev], [rev]], f"{page}: revision {shown}, expected {rev} on the badge and in the warning")
+
+
 def boards():
     parts, nets, places, boot = {}, {}, {}, {}
     for k, name in BOARDS.items():
@@ -261,7 +287,7 @@ def air():
 
 def cost():
     """The cost of one card is the sum of the parts list, without the bridge."""
-    with open(ROOT / "hardware/bom_toruscore_a4_rev1_7.csv", newline="", encoding="utf-8") as f:
+    with open(ROOT / "hardware/bom_toruscore_a4_rev1_8.csv", newline="", encoding="utf-8") as f:
         total = f"{sum(float(r['total_usd']) for r in csv.DictReader(f) if r['section'] != 'Bridge'):.2f}"
     for page in (*README, "DESIGN_SPEC.md", "hardware/README.md", *(f"docs/{x}.md" for x in ("bom_carrier_a4", "decisions_a4", "status"))):
         shown = [x.replace(",", ".") for x in re.findall(r"\$(39\d(?:[.,]\d\d)?)(?!\d)", text(page))]
@@ -284,7 +310,7 @@ def same_everywhere():
 
 
 if __name__ == "__main__":
-    for check in (boards, lanes, power, heat, air, cost, same_everywhere):
+    for check in (revision, boards, lanes, power, heat, air, cost, same_everywhere):
         check()
     print("\n".join(errors) or f"{count} checks: the pages agree with the boards and with the data files")
     sys.exit(bool(errors))

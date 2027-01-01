@@ -68,7 +68,7 @@ def main() -> None:
     signature("narrow", 800, 360, 92, 36, 300)
     coffee()
     badge("status", "status", "design stage", "#B4502A")
-    badge("revision", "revision", "1.7", "#0B6E6C")
+    badge("revision", "revision", "1.8", "#0B6E6C")
     badge("hardware", "hardware", "CERN-OHL-S-2.0", "#2F5D8A")
     badge("firmware", "firmware", "MIT", "#2F5D8A")
     badge("software", "software", "Apache-2.0", "#2F5D8A")

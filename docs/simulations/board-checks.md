@@ -3,7 +3,7 @@
 
 # Board and assembly checks
 
-These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run with KiCad 10.0.9 on the final board files. Both carriers were checked again on 2027-01-01, after the changes of their fast lanes (`D-67`, `D-68`), the bridges on 2026-12-31. The complete card in 3D was checked on 2027-01-01 after `D-67`. The last change (`D-68`) moved only vias and tracks, no part, so the 3D result is the same.
+These checks compare the boards with their rules, their schematics and the mechanical parts around them. All were run with KiCad 10.0.9 on the final board files. All four boards were checked again on 2027-01-01 as revision 1.8, after the changes of the fast lanes (`D-67`, `D-68`). The complete card in 3D was checked on 2027-01-01 after `D-67`. The last change (`D-68`) moved only vias and tracks, no part, so the 3D result is the same.
 
 ## Electrical and layout rules
 
@@ -43,7 +43,7 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 
 The run of 2026-12-31 first found one contact: the new capacitor `C_SSDB_B2` touched the rear seal of the duct. The seal now has a notch there, and the table shows the result after the change.
 
-The detailed Axera model of each module has thousands of bodies and is not part of the second check. It was checked against the card in revision 1.6 (0 clashes). In revision 1.7 the modules are represented by envelopes with the official heights and by their memory chips.
+The detailed Axera model of each module has thousands of bodies and is not part of the second check. It was checked against the card in revision 1.6 (0 clashes). Since revision 1.7 the modules are represented by envelopes with the official heights and by their memory chips.
 
 ## Height inside the slot
 

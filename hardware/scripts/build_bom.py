@@ -18,7 +18,7 @@ import sys
 import pcbnew
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CSV = ROOT / "hardware" / "bom_toruscore_a4_rev1_7.csv"
+CSV = ROOT / "hardware" / "bom_toruscore_a4_rev1_8.csv"
 DOC = ROOT / "docs" / "bom_carrier_a4.md"
 BOARDS = {"A": "TorusCore_A4_Base", "B": "TorusCore_A4_Mezz", "Bridge": "TorusBridge_A4"}
 NOT_A_PART = re.compile(r"(TestPoint_|MountingHole_|PCIe_CEM_|Edge_)")

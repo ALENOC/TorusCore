@@ -1,4 +1,4 @@
-1. TorusCore-A4 Rev. 1.7 (D-27 / D-29) Heat-Load Breakdown
+1. TorusCore-A4 Rev. 1.8 (D-27 / D-29) Heat-Load Breakdown
   4x A256S SOMs:        180.0 W typ | 200.0 W nom | 208.0 W WC
   4x TPS548B28 stages:  15.05 W total (2.50 W IC + 1.26 W L per SOM)
   PI7C9X3G808GP switch: 2.9 W typ | 3.8 W WC (DS43471)

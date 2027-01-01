@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ALENOC
 // SPDX-License-Identifier: MIT
 //
-// Pins and peripherals of the STM32G030C8T6 on TorusCore-A4 revision 1.7, see docs/mcu_pinout_a4.md.
+// Pins and peripherals of the STM32G030C8T6 on TorusCore-A4 revision 1.8, see docs/mcu_pinout_a4.md.
 #include "hal.h"
 #include "status.h"
 #include "stm32g030.h"

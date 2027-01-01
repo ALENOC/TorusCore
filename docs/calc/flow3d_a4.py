@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""3D air flow through the duct of TorusCore-A4 Rev. 1.7 [MODEL][TO-VERIFY].
+"""3D air flow through the duct of TorusCore-A4 Rev. 1.8 [MODEL][TO-VERIFY].
 
 The solid parts come from the CAD command list (hardware/mechanical/toruscore_a4_cooling.json), so the
 flow sees the real ducts, the real bracket with its grille and the two slot openings of the PC
@@ -33,7 +33,7 @@ CAD = HERE.parents[1] / "hardware" / "mechanical" / "toruscore_a4_cooling.json"
 DX = 0.9                                    # mm: every bar of the grille is one cell wide
 LO = np.array([-32.4, 14.05 - 0.9 * 13, -5.4])
 HI = np.array([315.0, 108.0, 42.0])
-SHAPE = tuple(np.ceil((HI - LO) / DX).astype(int))
+SHAPE = tuple(np.ceil((HI - LO) / DX).astype(int).tolist())
 CFM = 4.71947e-4
 Q_TOT, T_IN, P_HEAT = 25.0, 45.0, 215.0
 FANS_YZ = ((33.5, 17.45), (74.5, 17.45))

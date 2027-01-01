@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="Stato: fase di progettazione"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revisione 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revisione 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="Licenza hardware: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="Licenza firmware: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **Prototipo mai costruito. Non ordinare e non costruire le schede.** Fase di progettazione, revisione 1.7. Tutti i circuiti stampati sono sbrogliati, ma non esiste nessuna scheda. Ogni cifra in queste pagine è un calcolo, non una misura, e le immagini sono disegni al computer. Vedi [Stato del progetto](#project-status).
+> **Prototipo mai costruito. Non ordinare e non costruire le schede.** Fase di progettazione, revisione 1.8. Tutti i circuiti stampati sono sbrogliati, ma non esiste nessuna scheda. Ogni cifra in queste pagine è un calcolo, non una misura, e le immagini sono disegni al computer. Vedi [Stato del progetto](#project-status).
 
 TorusCore è una scheda carrier open hardware che esegue modelli linguistici di grandi dimensioni su un normale PC. Ospita quattro [moduli Axera A256S](https://www.axera-tech.com/en/product/3296.html), li collega ad anello e li raffredda nello spazio di una normale scheda PCIe a doppio slot.
 

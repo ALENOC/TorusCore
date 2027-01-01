@@ -1220,7 +1220,7 @@ def write_fp_lib_tables() -> None:
     content = (
         '(fp_lib_table\n'
         '  (version 7)\n'
-        '  (lib (name "TorusCore_A4")(type "KiCad")(uri "${KIPRJMOD}/../libraries/TorusCore_A4.pretty")(options "")(descr "TorusCore-A4 Rev 1.6 verified footprints"))\n'
+        '  (lib (name "TorusCore_A4")(type "KiCad")(uri "${KIPRJMOD}/../libraries/TorusCore_A4.pretty")(options "")(descr "TorusCore-A4 footprints, compared with the drawings of the makers"))\n'
         '  (lib (name "Capacitor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Capacitor_SMD.pretty")(options "")(descr ""))\n'
         '  (lib (name "Resistor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Resistor_SMD.pretty")(options "")(descr ""))\n'
         '  (lib (name "Inductor_SMD")(type "KiCad")(uri "/usr/share/kicad/footprints/Inductor_SMD.pretty")(options "")(descr ""))\n'

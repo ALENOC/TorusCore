@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 [TorusCore](README.md) / Design specification
 
-# Design specification, revision 1.7
+# Design specification, revision 1.8
 
 Requirements, rules, decisions and findings of the TorusCore-A4 card. The KiCad files are the reference for parts and positions. The [simulation pages](docs/simulations/README.md) are the reference for calculated values.
 
@@ -15,7 +15,7 @@ Requirements, rules, decisions and findings of the TorusCore-A4 card. The KiCad 
 3. [Stack, material and signal loss](#3-stack-material-loss-and-supply)
 4. [Layout, footprints and first start](#4-layout-footprints-and-first-start)
 5. [Gates](#5-gates): the steps of the project
-6. [Decision log](#6-decision-log): `D-01` to `D-68`
+6. [Decision log](#6-decision-log): `D-01` to `D-69`
 7. [Findings](#7-findings): `F-01` to `F-33`
 8. [Older results](#8-older-results)
 
@@ -350,10 +350,11 @@ The review of 2026-12-31 found no new critical error but 12 serious ones, and th
 
 ## 6. Decision log
 
-The letter and number in brackets is the priority (see the codes at the top of the page). "Owner" marks a decision of the project owner. Newest decisions come first. The older texts are shortened: decisions that were replaced are kept with their number and the decision that replaced them.
+The letter and number in brackets is the priority (see the codes at the top of the page). "Owner" marks a decision of the project owner. Newest decisions come first. The older texts are shortened: decisions that were replaced are kept with their number and the decision that replaced them. Revision 1.8 has `D-51` to `D-69`, revision 1.7 has `D-34` to `D-50`.
 
-### Fast lanes, 2027-01-01
+### Revision number and fast lanes, 2027-01-01
 
+- **`D-69`, revision 1.8 (P2, owner).** The boards have a new number. After 2026-12-30 they changed several times, but the files still said 1.7. One number for different boards is a risk: since `D-53` the controller switches the 12 V branches with other pins, so the present firmware does not fit the first files of revision 1.7. Copper and parts are the same as in the last files marked 1.7 (commit `5d4d949`): only the number and the printed text changed. Name and revision are now printed on both sides of PCB-A and PCB-B, before only on the bridges. On PCB-A the text is above the PCIe contacts, so it can also be read on a closed card.
 - **`D-68`, vias of neighbouring 32 GT/s lanes moved (P4).** A 3D simulation of the real copper showed that some vias of lanes with opposite direction disturbed each other as much as the traces did before `D-57` (`F-33`).
   - **PCB-A:** the vias of `J2_M0_TX3_RAW`, `J2_M0_RX3`, `AX_M1_M0_L3` and the second pair of `J2_M0_RX2` have new places. `BA_M1_TX0` and `BA_M1_RX1` keep more distance from their neighbours. Two ground vias were added.
   - **PCB-B:** the vias of `AX_M2_M3_L3_RAW`, the second pair of `BB_M3_TX1` and one via of `AX_M3_M2_L1` have new places. `BB_M3_RX1`, `BB_M3_TX1_RAW` and `BB_M3_TX2_RAW` keep more distance.

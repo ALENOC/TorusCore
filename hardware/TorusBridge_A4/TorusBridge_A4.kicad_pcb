@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "TorusBridge_A4 | ENGINEERING HOLD")
-		(rev "1.7")
+		(rev "1.8")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -4632,7 +4632,7 @@
 		(layer "Edge.Cuts")
 		(uuid "96202c01-b74b-4a5e-aa7e-c01c9e96057c")
 	)
-	(gr_text "REV 1.7   |   PROTOTYPE   |   POWER OFF BEFORE REMOVAL"
+	(gr_text "REV 1.8   |   PROTOTYPE   |   POWER OFF BEFORE REMOVAL"
 		(at 100 18 180)
 		(layer "B.SilkS")
 		(uuid "08aab1a8-b5a9-4269-9d12-a351a294e9c4")

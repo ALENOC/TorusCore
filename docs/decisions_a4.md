@@ -107,5 +107,4 @@ The parts of one card cost $396.37, before these changes $499.33. See the [parts
 - **1.5.** First complete routing of both boards, much less loss in the supply copper.
 - **1.6, 2026-12-29.** Official 3D model of the module, windows under the modules, `NP-175F`, real connectors, closed air duct.
 - **1.7, 2026-12-30.** Bridge in place of cables, grille, modules held by screws, one pad for each memory chip. First review: cooling protection in hardware, two fan kits, retimer.
-- **1.7, 2026-12-31.** Second review with 38 corrections, firmware, cheaper parts, new footprints for the 12 V connectors.
-- **1.7, 2027-01-01.** Shorter lanes between `M2` and the bridge (`D-67`), vias of neighbouring lanes moved apart (`D-68`).
+- **1.8, 2027-01-01.** Second review with 38 corrections, firmware, cheaper parts, new footprints for the 12 V connectors. Shorter lanes between `M2` and the bridge (`D-67`), vias of neighbouring lanes moved apart (`D-68`). Name and revision printed on all boards. Older files with a part of these changes still say 1.7: do not use them (`D-69`).

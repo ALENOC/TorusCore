@@ -2,7 +2,7 @@
   "kisi_config": 1,
   "board": "TorusCore_A4_Base.kicad_pcb",
   "notes": [
-    "TorusCore-A4 Rev. 1.7 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 thicknesses on the low-cost standard laminate Nan Ya NP-175F (TG170), D-30.",
+    "TorusCore-A4 Rev. 1.8 PCB-A (TorusCore_A4_Base): Unified 8-layer JLC08161H-3313 thicknesses on the low-cost standard laminate Nan Ya NP-175F (TG170), D-30.",
     "Layer dielectrics: 3313 prepreg and thin cores er=4.1, Df=0.016; thick cores er=4.3, Df=0.015 at 10 GHz (supplier table, exact JLC08161H-3313 thicknesses [MODEL][TO-VERIFY on FAB-1/2]).",
     "D-28 BOM: 10 TI MPNs replaced with equal/higher-performance non-TI parts (TCKE812NA, SY8388ARHC, SY8303AIC, AP7361C-18Y5-13, SGM7227YMS10G/TR, RClamp0524P, PCA9306DC, PCA9543APW, PCA9535PW, 74CBTLV3253PW, 74LVC2G07GW, PI6CB33402ZHIEX); only TPS548B28RWWR, TPS259850RQPR, and TMUXHS4212RKSR retained.",
     "Mode B1 continuous loads with two fans at rated current. Nominal input, no inrush or cable loss. Efficiencies and package thermal resistances are [MODEL][TO-VERIFY] unless datasheet-cited.",

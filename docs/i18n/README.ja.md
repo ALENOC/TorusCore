@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="状況：設計段階"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="リビジョン 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="リビジョン 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="ハードウェアのライセンス：CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="ファームウェアのライセンス：MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **試作品はまだ一度も製作されていません。基板を発注、製作しないでください。** 設計段階、リビジョン 1.7 です。すべての基板は配線済みですが、実物のカードはまだ存在しません。このページ群の数値はすべて計算値であり、実測値ではありません。画像はコンピュータで描いたものです。[プロジェクトの状況](#project-status)を参照してください。
+> **試作品はまだ一度も製作されていません。基板を発注、製作しないでください。** 設計段階、リビジョン 1.8 です。すべての基板は配線済みですが、実物のカードはまだ存在しません。このページ群の数値はすべて計算値であり、実測値ではありません。画像はコンピュータで描いたものです。[プロジェクトの状況](#project-status)を参照してください。
 
 TorusCore は、普通の PC で大規模言語モデルを動かすためのオープンハードウェアのキャリアカードです。四つの [Axera A256S モジュール](https://www.axera-tech.com/en/product/3296.html)を搭載し、リング状に接続して、標準的な二スロット PCIe カードのスペース内で冷却します。
 

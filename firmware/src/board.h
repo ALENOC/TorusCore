@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 ALENOC
 // SPDX-License-Identifier: MIT
 //
-// Numbers of TorusCore-A4 revision 1.7 and limits of the controller.
+// Numbers of TorusCore-A4 revision 1.8 and limits of the controller.
 // Values with "bench" are first settings: confirm them on the first boards.
 #ifndef TORUS_BOARD_H
 #define TORUS_BOARD_H

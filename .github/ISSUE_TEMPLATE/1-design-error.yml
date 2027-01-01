@@ -13,7 +13,7 @@ body:
     attributes:
       label: Revision or commit
       description: The revision is printed on the board and in the README. A commit id is even better.
-      placeholder: "Rev. 1.7, commit 1a2b3c4"
+      placeholder: "Rev. 1.8, commit 1a2b3c4"
     validations:
       required: true
   - type: dropdown

@@ -1,7 +1,7 @@
 (kicad_sch (version 20231120) (generator "toruscore_a4_build_schematics") (generator_version "10.0")
 	(uuid "e8ecf451-fc9c-57f9-a146-2cfb3b678e28")
 	(paper "A2")
-	(title_block (title "PCB-A: 06_MCIO_Bridge_NVMe") (rev "1.7") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.7: black mask, recessed bridge contacts, G6 HOLD"))
+	(title_block (title "PCB-A: 06_MCIO_Bridge_NVMe") (rev "1.8") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.8: reviewed circuit, replaced parts, moved fast lanes, G6 HOLD"))
 	(lib_symbols
 		(symbol "TorusCore_A4:+3V3_A" (power) (pin_numbers hide) (pin_names (offset 0) hide)
 			(exclude_from_sim no) (in_bom yes) (on_board yes)
@@ -1382,7 +1382,7 @@
 			)
 		)
 	)
-	(text "Rev 1.7 | Edge contacts use logical pad IDs. See bridge contacts.csv for socket positions." (exclude_from_sim no) (at 20.00 15.00 0)
+	(text "Rev 1.8 | Edge contacts use logical pad IDs. See bridge contacts.csv for socket positions." (exclude_from_sim no) (at 20.00 15.00 0)
 		(effects (font (size 2.00 2.00)) (justify left))
 		(uuid "659c98d9-91a1-5c7f-a4f6-c9d967e8d1a0")
 	)

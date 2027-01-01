@@ -3,7 +3,7 @@
 
 # Firmware
 
-This is the program of the controller `U_MCU` (STM32G030C8T6). It turns the 12 V branches on and off, runs the fans, reads the temperatures and stops the card when something is wrong. **The card must not run without it.**
+This is the program of the controller `U_MCU` (STM32G030C8T6). It turns the 12 V branches on and off, runs the fans, reads the temperatures and stops the card when something is wrong. **The card must not run without it.** It is made for boards of revision 1.8: the first files of revision 1.7 use other pins (`D-53`).
 
 > [!IMPORTANT]
 > The firmware is complete and tested on a PC and in an emulator. **It has never run on a real card**, because no card exists yet. The limits marked "bench" in [board.h](src/board.h) must be confirmed on the first boards. Fabrication remains on hold.

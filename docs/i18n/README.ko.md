@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="상태: 설계 단계"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="리비전 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="리비전 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="하드웨어 라이선스: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="펌웨어 라이선스: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **시제품은 아직 한 번도 제작되지 않았습니다. 기판을 주문하거나 제작하지 마십시오.** 설계 단계이며 리비전 1.7입니다. 모든 기판은 배선이 끝났지만 실물 카드는 없습니다. 이 페이지들의 모든 수치는 계산값이며 측정값이 아닙니다. 그림은 컴퓨터로 그린 것입니다. [프로젝트 상태](#project-status)를 참고하십시오.
+> **시제품은 아직 한 번도 제작되지 않았습니다. 기판을 주문하거나 제작하지 마십시오.** 설계 단계이며 리비전 1.8입니다. 모든 기판은 배선이 끝났지만 실물 카드는 없습니다. 이 페이지들의 모든 수치는 계산값이며 측정값이 아닙니다. 그림은 컴퓨터로 그린 것입니다. [프로젝트 상태](#project-status)를 참고하십시오.
 
 TorusCore는 일반 PC에서 대규모 언어 모델을 실행하는 오픈 하드웨어 캐리어 카드입니다. [Axera A256S 모듈](https://www.axera-tech.com/en/product/3296.html) 네 개를 장착하고, 이를 링 형태로 연결하며, 표준 두 슬롯 PCIe 카드 크기 안에서 냉각합니다.
 

@@ -3,7 +3,7 @@
 
 # Simulations
 
-All tests of the TorusCore-A4 card, revision 1.7. Each page shows the result, the limits of the method, the data and the commands to repeat it.
+All tests of the TorusCore-A4 card, revision 1.8. Each page shows the result, the limits of the method, the data and the commands to repeat it.
 
 > [!NOTE]
 > Every figure is a calculation. No card has been built or measured.

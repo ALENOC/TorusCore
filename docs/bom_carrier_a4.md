@@ -3,7 +3,7 @@
 
 # Parts list and cost of one card
 
-This page lists the parts of the two boards PCB-A and PCB-B of revision 1.7. A script reads the quantities from the board files, so the list always matches the boards. The complete list, with every reference and every small part, is in [bom_toruscore_a4_rev1_7.csv](../hardware/bom_toruscore_a4_rev1_7.csv).
+This page lists the parts of the two boards PCB-A and PCB-B of revision 1.8. A script reads the quantities from the board files, so the list always matches the boards. The complete list, with every reference and every small part, is in [bom_toruscore_a4_rev1_8.csv](../hardware/bom_toruscore_a4_rev1_8.csv).
 
 > [!WARNING]
 > **Do not order from this list yet.** Fabrication is on hold (`G6 FAB HOLD`). The module connector must be confirmed by Axera first (`AX-5`).

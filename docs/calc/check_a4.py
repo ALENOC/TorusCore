@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Checks the numerical claims in DESIGN_SPEC.md, docs/bom_carrier_a4.md and docs/toruscore_a4_spec.md (Rev. 1.7)."""
+"""Checks the numerical claims in DESIGN_SPEC.md, docs/bom_carrier_a4.md and docs/toruscore_a4_spec.md (Rev. 1.8)."""
 
 import collections
 import csv
@@ -248,8 +248,8 @@ for label, read_gb, h, L, fits_a4 in workloads:
     else:
         print(f"  {label:24s}: A4=  N/A       | A8(ring)={a8_ring:5.1f} tok/s | A8(2xTP4+PP2)={a8_pp2:5.1f} tok/s")
 
-print("\n10. Parts list and cost of one card (hardware/bom_toruscore_a4_rev1_7.csv, made from the boards by build_bom.py)")
-with (ROOT / "hardware" / "bom_toruscore_a4_rev1_7.csv").open(encoding="utf-8") as f:
+print("\n10. Parts list and cost of one card (hardware/bom_toruscore_a4_rev1_8.csv, made from the boards by build_bom.py)")
+with (ROOT / "hardware" / "bom_toruscore_a4_rev1_8.csv").open(encoding="utf-8") as f:
     parts = list(csv.DictReader(f))
 check("Every line: quantity x price = total", all(abs(int(r["quantity"]) * float(r["unit_usd"]) - float(r["total_usd"])) < 0.006 for r in parts))
 bom_total = sum(float(r["total_usd"]) for r in parts if r["section"] != "Bridge")

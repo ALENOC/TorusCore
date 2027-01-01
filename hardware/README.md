@@ -3,7 +3,7 @@
 
 # Hardware files
 
-KiCad 10 projects, parts list, 3D models and the scripts that make them, all for revision 1.7.
+KiCad 10 projects, parts list, 3D models and the scripts that make them, all for revision 1.8.
 
 > [!WARNING]
 > **Do not order or build the boards.** They are routed and pass the rule checks, but fabrication is on hold (`G6 FAB HOLD`). No Gerber files are published. The [status page](../docs/status.md) lists what is open.
@@ -19,11 +19,13 @@ KiCad 10 projects, parts list, 3D models and the scripts that make them, all for
 | [`TorusBridge_A4`](TorusBridge_A4) | Bridge between the two boards of a card, 10 layers |
 | [`TorusBridge_A8`](TorusBridge_A8) | Bridge for two cards, 10 layers. **Proposal, pending Axera approval** (`D-38`) |
 
-All four have 0 rule errors, 0 missing connections and 0 schematic errors, with all rules active and the copper areas filled again. PCB-A and PCB-B also have a STEP file of revision 1.7. PCB-B is mounted face down, so it is mirrored against PCB-A.
+All four have 0 rule errors, 0 missing connections and 0 schematic errors, with all rules active and the copper areas filled again. PCB-A and PCB-B also have a STEP file of revision 1.8. PCB-B is mounted face down, so it is mirrored against PCB-A.
+
+**Every board has its name and revision printed on it.** PCB-A has them above the PCIe contacts, where you can read them also on a closed card. PCB-B has them below its power connector. Both carriers have the text on both sides. A carrier without this text comes from older files.
 
 ## Parts list
 
-- [`bom_toruscore_a4_rev1_7.csv`](bom_toruscore_a4_rev1_7.csv): every part with reference, maker, number, price and stock. **$396.37 for one card** with the bare boards, without the bridge. Explained on the page [parts list](../docs/bom_carrier_a4.md).
+- [`bom_toruscore_a4_rev1_8.csv`](bom_toruscore_a4_rev1_8.csv): every part with reference, maker, number, price and stock. **$396.37 for one card** with the bare boards, without the bridge. Explained on the page [parts list](../docs/bom_carrier_a4.md).
 - [`bom_toruscore_a4_rev1_4.csv`](bom_toruscore_a4_rev1_4.csv): older list, kept only for the history. **Do not order from it.**
 
 ## Libraries

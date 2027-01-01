@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="Status: Entwurfsphase"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revision 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revision 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="Hardware-Lizenz: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="Firmware-Lizenz: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **Prototyp, noch nie gebaut. Die Platinen nicht bestellen und nicht nachbauen.** Entwurfsphase, Revision 1.7. Alle Platinen sind geroutet, aber es gibt noch keine Karte. Jede Zahl auf diesen Seiten ist eine Berechnung, keine Messung. Die Bilder sind Computergrafiken. Siehe [Projektstatus](#project-status).
+> **Prototyp, noch nie gebaut. Die Platinen nicht bestellen und nicht nachbauen.** Entwurfsphase, Revision 1.8. Alle Platinen sind geroutet, aber es gibt noch keine Karte. Jede Zahl auf diesen Seiten ist eine Berechnung, keine Messung. Die Bilder sind Computergrafiken. Siehe [Projektstatus](#project-status).
 
 TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf einem normalen PC ausführt. Sie trägt vier [Axera-A256S-Module](https://www.axera-tech.com/en/product/3296.html). Sie verbindet sie zu einem Ring und kühlt sie im Platz einer normalen Dual-Slot-PCIe-Karte.
 

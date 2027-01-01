@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Thermal, fin-channel CFD-analytical, airflow, and junction budget model for TorusCore-A4 Rev. 1.6.
+"""Thermal, fin-channel CFD-analytical, airflow, and junction budget model for TorusCore-A4 Rev. 1.8.
 
 Rev. 1.6 D-27 / D-29 cooling architecture (THM-1 remains open for 3D CFD & hardware tests):
   1. Complete heat-load breakdown (4x A256S, 4x TPS548B28, PI7C9X3G808GP, 1x2 SFP+, 4x M.2 2230).
@@ -61,7 +61,7 @@ VENT_WINDOWS_MM = ((13.8, 99.8, 18.6, 32.6, 14, 2), (34.6, 51.4, 4.2, 10.8, 3, 1
 # y0 stays above 12.75 mm: below that line the space belongs to the parts of the motherboard.
 VENT_CASE_SLOTS_MM = ((-1.7, 12.3), (18.6, 32.6))
 # From the 3D flow (flow3d_a4.py) at 24.64 CFM. The air reaches the grille unevenly: exit loss 1.53 times the one of an even flow,
-# 1.39 after correction for the holes, which are 4.5% smaller on its grid.
+# 1.39 after correction for the holes, which are 4.4% smaller on its grid.
 VENT_UNEVEN = 1.40
 # Intake plenum, uneven entry into the fins and exhaust ramps: loss of the 3D flow beyond the fin core and the grille.
 # 80 Pa without the SSD heatsinks, 12 Pa more with their bases in the duct
@@ -417,7 +417,7 @@ def ssd_heatsink(t_in_c: float, q_total_cfm: float, p_w: float = 3.0) -> dict:
 
 
 def main() -> None:
-    print("1. TorusCore-A4 Rev. 1.7 (D-27 / D-29) Heat-Load Breakdown")
+    print("1. TorusCore-A4 Rev. 1.8 (D-27 / D-29) Heat-Load Breakdown")
     p_som_typ = 45.0 * 4
     p_som_nom = 50.0 * 4
     p_som_wc = 52.0 * 4

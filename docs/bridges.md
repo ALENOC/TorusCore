@@ -3,7 +3,7 @@
 
 # Bridge boards
 
-The two boards of a card are joined by one rigid board that is pushed on from above. There are no cables for data. This page describes the bridge as it is in the KiCad files of revision 1.7 (`D-34`).
+The two boards of a card are joined by one rigid board that is pushed on from above. There are no cables for data. This page describes the bridge as it is in the KiCad files of revision 1.8 (`D-34`).
 
 <p align="center">
   <a href="assets/renders/bridge-a4.webp"><img src="assets/renders/bridge-a4.webp" width="400" alt="Bridge for one card with eight sockets"></a>

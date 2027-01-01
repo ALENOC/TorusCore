@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="docs/assets/badges/status.svg" height="28" alt="Status: design stage"></a>
-  <a href="docs/decisions_a4.md"><img src="docs/assets/badges/revision.svg" height="28" alt="Revision 1.7"></a>
+  <a href="docs/decisions_a4.md"><img src="docs/assets/badges/revision.svg" height="28" alt="Revision 1.8"></a>
   <a href="hardware/README.md"><img src="docs/assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="LICENSES/CERN-OHL-S-2.0.txt"><img src="docs/assets/badges/hardware.svg" height="28" alt="Hardware licence: CERN-OHL-S-2.0"></a>
   <a href="firmware/LICENSE"><img src="docs/assets/badges/firmware.svg" height="28" alt="Firmware licence: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **Prototype never built. Do not order or build the boards.** Design stage, revision 1.7. All boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement, and the pictures are computer drawings. See [Project status](#project-status).
+> **Prototype never built. Do not order or build the boards.** Design stage, revision 1.8. All boards are routed, but no card exists. Every figure on these pages is a calculation, not a measurement, and the pictures are computer drawings. See [Project status](#project-status).
 
 TorusCore is an open hardware carrier card that runs large language models on a normal PC. It holds four [Axera A256S modules](https://www.axera-tech.com/en/product/3296.html), links them in a ring and cools them inside the space of a standard dual-slot PCIe card.
 

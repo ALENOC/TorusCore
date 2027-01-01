@@ -8,8 +8,8 @@
 	)
 	(paper "A2")
 	(title_block
-		(title "TorusCore_A4_Base Rev. 1.7 (8L JLC08161H-3313)")
-		(rev "1.7")
+		(title "TorusCore_A4_Base Rev. 1.8 (8L JLC08161H-3313)")
+		(rev "1.8")
 		(comment 1 "SPDX: CERN-OHL-S-2.0 | Unified 8L JLC08161H-3313 Nan Ya NP-175F | G6 FAB HOLD")
 	)
 	(layers
@@ -103739,6 +103739,29 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "38d96c5a-ece4-4e8a-8946-e586701bb2af")
+	)
+	(gr_text "TORUSCORE A4   |   PCB-A   |   REV 1.8"
+		(at 102.9 100.6 0)
+		(layer "F.SilkS")
+		(uuid "a507fa5b-a6c9-4f0c-803b-44a570a4b689")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.225)
+			)
+		)
+	)
+	(gr_text "TORUSCORE A4   |   PCB-A   |   REV 1.8"
+		(at 102.9 100.6 0)
+		(layer "B.SilkS")
+		(uuid "617c5beb-1e0a-4042-9bf0-3fd9ba700e28")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.225)
+			)
+			(justify mirror)
+		)
 	)
 	(gr_text "Z_A1_IO_MCU USB-C+STM32"
 		(at 13.5 67.55 0)

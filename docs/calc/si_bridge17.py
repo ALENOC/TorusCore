@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Channel budget of the Rev. 1.7 fast lanes: both routed carriers, the routed bridge between them, and the ring lanes that stay on one board.
+"""Channel budget of the Rev. 1.8 fast lanes: both routed carriers, the routed bridge between them, and the ring lanes that stay on one board.
 
 Copper length of the carriers comes from the pad-to-pad search of si_routed_a4.py. For the bridge the longest trace and
 the longest unused via piece of each station and direction are used for all four lanes. Needs the KiCad 10 Python module (pcbnew) and numpy.

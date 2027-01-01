@@ -1,7 +1,7 @@
 (kicad_sch (version 20231120) (generator "toruscore_a4_build_schematics") (generator_version "10.0")
 	(uuid "cb9acb54-e140-5f14-96bc-87807c904cff")
 	(paper "A2")
-	(title_block (title "PCB-B: 03_SOM_M2_A256S") (rev "1.7") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.7: black mask, recessed bridge contacts, G6 HOLD"))
+	(title_block (title "PCB-B: 03_SOM_M2_A256S") (rev "1.8") (comment 1 "SPDX: CERN-OHL-S-2.0 | Rev 1.8: reviewed circuit, replaced parts, moved fast lanes, G6 HOLD"))
 	(lib_symbols
 		(symbol "TorusCore_A4:+5V0_M2" (power) (pin_numbers hide) (pin_names (offset 0) hide)
 			(exclude_from_sim no) (in_bom yes) (on_board yes)

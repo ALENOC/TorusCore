@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="状态：设计阶段"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="版本 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="版本 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="硬件许可证：CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="固件许可证：MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **原型从未制造过。请不要下单或制造这些电路板。** 设计阶段，版本 1.7。所有电路板都已完成布线，但还没有任何实物卡。这些页面上的每个数字都是计算结果，不是实测值；图片都是计算机绘图。见[项目状态](#project-status)。
+> **原型从未制造过。请不要下单或制造这些电路板。** 设计阶段，版本 1.8。所有电路板都已完成布线，但还没有任何实物卡。这些页面上的每个数字都是计算结果，不是实测值；图片都是计算机绘图。见[项目状态](#project-status)。
 
 TorusCore 是一张开源硬件载板卡，可以在普通 PC 上运行大语言模型。它装有四个 [Axera A256S 模块](https://www.axera-tech.com/en/product/3296.html)，用环形链路把它们连接起来，并在标准双槽 PCIe 卡的空间内为它们散热。
 

@@ -8,8 +8,8 @@
 	)
 	(paper "A2")
 	(title_block
-		(title "TorusCore_A4_Mezz Rev. 1.7 (8L JLC08161H-3313)")
-		(rev "1.7")
+		(title "TorusCore_A4_Mezz Rev. 1.8 (8L JLC08161H-3313)")
+		(rev "1.8")
 		(comment 1 "SPDX: CERN-OHL-S-2.0 | Unified 8L JLC08161H-3313 Nan Ya NP-175F | G6 FAB HOLD")
 	)
 	(layers
@@ -47357,6 +47357,52 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "5d8b7cbc-8e47-473b-b027-09e956a3277b")
+	)
+	(gr_text "TORUSCORE A4"
+		(at 54 41.5 0)
+		(layer "F.SilkS")
+		(uuid "984e446a-f265-4dcb-b96f-f3dfe85c45ca")
+		(effects
+			(font
+				(size 2.5 2.5)
+				(thickness 0.375)
+			)
+		)
+	)
+	(gr_text "PCB-B   |   REV 1.8"
+		(at 54 45.5 0)
+		(layer "F.SilkS")
+		(uuid "675aa08b-1cd6-4c4d-a75a-0dd648808b02")
+		(effects
+			(font
+				(size 1.7 1.7)
+				(thickness 0.255)
+			)
+		)
+	)
+	(gr_text "TORUSCORE A4"
+		(at 54 41.5 0)
+		(layer "B.SilkS")
+		(uuid "ef860162-623e-48ba-be3c-fac99603320b")
+		(effects
+			(font
+				(size 2.5 2.5)
+				(thickness 0.375)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "PCB-B   |   REV 1.8"
+		(at 54 45.5 0)
+		(layer "B.SilkS")
+		(uuid "41349926-099c-4a0b-bf0d-7225331c87d3")
+		(effects
+			(font
+				(size 1.7 1.7)
+				(thickness 0.255)
+			)
+			(justify mirror)
+		)
 	)
 	(gr_text "Z_B4_PWR 6P 25A"
 		(at 13 75.25 0)

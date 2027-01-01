@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="Estado: fase de diseño"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revisión 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="Revisión 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="Licencia del hardware: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="Licencia del firmware: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **Prototipo nunca construido. No pida ni fabrique las placas.** Fase de diseño, revisión 1.7. Todas las placas están ruteadas, pero no existe ninguna tarjeta. Cada cifra de estas páginas es un cálculo, no una medición, y las imágenes son dibujos por ordenador. Véase [Estado del proyecto](#project-status).
+> **Prototipo nunca construido. No pida ni fabrique las placas.** Fase de diseño, revisión 1.8. Todas las placas están ruteadas, pero no existe ninguna tarjeta. Cada cifra de estas páginas es un cálculo, no una medición, y las imágenes son dibujos por ordenador. Véase [Estado del proyecto](#project-status).
 
 TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes modelos de lenguaje en un PC normal. Aloja cuatro [módulos Axera A256S](https://www.axera-tech.com/en/product/3296.html), los une en anillo y los refrigera dentro del espacio de una tarjeta PCIe estándar de doble ranura.
 

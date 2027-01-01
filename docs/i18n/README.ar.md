@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="الحالة: مرحلة التصميم"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="المراجعة 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="المراجعة 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="رخصة العتاد: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="رخصة البرنامج الثابت: MIT"></a>
@@ -36,7 +36,7 @@
 </p>
 
 > [!WARNING]
-> **نموذج أولي لم يُصنع قط. لا تطلب اللوحات ولا تصنعها.** مرحلة التصميم، المراجعة 1.7. جميع اللوحات مكتملة التوجيه، لكن لا توجد أي بطاقة حتى الآن. كل رقم في هذه الصفحات ناتج عن حساب وليس عن قياس، والصور رسومات حاسوبية. راجع [حالة المشروع](#project-status).
+> **نموذج أولي لم يُصنع قط. لا تطلب اللوحات ولا تصنعها.** مرحلة التصميم، المراجعة 1.8. جميع اللوحات مكتملة التوجيه، لكن لا توجد أي بطاقة حتى الآن. كل رقم في هذه الصفحات ناتج عن حساب وليس عن قياس، والصور رسومات حاسوبية. راجع [حالة المشروع](#project-status).
 
 TorusCore بطاقة حاملة مفتوحة العتاد تشغّل النماذج اللغوية الكبيرة على حاسوب عادي. تحمل أربع [وحدات Axera A256S](https://www.axera-tech.com/en/product/3296.html)، وتربطها في حلقة، وتبرّدها ضمن حيز بطاقة PCIe قياسية تشغل فتحتين.
 

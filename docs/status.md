@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 [TorusCore](../README.md) / Status
 
-# Status of revision 1.7
+# Status of revision 1.8
 
 **Fabrication is on hold (`G6 FAB HOLD`).** The design is complete: schematics, routed boards with real connectors, cooling, parts list and firmware. No card has been built. Some answers from the suppliers are still missing, and they can change the boards or the heatsink.
 
@@ -10,7 +10,7 @@
 - [Boards and their checks](#boards-and-their-checks)
 - [Results](#results)
 - [Open points before fabrication](#open-points-before-fabrication)
-- [What changed in revision 1.7](#what-changed-in-revision-17)
+- What changed in [revision 1.8](#what-changed-in-revision-18) and in [revision 1.7](#what-changed-in-revision-17)
 - [Repeat the checks](#repeat-the-checks) and [rules for changes](#rules-for-changes)
 
 ## Boards and their checks
@@ -24,16 +24,16 @@ Number of errors. DRC compares the layout with the project rules, "open" counts 
 | Bridge A4 | 0 | 0 | 0 |
 | Bridge A8, proposal | 0 | 0 | 0 |
 
-Checked with KiCad 10.0.9, all severities, zones filled again, with the project rules of every board: PCB-A and PCB-B on 2027-01-01, the bridges on 2026-12-31. PCB-A has 498 parts and places, PCB-B has 211. The `lib_footprint_mismatch` test is switched off on purpose, because the silkscreen of small parts was moved to the fabrication layer. A separate comparison shows all pads equal to the library.
+Checked with KiCad 10.0.9, all severities, zones filled again, with the project rules of every board, on 2027-01-01. PCB-A has 498 parts and places, PCB-B has 211. The `lib_footprint_mismatch` test is switched off on purpose, because the silkscreen of small parts was moved to the fabrication layer. A separate comparison shows all pads equal to the library.
 
 These values identify the board files that were checked:
 
 | Board file | SHA-256, start |
 | :--- | :--- |
-| PCB-A | `9878f1b5e3ef2d58` |
-| PCB-B | `5968f7bc13893a85` |
-| Bridge A4 | `3e99eb7f27c61fc6` |
-| Bridge A8 | `d4c912bb03a8840a` |
+| PCB-A | `04cbfbca79d4dfa5` |
+| PCB-B | `bd88d2873186c86c` |
+| Bridge A4 | `c754aac0fe4e1722` |
+| Bridge A8 | `6bf7d5a3f44e6e5b` |
 
 > [!IMPORTANT]
 > The results published before 2026-12-31 also said 0 errors, but **two project rules did not work** (distance of the SFP+ pairs, silkscreen). With the corrected rule the older PCB-A had three errors. The table above is made with the corrected rules on the corrected boards.
@@ -96,7 +96,9 @@ The questions are on the [supplier page](gate0_vendor_checklist.md).
 17. **Ground vias and bottom layer of the 32 GT/s lanes (`F-21`).** 48 of 208 lane vias on PCB-A and 42 of 208 on PCB-B are farther than 0.80 mm from a ground via, at most 1.71 mm. A [3D simulation](simulations/signal-integrity.md#ground-vias-next-to-the-lane-vias) shows less than 0.1 dB of difference (`D-50`). Some lanes run for more than 5 mm on the bottom layer, up to 14.8 mm on `AX_M1_M0_L2`.
 18. **Small deviations.** Two unused I2C balls of the PCIe switch (`P3`, `P4`) stay open and its clock input goes to ground without resistors (`D-54`). Four supply pins of the clock buffer on PCB-B have their capacitor 3.2 to 4 mm away, the goal is 3 mm. The boot vias of three 5 V converters are close to a 32 GT/s lane on layer 6: 0.43 mm (`M2`), 0.47 mm (`M3`) and 0.60 mm (`M0`), the goal is 0.76 mm. The 100 MHz pair of the oscillator is not length matched.
 
-## What changed in revision 1.7
+## What changed in revision 1.8
+
+Revision 1.8 has all changes made after 2026-12-30. Some files published after that day still say 1.7, although their boards are already different. **Only files marked 1.8 are up to date** (`D-69`). Name and revision are now printed on every board, also on PCB-A and PCB-B.
 
 The [decision log](../DESIGN_SPEC.md#6-decision-log) has the details of every number `D-xx`.
 
@@ -148,6 +150,8 @@ The retimer of SFP+ port 1 was checked first, then both carriers and both bridge
 - **Cost (`D-61`).** The owner accepted $499.33 for one card, for the parts that correct function needs. On the same day `D-62` to `D-65` replaced the expensive parts, so one card now costs $396.37.
 
 </details>
+
+## What changed in revision 1.7
 
 <details>
 <summary><b>First review (D-41 to D-50, 2026-12-30)</b></summary>
@@ -202,6 +206,7 @@ python3 docs/calc/check_docs.py
 - The KiCad files are the source of truth for parts and positions. Do not run `build_pcbs.py` or a router on the project files: they discard the routed layout, and the generators cannot make it again. `build_cooling_solidcraft.py` is safe to run.
 - After a change of parts, run `hardware/scripts/build_bom.py`: it makes the parts list from the boards.
 - After any change, run `docs/calc/check_docs.py`: it compares the numbers on the pages with the boards and with the data files.
+- After a change of copper, parts or pins, give the whole project a new revision number (`D-69`), also in the text printed on the four boards. `check_docs.py` finds places that still have the old one.
 - For a layout change, work on a copy, refill the zones, repeat the DRC and confirm that each `SW_*` pour is still one island.
 - Every via on a 32 GT/s lane must reach layer 1. `docs/calc/check_a4.py` measures the lanes on the real boards.
 - Lanes of opposite direction keep 0.30 mm. `docs/calc/lane_coupling.py --boards` tests this. Keep their vias apart too: `docs/calc/eye_pcie5.py` shows the effect on every lane.

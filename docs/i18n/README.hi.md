@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#project-status"><img src="../assets/badges/status.svg" height="28" alt="स्थिति: डिज़ाइन चरण"></a>
-  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="रिविज़न 1.7"></a>
+  <a href="../decisions_a4.md"><img src="../assets/badges/revision.svg" height="28" alt="रिविज़न 1.8"></a>
   <a href="../../hardware/README.md"><img src="../assets/badges/kicad.svg" height="28" alt="KiCad 10"></a>
   <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="../assets/badges/hardware.svg" height="28" alt="हार्डवेयर लाइसेंस: CERN-OHL-S-2.0"></a>
   <a href="../../firmware/LICENSE"><img src="../assets/badges/firmware.svg" height="28" alt="फ़र्मवेयर लाइसेंस: MIT"></a>
@@ -34,7 +34,7 @@
 </p>
 
 > [!WARNING]
-> **प्रोटोटाइप अभी तक कभी नहीं बना है। बोर्ड ऑर्डर न करें और न बनाएँ।** डिज़ाइन चरण, रिविज़न 1.7। सभी बोर्ड की राउटिंग हो चुकी है, लेकिन अभी कोई कार्ड मौजूद नहीं है। इन पृष्ठों का हर आँकड़ा एक गणना है, माप नहीं, और तस्वीरें कंप्यूटर से बनी ड्रॉइंग हैं। देखें [प्रोजेक्ट की स्थिति](#project-status)।
+> **प्रोटोटाइप अभी तक कभी नहीं बना है। बोर्ड ऑर्डर न करें और न बनाएँ।** डिज़ाइन चरण, रिविज़न 1.8। सभी बोर्ड की राउटिंग हो चुकी है, लेकिन अभी कोई कार्ड मौजूद नहीं है। इन पृष्ठों का हर आँकड़ा एक गणना है, माप नहीं, और तस्वीरें कंप्यूटर से बनी ड्रॉइंग हैं। देखें [प्रोजेक्ट की स्थिति](#project-status)।
 
 TorusCore एक ओपन हार्डवेयर कैरियर कार्ड है जो सामान्य PC पर बड़े भाषा मॉडल (large language models) चलाता है। इस पर चार [Axera A256S मॉड्यूल](https://www.axera-tech.com/en/product/3296.html) लगते हैं। यह उन्हें एक रिंग में जोड़ता है और एक मानक डुअल-स्लॉट PCIe कार्ड जितनी जगह के अंदर ठंडा रखता है।
 

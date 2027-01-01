@@ -14,7 +14,7 @@ def load(name):
     text = path.read_text()
     assert text.count('(color "Black")') == 2, name
     assert text.count('(color "White")') == 2, name
-    assert '(rev "1.7")' in text
+    assert '(rev "1.8")' in text
     board = pcb.LoadBoard(str(path))
     return board
 

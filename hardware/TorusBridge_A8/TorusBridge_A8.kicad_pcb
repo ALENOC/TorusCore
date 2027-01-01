@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "TorusBridge_A8 | ENGINEERING HOLD")
-		(rev "1.7")
+		(rev "1.8")
 		(comment 1 "PROPOSAL, PENDING AXERA APPROVAL")
 	)
 	(layers
@@ -9001,7 +9001,7 @@
 		(layer "Edge.Cuts")
 		(uuid "6b4cf89b-4e3a-4e49-8008-733372c00f1a")
 	)
-	(gr_text "REV 1.7   |   PROTOTYPE   |   POWER OFF BEFORE REMOVAL"
+	(gr_text "REV 1.8   |   PROTOTYPE   |   POWER OFF BEFORE REMOVAL"
 		(at 100 18 180)
 		(layer "B.SilkS")
 		(uuid "6e4a2683-ae2b-4a8f-bc90-e89d55605b3d")
