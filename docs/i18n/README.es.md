@@ -215,7 +215,7 @@ La [página del disipador](../heatsink.md) tiene todas las piezas, las toleranci
 | :--- | ---: | ---: |
 | Tempe&shy;ratura de los chips, 215 W, aire a 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
 | Aire más caliente en los ventila&shy;dores, kit silencioso con 215 W / potente con 200 W | 35 / 45&nbsp;°C | - |
-| Ruido de los ventila&shy;dores mientras responde un modelo | 41&nbsp;dBA | 38&nbsp;dBA |
+| Ruido de los ventila&shy;dores mientras responde un modelo | 44&nbsp;dBA | 38&nbsp;dBA |
 | Ojo más pequeño de los 32 carriles rápidos | 56,7&nbsp;mV<br>0,53&nbsp;UI | al menos 15&nbsp;mV<br>0,30&nbsp;UI |
 | Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | El mismo carril, material de placa en el peor caso | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -225,7 +225,7 @@ La [página del disipador](../heatsink.md) tiene todas las piezas, las toleranci
 
 **Nominal** y **peor caso** describen el material de la placa. Nominal es un lote típico del laminado estándar. El peor caso es un lote del mismo laminado con un 20% más de pérdida. Es una hipótesis del proyecto, no un valor medido ([significado exacto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Todavía no se ha hecho ninguna revisión independiente. Dos líneas de la tabla superan su objetivo. La primera es el ruido: los pequeños chips desnudos necesitan más aire de lo previsto. La segunda es la pérdida: con el material en el peor caso, 4 de los 16 carriles entre PCB-A y PCB-B pierden más de 28 dB. En el modelo, sus ojos siguen abiertos. En el anillo propuesto de dos tarjetas, un carril supera el objetivo también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+Todavía no se ha hecho ninguna revisión independiente. Dos líneas de la tabla superan su objetivo. La primera es el ruido: los pequeños chips desnudos, los SSD y el switch PCIe necesitan más aire de lo previsto. La segunda es la pérdida: con el material en el peor caso, 4 de los 16 carriles entre PCB-A y PCB-B pierden más de 28 dB. En el modelo, sus ojos siguen abiertos. En el anillo propuesto de dos tarjetas, un carril supera el objetivo también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
 
 ### Carriles rápidos
 
@@ -271,7 +271,7 @@ El ruteado y el montaje 3D están completos. La fabricación está detenida hast
 - **Salidas de reloj del switch PCIe.** La hoja de datos pública no dice si necesitan resistencias a masa. Diodes debe responder antes de la fabricación, porque la respuesta puede cambiar las placas.
 - **Flujo de aire y temperatura.** Los márgenes son pequeños. Hace falta una medición en una muestra.
 - **Fabricante de las placas.** El apilado, la impedancia y los contactos dorados necesitan confirmación y un cupón de prueba.
-- **Firmware del controlador.** Está escrito y pasa sus pruebas en un PC y en un emulador, pero nunca se ha ejecutado en una tarjeta. Sus límites de temperatura deben ajustarse de nuevo para los chips desnudos.
+- **Firmware del controlador.** Está escrito y pasa sus pruebas en un PC y en un emulador, pero nunca se ha ejecutado en una tarjeta. Sus límites de temperatura salen del modelo térmico y deben confirmarse con mediciones.
 
 La lista completa está en [docs/status.md](../status.md). Las preguntas para Axera están en [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 

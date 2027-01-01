@@ -3,12 +3,13 @@
 """Fans, working points and changing load of TorusCore-A4 Rev. 1.8 [MODEL][TO-VERIFY] (THM-1 open: nothing is measured yet).
 
   1. Seven pairs of fans against the air resistance of the card. A fan works where both curves meet.
-  2. The operating conditions of the tables and charts (SCENES), with the two fan kits of the card.
-  3. Fifteen minutes of changing load with a fan controller.
-  4. What the fans do with the fan curves of the firmware as it is today (F-34). The curves are read from its source.
+  2. The operating conditions of the tables and charts (SCENES), with the two fan kits of the card and the fan speed that the
+     firmware sets (D-71). Its curves are read from its source.
+  3. Fifteen minutes of changing load with the same curves.
 
 Heatsink: channel formula and heat table of thermal_a4.py. The heat table is the result of the 3D calculation in heatsink_a4.py.
 """
+import functools
 import math
 import pathlib
 import re
@@ -18,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from thermal_a4 import BYPASS_CORE_FRAC_DEFAULT as BYPASS_CORE_FRAC  # noqa: E402
-from thermal_a4 import air_props, check, chip_and_pad, duct_loss_mmh2o, eval_heatsink_ntu, exit_loss_mmh2o  # noqa: E402
+from thermal_a4 import check, chip_and_pad, duct_loss_mmh2o, eval_heatsink_ntu, exit_loss_mmh2o  # noqa: E402
 
 C_PLATE_JK = 250.0  # [MODEL] 0.46 kg of copper and 0.08 kg of aluminium, from the weights of heatsink_a4.py
 C_CHIP_JK = 16.0    # [MODEL] four bare chips with their copper blocks and the pipe walls below them
@@ -121,9 +122,8 @@ def fan_power_w(fan: dict, duty: float) -> float:
 
 QUIET, HOT = "sanace_40_9ga_x2", "mechatronics_4028_24k_x2"
 KIT = {QUIET: "quiet", HOT: "hot"}
-# Operating conditions: name, W into the heatsink, air C, kit, fan speed. The speed is the lowest one that keeps the chips at 78 C,
-# never below the lowest speed of the firmware (35% and 26%), and full speed with air of 42 C and more, because of the memory.
-SCENES = [("Idle", 45, 25, QUIET, 0.35), ("LLM decode", 120, 30, QUIET, 0.48), ("Full load", 200, 30, QUIET, 0.75),
+# Operating conditions: name, W into the heatsink, air C, kit, fan speed. The speed is the one that the firmware sets, main() checks it.
+SCENES = [("Idle", 45, 25, QUIET, 0.35), ("LLM decode", 120, 30, QUIET, 0.55), ("Full load", 200, 30, QUIET, 0.78),
           ("Sustained peak", 215, 35, QUIET, 0.93), ("Hot room", 200, 45, HOT, 1.00), ("Emergency", 233, 42, HOT, 1.00)]
 
 
@@ -182,30 +182,76 @@ def duty_for(fan: dict, limit_c: float, t_in_c: float, p_hs_w: float) -> int | N
     return lo if lo <= 100 else None
 
 
-def fan_speed(t_chip_c: float, lowest: float) -> float:
-    """Fan curve for this heatsink, proposal: full speed at 78 C. The firmware of today reaches it at 70 C already."""
-    return float(np.interp(t_chip_c, [45.0, 60.0, 70.0, 78.0], [lowest, 0.45, 0.65, 1.00]))
+def firmware_curves() -> dict:
+    """Fan curves in the source of the firmware: points of temperature (C) or power (W) and percent. Also its hysteresis, K."""
+    source, limits = ((pathlib.Path(__file__).resolve().parents[2] / "firmware/src" / f).read_text(encoding="utf-8") for f in ("control.c", "board.h"))
+    value = dict(re.findall(r"#define (\w+) (\d+)", limits))
+    curves = {"hysteresis": float(value["FAN_HYSTERESIS"]) / 10.0}
+    for name, unit in (("case", 10.0), ("exhaust", 10.0), ("board", 10.0), ("power", 1.0)):
+        points = re.findall(r"\{(\w+), (\d+)\}", re.search(rf"by_{name}\[\] = \{{(.*?)\}};", source)[1])
+        curves[name] = [float(value.get(x, x)) / unit for x, _ in points], [float(y) for _, y in points]
+    return curves
+
+
+@functools.lru_cache
+def board_rises() -> list:
+    """side() of both boards, for the memory and the small parts at the front of PCB-A."""
+    from cooling_limits import BASE, side
+    return [side(s, BASE) for s in "AB"]
+
+
+def input_w(watts: float) -> float:
+    """Power at the 12 V input without the fans, for the power curve: modules with their converters, 14 W of SSDs and other parts."""
+    return 1.075 * watts + 14.0
+
+
+def fan_speed(curves: dict, lowest: float, **now: float) -> float:
+    """The highest of the curves counts."""
+    return max(lowest, *(float(np.interp(x, *curves[name])) / 100.0 for name, x in now.items()))
+
+
+def with_firmware(fan: dict, lowest: float, t_in_c: float, watts: float) -> dict:
+    """Steady state after the load has gone up."""
+    from cooling_limits import front, memory
+    curves, rises, lo, hi = firmware_curves(), board_rises(), lowest, 1.0
+    for _ in range(30):
+        duty = (lo + hi) / 2
+        op = solve_operating_point(fan, duty, t_in_c, watts)
+        hot = max(op["t_chip_c"], *memory(rises, op["t_chip_c"], op["t_pad_c"], t_in_c, watts))
+        small = front(rises[0], op, t_in_c, watts)
+        wanted = fan_speed(curves, lowest, case=hot, exhaust=small["exhaust_sensor"], board=small["board_sensor"], power=input_w(watts))
+        lo, hi = (duty, hi) if wanted > duty else (lo, duty)
+    return dict(op, duty=duty, hot=hot, **{k: small[k] for k in ("exhaust_sensor", "board_sensor")})
 
 
 def changing_load(fan: dict, t_air_c: float, lowest: float) -> dict:
     """900 s: idle, decode, 215 W, one minute of 233 W, idle. Three masses: chips, heatsink, boards with backplates.
 
-    The fan speed follows the chip up at once and down after a fall of 3 K, by at most 6% per second up and 2.5% down.
+    Fans as in the firmware: they follow the hottest chip or memory up at once and down after a fall of 1.5 K, by at most 6% per
+    second up and 2.5% down. The memory is as far above the boards as in the steady state. The two sensors on PCB-A are left out:
+    in all these conditions they ask for less speed.
     """
-    steps = 901
+    from cooling_limits import memory
+    curves, rises, steps = firmware_curves(), board_rises(), 901
+
+    def over_boards(op: dict, watts: float) -> float:
+        boards = t_air_c + (op["t_plate_c"] - t_air_c) * R_BOARDS_AIR / (R_BOARDS + R_BOARDS_AIR)
+        return max(memory(rises, op["t_chip_c"], op["t_pad_c"], t_air_c, watts)) - boards
+
     load = np.array([45.0 if k < 120 else 120.0 if k < 360 else 215.0 if k < 600 else 233.0 if k < 660 else 45.0 for k in range(steps)])
     duty = lowest
     for _ in range(12):                                   # start from the steady state of the first load
         op = solve_operating_point(fan, duty, t_air_c, load[0])
-        duty = fan_speed(op["t_chip_c"], lowest)
+        duty = fan_speed(curves, lowest, case=op["t_chip_c"], power=input_w(load[0]))
     chip, plate = op["t_chip_c"], op["t_plate_c"]
     boards, peak = t_air_c + 0.9 * (plate - t_air_c), chip
-    out = dict(t=np.arange(steps, dtype=float), load=load, chip=np.zeros(steps), duty=np.zeros(steps), noise=np.zeros(steps))
+    out = dict(t=np.arange(steps, dtype=float), load=load, **{k: np.zeros(steps) for k in ("chip", "hot", "duty", "noise")})
     for k in range(steps):
-        peak = max(chip, min(peak, chip + 3.0))
-        duty += float(np.clip(fan_speed(peak, lowest) - duty, -0.025, 0.060))
+        hot = max(chip, boards + over_boards(op, load[k]))
+        peak = max(hot, min(peak, hot + curves["hysteresis"]))
+        duty += float(np.clip(fan_speed(curves, lowest, case=peak, power=input_w(load[k])) - duty, -0.025, 0.060))
         op = solve_operating_point(fan, duty, t_air_c, load[k])
-        out["chip"][k], out["duty"][k], out["noise"][k] = chip, duty, op["spl_dba"]
+        out["chip"][k], out["hot"][k], out["duty"][k], out["noise"][k] = chip, hot, duty, op["spl_dba"]
         r_chip = (op["t_chip_c"] - op["t_plate_c"]) / load[k]
         for _ in range(10):
             up, side = (chip - plate) / r_chip, (plate - boards) / R_BOARDS
@@ -216,31 +262,6 @@ def changing_load(fan: dict, t_air_c: float, lowest: float) -> dict:
 
 
 RUNS = [(30.0, QUIET, 0.35), (35.0, QUIET, 0.35), (42.0, HOT, 0.26)]
-
-
-def firmware_curves() -> dict:
-    """Fan curves in the source of the firmware: points of temperature (C) or power (W) and percent."""
-    source, limits = ((pathlib.Path(__file__).resolve().parents[2] / "firmware/src" / f).read_text(encoding="utf-8") for f in ("control.c", "board.h"))
-    value = dict(re.findall(r"#define (\w+) (\d+)", limits))
-    curves = {}
-    for name, unit in (("case", 10.0), ("exhaust", 10.0), ("power", 1.0)):
-        points = re.findall(r"\{(\w+), (\d+)\}", re.search(rf"by_{name}\[\] = \{{(.*?)\}};", source)[1])
-        curves[name] = [float(value.get(x, x)) / unit for x, _ in points], [float(y) for _, y in points]
-    return curves
-
-
-def with_firmware(fan: dict, lowest: float, t_in_c: float, watts: float) -> dict:
-    """Steady state when the firmware of today sets the fans. Heat in the air: modules and 10 W of the SSDs. Power of the card:
-    235 W with 200 W of heat and 253 W with 215 W, as in the firmware."""
-    curves, lo, hi = firmware_curves(), lowest, 1.0
-    for _ in range(30):
-        duty = (lo + hi) / 2
-        op = solve_operating_point(fan, duty, t_in_c, watts)
-        air = air_props(t_in_c)
-        exhaust = t_in_c + (watts + 10.0) / (op["q_tot_cfm"] * 4.719474e-4 * air["rho"] * air["cp"])
-        wanted = max(float(np.interp(x, *curves[name])) for name, x in (("case", op["t_chip_c"]), ("exhaust", exhaust), ("power", 235.0 + 1.2 * (watts - 200.0))))
-        lo, hi = (duty, hi) if wanted / 100 > duty else (lo, duty)
-    return dict(op, duty=duty)
 
 
 def main() -> None:
@@ -258,37 +279,30 @@ def main() -> None:
         print(f"  {fan['label']:42s} | {op['q_tot_cfm']:15.1f} | {op['dp_mmh2o']:14.1f} | {cells[0]:>18s} | {cells[1]:>11s} | {f'{lo:.1f} C' if lo > 0 else 'below 0 C':>24s} | {op['spl_dba']:.1f}")
     check("Quiet kit at 35 C and hot kit at 45 C: chip <= 80 C", max(hottest[QUIET][0], hottest[HOT][1]) <= 80.0, f"{hottest[QUIET][0]:.1f} C, {hottest[HOT][1]:.1f} C")
 
-    print("\n2. Operating conditions")
-    print("  condition      |   W | air C | kit   | fans | CFM of the card | pressure mmH2O | chip C | memory C | dBA  | fan W")
-    from cooling_limits import BASE, memory, side
-    rises = [side(s, BASE) for s in "AB"]
+    print("\n2. Operating conditions, fan speed as the firmware sets it")
+    print("  condition      |   W | air C | kit   | fans | CFM of the card | pressure mmH2O | chip C | memory C | dBA  | fan W | sensors on PCB-A C: exhaust, board")
+    from cooling_limits import memory
     for name, watts, t_in, kit, duty in SCENES:
         op = solve_operating_point(FAN_BY_ID[kit], duty, t_in, watts)
-        ram = max(memory(rises, op["t_chip_c"], op["t_pad_c"], t_in, watts))
+        ram = max(memory(board_rises(), op["t_chip_c"], op["t_pad_c"], t_in, watts))
+        settled = with_firmware(FAN_BY_ID[kit], 0.35 if kit == QUIET else 0.26, t_in, watts)
         print(f"  {name:14s} | {watts:3.0f} | {t_in:5.0f} | {KIT[kit]:5s} | {duty:4.0%} | {op['q_tot_cfm']:15.1f} | {op['dp_mmh2o']:14.1f} |"
-              f" {op['t_chip_c']:6.1f} | {ram:8.1f} | {op['spl_dba']:4.1f} | {op['p_fan_w']:.1f}")
-        least = duty_for(FAN_BY_ID[kit], 78.0, t_in, watts) or 100
+              f" {op['t_chip_c']:6.1f} | {ram:8.1f} | {op['spl_dba']:4.1f} | {op['p_fan_w']:5.1f} | {settled['exhaust_sensor']:28.1f}, {settled['board_sensor']:.1f}")
         check("  chip and memory <= 80 C", max(op["t_chip_c"], ram) <= 80.0)
+        check("  speed of the table = speed of the firmware", abs(settled["duty"] - duty) < 0.01, f"{settled['duty']:.1%}")
         if t_in < 42:
-            check("  lowest speed for a chip at 78 C", round(duty * 100) == max(least, 35), f"{least}%")
+            print(f"           for the chips alone {duty_for(FAN_BY_ID[kit], 78.0, t_in, watts)}% would be enough: 78 C")
 
     print("\n3. Fifteen minutes: idle, decode, 215 W for 4 minutes, 233 W for 1 minute, idle")
-    print("  air C | kit   | decode: chip C | dBA  | 215 W: chip C | fans | dBA  | highest chip C")
+    print("  air C | kit   | decode: chip C | dBA  | 215 W: chip C | fans | dBA  | highest chip C | chip or memory C")
     for t_air, kit, lowest in RUNS:
         s = changing_load(FAN_BY_ID[kit], t_air, lowest)
         a, b = slice(260, 355), slice(500, 595)
         print(f"  {t_air:5.0f} | {KIT[kit]:5s} | {s['chip'][a].mean():14.1f} | {s['noise'][a].mean():4.1f} | {s['chip'][b].mean():13.1f} |"
-              f" {s['duty'][b].mean():4.0%} | {s['noise'][b].mean():4.1f} | {s['chip'].max():.1f}")
-        check("Highest chip temperature <= 80 C", s["chip"].max() <= 80.0)
+              f" {s['duty'][b].mean():4.0%} | {s['noise'][b].mean():4.1f} | {s['chip'].max():14.1f} | {s['hot'].max():.1f}")
+        check("Chips and memory <= 80 C", s["hot"].max() <= 80.0)
         check("Fan speed changes by at most 6% per second", float(np.abs(np.diff(s["duty"])).max()) <= 0.0601)
 
-    print("\n4. Steady state with the fan curves of the firmware as it is today (F-34), quiet kit")
-    print("  condition      |   W | air C | fans | chip C | dBA")
-    for name, watts, t_in, kit, _ in SCENES:
-        if kit == QUIET:
-            op = with_firmware(FAN_BY_ID[kit], 0.35, t_in, watts)
-            print(f"  {name:14s} | {watts:3.0f} | {t_in:5.0f} | {op['duty']:4.0%} | {op['t_chip_c']:6.1f} | {op['spl_dba']:.1f}")
-    print("  The firmware asks for less load from 75 C. These curves are older than the heat model with bare chips.")
     print("\nAll checks passed. THM-1 stays open: nothing is measured yet.")
 
 

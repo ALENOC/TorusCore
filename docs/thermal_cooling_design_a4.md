@@ -47,16 +47,16 @@ One shared heatsink uses the whole air for all modules. Flat heat pipes, closed 
 | Memory on the backplates, hot kit | 78.8&nbsp;°C | 80&nbsp;°C |
 | Memory on the heatsink, hot kit | 72.9&nbsp;°C | 80&nbsp;°C |
 | SSD, 45 °C air | 67.1&nbsp;°C | 70&nbsp;°C |
-| SFP+ case | 67.5&nbsp;°C | 70&nbsp;°C |
+| SFP+ modules, 1.5 W each, 45 °C air | 82.4&nbsp;°C | 85&nbsp;°C |
 | 5 V converter, chip | 92.3&nbsp;°C | 125&nbsp;°C |
-| PCIe switch, chip | 96.1&nbsp;°C | 125&nbsp;°C |
+| PCIe switch, chip | 96.9&nbsp;°C | 125&nbsp;°C |
 
 - **Main chips.** They have no lid: the cooler touches the bare silicon, 12.8 x 10.0 mm. A thin layer of compound (PTM7950, 0.05 mm) and a raised copper block of 24 x 24 mm take the heat to the heat pipes.
 - **Memory (`D-39`, `D-70`).** Each module has four memory chips on each face, 32 in total. Raised copper bars on the heatsink reach the inner ones. Raised aluminium blocks on the backplates pass through the windows of the boards and reach the outer ones. Every chip has its own thermal pad. Copper in place of aluminium on the backplates would change less than 0.1 °C.
 - **5 V converters.** The heat goes through filled vias into a copper area on the back of the board, and through a thermal pad into the backplate. The calculation needs this pad. It is not in the 3D model yet.
 - **PCIe switch.** Own heatsink of 15 x 15 x 10 mm in a separate channel of the exhaust.
 - **SSDs.** One heatsink for each drive, base 20 x 25 mm, seven fins of 5.5 mm. They pass through the wall of the intake duct.
-- **SFP+.** The cage stands in the first slot, next to the warm exhaust duct. Its margin is only 2.5 °C.
+- **SFP+ (`F-35`).** The cage stands next to the warm exhaust duct, and hardly any air moves there. **Use optical modules for 85 °C** until their temperature is measured. In the model the usual ones for 70 °C are enough only with at most 1.0 W each and room air of 30 °C.
 - **Retimer of SFP+ port 1 (`D-47`).** 0.56 W, no heatsink. Nine vias bring its heat to the ground copper, and its case is about 20 °C above the air around it.
 
 All values are model results `[MODEL][TO-VERIFY]`. The full list with all conditions is on the page [temperature and noise](simulations/thermal.md#other-parts).
@@ -129,22 +129,36 @@ There are two kits with the same size and the same connector (`D-48`):
 
 In a server the fans of the case can push the air, at least 25 CFM. The firmware of today needs the signals of its own fans, so this use needs a change of the firmware.
 
-**Fan speed in the firmware.** The controller calculates four values and uses the highest one. Between two points the speed rises in a straight line.
+### Fan speed in the firmware
 
-| Measured value | Slow | Full speed |
+The controller calculates four speeds and uses the highest one (`D-71`). Between two points the speed rises in a straight line.
+
+| Value | Slower | Full speed |
 | :--- | :--- | :--- |
-| Hottest main chip | 26% at 45&nbsp;°C<br>50% at 60&nbsp;°C | 70&nbsp;°C |
-| Exhaust air | 26% at 48&nbsp;°C | 58&nbsp;°C |
-| Board | 26% at 60&nbsp;°C | 70&nbsp;°C |
-| Power of the card | 45% at 140&nbsp;W<br>65% at 235&nbsp;W | 270&nbsp;W |
+| Hottest main chip or mem&shy;ory | 26%&nbsp;at&nbsp;60&nbsp;°C<br>45%&nbsp;at&nbsp;72&nbsp;°C | 78.5&nbsp;°C |
+| Ex&shy;haust sensor | 26%&nbsp;at&nbsp;70&nbsp;°C | 80&nbsp;°C |
+| Board sensor | 26%&nbsp;at&nbsp;72&nbsp;°C | 82&nbsp;°C |
+| Power of the card, without the fans | 26%&nbsp;at&nbsp;60&nbsp;W<br>55%&nbsp;at&nbsp;140&nbsp;W<br>65%&nbsp;at&nbsp;230&nbsp;W<br>82%&nbsp;at&nbsp;246&nbsp;W | 260&nbsp;W |
 
 - **Lowest speed:** 35% with the quiet kit, 26% with the hot kit.
 - **Change of speed:** 6% per second up and 2.5% down, so the noise has no jumps.
-- **Too hot:** at 75 °C the modules are asked to do less, at 78 °C the card stops, at 82 °C it stops at once.
-- **A fan stops:** both 12 V branches go off. See the [protection](mcu_pinout_a4.md#cooling-protection).
+- **While a model answers** the card takes about 145 W and the fans run at 55%, 44.0 dBA. The main chips alone need less, but SSDs and PCIe switch need this air ([values](simulations/thermal.md#other-parts)).
+
+### Temperature limits in the firmware
+
+| Value | Less load | Card stops |
+| :--- | :--- | :--- |
+| Hottest main chip or memory | 80&nbsp;°C | 83&nbsp;°C<br>86&nbsp;°C: at once |
+| Exhaust sensor | 84&nbsp;°C | 87&nbsp;°C<br>90&nbsp;°C: by hardware |
+| Board sensor | none | 90&nbsp;°C |
+
+- **Less load:** the controller asks the software on the modules to work less. It does not switch anything off.
+- **The card stops:** both 12 V branches go off and stay off. The cause is stored. The same happens when a fan stops, see the [protection](mcu_pinout_a4.md#cooling-protection).
+- **Why 80 and 83 °C.** 80 °C on the chip is the limit of this project for continuous load. At 83 °C on the chip the copper block has about 80 °C, the limit in the Axera specification.
+- **Why the sensors have higher limits.** Both stand on the warm board under the exhaust duct. In the model they show up to 77 and 79 °C in allowed conditions, although the exhaust air has only about 60 °C.
 
 > [!NOTE]
-> **These temperatures are still from the older heat model (`F-34`).** The bare chips get hotter than it said. So the fans of today run faster than needed, and with 215 W in 35 °C air the card would ask for less load although the chips are under their limit. The values must be set again before the first test at full load.
+> **All these values come from the heat model.** Compare the sensors with measured temperatures on the first boards, then correct the values in [board.h](../firmware/src/board.h).
 
 ## Assembly
 
@@ -207,11 +221,11 @@ The last two commands need SolidCraft, the last one also a STEP export of both b
 ## Open points
 
 1. **Height of the module (`AX-5`, `F-16`).** Axera must confirm the main chip (2.44, 2.00 or 3.97 mm) and the inductors (6.95 or 4.84 mm), or a real module must be measured, before the heatsink gets its last milling.
-2. **Temperatures (`THM-1`).** A full 3D simulation of air and heat, or a measurement on the first card. Most important: main chips, memory, SSD and SFP+, which have the smallest margins.
+2. **Temperatures (`THM-1`).** A full 3D simulation of air and heat, or a measurement on the first card. Most important: main chips, memory and SSD, which have the smallest margins, and the warm front of PCB-A with SFP+ and PCIe switch (`F-35`).
 3. **Springs, flatness and torque.** Type and place of the springs of the heatsink, flatness of the main chips, torque of the module screws and real thickness of the pressed pads.
 4. **Pads of the 5 V converters.** Add them to the 3D model.
 5. **Support of the card.** Check how the PC case holds 1.3 kg.
-6. **Limits in the firmware (`F-34`).** Set fan curve and temperature limits again for bare chips.
+6. **Limits in the firmware (`D-71`).** They come from the model. Compare them with measured temperatures.
 
 ## Older versions
 

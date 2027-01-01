@@ -439,7 +439,7 @@ static uint8_t curve(const struct point *p, int32_t x)
     // points in rising order, the last one has 100 %
     if (x <= p->x)
         return p->percent;
-    while (p[1].percent < 100 && x > p[1].x)
+    while (p[1].percent < 100 && x >= p[1].x)
         p++;
     if (x >= p[1].x)
         return 100;
@@ -481,18 +481,20 @@ static void limits(struct control *c, const struct inputs *in)
 
 static void fans(struct control *c, bool slow)
 {
-    static const struct point by_case[] = {{450, 26}, {600, 50}, {CASE_FULL_FAN, 100}};
-    static const struct point by_exhaust[] = {{480, 26}, {EXHAUST_FULL_FAN, 100}};
-    static const struct point by_board[] = {{600, 26}, {BOARD_FULL_FAN, 100}};
-    // Watts at the 12 V input. 235 W and 253 W are 200 W and 215 W of heat in the thermal model.
-    static const struct point by_power[] = {{60, 26}, {140, 45}, {235, 65}, {253, 82}, {270, 100}};
+    static const struct point by_case[] = {{600, 26}, {720, 45}, {CASE_FULL_FAN, 100}};
+    static const struct point by_exhaust[] = {{700, 26}, {EXHAUST_FULL_FAN, 100}};
+    static const struct point by_board[] = {{720, 26}, {BOARD_FULL_FAN, 100}};
+    // Watts at the 12 V input without the fans. 230 W and 246 W are 200 W and 215 W of heat in the thermal model. The point
+    // at 140 W is for the parts that the controller cannot see: SSDs and PCIe switch need 55 % there.
+    static const struct point by_power[] = {{60, 26}, {140, 55}, {230, 65}, {246, 82}, {260, 100}};
+    const int32_t duty = c->out.duty, fans_w = (c->hot_kit ? FAN_HOT_W : FAN_QUIET_W) * duty * duty * duty / 1000000;
     const int16_t hot = hottest(c);
     uint8_t target = c->hot_kit ? FAN_MIN_HOT : FAN_MIN_QUIET;
 
     if (hot > c->fan_c10)
         c->fan_c10 = hot;
-    else if (hot < c->fan_c10 - HYSTERESIS)
-        c->fan_c10 = (int16_t)(hot + HYSTERESIS);
+    else if (hot < c->fan_c10 - FAN_HYSTERESIS)
+        c->fan_c10 = (int16_t)(hot + FAN_HYSTERESIS);
 
     if (c->guard.state != READY || c->now - c->ready_ms < FAN_SETTLE_MS + 1000 || c->no_telemetry ||
         c->job != JOB_NONE || hot >= CASE_FULL_FAN) {
@@ -501,7 +503,7 @@ static void fans(struct control *c, bool slow)
         target = larger(target, curve(by_case, c->fan_c10));
         target = larger(target, curve(by_exhaust, c->exhaust_c10));
         target = larger(target, curve(by_board, c->board_c10));
-        target = larger(target, curve(by_power, (int32_t)(c->power_mw / 1000)));
+        target = larger(target, curve(by_power, (int32_t)(c->power_mw / 1000) - fans_w));
         if (c->duty_x100 + 60 < target * 100)
             c->duty_x100 += 60;             // 6 % per second up, 2.5 % per second down: no sudden noise
         else if (c->duty_x100 > target * 100 + 25)

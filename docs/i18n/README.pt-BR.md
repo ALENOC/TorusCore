@@ -215,7 +215,7 @@ A [página do dissipador](../heatsink.md) traz todas as peças, as tolerâncias,
 | :--- | ---: | ---: |
 | Tempe&shy;ratura dos chips, 215 W, ar a 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
 | Ar mais quente nas ventoinhas, kit silencioso com 215 W / potente com 200 W | 35 / 45&nbsp;°C | - |
-| Ruído das ventoinhas enquanto um modelo responde | 41&nbsp;dBA | 38&nbsp;dBA |
+| Ruído das ventoinhas enquanto um modelo responde | 44&nbsp;dBA | 38&nbsp;dBA |
 | Menor olho das 32 lanes rápidas | 56,7&nbsp;mV<br>0,53&nbsp;UI | no mínimo 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perda da pior lane de 32 GT/s, uma placa, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | A mesma lane, pior caso do material da PCB | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -225,7 +225,7 @@ A [página do dissipador](../heatsink.md) traz todas as peças, as tolerâncias,
 
 **Nominal** e **pior caso** descrevem o material da PCB. Nominal é um lote típico do laminado padrão. O pior caso é um lote do mesmo laminado com 20% mais perda. É uma hipótese do projeto, não um valor medido ([significado exato](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Ainda não foi feita nenhuma revisão independente. Duas linhas da tabela estão acima do objetivo. A primeira é o ruído: os pequenos chips expostos precisam de mais ar do que o previsto. A segunda é a perda: no pior caso do material, 4 das 16 lanes entre PCB-A e PCB-B perdem mais de 28 dB. No modelo, os olhos delas continuam abertos. No anel proposto de duas placas, uma lane fica acima do objetivo também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+Ainda não foi feita nenhuma revisão independente. Duas linhas da tabela estão acima do objetivo. A primeira é o ruído: os pequenos chips expostos, os SSDs e o switch PCIe precisam de mais ar do que o previsto. A segunda é a perda: no pior caso do material, 4 das 16 lanes entre PCB-A e PCB-B perdem mais de 28 dB. No modelo, os olhos delas continuam abertos. No anel proposto de duas placas, uma lane fica acima do objetivo também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
 
 ### Lanes rápidas
 
@@ -271,7 +271,7 @@ O roteamento e a montagem 3D estão concluídos. A fabricação está suspensa a
 - **Saídas de clock do switch PCIe.** A folha de dados pública não diz se elas precisam de resistores para o terra. A Diodes precisa responder antes da fabricação, porque a resposta pode mudar as placas.
 - **Fluxo de ar e temperatura.** As margens são pequenas. Elas precisam de uma medição em uma amostra.
 - **Fabricante das PCBs.** O empilhamento, a impedância e os contatos dourados precisam de confirmação e de um cupom de teste.
-- **Firmware do controlador.** Está escrito e passa nos testes em um PC e em um emulador, mas nunca rodou em uma placa. Seus limites de temperatura precisam ser ajustados de novo para os chips expostos.
+- **Firmware do controlador.** Está escrito e passa nos testes em um PC e em um emulador, mas nunca rodou em uma placa. Seus limites de temperatura vêm do modelo térmico e precisam ser confirmados com medições.
 
 A lista completa está em [docs/status.md](../status.md). As perguntas para a Axera estão em [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 

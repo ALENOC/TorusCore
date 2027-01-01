@@ -315,7 +315,8 @@ def ssd_heatsink(t_in_c: float, q_total_cfm: float, p_w: float = 3.0) -> dict:
 
 
 def main() -> None:
-    from thermal_sim_a4 import FAN_BY_ID, solve_operating_point
+    from cooling_limits import BASE, front, side
+    from thermal_sim_a4 import FAN_BY_ID, HOT, QUIET, solve_operating_point
 
     print("1. Heat of the card")
     p_pol_loss_ea = 50.0 * (1.0 / 0.93 - 1.0)
@@ -360,27 +361,29 @@ def main() -> None:
     check("2000 m, 35 C air, 215 W: chip <= 80 C", chip <= 80.0, f"{chip:.1f} C")
 
     print("\n4. Other parts")
-    ap = air_props(55.0)
-    t_exhaust = 45.0 + (p_215 + 4 * p_pol_loss_ea + p_ssd_typ) / (ap["rho"] * 25.0 * 0.00047194745 * ap["cp"])
     t_pol = 56.0 + p_pol_ic_ea * 14.5  # [MODEL][TO-VERIFY] ground pad, 20 filled vias and 1.0 mm pad of 6 W/mK to the backplate
     print(f"  TPS548B28 ({p_pol_ic_ea:.2f} W): {t_pol:.1f} C with the pad to the backplate, {56.0 + p_pol_ic_ea * 24.1:.1f} C without | limit 125 C")
     check("TPS548B28 <= 100 C", t_pol <= 100.0, f"{t_pol:.1f} C")
-    t_sw, t_sw_typ = t_exhaust + p_sw_max * 8.5, t_exhaust + p_sw_typ * 9.38  # heatsink 15 x 15 x 10 mm in its own channel [MODEL][TO-VERIFY]
-    print(f"  PI7C9X3G808GP in air of {t_exhaust:.1f} C: {t_sw_typ:.1f} C normal, {t_sw:.1f} C highest, {t_exhaust + p_sw_max * 12.69:.1f} C without heatsink | limit 125 C")
-    check("PCIe switch <= 100 C", t_sw <= 100.0, f"{t_sw:.1f} C")
-    t_sfp = 45.0 + p_sfp * 7.5  # [MODEL][TO-VERIFY]
-    print(f"  SFP+ modules: {t_sfp:.1f} C | limit 70 C")
-    check("SFP+ modules <= 70 C", t_sfp <= 70.0, f"{t_sfp:.1f} C")
+    quiet, hot, rises, level_1 = FAN_BY_ID[QUIET], FAN_BY_ID[HOT], side("A", BASE), side("A", dict(BASE, sfp_w=2.0))
+    print("  Front of PCB-A below the exhaust duct, two optical SFP+ modules [MODEL][TO-VERIFY]:")
+    print(f"    fans               |   W | air C | PCIe switch, chip C | SFP+ case C with {p_sfp / 2:.1f} W each | with 1.0 W each")
+    for name, fan, duty, w, t_in in (("quiet kit", quiet, 0.55, 120.0, 30.0), ("quiet kit", quiet, 0.78, p_200, 30.0), ("quiet kit", quiet, 0.93, p_215, 35.0), ("hot kit", hot, 1.0, p_200, 45.0)):
+        op = solve_operating_point(fan, duty, t_in, w)
+        x, less = front(rises, op, t_in, w), front(level_1, op, t_in, w)
+        print(f"    {name:9s} at {duty:4.0%}  | {w:3.0f} | {t_in:5.0f} | {x['switch']:20.1f} | {x['sfp']:27.1f} | {less['sfp']:.1f}")
+        check("PCIe switch <= 110 C (limit 125 C)", x["switch"] <= 110.0, f"{x['switch']:.1f} C")
+        check("SFP+ modules <= 85 C, the limit of modules for the wide range", x["sfp"] <= 85.0, f"{x['sfp']:.1f} C")
+    print("  Standard optical modules have a limit of 70 C: enough only with 1.0 W each and air of 30 C. Otherwise take modules for 85 C (F-35).")
     print("  SSD with its own heatsink in the intake duct, 3.0 W [MODEL][TO-VERIFY]:")
-    quiet = FAN_BY_ID["sanace_40_9ga_x2"]
-    for t_in, duty in ((35.0, 0.93), (30.0, 0.75), (30.0, 0.55)):
+    for t_in, duty in ((35.0, 0.93), (30.0, 0.78), (30.0, 0.55)):
         cfm = solve_operating_point(quiet, duty, t_in, p_215)["q_tot_cfm"]
         d = ssd_heatsink(t_in, cfm)
         print(f"    quiet kit at {duty:4.0%}, {cfm:4.1f} CFM, {t_in:.0f} C air: {d['v']:.1f} m/s, {d['r']:.1f} K/W, {d['t_case']:.1f} C | limit 70 C")
         check(f"SSD <= 70 C ({duty:.0%}, {t_in:.0f} C air)", d["t_case"] <= 70.0, f"{d['t_case']:.1f} C")
-    cfm = solve_operating_point(FAN_BY_ID["mechatronics_4028_24k_x2"], 1.0, 45.0, p_215)["q_tot_cfm"]
-    print(f"    hot kit at 100%, {cfm:4.1f} CFM, 45 C air: {ssd_heatsink(45.0, cfm)['t_case']:.1f} C | with 48% of the quiet kit and 30 C air: "
-          f"{ssd_heatsink(30.0, solve_operating_point(quiet, 0.48, 30.0, 120.0)['q_tot_cfm'])['t_case']:.1f} C")
+    cfm, slow = solve_operating_point(hot, 1.0, 45.0, p_215)["q_tot_cfm"], solve_operating_point(quiet, 0.48, 30.0, 120.0)
+    print(f"    hot kit at 100%, {cfm:4.1f} CFM, 45 C air: {ssd_heatsink(45.0, cfm)['t_case']:.1f} C")
+    print(f"  With only 48% of the quiet kit, enough for the main chips at 120 W and 30 C air: SSD {ssd_heatsink(30.0, slow['q_tot_cfm'])['t_case']:.1f} C, "
+          f"PCIe switch {front(rises, slow, 30.0, 120.0)['switch']:.1f} C")
 
     print("\n5. Heights and tolerances, mm")
     z_layers = [

@@ -38,18 +38,30 @@
 4. Other parts
   TPS548B28 (2.50 W): 92.3 C with the pad to the backplate, 116.3 C without | limit 125 C
   [PASS] TPS548B28 <= 100 C (92.3 C)
-  PI7C9X3G808GP in air of 63.8 C: 91.0 C normal, 96.1 C highest, 112.0 C without heatsink | limit 125 C
-  [PASS] PCIe switch <= 100 C (96.1 C)
-  SFP+ modules: 67.5 C | limit 70 C
-  [PASS] SFP+ modules <= 70 C (67.5 C)
+  Front of PCB-A below the exhaust duct, two optical SFP+ modules [MODEL][TO-VERIFY]:
+    fans               |   W | air C | PCIe switch, chip C | SFP+ case C with 1.5 W each | with 1.0 W each
+    quiet kit at  55%  | 120 |    30 |                 96.9 |                        73.5 | 67.4
+  [PASS] PCIe switch <= 110 C (limit 125 C) (96.9 C)
+  [PASS] SFP+ modules <= 85 C, the limit of modules for the wide range (73.5 C)
+    quiet kit at  78%  | 200 |    30 |                 93.5 |                        74.9 | 68.8
+  [PASS] PCIe switch <= 110 C (limit 125 C) (93.5 C)
+  [PASS] SFP+ modules <= 85 C, the limit of modules for the wide range (74.9 C)
+    quiet kit at  93%  | 215 |    35 |                 93.4 |                        77.9 | 71.8
+  [PASS] PCIe switch <= 110 C (limit 125 C) (93.4 C)
+  [PASS] SFP+ modules <= 85 C, the limit of modules for the wide range (77.9 C)
+    hot kit   at 100%  | 200 |    45 |                 91.4 |                        82.4 | 76.3
+  [PASS] PCIe switch <= 110 C (limit 125 C) (91.4 C)
+  [PASS] SFP+ modules <= 85 C, the limit of modules for the wide range (82.4 C)
+  Standard optical modules have a limit of 70 C: enough only with 1.0 W each and air of 30 C. Otherwise take modules for 85 C (F-35).
   SSD with its own heatsink in the intake duct, 3.0 W [MODEL][TO-VERIFY]:
     quiet kit at  93%, 16.2 CFM, 35 C air: 5.1 m/s, 9.0 K/W, 61.9 C | limit 70 C
   [PASS] SSD <= 70 C (93%, 35 C air) (61.9 C)
-    quiet kit at  75%, 12.1 CFM, 30 C air: 3.8 m/s, 10.2 K/W, 60.7 C | limit 70 C
-  [PASS] SSD <= 70 C (75%, 30 C air) (60.7 C)
+    quiet kit at  78%, 12.8 CFM, 30 C air: 4.0 m/s, 10.0 K/W, 60.0 C | limit 70 C
+  [PASS] SSD <= 70 C (78%, 30 C air) (60.0 C)
     quiet kit at  55%,  7.7 CFM, 30 C air: 2.4 m/s, 12.7 K/W, 68.0 C | limit 70 C
   [PASS] SSD <= 70 C (55%, 30 C air) (68.0 C)
-    hot kit at 100%, 25.2 CFM, 45 C air: 67.1 C | with 48% of the quiet kit and 30 C air: 71.7 C
+    hot kit at 100%, 25.2 CFM, 45 C air: 67.1 C
+  With only 48% of the quiet kit, enough for the main chips at 120 W and 30 C air: SSD 71.7 C, PCIe switch 106.9 C
 
 5. Heights and tolerances, mm
   PCB-A (1.57 nominal)                   1.640 +/-0.130

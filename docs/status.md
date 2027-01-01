@@ -56,7 +56,7 @@ All values are calculations, `[MODEL][TO-VERIFY]`. Details and data are in [simu
 | Vias over their estimated current | 0 | 0 |
 | Main chips, 215 W, air of 35 °C, quiet fan kit | 77.8 °C | 80 °C |
 | Main chips, 233 W, air of 42 °C, hot fan kit | 78.2 °C | 80 °C |
-| Noise while a model answers, 120 W, air of 30 °C | 41.1 dBA | 38 dBA |
+| Noise while a model answers, 120 W, air of 30 °C | 44.0 dBA | 38 dBA |
 
 - **Eye:** the room that the receiver has to tell a 1 from a 0. The limit is the one of PCIe 5.0, because Axera does not publish one. See the [eye diagrams](simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
 - **Nominal and worst case:** a typical lot of the standard board material, and a lot of the same material with 20% more loss ([exact meaning](simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
@@ -87,8 +87,8 @@ The questions are on the [supplier page](gate0_vendor_checklist.md).
 11. **5 V supply of the modules (`F-25`, `AX-6`).** A step of 10 A stays under 50 mV for the whole life of the capacitors. A step of 15 A can reach 73 mV, and the impedance is over its limit near 3 MHz. Axera must give the allowed range. See [load steps](simulations/power-integrity.md#load-steps-on-the-5-v-supply).
 12. **5 V converters (`F-23`).** Their output capacitors are above the size that TI allows without a measurement. Measure the phase margin of all four with the modules fitted: at least 50 degrees.
 13. **Temperature (`THM-1`).** Two fan kits (`D-48`). The quiet kit is for air up to 35 °C and 215 W. The hot kit allows 233 W at 42 °C and 200 W at 45 °C. The margins are small: in the [stress case](simulations/thermal.md#lowest-fan-speed) of the model the chips reach 82.0 °C at 233 W and 42 °C. Measure a sample of the [heatsink](heatsink.md) first: heat pipes, compound, flatness, springs.
-14. **Fan curve and limits in the firmware (`F-34`).** They are from the time before it was known that the chips have no lid. The fans run faster than needed (48 in place of 41 dBA while a model answers) and the card asks for less load too early. Set them again before the first test at full load.
-15. **SFP+ ports (`F-17`).** All paths are under the limit in the model. Test the lock and the error rate of port 1, an SSD on `M1` with traffic on port 1, and the noise at the supply pin of the retimer.
+14. **Fan curve and limits in the firmware (`D-71`).** They are set for bare chips, but only with the heat model. Compare the temperature of the modules and both sensors on PCB-A with measured values, then correct the [limits](thermal_cooling_design_a4.md#temperature-limits-in-the-firmware).
+15. **SFP+ ports (`F-17`, `F-35`).** All paths are under the limit in the model. Test the lock and the error rate of port 1, an SSD on `M1` with traffic on port 1, and the noise at the supply pin of the retimer. The cage is warm: take optical modules for 85 °C and measure their temperature.
 16. **Fault tests (`F-18`, `F-20`).** The cooling interlock and the 12 V surge are checked by circuit and by model only. The [firmware](../firmware/README.md) of the controller is written and passes its tests on a PC and in an emulator (`D-66`), but it has never run on a card. The I2C target mode of the module software is not verified yet (`F-32`).
 
 ### Parts to buy early
@@ -107,6 +107,18 @@ Revision 1.8 has all changes made after 2026-12-30. Some files published after t
 The [decision log](../DESIGN_SPEC.md#6-decision-log) has the details of every number `D-xx`.
 
 <details>
+<summary><b>Fan curve and temperature limits for bare chips (D-71, 2027-01-01)</b></summary>
+
+The [firmware](../firmware/README.md) had limits from the older heat model. With them the simulated card runs its fans at nearly full speed and stops at 200 W in air of 35 °C, because both sensors on PCB-A stand on a warm place of the board (`F-35`).
+
+- **Limits.** Less load at 80 °C on a main chip or memory, before 75 °C. Stop at 83 °C, before 78 °C. The [cooling page](thermal_cooling_design_a4.md#temperature-limits-in-the-firmware) has all values.
+- **Fans.** 55% and 44.0 dBA while a model answers, 6 dB over the target. The main chips alone need 48%, but SSDs and PCIe switch need more air.
+- **Error corrected.** At some exact values of the power, for example 140 W, the older fan curve asked for full speed.
+- **Tests.** The simulated card of the firmware tests uses the new heat model. 94 cases pass.
+
+</details>
+
+<details>
 <summary><b>New heatsink (D-70, 2027-01-01)</b></summary>
 
 The main chips of the modules have no lid (`F-34`). The older heatsink was calculated for a contact of 35 x 35 mm, but the bare chip has only 12.8 x 10.0 mm. The new [heatsink](heatsink.md) is made for it, and a low-cost maker can build it. The boards did not change.
@@ -114,7 +126,7 @@ The main chips of the modules have no lid (`F-34`). The older heatsink was calcu
 - **Parts.** Flat heat pipes, sheet copper and stacked aluminium fins in place of two vapour chambers and 44 very thin copper fins.
 - **Raised copper** for the main chips and for the memory, milled to one height.
 - **For the maker.** A drawing of two sheets and a STEP file. It is not released: the height of the chip is open (`F-16`).
-- **Result.** The temperatures of older pages were too low. With correct values the chips stay below 80 °C up to 215 W with the quiet fans and up to 233 W with the hot fans. The fans are 3 dB louder than the target while a model answers.
+- **Result.** The temperatures of older pages were too low. With correct values the chips stay below 80 °C up to 215 W with the quiet fans and up to 233 W with the hot fans. The fans are louder than the target while a model answers (`D-71`).
 
 </details>
 
@@ -179,7 +191,7 @@ This review found errors that the rule checks of KiCad cannot see. They are corr
 - **UART0 of the modules** was wired to the I2C contacts. It now uses `J24` and `N4` on all four modules.
 - **I2C0 of the modules** (`K26`, `K27`) has pull-ups to `VDDIO_G3`. One `PCA9543APW` on each board connects it to the controller, one channel for each module (`D-43`).
 - **Ground vias** were added at the 5 V converters. Some return vias next to fast signals moved.
-- **Cooling interlock in hardware (`D-42`).** Without the fan supply, branch B stays off. The exhaust sensor turns off branch A at 80 °C. A stalled fan or a blocked grille needs the controller. See the [fault review](simulations/power-integrity.md#loss-of-cooling).
+- **Cooling interlock in hardware (`D-42`).** Without the fan supply, branch B stays off. The exhaust sensor turns off branch A when it is too hot. A stalled fan or a blocked grille needs the controller. See the [fault review](simulations/power-integrity.md#loss-of-cooling).
 - **12 V transients (`D-44`, `D-49`).** With the new clamp the input stays at 17.3 V at most when an eFuse opens at 84 A. The converters of the branch that stays on see 15.1 V at most, their limit is 16 V.
 - **Boot straps (`D-45`).** The optional resistors are removed from the specification. The modules start with their own default settings.
 

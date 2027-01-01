@@ -50,14 +50,14 @@ After a fault both branches go off and stay off. The [firmware page](../firmware
 **In hardware, without the controller**
 
 - **No fan supply:** the transistors `Q_ILK1` and `Q_ILK2` keep branch B off.
-- **Exhaust air at 80 °C:** the sensor `U_TEMP_EXH` turns branch A off. The fans then lose their supply, so branch B goes off too. The sensor allows branch A again at 75 °C. The firmware must therefore store the fault, otherwise the card would start again by itself.
+- **Exhaust sensor at 90 °C:** `U_TEMP_EXH` turns branch A off. The fans then lose their supply, so branch B goes off too. The sensor allows branch A again at 80 °C. The firmware must therefore store the fault, otherwise the card would start again by itself. The firmware writes both values into the sensor before the modules start. Without it the sensor uses 80 and 75 °C.
 - **Controller in reset:** resistors turn both branches off. A 1 kΩ resistor between each output of the controller and its eFuse lets the hardware win.
 
 **In the firmware**
 
 - **One fan stops, a sensor gives no data, a supply fails, or a temperature is too high:** the controller resets the modules, turns both branches off and stores the fault.
 - **A module gives no data:** full fan speed, and above 150 W the card stops.
-- **Fan speed:** at least 35% with the quiet kit and 26% with the hot kit. Full speed above 70 °C on a main chip. A module at 78 °C stops the card, the limit is 80 °C. These values are older than the calculation with bare chips and must be set again (`F-34`).
+- **Fan speed:** at least 35% with the quiet kit and 26% with the hot kit. Full speed at 78.5 °C on a main chip. At 80 °C the modules are asked to do less, at 83 °C the card stops. See [all limits](thermal_cooling_design_a4.md#temperature-limits-in-the-firmware).
 - **Watchdog:** a frozen controller resets itself, and the resistors turn both branches off.
 
 **What to know**

@@ -66,7 +66,8 @@ def main():
     p.add_argument("--memory", default=MEMORY, help="file of the slave-24c02 driver")
     p.add_argument("--case", nargs="+", default=sorted(glob.glob("/sys/class/thermal/thermal_zone*/temp")),
                    help="temperature files in 1/1000 C, the highest value counts")
-    p.add_argument("--offset", type=float, default=0, help="Celsius to add, from the comparison with a sensor on the case")
+    p.add_argument("--offset", type=float, default=0, help="Celsius to add, for example -4. The sensors are inside the chip and show "
+                   "about 3 to 6 C more than its surface at 50 W (estimate). Without a correction the card is on the safe side")
     p.add_argument("--memory-temp", nargs="+", help="temperature files of the memory")
     p.add_argument("--power", help="hwmon power file in microwatts")
     p.add_argument("--host-ready", help="file that exists after the PC has set up the full power of the cable")

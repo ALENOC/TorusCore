@@ -16,8 +16,8 @@ void card_start(void)
     card = (struct card){
         .slot_12v = true, .switch_rail = true, .aux_12v = true, .sense = 0, .bridge = true,
         .fan_power = {1, 1}, .fan_rpm = 15000, .inlet = 30, .airflow = 1, .load = {12, 12, 12, 12},
-        .software = {true, true, true, true}, .boot_s = 8, .rise_s = 0.04, .vdd = 3.3,
-        .sink = 30, .exhaust = 30, .board = 30,
+        .software = {true, true, true, true}, .boot_s = 8, .rise_s = 0.04, .vdd = 3.3, .obeys = 1, .resolution = 0.1,
+        .chip = {30, 30, 30, 30}, .sink = 30, .boards = 30, .exhaust = 30, .board = 30,
         .sensor = {{30, 0}, {0, 0}, {75, 0}, {80, 0}},
         .expander = {0, 0, 0xFF, 0xFF, 0, 0, 0xFF, 0xFF}
     };
@@ -38,6 +38,12 @@ static void put(uint8_t *p, int value)
 {
     p[0] = (uint8_t)(value & 0xFF);
     p[1] = (uint8_t)(value >> 8 & 0xFF);
+}
+
+static double watts(unsigned n)             // the software sees the order to slow down in the record of the card
+{
+    const uint8_t *r = card.memory[n] + 0x40;
+    return card.load[n] * (r[0] == 'C' && r[3] & 1 ? card.obeys : 1);
 }
 
 static void module_software(unsigned n, double step)
@@ -63,9 +69,9 @@ static void module_software(unsigned n, double step)
     r[1] = 1;
     r[2] = sequence;
     r[3] = card.configured[n];
-    put(r + 4, (int)lround((card.sink + 0.06 * card.load[n] + card.offset) * 10));
+    put(r + 4, (int)lround(round((card.chip[n] + card.offset) / card.resolution) * card.resolution * 10));
     put(r + 6, INT16_MIN);
-    put(r + 8, (int)lround(card.load[n] * 10));
+    put(r + 8, (int)lround(watts(n) * 10));
     memset(r + 10, 0, 5);
     r[15] = crc(r, 15);
 }
@@ -73,7 +79,7 @@ static void module_software(unsigned n, double step)
 static void step(double dt)
 {
     struct card *k = &card;
-    double heat = 0;
+    double heat = 0, hot = 0;
 
     // The output of the exhaust sensor holds the enable of branch A low, the fan supply that of B
     const double limit = k->sensor[3][0], again = k->sensor[2][0];
@@ -90,7 +96,7 @@ static void step(double dt)
     k->rails_b = (uint8_t)((k->volts_b > 11.9 ? RAIL_EFUSE : 0) | (k->up_b > k->rise_s / 3 ? RAIL_3V3 : 0) |
                            (k->up_b > k->rise_s ? RAIL_5V_FIRST | RAIL_5V_SECOND : 0)) & ~(k->rail_lost >> 4) & 15;
 
-    double flow = 0;
+    double speed = 0;
     for (unsigned n = 0; n < 2; n++) {
         const double target = fan_supply ? k->fan_rpm * k->out.duty / 100 * k->fan_power[n] : 0;
         k->rpm[n] += (target - k->rpm[n]) * dt / 0.6;
@@ -100,23 +106,33 @@ static void step(double dt)
             k->tach[n].pulses++;
             k->tach[n].last = (uint32_t)(k->time * 1e4);
         }
-        flow += k->rpm[n] / k->fan_rpm / 2 * k->airflow;
+        speed += k->rpm[n] / k->fan_rpm / 2;
     }
 
     for (unsigned n = 0; n < MODULES; n++) {
         const bool runs = (n < 2 ? k->rails_a : k->rails_b) == RAILS_ALL && k->out.release[n];
-        heat += runs ? k->load[n] : 0;
+        const double load = runs ? watts(n) : 0;
+        heat += load;
+        k->chip[n] += (k->sink + 0.21 * load - k->chip[n]) * dt / 0.84;
         module_software(n, dt);
-        if (runs)
-            k->hottest = fmax(k->hottest, k->sink + 0.06 * k->load[n]);
+        hot = fmax(hot, k->chip[n]);
     }
-    const double fan_watts = 11.0 * pow((k->rpm[0] + k->rpm[1]) / 2 / 15000, 3);
-    k->watts_a = k->volts_a > 11 ? ((k->out.release[0] ? k->load[0] : 1) + (k->out.release[1] ? k->load[1] : 1)) / 0.9 + 14 + fan_watts : 0;
-    k->watts_b = k->volts_b > 11 ? ((k->out.release[2] ? k->load[2] : 1) + (k->out.release[3] ? k->load[3] : 1)) / 0.9 + 3 : 0;
-    k->sink += (heat - (k->sink - k->inlet) / (0.12 / pow(fmax(flow, 0.02), 0.6))) * dt / 200;
-    const double air = k->inlet + fmin(60, (k->watts_a + k->watts_b) / (18 * fmax(flow, 0.02)));
-    k->exhaust += (air - k->exhaust) * dt / 5;
-    k->board += (k->exhaust + 5 - k->board) * dt / 60;
+    k->hottest = fmax(k->hottest, hot);
+    k->over_s = hot > 80 ? k->over_s + dt : 0;
+    const bool hot_kit = k->fan_rpm > 19000;
+    const double fan_watts = (hot_kit ? 38.4 : 11.8) * pow(speed, 3);
+    k->watts_a = k->volts_a > 11 ? ((k->out.release[0] ? watts(0) : 1) + (k->out.release[1] ? watts(1) : 1)) / 0.93 + 9 + fan_watts : 0;
+    k->watts_b = k->volts_b > 11 ? ((k->out.release[2] ? watts(2) : 1) + (k->out.release[3] ? watts(3) : 1)) / 0.93 + 5 : 0;
+
+    // Heatsink with 250 J/K and boards with 478 J/K. Air in CFM, 17.8 with the quiet kit and 25.2 with the hot kit at full speed.
+    // Both sensors stand under the duct. They show the board, which the parts around them heat, more than the air.
+    const double air = fmax((hot_kit ? 25.2 : 17.8) * pow(speed, 1.4) * k->airflow, 0.3);
+    const double to_boards = (k->sink - k->boards) / 0.14, rise = k->sink - k->inlet;
+    const bool on = k->volts_a > 11;        // the PCIe switch stays warm without the cable
+    k->sink += (heat - rise / (0.026 + 1.96 / air) - to_boards) * dt / 250;
+    k->boards += to_boards * dt / 478;
+    k->exhaust += (k->inlet + 0.46 * rise + 0.29 * fmin(70, on ? 1.8 * (heat + 10) / air : 0) + (on ? 16.5 : 7) - k->exhaust) * dt / 100;
+    k->board += (k->inlet + 0.63 * rise + (on ? 20.5 : 8) - k->board) * dt / 100;
     k->sensor[0][0] = (uint8_t)(int8_t)floor(k->exhaust);
     k->sensor[0][1] = (uint8_t)((unsigned)floor((k->exhaust - floor(k->exhaust)) * 8) << 5);
 

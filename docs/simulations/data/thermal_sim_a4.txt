@@ -9,43 +9,41 @@
   2x Mechatronics MR4028W12B1+6-RSR (40x28)  |            25.3 |           73.3 |               68.9 |        79.4 |                   45.5 C | 68.0
   [PASS] Quiet kit at 35 C and hot kit at 45 C: chip <= 80 C (75.5 C, 79.4 C)
 
-2. Operating conditions
-  condition      |   W | air C | kit   | fans | CFM of the card | pressure mmH2O | chip C | memory C | dBA  | fan W
-  Idle           |  45 |    25 | quiet |  35% |             3.9 |            6.1 |   51.3 |     49.7 | 34.2 | 1.4
+2. Operating conditions, fan speed as the firmware sets it
+  condition      |   W | air C | kit   | fans | CFM of the card | pressure mmH2O | chip C | memory C | dBA  | fan W | sensors on PCB-A C: exhaust, board
+  Idle           |  45 |    25 | quiet |  35% |             3.9 |            6.1 |   51.3 |     49.7 | 34.2 |   1.4 |                         60.1, 60.3
   [PASS]   chip and memory <= 80 C
-  [PASS]   lowest speed for a chip at 78 C (25%)
-  LLM decode     | 120 |    30 | quiet |  48% |             6.3 |           11.1 |   77.4 |     73.8 | 41.1 | 2.1
+  [PASS]   speed of the table = speed of the firmware (35.0%)
+           for the chips alone 25% would be enough: 78 C
+  LLM decode     | 120 |    30 | quiet |  55% |             7.8 |           14.3 |   69.5 |     66.1 | 44.0 |   2.7 |                         70.7, 71.0
   [PASS]   chip and memory <= 80 C
-  [PASS]   lowest speed for a chip at 78 C (48%)
-  Full load      | 200 |    30 | quiet |  75% |            12.1 |           25.5 |   77.8 |     75.0 | 50.8 | 5.5
+  [PASS]   speed of the table = speed of the firmware (55.3%)
+           for the chips alone 48% would be enough: 78 C
+  Full load      | 200 |    30 | quiet |  78% |            12.8 |           27.4 |   76.1 |     73.7 | 51.6 |   6.1 |                         72.1, 73.2
   [PASS]   chip and memory <= 80 C
-  [PASS]   lowest speed for a chip at 78 C (75%)
-  Sustained peak | 215 |    35 | quiet |  93% |            16.2 |           38.2 |   77.8 |     76.7 | 55.4 | 9.6
+  [PASS]   speed of the table = speed of the firmware (78.3%)
+           for the chips alone 75% would be enough: 78 C
+  Sustained peak | 215 |    35 | quiet |  93% |            16.2 |           38.2 |   77.8 |     76.7 | 55.4 |   9.6 |                         74.3, 75.9
   [PASS]   chip and memory <= 80 C
-  [PASS]   lowest speed for a chip at 78 C (93%)
-  Hot room       | 200 |    45 | hot   | 100% |            25.2 |           73.4 |   77.4 |     78.5 | 68.0 | 38.4
+  [PASS]   speed of the table = speed of the firmware (93.3%)
+           for the chips alone 93% would be enough: 78 C
+  Hot room       | 200 |    45 | hot   | 100% |            25.2 |           73.4 |   77.4 |     78.5 | 68.0 |  38.4 |                         76.7, 79.4
   [PASS]   chip and memory <= 80 C
-  Emergency      | 233 |    42 | hot   | 100% |            25.2 |           73.4 |   78.2 |     78.8 | 68.0 | 38.4
+  [PASS]   speed of the table = speed of the firmware (99.9%)
+  Emergency      | 233 |    42 | hot   | 100% |            25.2 |           73.4 |   78.2 |     78.8 | 68.0 |  38.4 |                         75.7, 78.2
   [PASS]   chip and memory <= 80 C
+  [PASS]   speed of the table = speed of the firmware (100.0%)
 
 3. Fifteen minutes: idle, decode, 215 W for 4 minutes, 233 W for 1 minute, idle
-  air C | kit   | decode: chip C | dBA  | 215 W: chip C | fans | dBA  | highest chip C
-     30 | quiet |           63.6 | 42.9 |          73.7 |  81% | 52.5 | 74.7
-  [PASS] Highest chip temperature <= 80 C
+  air C | kit   | decode: chip C | dBA  | 215 W: chip C | fans | dBA  | highest chip C | chip or memory C
+     30 | quiet |           62.8 | 44.1 |          73.2 |  81% | 52.4 |           73.7 | 73.7
+  [PASS] Chips and memory <= 80 C
   [PASS] Fan speed changes by at most 6% per second
-     35 | quiet |           66.3 | 45.0 |          75.8 |  90% | 54.8 | 76.8
-  [PASS] Highest chip temperature <= 80 C
+     35 | quiet |           68.2 | 44.1 |          77.0 |  87% | 54.1 |           77.2 | 77.2
+  [PASS] Chips and memory <= 80 C
   [PASS] Fan speed changes by at most 6% per second
-     42 | hot   |           66.9 | 56.5 |          76.2 |  92% | 66.2 | 77.2
-  [PASS] Highest chip temperature <= 80 C
+     42 | hot   |           68.1 | 55.1 |          76.9 |  90% | 65.7 |           77.1 | 77.5
+  [PASS] Chips and memory <= 80 C
   [PASS] Fan speed changes by at most 6% per second
-
-4. Steady state with the fan curves of the firmware as it is today (F-34), quiet kit
-  condition      |   W | air C | fans | chip C | dBA
-  Idle           |  45 |    25 |  36% |   50.4 | 34.7
-  LLM decode     | 120 |    30 |  66% |   62.2 | 47.8
-  Full load      | 200 |    30 |  95% |   69.0 | 55.9
-  Sustained peak | 215 |    35 | 100% |   75.5 | 57.0
-  The firmware asks for less load from 75 C. These curves are older than the heat model with bare chips.
 
 All checks passed. THM-1 stays open: nothing is measured yet.

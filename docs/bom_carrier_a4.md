@@ -161,7 +161,7 @@ Situation on 2026-12-31:
 
 Cost for one card, where nothing else is stated:
 
-- **Modules, SSDs and optical modules: not known.** Four modules, four SSDs, two optical SFP+ modules. The memory size decides the price (`AX-5`).
+- **Modules, SSDs and optical modules: not known.** Four modules, four SSDs, two optical SFP+ modules for 85 °C (`F-35`). The memory size decides the price (`AX-5`).
 - **Assembly of the boards: $80 to $150.** With stencil and X-ray. Parts of 0201 size, one chip with 196 contacts, connectors with pins.
 - **Bridge `TorusBridge_A4`: $38.64 and the bare board.** Eight sockets TE `2327679-1` at $4.83 (DigiKey, 10 pieces). The 10-layer board of 200 x 39.64 mm has no price yet.
 - **Low-loss material and test coupons of the bridge (`D-46`): no price yet.** See [fast signals](simulations/signal-integrity.md#lowest-cost-qualification-path).

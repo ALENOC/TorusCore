@@ -90,10 +90,12 @@ static void exhaust(struct bus *b, struct control *c)
         control_exhaust(c, (int16_t)((int16_t)(t[0] << 8 | t[1]) / 32 * 10 / 8));
 }
 
-// The sensor stops branch A without the controller: 80 C, again on at 75 C, output active low
+// The sensor stops branch A without the controller, output active low. After power-up its limit is 80 C
 static void exhaust_limits(struct bus *b)
 {
-    static const struct { uint8_t reg, length, value[2]; } wanted[] = {{1, 1, {0}}, {2, 2, {75, 0}}, {3, 2, {80, 0}}};
+    static const struct { uint8_t reg, length, value[2]; } wanted[] = {
+        {1, 1, {0}}, {2, 2, {EXHAUST_AGAIN_C, 0}}, {3, 2, {EXHAUST_HARD_C, 0}}
+    };
     uint8_t value[2] = {0};
 
     for (unsigned i = 0; i < 3; i++) {

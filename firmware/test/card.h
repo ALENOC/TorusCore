@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 //
 // Model of the card around the controller: supplies, fans, heat and the chips on I2C1.
-// It is simple on purpose. It checks the order of events and the reaction to faults,
-// not the real temperatures. Only bench tests can do that.
+// It is simple on purpose. It checks the order of events and the reaction to faults. Its temperatures
+// follow the heat models in docs/calc within 2 C. The real ones need bench tests.
 #ifndef TORUS_CARD_H
 #define TORUS_CARD_H
 
@@ -22,6 +22,7 @@ struct card {
     double fan_rpm;                         // at full speed
     double inlet, airflow;                  // Celsius, 1 = free grille
     double load[MODULES];                   // watts
+    double obeys;                           // share of the load that the software keeps when the card asks for less, 1 = ignores it
     bool software[MODULES];                 // the module sends its record
     bool frozen[MODULES];                   // it sends always the same record
     bool configured[MODULES];               // it reports that the PC has set up the slot
@@ -33,6 +34,7 @@ struct card {
     int ntc;                                // 0 = normal, 1 = open, 2 = short
     double vdd;
     double offset;                          // error of the module temperature, Celsius
+    double resolution;                      // step of the module temperature, Celsius
 
     // What the model computes
     double time;                            // seconds
@@ -41,12 +43,15 @@ struct card {
     uint8_t rails_a, rails_b;
     double rpm[2], turns[2];
     struct tach tach[2];
-    double sink, exhaust, board;            // Celsius
+    double chip[MODULES];                   // surface of the chips, Celsius
+    double sink, boards;                    // heatsink, mass of the boards behind it
+    double exhaust, board;                  // at the two sensors on PCB-A
     double watts_a, watts_b;
     double awake[MODULES];                  // seconds since the reset ended
     uint8_t memory[MODULES][256];
     unsigned records;
-    double hottest;                         // highest temperature of a module since the start
+    double hottest;                         // highest temperature of a chip since the start
+    double over_s;                          // how long a chip has been above 80 C
     bool too_hot;                           // state of the output of the exhaust sensor
 
     // Registers of the chips

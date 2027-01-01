@@ -24,7 +24,7 @@ You need `arm-none-eabi-gcc`, `make`, a C compiler and Python 3. No ST library i
 ```sh
 cd firmware
 make            # build/torus_a4.elf, .bin and .hex, about 10 KB
-make test       # 78 cases with simulated faults, 400 random runs, tools
+make test       # 94 cases with simulated faults, 400 random runs, tools
 pip install unicorn
 make emulate    # runs the real image with a model of the chip and of the card
 ```
@@ -73,7 +73,7 @@ After a fault both 12 V branches stay off, also after a restart of the controlle
 
 No branch gets power without a permit from [cooling_step](cooling_guard.h). It needs both fans at speed before the modules start. When a fan, a supply, a sensor or a temperature fails, it takes the permit away and does not give it back. The permit alone is not enough: cable, power and reset times are checked too.
 
-**The temperature limits must be set again (`F-34`).** The values in [src/board.h](src/board.h) are older than the new [heatsink](../docs/heatsink.md). They are on the safe side, but the fans run faster than needed and the card asks for less load too early. See [fans and their control](../docs/thermal_cooling_design_a4.md#fans-and-their-control).
+**Temperature limits (`D-71`).** At 80 °C on a main chip or memory the card asks for less load, at 83 °C it stops. These values are made for chips without a lid and for the new [heatsink](../docs/heatsink.md). They come from the heat model and are not measured yet. See [all limits and their reasons](../docs/thermal_cooling_design_a4.md#temperature-limits-in-the-firmware).
 
 ## Data between the modules and the controller
 
@@ -98,6 +98,8 @@ The kernel needs `CONFIG_I2C_SLAVE_EEPROM` and an I2C driver with target mode. *
 | 8, 9 | Power in 0.1 W |
 | 10 to 14 | 0 |
 | 15 | CRC-8, polynomial `0x07` |
+
+**"Case temperature" is the surface of the main chip.** Its sensors are inside and show more: about 3 to 6 °C at 50 W, an estimate. The agent sends their value without a correction. This is the safe side: the fans run faster and the card asks for less load earlier. If the room air is above 35 °C, measure the difference and correct it, for example with `--offset -4`.
 
 **Card to module**, 24 bytes at `0x40`.
 

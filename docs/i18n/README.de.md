@@ -215,7 +215,7 @@ Die [Seite zum Kühlkörper](../heatsink.md) nennt alle Teile, Toleranzen, Tempe
 | :--- | ---: | ---: |
 | Chip&shy;temperatur, 215 W, 35 °C Luft | 77,8&nbsp;°C | 80&nbsp;°C |
 | Wärmste Luft an den Lüftern, leiser Satz mit 215 W / starker Satz mit 200 W | 35 / 45&nbsp;°C | - |
-| Lüfter&shy;geräusch, während ein Modell antwortet | 41&nbsp;dBA | 38&nbsp;dBA |
+| Lüfter&shy;geräusch, während ein Modell antwortet | 44&nbsp;dBA | 38&nbsp;dBA |
 | Kleinstes Auge der 32 schnellen Lanes | 56,7&nbsp;mV<br>0,53&nbsp;UI | min. 15&nbsp;mV<br>0,30&nbsp;UI |
 | Dämpfung der schlech&shy;testen 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
 | Dieselbe Lane, ungünstig&shy;ster Fall beim Material | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -225,7 +225,7 @@ Die [Seite zum Kühlkörper](../heatsink.md) nennt alle Teile, Toleranzen, Tempe
 
 **Nennwerte** und **ungünstigster Fall** beschreiben das Platinenmaterial. Die Nennwerte gelten für eine typische Charge des Standardlaminats. Der ungünstigste Fall ist eine Charge desselben Laminats mit 20% mehr Dämpfung. Das ist eine Annahme des Projekts, kein gemessener Wert ([genaue Bedeutung](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Es gab noch keine unabhängige Prüfung. Zwei Zeilen der Tabelle liegen über ihrem Zielwert. Die erste ist das Geräusch: Die kleinen blanken Chips brauchen mehr Luft als geplant. Die zweite ist die Dämpfung: Im ungünstigsten Fall beim Material verlieren 4 der 16 Lanes zwischen PCB-A und PCB-B mehr als 28 dB. Ihre Augen bleiben im Modell offen. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Zielwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+Es gab noch keine unabhängige Prüfung. Zwei Zeilen der Tabelle liegen über ihrem Zielwert. Die erste ist das Geräusch: Die kleinen blanken Chips, die SSDs und der PCIe-Switch brauchen mehr Luft als geplant. Die zweite ist die Dämpfung: Im ungünstigsten Fall beim Material verlieren 4 der 16 Lanes zwischen PCB-A und PCB-B mehr als 28 dB. Ihre Augen bleiben im Modell offen. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Zielwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
 
 ### Schnelle Lanes
 
@@ -271,7 +271,7 @@ Routing und 3D-Zusammenbau sind abgeschlossen. Die Fertigung ist zurückgestellt
 - **Taktausgänge des PCIe-Switches.** Das öffentliche Datenblatt sagt nicht, ob sie Widerstände nach Masse brauchen. Diodes muss vor der Fertigung antworten, denn die Antwort kann die Platinen ändern.
 - **Luftstrom und Temperatur.** Die Reserven sind klein. Sie müssen an einem Muster gemessen werden.
 - **Platinenhersteller.** Lagenaufbau, Impedanz und Goldkontakte brauchen eine Bestätigung und einen Testcoupon.
-- **Controller-Firmware.** Sie ist geschrieben und besteht ihre Tests auf einem PC und in einem Emulator, lief aber noch nie auf einer Karte. Ihre Temperaturgrenzen müssen für die blanken Chips neu eingestellt werden.
+- **Controller-Firmware.** Sie ist geschrieben und besteht ihre Tests auf einem PC und in einem Emulator, lief aber noch nie auf einer Karte. Ihre Temperaturgrenzen stammen aus dem Wärmemodell und müssen durch Messungen bestätigt werden.
 
 Die vollständige Liste steht in [docs/status.md](../status.md). Die Fragen an Axera stehen in [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 

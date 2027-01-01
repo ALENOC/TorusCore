@@ -23,9 +23,9 @@ static unsigned done;
 
 static void fail(const char *text, int line)
 {
-    fprintf(stderr, "FAILED in \"%s\", line %d: %s\n  time %.2f s, state %d, fault %d/%d, power %u mW, exhaust %.1f C, case %.1f C\n",
+    fprintf(stderr, "FAILED in \"%s\", line %d: %s\n  time %.2f s, state %d, fault %d/%d, power %u mW, exhaust %.1f C, hottest chip %.1f C\n",
             title, line, text, card.time, (int)control.state, (int)control.fault, control.fault_detail,
-            (unsigned)control.power_mw, card.exhaust, card.sink);
+            (unsigned)control.power_mw, card.exhaust, card.hottest);
     exit(1);
 }
 
@@ -57,7 +57,7 @@ static void rules(void)
     CHECK(card.conflicts == 0);
     CHECK(card_i2c_free() == false || bus.open != MODULE_NONE || !(card.channel[0] | card.channel[1] | card.channel[2]));
     CHECK(control.state != ST_FAULT || (!o->enable_a && !o->enable_b && control.fault != F_NONE));
-    CHECK(card.hottest < 80);
+    CHECK(card.hottest < 90);                                       // at 100 C inside the chips slow down by themselves
     CHECK(o->duty >= FAN_MIN_HOT && o->duty <= 100);
     if (control.fault != F_NONE && !a_good && !b_good)
         CHECK(!o->uart_tx);
@@ -108,6 +108,12 @@ static void start(const char *name)
     CHECK(!control.no_telemetry);
 }
 
+static void wait_for(const bool *flag, double longest)
+{
+    for (const double end = card.time + longest; !*flag; step())
+        CHECK(card.time < end);
+}
+
 // Waits for the fault and returns the time until both branches are off
 static double expect(enum fault fault, int detail, double longest)
 {
@@ -154,7 +160,7 @@ static void test_start(void)
     CHECK(fabs(control.board_c10 / 10.0 - card.board) < 1);
     CHECK(fabs(control.exhaust_c10 / 10.0 - card.exhaust) < 0.6);
     for (unsigned n = 0; n < MODULES; n++)
-        CHECK(fabs(control.module[n].case_c10 / 10.0 - card.sink - 0.72) < 0.6);
+        CHECK(fabs(control.module[n].case_c10 / 10.0 - card.chip[n]) < 0.6);
 }
 
 static void test_slow_supplies(void)
@@ -167,30 +173,79 @@ static void test_slow_supplies(void)
     }
 }
 
-static void test_full_load(void)
+static void load(double watts)
 {
-    start("full load, 35 C air, quiet kit");
-    card.inlet = 35;
     for (unsigned n = 0; n < MODULES; n++)
-        card.load[n] = 50;
-    run(1200);
-    CHECK(control.state == ST_RUN_AB && control.fault == F_NONE);
-    CHECK(control.out.duty >= 65);
-    printf("  full load at 35 C: fans %d %%, case %.1f C, exhaust %.1f C, %.0f W\n", control.out.duty,
-           card.sink + 3, card.exhaust, control.power_mw / 1000.0);
+        card.load[n] = watts / MODULES;
+}
 
-    start("full load, 45 C air, hot kit");
-    card.fan_rpm = 24000;
-    card.inlet = 45;
-    CHECK(control_command(&control, CMD_STOP, 0));
-    run(3);
-    CHECK(control_command(&control, CMD_START, 0));
-    run(25);
-    for (unsigned n = 0; n < MODULES; n++)
-        card.load[n] = 50;
-    run(1200);
-    CHECK(control.state == ST_RUN_AB && control.fault == F_NONE && control.hot_kit);
-    printf("  full load at 45 C: fans %d %%, case %.1f C, exhaust %.1f C\n", control.out.duty, card.sink + 3, card.exhaust);
+// What the card must support: no request for less load, no chip above 80 C, steady fans
+static void test_allowed(void)
+{
+    static const struct { const char *name; double air, rpm, watts; int least, most; } point[] = {
+        {"idle, 25 C air, quiet kit", 25, 15000, 45, 35, 35},
+        {"a model answers, 30 C air, quiet kit", 30, 15000, 120, 55, 56},
+        {"full load, 30 C air, quiet kit", 30, 15000, 200, 75, 82},
+        {"highest load, 35 C air, quiet kit", 35, 15000, 208, 86, 96},
+        {"full load, 30 C air, hot kit", 30, 24000, 200, 57, 67},
+        {"highest load, 42 C air, hot kit", 42, 24000, 208, 82, 95},
+        {"full load, 45 C air, hot kit", 45, 24000, 200, 90, 100},
+    };
+    for (unsigned i = 0; i < sizeof point / sizeof *point; i++) {
+        begin(point[i].name);
+        card.inlet = card.sink = card.boards = card.exhaust = card.board = point[i].air;
+        card.fan_rpm = point[i].rpm;
+        run(25);
+        load(point[i].watts);
+        int least = 100, most = 0;
+        for (int n = 0; n < 90000; n++) {
+            step();
+            CHECK(!control.throttle && card.hottest < 80);
+            if (n >= 60000) {                                       // the last 5 minutes
+                least = control.out.duty < least ? control.out.duty : least;
+                most = control.out.duty > most ? control.out.duty : most;
+            }
+        }
+        CHECK(control.state == ST_RUN_AB && control.hot_kit == (point[i].rpm > 19000));
+        CHECK(least >= point[i].least && most <= point[i].most && most - least <= 1);
+        printf("  %-40s fans %3d %%, chip %.1f C, exhaust sensor %.1f C, board %.1f C, %.0f W\n", title, most,
+               card.chip[0], card.exhaust, card.board, control.power_mw / 1000.0);
+    }
+
+    static const struct { double watts; int duty; } by_power[] = {{120, 55}, {200, 65}, {215, 79}};
+    for (unsigned i = 0; i < 6; i++) {
+        begin(i < 3 ? "chip sensors show too little: fans by power, quiet kit" : "chip sensors show too little: fans by power, hot kit");
+        card.fan_rpm = i < 3 ? 15000 : 24000;
+        card.offset = -35;
+        run(25);
+        load(by_power[i % 3].watts);
+        run(300);
+        CHECK(control.state == ST_RUN_AB && abs(control.out.duty - by_power[i % 3].duty) <= 1 && card.hottest < 80);
+    }
+
+    start("load rises slowly: no jump of the fans at any power");
+    for (int n = 0, before = control.out.duty; n < 60000; n++, before = control.out.duty) {
+        load(40 + n * 168.0 / 60000);
+        step();
+        CHECK(n < 2000 || control.out.duty <= before + 1);
+        CHECK(n < 2000 || control.out.duty >= before - 1);
+        CHECK(n < 2000 || (control.out.duty < 100 && !control.throttle));
+    }
+
+    start("sudden full load after a pause, 35 C air");
+    card.inlet = 35;
+    run(600);
+    for (int n = 0; n < 4; n++) {
+        load(n % 2 ? 45 : 208);
+        run(240);
+        CHECK(control.state == ST_RUN_AB && card.hottest < 80);
+        CHECK(n % 2 ? control.out.duty <= 40 : control.out.duty >= 80);     // in the pause the fans slow down again
+    }
+    start("chip sensor shows 5 C too much");                        // inside the chip it is warmer than on its surface
+    card.offset = 5;
+    load(200);
+    run(600);
+    CHECK(control.state == ST_RUN_AB && !control.throttle);
 }
 
 static void test_cable(void)
@@ -262,14 +317,12 @@ static void test_supplies(void)
         CHECK(control.out.switch_run);                              // the PCIe switch stays alive
         begin(bit < 4 ? "one supply of PCB-A never comes" : "one supply of PCB-B never comes");
         card.rail_lost = (uint8_t)(1u << bit);
-        while (!(bit < 4 ? control.out.enable_a : control.out.enable_b))
-            step();
+        wait_for(bit < 4 ? &control.out.enable_a : &control.out.enable_b, 25);
         CHECK(expect(bit < 4 ? F_RAIL_A : F_RAIL_B, bit ? 1 << bit % 4 : -1, 0.6) >= 0.48);
     }
     begin("12 V of the cable missing");
     card.aux_12v = false;
-    while (!control.out.enable_a)
-        step();
+    wait_for(&control.out.enable_a, 25);
     CHECK(expect(F_RAIL_A, 15, 0.6) >= 0.48);
     start("12 V of the cable lost while running");
     card.aux_12v = false;
@@ -310,18 +363,37 @@ static void test_fans(void)
 static void test_heat(void)
 {
     start("grille closed at full load");
-    for (unsigned n = 0; n < MODULES; n++)
-        card.load[n] = 50;
+    load(200);
     run(300);
     card.airflow = 0.05;
-    expect(F_TEMPERATURE, -1, 200);
-    printf("    hottest module %.1f C\n", card.hottest);
+    wait_for(&control.throttle, 30);
+    CHECK(expect(F_TEMPERATURE, -1, 30) >= 3);                      // the software has time to react
+    CHECK(card.hottest < 86);
+    printf("    hottest chip %.1f C\n", card.hottest);
     start("grille closed at idle");
     card.airflow = 0.02;
-    expect(F_TEMPERATURE, -1, 2000);
-    printf("    hottest module %.1f C\n", card.hottest);
+    expect(F_TEMPERATURE, TEMP_EXHAUST, 2000);
+    printf("    hottest chip %.1f C\n", card.hottest);
+
+    for (int reacts = 0; reacts < 2; reacts++) {
+        start(reacts ? "air too warm, the software reduces the load" : "air too warm, the software does nothing");
+        load(200);
+        card.obeys = reacts ? 0.6 : 1;
+        run(300);
+        card.inlet = 48;
+        if (reacts) {
+            for (int n = 0; n < 60000; n++) {
+                step();
+                CHECK(card.over_s < 5);
+            }
+            CHECK(control.state == ST_RUN_AB);
+        } else {
+            expect(F_TEMPERATURE, -1, 300);
+            CHECK(card.hottest < 84);
+        }
+    }
     start("one module reports too much heat");
-    card.offset = 45;
+    card.offset = 60;
     expect(F_TEMPERATURE, -1, 3);
     start("exhaust sensor silent");
     card.silent_exhaust = true;
@@ -338,13 +410,13 @@ static void test_heat(void)
     card.sensor[3][0] = 100;
     card.sensor[1][0] = 4;
     run(12);
-    CHECK(card.sensor[3][0] == 80 && card.sensor[2][0] == 75 && card.sensor[1][0] == 0);
+    CHECK(card.sensor[3][0] == 90 && card.sensor[2][0] == 80 && card.sensor[1][0] == 0);
     begin("card still hot: it waits");
-    card.exhaust = card.board = card.inlet = 70;
+    card.exhaust = card.board = card.inlet = 75;
     run(10);
     CHECK(control.state == ST_CABLE && !control.out.enable_a);
     card.inlet = 30;
-    run(200);
+    run(300);
     CHECK(control.state == ST_RUN_AB);
 }
 
@@ -381,7 +453,7 @@ static void test_telemetry(void)
 
     start("more than 300 W");
     for (unsigned n = 0; n < MODULES; n++)
-        card.load[n] = 68;
+        card.load[n] = 72;
     run(1.2);
     CHECK(control.throttle && control.fault == F_NONE);             // the modules are asked to slow down first
     expect(F_POWER, 0, 6);
@@ -561,7 +633,7 @@ int main(void)
 {
     test_start();
     test_slow_supplies();
-    test_full_load();
+    test_allowed();
     test_cable();
     test_supplies();
     test_fans();

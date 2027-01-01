@@ -3,7 +3,8 @@
 """Compares the numbers on the pages with the board files and with docs/simulations/data. Stops with an error if a page
 shows an old value. The data files themselves are made again with the commands on each simulation page.
 
-  python3 docs/calc/check_docs.py      # needs the Python module of KiCad 10
+  python3 docs/calc/check_docs.py                  # needs the Python module of KiCad 10
+  python3 docs/calc/check_docs.py heat limits      # only these parts
 """
 import collections
 import csv
@@ -261,7 +262,7 @@ def heat():
         row(page, f"{name}, {c[1]} W, {c[2]} °C", c[4].rstrip("%"), c[9], c[7])
     test(len(points) == 6, f"{sim}: {len(points)} operating conditions")
     says(page, f"{points['Hot room'][8]} and {points['Emergency'][8]} °C", f"The fans need {points['LLM decode'][9]} dBA")
-    for a, b in zip(d[::2], d[1::2]):
+    for a, b in zip(d[2::2], d[3::2]):          # without idle
         row(page, f"{a['kit'].title()}, {a['W']} W, {a['inlet_C']} °C", *(x["lowest_fan_pct_80C"] if x["lowest_fan_pct_80C"] != "none" else
             f"{max(float(x[k]) for k in ('chip_C', 'memory_below_C', 'memory_above_C')):.1f}" for x in (a, b)))
     for c in cells(sim, "3")[1:]:
@@ -269,20 +270,85 @@ def heat():
     for c in cells(sim, "1")[1:]:
         if "over" not in c[3]:
             row(page, c[0].split(" (")[0].replace(" MR4028W12B1+6-RSR", ", hot kit"), c[3], c[4])
-    now = {c[0]: c for c in cells(sim, "4")[1:]}
-    says(page, f"{now['LLM decode'][3]} and {now['LLM decode'][5]} dBA during decode, {now['Full load'][3]} and {now['Full load'][5]} dBA at 200 W")
-    for c in cells("heatsink_a4.txt", "6")[-3:]:
+    fins = cells("heatsink_a4.txt", "6")[-3:]
+    for c in fins:
         row(page, c[0] + " |", c[2], c[3])
     chip, noise = points["Sustained peak"][7], points["LLM decode"][9]
+    alone = re.search(r"LLM decode.*?for the chips alone (\d+)% would", (DATA / sim).read_text(), re.S)[1]
+    less = next(c[2] for c in fins if c[0] == "54")
+    says(page, f"For the main chips alone {alone}% and {less} dBA would be enough", f"The card itself stays at {noise} dBA")
     row("docs/status.md", "Main chips, 215 W, air of 35 °C", chip, 80)
     row("docs/status.md", "Noise while a model answers", noise, 38)
     row("docs/thermal_cooling_design_a4.md", "Main chip, quiet kit, 215 W, 35 °C air", chip, 80)
     row("docs/thermal_cooling_design_a4.md", "Main chip, hot kit, 233 W, 42 °C air", points["Emergency"][7], 80)
     says(SIM + "README.md", f"Chips at {chip} °C with 215 W")
-    says("DESIGN_SPEC.md", f"Not met: {float(noise):.0f} dBA in the model", f"Noise while a model answers {float(noise):.0f} dBA")
+    says("DESIGN_SPEC.md", f"Not met: {float(noise):.0f} dBA in the model", f"For the main chips alone {float(less):.0f} dBA would be enough",
+         f"{noise} dBA while a model answers, target 38 dBA. Main chips at {points['LLM decode'][7]} °C there, {points['Full load'][7]} °C at 200 W")
+    says("docs/status.md", f"{points['LLM decode'][4]} and {noise} dBA while a model answers, {float(noise) - 38:.0f} dB over the target. The main chips alone need {alone}%")
+    small_parts(page, points, d, alone)
     for f in README:
         for want in (rf"\| {chip} °C \| 80 °C \|", rf"\| {float(noise):.0f} dBA \| 38 dBA \|"):
             test(re.search(want.replace(".", "[.,]"), text(f)), f"{f}: no row with {want}")
+
+
+def small_parts(page, points, d, alone):
+    """SSDs, PCIe switch, SFP+ modules and the two sensors against thermal_a4.txt, memory against cooling_limits.csv."""
+    t, design = (DATA / "thermal_a4.txt").read_text(), "docs/thermal_cooling_design_a4.md"
+    front = {(int(w), int(air)): v for w, air, *v in re.findall(r"kit +at +\d+% +\| +(\d+) \| +(\d+) \| +([\d.]+) \| +([\d.]+) \| ([\d.]+)", t)}
+    for k, label in enumerate(("PCIe switch, chip", "Optical modules, 1.5 W each", "Optical modules, 1.0 W each")):
+        row(page, label, f"{max(float(front[w, 30][k]) for w in (120, 200)):.1f}", front[200, 45][k])
+    decode, full, room = (points[n][11].split(", ") for n in ("LLM decode", "Full load", "Hot room"))
+    for k, label in enumerate(("Exhaust sensor", "Board sensor")):
+        row(page, label, f"{max(float(decode[k]), float(full[k])):.1f}", room[k])
+    says(page, f"120 W with the fans at {points['LLM decode'][4]} and 200 W at {points['Full load'][4]}")
+    says(design, "show up to {:.0f} and {:.0f} °C in allowed conditions".format(*(max(float(v[11].split(", ")[k]) for v in points.values()) for k in (0, 1))))
+    ssd = {(air, pct or "100"): c for pct, air, c in re.findall(r"kit at +(\d+)%, +[\d.]+ CFM, (\d+) C air: .*?([\d.]+) C(?: \||$)", t, re.M)}
+    row(page, "SSD at 3 W, quiet kit at 93%, 35 °C air", ssd["35", "93"], 70)
+    row(page, "SSD at 3 W, quiet kit at 55%, 30 °C air", ssd["30", "55"], 70)
+    row(page, "SSD at 3 W, hot kit, 45 °C air", ssd["45", "100"], 70)
+    row(design, "SSD, 45 °C air", ssd["45", "100"], 70)
+    hottest = f"{max(float(v[0]) for v in front.values()):.1f}"
+    row(page, "PCIe switch chip, quiet kit at 55%, 30 °C air", hottest, 125)
+    row(design, "PCIe switch, chip", hottest, 125)
+    row(design, "SFP+ modules, 1.5 W each, 45 °C air", front[200, 45][1], 85)
+    stage = re.search(r"TPS548B28 .*?: ([\d.]+) C with the pad", t)[1]
+    row(page, "Power stage chip", stage, 125)
+    row(design, "5 V converter, chip", stage, 125)
+    says("DESIGN_SPEC.md", f"reach {front[120, 30][1]} °C while a model answers and {front[200, 45][1]} °C in air of 45 °C")
+    slow = re.search(r"With only (\d+)% .*?SSD ([\d.]+) C, PCIe switch ([\d.]+) C", t).groups()
+    says(page, f"At {slow[0]}%, enough for the main chips, a drive that writes at its full 3 W would reach {slow[1]} °C, and the switch {slow[2]} °C")
+    test(slow[0] == alone, f"thermal_a4.txt: {slow[0]}% in place of {alone}%")
+    hot = {(x["W"], x["inlet_C"]): x for x in d if x["kit"] == "hot" and x["case"] == "normal"}
+    for where, w, air, key in (("backplates", "233", "42", "memory_below_C"), ("backplates", "200", "45", "memory_below_C"), ("heatsink", "233", "42", "memory_above_C")):
+        row(page, f"Memory on the {where}, hot kit, {w} W, {air} °C air", f"{float(hot[w, air][key]):.1f}", 80)
+    row(design, "Memory on the backplates, hot kit", f"{max(float(hot[k]['memory_below_C']) for k in (('233', '42'), ('200', '45'))):.1f}", 80)
+    row(design, "Memory on the heatsink, hot kit", f"{max(float(hot[k]['memory_above_C']) for k in (('233', '42'), ('200', '45'))):.1f}", 80)
+
+
+def limits():
+    """Temperature limits and fan curves on the pages against the source of the firmware."""
+    code, design = (ROOT / "firmware/src/control.c").read_text(), "docs/thermal_cooling_design_a4.md"
+    v = {k: int(x) for k, x in re.findall(r"#define (\w+) (\d+)", (ROOT / "firmware/src/board.h").read_text())}
+    full, less, stop, now = (f"{v['CASE_' + k] / 10:g}" for k in ("FULL_FAN", "THROTTLE", "TRIP", "TRIP_NOW"))
+    out_less, out_stop, board_stop = (f"{v[k] / 10:g}" for k in ("EXHAUST_THROTTLE", "EXHAUST_TRIP", "BOARD_TRIP"))
+    hard, again = str(v["EXHAUST_HARD_C"]), str(v["EXHAUST_AGAIN_C"])
+    for name, label, unit in (("case", "Hottest main chip or memory", 10), ("exhaust", "Exhaust sensor", 10), ("board", "Board sensor", 10), ("power", "Power of the card, without the fans", 1)):
+        points = [(v.get(x) or int(x), p) for x, p in re.findall(r"\{(\w+), (\d+)\}", re.search(rf"by_{name}\[\] = \{{(.*?)\}};", code)[1])]
+        row(design, label, *(n for x, p in points[:-1] for n in (p, f"{x / unit:g}")), f"{points[-1][0] / unit:g}")
+    row(design, "Hottest main chip or memory", less, stop, now)
+    row(design, "Exhaust sensor", out_less, out_stop, hard)
+    row(design, "Board sensor", board_stop)
+    says(design, f"{v['FAN_MIN_QUIET']}% with the quiet kit, {v['FAN_MIN_HOT']}% with the hot kit", f"Why {less} and {stop} °C")
+    says("docs/mcu_pinout_a4.md", f"Exhaust sensor at {hard} °C", f"allows branch A again at {again} °C", f"at least {v['FAN_MIN_QUIET']}% with the quiet kit and {v['FAN_MIN_HOT']}% with the hot kit",
+         f"Full speed at {full} °C on a main chip. At {less} °C the modules are asked to do less, at {stop} °C the card stops")
+    says(SIM + "power-integrity.md", f"The exhaust sensor turns A off at {hard} °C in hardware")
+    says(SIM + "thermal.md", f"asks for less load at {less} °C")
+    says("firmware/README.md", f"At {less} °C on a main chip or memory the card asks for less load, at {stop} °C it stops")
+    says("docs/status.md", f"Less load at {less} °C on a main chip or memory, before 75 °C. Stop at {stop} °C, before 78 °C")
+    says("DESIGN_SPEC.md", f"less load at {less} °C (before 75), stop at {stop} °C (78), stop at once at {now} °C (82), full fan speed at {full} °C (70)",
+         f"less load at {out_less} °C (before 65), stop at {out_stop} °C (70), stop by hardware at {hard} °C (80). Board sensor: stop at {board_stop} °C (85)", f"turns branch A off at {hard} °C")
+    cases = {p: re.findall(r"(\d+) cases", text(p)) for p in ("firmware/README.md", "DESIGN_SPEC.md", "docs/status.md")}
+    test(len({n for x in cases.values() for n in x}) == 1 and all(cases.values()), f"number of firmware tests: {cases}")
 
 
 def heatsink():
@@ -378,7 +444,8 @@ def same_everywhere():
 
 
 if __name__ == "__main__":
-    for check in (revision, boards, lanes, power, heat, heatsink, air, cost, same_everywhere):
-        check()
+    for check in (revision, boards, lanes, power, heat, limits, heatsink, air, cost, same_everywhere):
+        if not sys.argv[1:] or check.__name__ in sys.argv[1:]:
+            check()
     print("\n".join(errors) or f"{count} checks: the pages agree with the boards and with the data files")
     sys.exit(bool(errors))

@@ -215,7 +215,7 @@ La [page du dissipateur](../heatsink.md) donne toutes les pièces, les toléranc
 | :--- | ---: | ---: |
 | Température des puces, 215 W, air à 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
 | Air le plus chaud aux ventilateurs, kit silencieux avec 215 W / puissant avec 200 W | 35 / 45&nbsp;°C | - |
-| Bruit des ventilateurs pendant qu'un modèle répond | 41&nbsp;dBA | 38&nbsp;dBA |
+| Bruit des ventilateurs pendant qu'un modèle répond | 44&nbsp;dBA | 38&nbsp;dBA |
 | Plus petit œil des 32 lignes rapides | 56,7&nbsp;mV<br>0,53&nbsp;UI | au moins 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | La même ligne, matériau du circuit dans le pire cas | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -225,7 +225,7 @@ La [page du dissipateur](../heatsink.md) donne toutes les pièces, les toléranc
 
 **Nominal** et **pire cas** décrivent le matériau du circuit. Nominal correspond à un lot typique du stratifié standard. Le pire cas correspond à un lot du même stratifié avec 20% de perte en plus. C'est une hypothèse du projet, pas une valeur mesurée ([sens exact](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Aucune revue indépendante n'a encore été faite. Deux valeurs du tableau dépassent leur objectif. La première est le bruit : les petites puces nues demandent plus d'air que prévu. La seconde est la perte : avec le matériau dans le pire cas, 4 des 16 lignes entre PCB-A et PCB-B perdent plus de 28 dB. Dans le modèle, leur œil reste ouvert. Dans l'anneau proposé de deux cartes, une ligne dépasse l'objectif aussi avec les valeurs nominales. À 10 Gb/s, tous les trajets de cuivre des deux ports SFP+ sont sous la limite de 8,2 dB dans le modèle, avec le stratifié standard. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
+Aucune revue indépendante n'a encore été faite. Deux valeurs du tableau dépassent leur objectif. La première est le bruit : les petites puces nues, les SSD et le switch PCIe demandent plus d'air que prévu. La seconde est la perte : avec le matériau dans le pire cas, 4 des 16 lignes entre PCB-A et PCB-B perdent plus de 28 dB. Dans le modèle, leur œil reste ouvert. Dans l'anneau proposé de deux cartes, une ligne dépasse l'objectif aussi avec les valeurs nominales. À 10 Gb/s, tous les trajets de cuivre des deux ports SFP+ sont sous la limite de 8,2 dB dans le modèle, avec le stratifié standard. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
 
 ### Lignes rapides
 
@@ -271,7 +271,7 @@ Le routage et l'assemblage 3D sont terminés. La fabrication est suspendue tant 
 - **Sorties d'horloge du switch PCIe.** La fiche technique publique ne dit pas s'il faut des résistances vers la masse. Diodes doit répondre avant la fabrication, car la réponse peut changer les cartes.
 - **Circulation de l'air et température.** Les marges sont faibles. Une mesure sur un échantillon est nécessaire.
 - **Fabricant des circuits.** L'empilage, l'impédance et les contacts dorés demandent une confirmation et un coupon de test.
-- **Firmware du contrôleur.** Il est écrit et réussit ses tests sur un PC et dans un émulateur, mais il n'a jamais tourné sur une carte. Ses limites de température doivent être réglées à nouveau pour les puces nues.
+- **Firmware du contrôleur.** Il est écrit et réussit ses tests sur un PC et dans un émulateur, mais il n'a jamais tourné sur une carte. Ses limites de température viennent du modèle thermique et doivent être confirmées par des mesures.
 
 La liste complète se trouve dans [docs/status.md](../status.md). Les questions pour Axera sont dans [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 

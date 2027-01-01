@@ -54,7 +54,7 @@ Each single fault has at least one way to turn the modules off:
 | :--- | :--- |
 | One fan stops | Its tachometer, then the controller |
 | Fan supply fails | Hardware turns branch B off. Both tachometers, then the controller, turn A off |
-| Grille blocked, fans turn | Module temperatures over I2C, then the controller. The exhaust sensor turns A off at 80 °C in hardware |
+| Grille blocked, fans turn | Module temperatures over I2C, then the controller. The exhaust sensor turns A off at 90 °C in hardware |
 | Temperature data missing or old | Exhaust and board: the controller stops the card. Modules: full fan speed, and above 150 W the controller stops the card |
 | Controller frozen | Watchdog reset. The enable resistors then turn both branches off |
 

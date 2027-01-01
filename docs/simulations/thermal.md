@@ -13,7 +13,7 @@ The main chips and the memory of the modules must stay at or below 80 °C. Two f
 > [!NOTE]
 > These are models. The card has not been built or measured.
 
-**On this page:** [six conditions](#six-operating-conditions) · [lowest fan speed](#lowest-fan-speed) · [changing load](#fifteen-minutes-of-changing-load) · [fans](#choice-of-the-fans) · [heatsink](#choice-of-the-heatsink) · [other parts](#other-parts) · [server](#in-a-server-without-own-fans) · [limits of the model](#what-the-model-leaves-out)
+**On this page:** [six conditions](#six-operating-conditions) · [lowest fan speed](#lowest-fan-speed) · [changing load](#fifteen-minutes-of-changing-load) · [fans](#choice-of-the-fans) · [heatsink](#choice-of-the-heatsink) · [other parts](#other-parts) · [ports and sensors](#pcie-switch-sfp-modules-and-sensors) · [server](#in-a-server-without-own-fans) · [limits of the model](#what-the-model-leaves-out)
 
 ## Six operating conditions
 
@@ -29,21 +29,19 @@ The main chips and the memory of the modules must stay at or below 80 °C. Two f
 | Load, air | Fans | Main chip |
 | :--- | ---: | ---: |
 | Idle, 45&nbsp;W, 25&nbsp;°C air | 35%<br>34.2&nbsp;dBA | 51.3&nbsp;°C |
-| LLM decode, 120&nbsp;W, 30&nbsp;°C | 48%<br>41.1&nbsp;dBA | 77.4&nbsp;°C |
-| Full load, 200&nbsp;W, 30&nbsp;°C | 75%<br>50.8&nbsp;dBA | 77.8&nbsp;°C |
+| LLM decode, 120&nbsp;W, 30&nbsp;°C | 55%<br>44.0&nbsp;dBA | 69.5&nbsp;°C |
+| Full load, 200&nbsp;W, 30&nbsp;°C | 78%<br>51.6&nbsp;dBA | 76.1&nbsp;°C |
 | Sustained peak, 215&nbsp;W, 35&nbsp;°C | 93%<br>55.4&nbsp;dBA | 77.8&nbsp;°C |
 | Hot room, 200&nbsp;W, 45&nbsp;°C, hot kit | 100%<br>68.0&nbsp;dBA | 77.4&nbsp;°C |
 | Emer&shy;gency, 233&nbsp;W, 42&nbsp;°C, hot kit | 100%<br>68.0&nbsp;dBA | 78.2&nbsp;°C |
 
 - **"Main chip"** is the surface of the hottest one of the four. "Fans" shows their speed and noise. The power is the heat that reaches the heatsink.
-- **The first four rows use the quiet kit** at the lowest speed that keeps the chips at 78 °C, and never below 35%.
+- **The fan speed is the one that the [firmware](../thermal_cooling_design_a4.md#fans-and-their-control) sets** (`D-71`). The first four rows use the quiet kit.
 - **In the last two rows the memory is the hottest part:** 78.5 and 78.8 °C.
-- **The noise target of 38 dBA during decode is not met.** The fans need 41.1 dBA. At 30 °C a heatsink with 48 fins would be 2 dB quieter, but it would leave almost no reserve in hot air ([reasons](#choice-of-the-heatsink)).
+- **The noise target of 38 dBA during decode is not met.** The fans need 44.0 dBA. For the main chips alone 48% and 41.1 dBA would be enough, but the same air also cools the SSDs and the PCIe switch ([reasons](#other-parts)).
 
 > [!IMPORTANT]
 > **Older versions of this page were too optimistic.** They counted with a chip surface of 35 x 35 mm, the size of the package. The newest 3D model of Axera and its product picture show a bare chip of only 12.8 x 10.0 mm. The heat is much more concentrated, so the chips get hotter. The new [heatsink](../heatsink.md) (`D-70`) is calculated for this.
-
-**With the firmware of today the fans run faster than in the table.** Its fan curve is older than this model (`F-34`): 66% and 47.8 dBA during decode, 95% and 55.9 dBA at 200 W. The chips then stay at 62 and 69 °C.
 
 ## Lowest fan speed
 
@@ -51,6 +49,7 @@ The surface of the chips is not the only limit. The memory on the far side of th
 
 | Kit, load, air | Fans | Stress case |
 | :--- | ---: | ---: |
+| Quiet, 120&nbsp;W, 30&nbsp;°C | 47% | 50% |
 | Quiet, 200&nbsp;W, 30&nbsp;°C | 72% | 80% |
 | Quiet, 215&nbsp;W, 35&nbsp;°C | 88% | 99% |
 | Hot, 200&nbsp;W, 30&nbsp;°C | 55% | 61% |
@@ -65,7 +64,7 @@ Where the table shows a temperature, full speed is not enough: it is the hottest
 
 - **Stress case:** 10% less fan pressure, a layer of compound twice as thick and a worse contact of the memory pads (0.75 K/W in place of 0.50 K/W). These are assumptions. They show how much room is left.
 - **215 W with 45 °C air** is about half a degree too much for the memory if no air moves behind the card. With slow air along the backplates the memory is 4 °C cooler. Without this air use at most 200 W.
-- **The [firmware](../../firmware/README.md) asks for less load** if full speed is not enough.
+- **The [firmware](../../firmware/README.md) asks for less load at 80 °C,** if full speed is not enough.
 - **Measure on the first boards:** real fan speed and airflow, the pads and the hottest memory chip.
 
 <details>
@@ -94,13 +93,13 @@ All values: [cooling_limits.csv](data/cooling_limits.csv).
 </picture>
 </p>
 
-The load goes from idle to decode, then to 215 W and for one minute to 233 W. The chart uses a proposed fan curve with full speed at 78 °C. The firmware of today reaches full speed at 70 °C, so it is louder and the chips are cooler. The fan speed changes by at most 6% per second, so the noise has no sudden jumps.
+The load goes from idle to decode, then to 215 W and for one minute to 233 W. The fans follow the curves of the [firmware](../thermal_cooling_design_a4.md#fans-and-their-control). Their speed changes by at most 6% per second, so the noise has no sudden jumps.
 
 | Air, kit | Highest chip | Noise at 215&nbsp;W |
 | :--- | ---: | ---: |
-| 30&nbsp;°C, quiet | 74.7&nbsp;°C | 52.5&nbsp;dBA |
-| 35&nbsp;°C, quiet | 76.8&nbsp;°C | 54.8&nbsp;dBA |
-| 42&nbsp;°C, hot | 77.2&nbsp;°C | 66.2&nbsp;dBA |
+| 30&nbsp;°C, quiet | 73.7&nbsp;°C | 52.4&nbsp;dBA |
+| 35&nbsp;°C, quiet | 77.2&nbsp;°C | 54.1&nbsp;dBA |
+| 42&nbsp;°C, hot | 77.1&nbsp;°C | 65.7&nbsp;dBA |
 
 ## Choice of the fans
 
@@ -146,10 +145,10 @@ More fins cool better but slow the air. With 54 fins the thermal resistance from
 | 48 | 39.2&nbsp;dBA | 79.6&nbsp;°C |
 | **54** | **41.1&nbsp;dBA** | **78.3&nbsp;°C** |
 
-- **Noise:** quiet kit, decode with 120 W and 30 °C air, chip at 78 °C.
+- **Noise:** quiet kit, decode with 120 W and 30 °C air, chip at 78 °C. The card itself stays at 44.0 dBA, because SSDs and PCIe switch need the air.
 - **Chip:** hot kit at full speed, 233 W and 42 °C air.
 
-54 fins were chosen because the quality of heat pipes and compound is not known yet: [weak ones](../heatsink.md#open-points) cost 2 to 3 °C. If the first sample is good, a stack with fewer fins makes the card quieter. The [heatsink page](../heatsink.md#other-designs) compares also other materials.
+54 fins were chosen because the quality of heat pipes and compound is not known yet: [weak ones](../heatsink.md#open-points) cost 2 to 3 °C. If the first sample is good, a stack with fewer fins and larger heatsinks for SSDs and PCIe switch can make the card quieter. The [heatsink page](../heatsink.md#other-designs) compares also other materials.
 
 ## Along the card
 
@@ -174,13 +173,33 @@ The two modules near the bracket receive warmer air. The heat pipes spread the h
 | SSD at 3&nbsp;W, quiet kit at 93%, 35&nbsp;°C air | 61.9&nbsp;°C | 70&nbsp;°C |
 | SSD at 3&nbsp;W, quiet kit at 55%, 30&nbsp;°C air | 68.0&nbsp;°C | 70&nbsp;°C |
 | SSD at 3&nbsp;W, hot kit, 45&nbsp;°C air | 67.1&nbsp;°C | 70&nbsp;°C |
-| SFP+ case | 67.5&nbsp;°C | 70&nbsp;°C |
 | Power stage chip | 92.3&nbsp;°C | 125&nbsp;°C |
-| PCIe switch chip | 96.1&nbsp;°C | 125&nbsp;°C |
+| PCIe switch chip, quiet kit at 55%, 30&nbsp;°C air | 96.9&nbsp;°C | 125&nbsp;°C |
 
-The margins on memory, SSD and SFP+ are small and depend on estimated pad and contact values. They need a measurement.
+The margins on memory and SSD are small and depend on estimated pad and contact values. They need a measurement.
 
-A drive that writes at its full 3 W needs at least 55% fan speed. At the 48% of the decode condition it would reach 71.7 °C.
+**Why the fans run at 55% while a model answers.** The controller cannot see the temperature of SSDs and PCIe switch. At 48%, enough for the main chips, a drive that writes at its full 3 W would reach 71.7 °C, and the switch 106.9 °C.
+
+## PCIe switch, SFP+ modules and sensors
+
+These parts stand at the front of PCB-A, below the exhaust duct. Hardly any air moves there, so they are almost as warm as the board around them.
+
+| Part | Air 30&nbsp;°C | Air 45&nbsp;°C |
+| :--- | ---: | ---: |
+| PCIe switch, chip | 96.9&nbsp;°C | 91.4&nbsp;°C |
+| Optical modules, 1.5&nbsp;W each | 74.9&nbsp;°C | 82.4&nbsp;°C |
+| Optical modules, 1.0&nbsp;W each | 68.8&nbsp;°C | 76.3&nbsp;°C |
+| Exhaust sensor | 72.1&nbsp;°C | 76.7&nbsp;°C |
+| Board sensor | 73.2&nbsp;°C | 79.4&nbsp;°C |
+
+- **Air of 30 °C:** the higher value of two conditions, 120 W with the fans at 55% and 200 W at 78%, quiet kit.
+- **Air of 45 °C:** 200 W, hot kit at full speed.
+
+What this means:
+
+- **Take optical modules for 85 °C (`F-35`),** until their temperature is measured. Standard ones allow 70 °C on the case. In the model that is enough only with at most 1.0 W each in air of 30 °C.
+- **Both sensors show the board, not the air.** The exhaust air has only about 60 °C. The limits of the [firmware](../thermal_cooling_design_a4.md#temperature-limits-in-the-firmware) take this into account (`D-71`).
+- **How sure it is:** the slow air around these parts is an estimate. With other assumptions the sensors change by up to 5 °C and the switch by up to 7 °C. The optical modules would be up to 16 °C cooler if more air of the room reached them through the bracket. `cooling_limits.py --check` lists all cases. Measure all of these parts on the first boards.
 
 ## In a server without own fans
 

@@ -40,18 +40,24 @@
 #define VDD_MIN_MV 3000
 #define VDD_MAX_MV 3600
 
-// Temperatures in tenths of a degree
-#define CASE_FULL_FAN 700           // full speed is required above 72 C
-#define CASE_THROTTLE 750
-#define CASE_TRIP 780               // limit of the module: 80 C
-#define CASE_TRIP_NOW 820
-#define EXHAUST_FULL_FAN 580
-#define EXHAUST_THROTTLE 650
-#define EXHAUST_TRIP 700            // the sensor itself stops branch A at 80 C
-#define BOARD_FULL_FAN 700
-#define BOARD_TRIP 850
-#define START_MAX 600               // exhaust and board before a start
-#define HYSTERESIS 30
+// Temperatures in tenths of a degree, from docs/calc/cooling_limits.py and thermal_sim_a4.py (D-71).
+// CASE is the surface of a main chip, or the memory if the module sends its temperature.
+#define CASE_FULL_FAN 785
+#define CASE_THROTTLE 800           // highest temperature at continuous load
+#define CASE_TRIP 830               // two records in a row
+#define CASE_TRIP_NOW 860
+// Both sensors on PCB-A stand under the duct and show the board there, not the air. In allowed conditions they
+// reach 77 C and 79 C in the heat model: bench
+#define EXHAUST_FULL_FAN 800
+#define EXHAUST_THROTTLE 840
+#define EXHAUST_TRIP 870
+#define EXHAUST_HARD_C 90           // whole degrees, written into the sensor: it stops branch A without the controller
+#define EXHAUST_AGAIN_C 80
+#define BOARD_FULL_FAN 820
+#define BOARD_TRIP 900
+#define START_MAX 700               // both sensors before a start
+#define HYSTERESIS 30               // until the request for less load ends
+#define FAN_HYSTERESIS 15           // until the fans slow down
 
 // Fans. Both kits give two pulses for each turn
 #define FAN_START_RPM 9000          // both kits: at least 15000 at full speed
@@ -61,5 +67,7 @@
 #define FAN_SETTLE_MS 5000
 #define FAN_MIN_QUIET 35            // percent at the fan connector
 #define FAN_MIN_HOT 26
+#define FAN_QUIET_W 12              // both fans at full speed
+#define FAN_HOT_W 38
 
 #endif

@@ -1027,16 +1027,16 @@ z
    </g>
    <g id="patch_4">
     <path d="M 123.18875 81.199869 
-L 336.767065 81.199869 
-L 336.767065 60.765158 
+L 315.058418 81.199869 
+L 315.058418 60.765158 
 L 123.18875 60.765158 
 z
 " clip-path="url(#p05928096cb)" style="fill: #c8561f"/>
    </g>
    <g id="patch_5">
     <path d="M 123.18875 114.159081 
-L 338.053049 114.159081 
-L 338.053049 93.724369 
+L 333.186455 114.159081 
+L 333.186455 93.724369 
 L 123.18875 93.724369 
 z
 " clip-path="url(#p05928096cb)" style="fill: #c8561f"/>
@@ -1088,8 +1088,8 @@ L 385.44875 222.298254
     </g>
    </g>
    <g id="text_14">
-    <!-- 77 -->
-    <g style="fill: #ffffff" transform="translate(317.28918 75.893402) scale(0.135 -0.135)">
+    <!-- 70 -->
+    <g style="fill: #ffffff" transform="translate(295.177643 75.893402) scale(0.135 -0.135)">
      <defs>
       <path id="Inter-Regular-546" d="M 625 0 
 L 1250 0 
@@ -1104,14 +1104,14 @@ z
 " transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#Inter-Regular-546"/>
-     <use xlink:href="#Inter-Regular-546" transform="translate(58.546875 0)"/>
+     <use xlink:href="#Inter-Regular-53d" transform="translate(55.03125 0)"/>
     </g>
    </g>
    <g id="text_15">
-    <!-- 78 -->
-    <g style="fill: #ffffff" transform="translate(318.319931 108.852614) scale(0.135 -0.135)">
+    <!-- 76 -->
+    <g style="fill: #ffffff" transform="translate(313.451227 108.852614) scale(0.135 -0.135)">
      <use xlink:href="#Inter-Regular-546"/>
-     <use xlink:href="#Inter-Regular-547" transform="translate(55.171875 0)"/>
+     <use xlink:href="#Inter-Regular-545" transform="translate(55.03125 0)"/>
     </g>
    </g>
    <g id="text_16">
@@ -1530,16 +1530,16 @@ z
    </g>
    <g id="patch_13">
     <path d="M 123.18875 354.230023 
-L 266.774568 354.230023 
-L 266.774568 333.795312 
+L 277.111363 354.230023 
+L 277.111363 333.795312 
 L 123.18875 333.795312 
 z
 " clip-path="url(#p488c31f9a5)" style="fill: #0b7f7b"/>
    </g>
    <g id="patch_14">
     <path d="M 123.18875 387.189234 
-L 300.662061 387.189234 
-L 300.662061 366.754523 
+L 303.64017 387.189234 
+L 303.64017 366.754523 
 L 123.18875 366.754523 
 z
 " clip-path="url(#p488c31f9a5)" style="fill: #0b7f7b"/>
@@ -1586,17 +1586,17 @@ L 385.44875 495.328408
     </g>
    </g>
    <g id="text_32">
-    <!-- 41 -->
-    <g style="fill: #ffffff" transform="translate(248.89348 348.923556) scale(0.135 -0.135)">
+    <!-- 44 -->
+    <g style="fill: #ffffff" transform="translate(255.73715 348.923556) scale(0.135 -0.135)">
      <use xlink:href="#Inter-Regular-542"/>
-     <use xlink:href="#Inter-Regular-53e" transform="translate(62.640625 0)"/>
+     <use xlink:href="#Inter-Regular-542" transform="translate(64.59375 0)"/>
     </g>
    </g>
    <g id="text_33">
-    <!-- 51 -->
-    <g style="fill: #ffffff" transform="translate(283.228161 381.882767) scale(0.135 -0.135)">
+    <!-- 52 -->
+    <g style="fill: #ffffff" transform="translate(283.464083 381.882767) scale(0.135 -0.135)">
      <use xlink:href="#Inter-Regular-543"/>
-     <use xlink:href="#Inter-Regular-53e" transform="translate(59.328125 0)"/>
+     <use xlink:href="#Inter-Regular-53f" transform="translate(59.328125 0)"/>
     </g>
    </g>
    <g id="text_34">

@@ -141,7 +141,7 @@ Hottest chip with the fans at full speed: quiet kit with 215 W and 35 °C air, h
 
 - **Vapour chambers** would be 2.3 °C better, but they are made to order with their own tools.
 - **Solid copper** is the simplest, but too hot.
-- **54 fins** are the best compromise for both fan kits at full speed. With less heat fewer fins are quieter, see the [choice of the fins](simulations/thermal.md#choice-of-the-heatsink).
+- **54 fins** are the best compromise for both fan kits at full speed. With less heat the chips could be cooled with fewer fins and less noise, see the [choice of the fins](simulations/thermal.md#choice-of-the-heatsink).
 
 ## Open points
 
@@ -149,7 +149,7 @@ Hottest chip with the fans at full speed: quiet kit with 215 W and 35 °C air, h
 2. **Springs and screws.** The force must come from springs at the two posts between the modules: 41 and 52 N. Their type and place are not decided. The upper board bends by about 0.5 mm at 80 N, close to the usual limit for boards.
 3. **Quality of pipes and compound.** With weak pipes the chip is 2.1 °C hotter. With a layer of compound that is twice as thick it is 2.8 °C hotter.
 4. **First sample (`THM-1`).** Measure height, flatness, temperature of the chips and pressure loss of the air.
-5. **Limits in the firmware (`F-34`).** They were set before it was known that the chips have no lid.
+5. **Limits in the firmware (`D-71`).** They are set for this heatsink with the values of the model. Confirm them with the first sample.
 
 ## Repeat it
 

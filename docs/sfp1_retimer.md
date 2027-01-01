@@ -70,6 +70,7 @@ Capacitor types: 220 nF X5R 10 %, 22 nF X7R, 10 uF X5R.
 ## Limits of use
 
 - The SFP+ ports are for **optical modules**. Passive copper cables are not qualified.
+- Take modules for a case temperature of 85 °C: the cages get [too warm for the usual limit of 70 °C](simulations/thermal.md#pcie-switch-sfp-modules-and-sensors) (`F-35`).
 - Port 1 runs at 1.25 or 10.3125 Gb/s. A 2.5 Gb/s module does not work there.
 - Leave cage 1 empty when `M1` uses its SSD, or test the SSD with traffic on port 1.
 - The controller cannot read the state of the retimer. `LOCK` and `LOS` are only on test points. They are under the backplate: use them before it is fitted.

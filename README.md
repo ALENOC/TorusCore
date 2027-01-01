@@ -193,7 +193,7 @@ The [heatsink page](docs/heatsink.md) has all parts, tolerances, temperatures an
 | :--- | ---: | ---: |
 | Chip temperature, 215 W, 35 °C air | 77.8&nbsp;°C | 80&nbsp;°C |
 | Hottest air at the fans, quiet kit with 215 W / hot kit with 200 W | 35 / 45&nbsp;°C | - |
-| Fan noise while a model answers | 41&nbsp;dBA | 38&nbsp;dBA |
+| Fan noise while a model answers | 44&nbsp;dBA | 38&nbsp;dBA |
 | Smallest eye of the 32 fast lanes | 56.7&nbsp;mV<br>0.53&nbsp;UI | at least 15&nbsp;mV<br>0.30&nbsp;UI |
 | Loss of the worst 32 GT/s lane, one card, nominal | 26.2&nbsp;dB | 28&nbsp;dB |
 | The same lane, worst-case board material | 29.0&nbsp;dB | 28&nbsp;dB |
@@ -203,7 +203,7 @@ The [heatsink page](docs/heatsink.md) has all parts, tolerances, temperatures an
 
 **Nominal** and **worst case** describe the board material. Nominal is a typical lot of the standard laminate. Worst case is a lot of the same laminate with 20% more loss. This is an assumption of the project, not a measured value ([exact meaning](docs/simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-No independent review has been done yet. Two lines of the table are over their target. The first is the noise: the small bare chips need more air than planned. The second is the loss: with worst-case material 4 of the 16 lanes between PCB-A and PCB-B lose more than 28 dB. Their eyes stay open in the model. In the proposed ring of two cards one lane is over the target also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+No independent review has been done yet. Two lines of the table are over their target. The first is the noise: the small bare chips, the SSDs and the PCIe switch need more air than planned. The second is the loss: with worst-case material 4 of the 16 lanes between PCB-A and PCB-B lose more than 28 dB. Their eyes stay open in the model. In the proposed ring of two cards one lane is over the target also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
 
 ### Fast lanes
 
@@ -247,7 +247,7 @@ Routing and 3D assembly are complete. Fabrication is on hold until these points 
 - **Clock outputs of the PCIe switch.** The public data sheet does not say if they need resistors to ground. Diodes must answer before fabrication, because the answer can change the boards.
 - **Airflow and temperature.** The margins are small. They need a measurement on a sample.
 - **Board maker.** The stack, the impedance and the gold contacts need confirmation and a test coupon.
-- **Controller firmware.** It is written and passes its tests on a PC and in an emulator, but it has never run on a card. Its temperature limits must be set again for the bare chips.
+- **Controller firmware.** It is written and passes its tests on a PC and in an emulator, but it has never run on a card. Its temperature limits come from the heat model and must be confirmed with measurements.
 
 The full list is in [docs/status.md](docs/status.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
 
