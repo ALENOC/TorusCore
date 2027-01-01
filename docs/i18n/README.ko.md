@@ -42,6 +42,7 @@ TorusCore는 일반 PC에서 대규모 언어 모델을 실행하는 오픈 하�
   <a href="#the-card">카드</a> &nbsp;·&nbsp;
   <a href="#the-boards">기판</a> &nbsp;·&nbsp;
   <a href="#cooling">냉각</a> &nbsp;·&nbsp;
+  <a href="#heatsink">방열판</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">시뮬레이션</a> &nbsp;·&nbsp;
   <a href="#project-status">상태</a> &nbsp;·&nbsp;
   <a href="#help-the-project">참여</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="공기 흐름 애니메이션: 팬으로 들어와 방열판에서 데워지고 브래킷의 그릴로 나갑니다"></p>
 
-40 mm 팬 두 개가 밀폐 덕트를 통해 공기를 밀어 넣습니다. 핀 44개의 구리 방열판이 아래에서 두 개, 위에서 두 개, 모듈 네 개 모두에 동시에 닿습니다. 공기는 브래킷의 그릴을 통해 PC 밖으로 나갑니다. 애니메이션은 덮개를 숨긴 상태의 [3D 유동 계산](../simulations/airflow.md)을 보여 줍니다. 색은 공기 온도를 나타냅니다.
+40 mm 팬 두 개가 밀폐 덕트를 통해 공기를 밀어 넣습니다. 구리 [방열판](#heatsink)이 아래에서 두 개, 위에서 두 개, 모듈 네 개 모두에 동시에 닿습니다. 공기는 브래킷의 그릴을 통해 PC 밖으로 나갑니다. 애니메이션은 덮개를 숨긴 상태의 [3D 유동 계산](../simulations/airflow.md)을 보여 줍니다. 색은 공기 온도를 나타냅니다.
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="카드 분해도"></p>
 
@@ -179,15 +180,42 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 
 그림은 프로젝트 CAD 파일에서 만들었습니다. 인쇄된 로고는 설명용으로 그린 것입니다.
 
+<a id="heatsink"></a>
+
+## 방열판
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="방열판 단품: 납작한 히트파이프가 들어간 구리판 두 장, 칩과 메모리를 위한 돌출된 구리, 판 사이의 알루미늄 핀"></p>
+
+모듈의 메인 칩에는 덮개가 없습니다. 방열판은 12.8 x 10.0 mm밖에 안 되는 노출된 실리콘에 직접 닿습니다. 그래서 열이 나는 자리에 **돌출된 구리**가 있습니다. 메인 칩마다 구리 블록 하나, 메모리 칩 두 개마다 구리 바 하나입니다. **히트파이프**는 안에 물이 조금 들어 있는 밀폐 구리관으로, 열을 카드 길이 방향으로 옮깁니다. 얇은 알루미늄 핀이 그 열을 공기로 내보냅니다.
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="분리한 방열판 부품"></p>
+
+| 부품 | 개수 | 크기(mm) |
+| :--- | ---: | ---: |
+| 납작한 히트파이프 | 8 | 2.0 x 8.3 x 174 |
+| 메인 칩용 구리 블록 | 4 | 24 x 24 x 1.0 |
+| 메모리용 구리 바 | 8 | 12 x 40 x 1.0 |
+| 알루미늄 핀 | 54 | 두께 0.2 |
+| 방열판 전체, 567 g | 1 | 176 x 80 x 19 |
+
+- **낮은 가격을 위한 설계.** 흔한 부품, 한 번의 납땜, 면마다 한 번의 밀링만 필요하므로 작은 업체도 만들 수 있습니다.
+- **히트파이프는 단단히 고정됩니다.** 전체 길이에 걸쳐 납땜되어 한쪽은 핀에, 다른 쪽은 구리 바와 블록에 고정됩니다. 계산에서 50 g 충격이 납땜에 주는 하중은 최대 1.0 MPa입니다. 100 °C에서 납땜은 15.6 MPa를 견딥니다. 시제품으로 확인해야 합니다.
+- **제조사용 파일:** [도면(PDF)](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf)과 [3D 모델(STEP)](../../hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **시제품이라도 아직 주문하지 마세요.** 메인 칩의 높이가 아직 확정되지 않았습니다. Axera가 확인하거나 실제 모듈을 측정해야 합니다.
+
+[방열판 페이지](../heatsink.md)(영어)에 모든 부품, 공차, 온도, 제조사에 물어볼 내용이 있습니다.
+
 <a id="simulations"></a>
 
 ## 시뮬레이션
 
 | 검사 항목 | 결과 | 한계값 |
 | :--- | ---: | ---: |
-| 모듈 온도, 215 W, 35 °C 공기 | 78.3&nbsp;°C | 80&nbsp;°C |
-| 팬 위치의 가장 뜨거운 공기, 215 W, 저소음 / 고성능 팬 키트 | 35 / 45&nbsp;°C | - |
-| 모델이 답하는 동안의 팬 소음 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 칩 온도, 215 W, 35 °C 공기 | 77.8&nbsp;°C | 80&nbsp;°C |
+| 팬 위치의 가장 뜨거운 공기, 저소음 키트 215 W / 고성능 키트 200 W | 35 / 45&nbsp;°C | - |
+| 모델이 답하는 동안의 팬 소음 | 41&nbsp;dBA | 38&nbsp;dBA |
 | 고속 레인 32개 중 가장 작은 아이 | 56.7&nbsp;mV<br>0.53&nbsp;UI | 15&nbsp;mV<br>0.30&nbsp;UI 이상 |
 | 최악의 32 GT/s 레인 손실, 카드 한 장, 공칭값 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 같은 레인, 최악 조건의 기판 소재 | 29.0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 
 **공칭값**과 **최악 조건**은 기판 소재의 상태를 나타냅니다. 공칭값은 표준 소재의 일반적인 로트입니다. 최악 조건은 같은 소재에서 손실이 20% 더 큰 로트입니다. 이것은 프로젝트의 가정이며 측정값이 아닙니다([정확한 의미](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-아직 독립적인 검토는 이루어지지 않았습니다. 표의 한 줄은 목표값을 넘습니다. 최악 조건의 소재에서는 PCB-A와 PCB-B 사이의 레인 16개 중 4개의 손실이 28 dB를 넘습니다. 모델에서 이 레인들의 아이는 열린 상태를 유지합니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 목표값을 넘습니다. 10 Gb/s에서는 표준 소재를 사용한 모델 계산에서 두 SFP+ 포트의 모든 구리 경로가 8.2 dB 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
+아직 독립적인 검토는 이루어지지 않았습니다. 표의 두 줄은 목표값을 넘습니다. 첫째는 소음입니다. 작은 노출 칩에는 계획보다 더 많은 공기가 필요합니다. 둘째는 손실입니다. 최악 조건의 소재에서는 PCB-A와 PCB-B 사이의 레인 16개 중 4개의 손실이 28 dB를 넘습니다. 모델에서 이 레인들의 아이는 열린 상태를 유지합니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 목표값을 넘습니다. 10 Gb/s에서는 표준 소재를 사용한 모델 계산에서 두 SFP+ 포트의 모든 구리 경로가 8.2 dB 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
 
 ### 고속 레인
 
@@ -219,7 +247,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="여섯 가지 동작 조건에서의 모듈 온도와 팬 소음">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="여섯 가지 동작 조건에서의 칩과 메모리 온도와 팬 소음">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 
 배선과 3D 조립은 완료되었습니다. 다음 항목이 해결될 때까지 제작은 보류합니다.
 
-- **모듈 높이.** Axera 문서 두 건의 값이 1.97 mm 차이 납니다. 방열판은 이 값에 따라 달라집니다.
+- **메인 칩 높이.** Axera의 공개 자료에는 2.00, 2.44, 3.97 mm가 나와 있습니다. 방열판은 이 값에 따라 달라집니다.
 - **모듈 커넥터와 나사.** 부품 번호, 랜드 패턴, 모듈 고정 방식을 Axera가 확인해야 합니다.
 - **32 GT/s 링크.** 브리지가 손실을 더합니다. Axera와 소켓 제조사의 전기 모델로 신호를 확인해야 하며, 제안된 카드 두 장의 링에는 더 좋은 소재나 더 짧은 배선이 필요합니다.
 - **PCIe 스위치의 클록 출력.** 공개 데이터시트에는 접지로 가는 저항이 필요한지 나와 있지 않습니다. 답에 따라 기판이 바뀔 수 있으므로 제작 전에 Diodes의 답변이 필요합니다.
 - **공기 흐름과 온도.** 여유가 작습니다. 시제품에서 측정해야 합니다.
 - **기판 제조사.** 적층 구조, 임피던스, 금 접점의 확인과 테스트 쿠폰이 필요합니다.
-- **컨트롤러 펌웨어.** 작성을 마쳤고 PC와 에뮬레이터에서 테스트를 통과했지만, 실제 카드에서는 아직 실행한 적이 없습니다.
+- **컨트롤러 펌웨어.** 작성을 마쳤고 PC와 에뮬레이터에서 테스트를 통과했지만, 실제 카드에서는 아직 실행한 적이 없습니다. 온도 한계값은 노출된 칩에 맞게 다시 정해야 합니다.
 
 전체 목록은 [docs/status.md](../status.md)에 있습니다. Axera에 보낼 질문은 [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md)에 있습니다.
 
@@ -273,6 +301,7 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 - [docs/simulations](../simulations/README.md): 모든 시뮬레이션 결과
 - [docs/bridges.md](../bridges.md): 카드 한 장용과 두 장용 브리지 기판
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): 카드의 작동 방식과 예상 속도
+- [docs/heatsink.md](../heatsink.md): 방열판: 부품, 도면, 제작 의뢰 방법
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): 냉각 설계
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): 부품 목록과 비용
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): 마이크로컨트롤러 핀과 전원 시퀀스
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

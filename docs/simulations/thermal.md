@@ -3,15 +3,17 @@
 
 # Temperature and noise
 
-The module tops and the memory packages below them must stay at or below 80 °C. The memory gets hot first when the air is warm. The card therefore has two fan kits of the same size and with the same connector (`D-48`):
+The main chips and the memory of the modules must stay at or below 80 °C. Two fan kits of the same size and with the same connector do this (`D-48`):
 
 - **Quiet kit:** two San Ace 40 `9GA0412P3J01`, 18,000 rpm. For air up to 35 °C and up to 215 W.
-- **Hot kit:** two Mechatronics `MR4028W12B1+6-RSR`, 24,000 rpm. For up to 215 W at 45 °C and up to 233 W at 42 °C.
+- **Hot kit:** two Mechatronics `MR4028W12B1+6-RSR`, 24,000 rpm. For air up to 42 °C and up to 233 W, or air of 45 °C and up to 200 W.
 
-**Do not use the quiet kit with air above 35 °C.** The hot kit is louder: about 5 dB more at the same airflow, and up to 66 dBA at 92% speed.
+**Do not use the quiet kit with air above 35 °C.** The hot kit is louder: about 5 dB more at the same airflow, and 68 dBA at full speed.
 
 > [!NOTE]
-> These are 1D models. The card has not been built or measured.
+> These are models. The card has not been built or measured.
+
+**On this page:** [six conditions](#six-operating-conditions) · [lowest fan speed](#lowest-fan-speed) · [changing load](#fifteen-minutes-of-changing-load) · [fans](#choice-of-the-fans) · [heatsink](#choice-of-the-heatsink) · [other parts](#other-parts) · [server](#in-a-server-without-own-fans) · [limits of the model](#what-the-model-leaves-out)
 
 ## Six operating conditions
 
@@ -20,53 +22,66 @@ The module tops and the memory packages below them must stay at or below 80 °C.
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Bar charts of module temperature and fan noise in six conditions">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Bar charts of chip temperature, memory temperature and fan noise in six conditions">
 </picture>
 </p>
 
-| Load, air | Fans | Module |
+| Load, air | Fans | Main chip |
 | :--- | ---: | ---: |
-| Idle, 45 W, 25 °C air | 26%<br>27.7&nbsp;dBA | 52.7&nbsp;°C |
-| LLM decode, 120 W, 30 °C | 41%<br>37.6&nbsp;dBA | 72.0&nbsp;°C |
-| Full load, 200 W, 30 °C | 60%<br>45.9&nbsp;dBA | 76.9&nbsp;°C |
-| Sustained peak, 215 W, 35 °C | 72%<br>49.9&nbsp;dBA | 78.3&nbsp;°C |
-| Hot room, 215 W, 45 °C | 100%<br>57.0&nbsp;dBA | 79.4&nbsp;°C |
-| Emer&shy;gency, 233 W, 42 °C | 100%<br>57.0&nbsp;dBA | 79.2&nbsp;°C |
+| Idle, 45&nbsp;W, 25&nbsp;°C air | 35%<br>34.2&nbsp;dBA | 51.3&nbsp;°C |
+| LLM decode, 120&nbsp;W, 30&nbsp;°C | 48%<br>41.1&nbsp;dBA | 77.4&nbsp;°C |
+| Full load, 200&nbsp;W, 30&nbsp;°C | 75%<br>50.8&nbsp;dBA | 77.8&nbsp;°C |
+| Sustained peak, 215&nbsp;W, 35&nbsp;°C | 93%<br>55.4&nbsp;dBA | 77.8&nbsp;°C |
+| Hot room, 200&nbsp;W, 45&nbsp;°C, hot kit | 100%<br>68.0&nbsp;dBA | 77.4&nbsp;°C |
+| Emer&shy;gency, 233&nbsp;W, 42&nbsp;°C, hot kit | 100%<br>68.0&nbsp;dBA | 78.2&nbsp;°C |
 
-"Fans" shows their speed and their noise. The power is the heat that reaches the heatsink. This table shows the quiet kit and the module only. In the last two rows the memory is over 80 °C, so they need the hot kit (see below). With 233 W and 45 °C air the modules would reach 82.3 °C.
+- **"Main chip"** is the surface of the hottest one of the four. "Fans" shows their speed and noise. The power is the heat that reaches the heatsink.
+- **The first four rows use the quiet kit** at the lowest speed that keeps the chips at 78 °C, and never below 35%.
+- **In the last two rows the memory is the hottest part:** 78.5 and 78.8 °C.
+- **The noise target of 38 dBA during decode is not met.** The fans need 41.1 dBA. At 30 °C a heatsink with 48 fins would be 2 dB quieter, but it would leave almost no reserve in hot air ([reasons](#choice-of-the-heatsink)).
 
-The values are higher than those published for Rev. 1.6. The old model left out the loss of the air that leaves through the bracket, the losses in the intake and the drag of the SSD heatsinks. The [3D flow](airflow.md) showed both.
+> [!IMPORTANT]
+> **Older versions of this page were too optimistic.** They counted with a chip surface of 35 x 35 mm, the size of the package. The newest 3D model of Axera and its product picture show a bare chip of only 12.8 x 10.0 mm. The heat is much more concentrated, so the chips get hotter. The new [heatsink](../heatsink.md) (`D-70`) is calculated for this.
 
-### Check the memory before choosing a fan speed
+**With the firmware of today the fans run faster than in the table.** Its fan curve is older than this model (`F-34`): 66% and 47.8 dBA during decode, 95% and 55.9 dBA at 200 W. The chips then stay at 62 and 69 °C.
 
-The table above shows the module tops only. A second calculation also checks the memory chips on the underside of the modules, which touch the backplates. It finds the airflow at which the two fans meet the resistance of the duct, and uses it for the modules and for the backplates.
+## Lowest fan speed
 
-| Kit, load, air | Fans | Memory, stress case |
+The surface of the chips is not the only limit. The memory on the far side of the modules is cooled through the boards and the backplates. This calculation follows the heat through module, board and backplate and finds the lowest fan speed at which chips and memory stay at or below 80 °C.
+
+| Kit, load, air | Fans | Stress case |
 | :--- | ---: | ---: |
-| Quiet, 200&nbsp;W, 30&nbsp;°C | 63%<br>47&nbsp;dBA | 75.8&nbsp;°C<br>77.5&nbsp;°C |
-| Quiet, 215&nbsp;W, 35&nbsp;°C | 80%<br>52&nbsp;dBA | 76.6&nbsp;°C<br>78.0&nbsp;°C |
-| Hot, 200&nbsp;W, 30&nbsp;°C | 48%<br>52&nbsp;dBA | 75.7&nbsp;°C<br>77.4&nbsp;°C |
-| Hot, 215&nbsp;W, 35&nbsp;°C | 61%<br>57&nbsp;dBA | 76.5&nbsp;°C<br>77.9&nbsp;°C |
-| Hot, 215&nbsp;W, 42&nbsp;°C | 85%<br>65&nbsp;dBA | 77.0&nbsp;°C<br>78.0&nbsp;°C |
-| Hot, 215&nbsp;W, 45&nbsp;°C | 92%<br>66&nbsp;dBA | 78.9&nbsp;°C<br>79.8&nbsp;°C |
-| Hot, 233&nbsp;W, 35&nbsp;°C | 70%<br>60&nbsp;dBA | 75.8&nbsp;°C<br>77.0&nbsp;°C |
-| Hot, 233&nbsp;W, 42&nbsp;°C | 92%<br>66&nbsp;dBA | 77.8&nbsp;°C<br>78.7&nbsp;°C |
+| Quiet, 200&nbsp;W, 30&nbsp;°C | 72% | 80% |
+| Quiet, 215&nbsp;W, 35&nbsp;°C | 88% | 99% |
+| Hot, 200&nbsp;W, 30&nbsp;°C | 55% | 61% |
+| Hot, 215&nbsp;W, 35&nbsp;°C | 67% | 76% |
+| Hot, 233&nbsp;W, 35&nbsp;°C | 72% | 82% |
+| Hot, 215&nbsp;W, 42&nbsp;°C | 86% | 100% |
+| Hot, 233&nbsp;W, 42&nbsp;°C | 94% | 82.0&nbsp;°C |
+| Hot, 200&nbsp;W, 45&nbsp;°C | 91% | 80.8&nbsp;°C |
+| Hot, 215&nbsp;W, 45&nbsp;°C | 80.4&nbsp;°C | 83.1&nbsp;°C |
 
-- **Stress case:** 10% less fan pressure, and 0.75 K/W in place of 0.50 K/W between a memory chip and its pad. Both are assumptions. They show how much room is left.
-- **233 W at 45 °C is not allowed with any kit.**
-- **The fan speeds are starting points for the tests.** The [data file](data/cooling_limits.csv) also has the lowest speed that keeps the memory at 78 °C. The [firmware](../../firmware/README.md) uses full speed above 70 °C and asks for less load if this is not enough. Measure the real fan speed and airflow, the pads and the hottest memory chip on the first boards.
+Where the table shows a temperature, full speed is not enough: it is the hottest part at 100%.
+
+- **Stress case:** 10% less fan pressure, a layer of compound twice as thick and a worse contact of the memory pads (0.75 K/W in place of 0.50 K/W). These are assumptions. They show how much room is left.
+- **215 W with 45 °C air** is about half a degree too much for the memory if no air moves behind the card. With slow air along the backplates the memory is 4 °C cooler. Without this air use at most 200 W.
+- **The [firmware](../../firmware/README.md) asks for less load** if full speed is not enough.
+- **Measure on the first boards:** real fan speed and airflow, the pads and the hottest memory chip.
 
 <details>
 <summary><b>Inputs of this calculation and data of the hot fan</b></summary>
 
-- Each backplate gets 8 W from the memory, which is part of the module power, and 10 W from other parts.
-- One memory chip has 1 W. Its package is 1.062 mm deep, the largest value of the drawing, and the longer aluminium block is used.
-- The outside of the backplate loses heat to still air, 12 W/(m² K).
-- The value in the table is always the hotter one of module top and memory chip.
+- One module gives 52 W: 44 W from the main chip and 1 W from each of its eight memory chips.
+- Three layers on each side of the card: modules, carrier board, backplate. The heat flows along the layers and from one to the next, also through the contacts of the connector.
+- The pads of the memory have 6 W/(m K). On the far side they sit on raised aluminium blocks in the windows of the boards.
+- Each 5 V converter gives 2 W to its backplate.
+- The outside of the backplates loses heat to still air, 12 W/(m² K).
 - The hot fan is rated 909 Pa, 32.6 CFM, 65 dBA and 19.2 W. [DigiKey](https://www.digikey.com/en/products/detail/mechatronics-fan-group/MR4028W12B1-6-RSR/13428208) had 322 pieces at $23.63 on 2026-12-30.
 - Two hot fans can draw 3.2 A. The resistor of the fan eFuse therefore changes from 30.1 kΩ to 24 kΩ, which raises the limit from about 3.5 A to about 4.4 A. This is an estimate from the data of the same eFuse family.
 
 </details>
+
+All values: [cooling_limits.csv](data/cooling_limits.csv).
 
 ## Fifteen minutes of changing load
 
@@ -75,17 +90,17 @@ The table above shows the module tops only. A second calculation also checks the
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/transient-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/transient-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/transient-dark.svg">
-  <img src="../assets/charts/transient-light.svg" width="100%" alt="Load, module temperature and fan noise over 900 seconds at three room temperatures">
+  <img src="../assets/charts/transient-light.svg" width="100%" alt="Load, chip temperature and fan noise over 900 seconds at three air temperatures">
 </picture>
 </p>
 
-The load goes from idle to decode, then to 215 W and for one minute to 233 W. The chart uses an older curve of the quiet kit and shows the modules only, not the memory. In this simulation the fan speed changes by at most 5% per second, so the noise has no sudden jumps. The [firmware](../../firmware/README.md) uses 6% per second up and 2.5% down, and full speed at once after a fault or above 70 °C.
+The load goes from idle to decode, then to 215 W and for one minute to 233 W. The chart uses a proposed fan curve with full speed at 78 °C. The firmware of today reaches full speed at 70 °C, so it is louder and the chips are cooler. The fan speed changes by at most 6% per second, so the noise has no sudden jumps.
 
-| Air | Highest temperature | Noise at 215&nbsp;W |
+| Air, kit | Highest chip | Noise at 215&nbsp;W |
 | :--- | ---: | ---: |
-| 30 °C | 73.3&nbsp;°C | 46.8&nbsp;dBA |
-| 35 °C | 75.1&nbsp;°C | 49.3&nbsp;dBA |
-| 45 °C | 79.5&nbsp;°C | 54.8&nbsp;dBA |
+| 30&nbsp;°C, quiet | 74.7&nbsp;°C | 52.5&nbsp;dBA |
+| 35&nbsp;°C, quiet | 76.8&nbsp;°C | 54.8&nbsp;dBA |
+| 42&nbsp;°C, hot | 77.2&nbsp;°C | 66.2&nbsp;dBA |
 
 ## Choice of the fans
 
@@ -94,23 +109,23 @@ The load goes from idle to decode, then to 215 W and for one minute to 233 W. Th
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/fan-curves-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/fan-curves-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/fan-curves-dark.svg">
-  <img src="../assets/charts/fan-curves-light.svg" width="100%" alt="Pressure and airflow curves of six fan options with the resistance curve of the card">
+  <img src="../assets/charts/fan-curves-light.svg" width="100%" alt="Pressure and airflow curves of seven fan options with the resistance curve of the card">
 </picture>
 </p>
 
 A fan works where its curve meets the dashed resistance curve of the card (dots). Quiet PC fans do not have enough pressure for this heatsink.
 
-Hottest module with the fans at full speed, 215 W and air of 45 °C:
+Hottest chip in °C, with the fans at full speed and 215 W:
 
-- **2x San Ace 40 `9GA0412P3J01`:** 79.4 °C. This is the **quiet kit**, only up to 35 °C because of the memory.
-- **2x Mechatronics `MR4028W12B1+6-RSR`:** 74.1 °C. This is the **hot kit**.
-- **1x San Ace B97 `9BMB12P2S01`:** 78.8 °C, passes.
-- **2x San Ace 38 `9GA0312P3J001`:** 78.1 °C, for two cards side by side.
-- **2x Arctic `S4028-15K`:** 89.3 °C, too hot.
-- **2x Arctic `S4028-6K`:** 207 °C, fails.
-- **2x Noctua `NF-A4x20`:** 390 °C, fails.
+| Fans | Air 35&nbsp;°C | Air 45&nbsp;°C |
+| :--- | ---: | ---: |
+| 2x San Ace 40 `9GA0412P3J01`, **quiet kit** | 75.5 | 86.3 |
+| 2x Mechatronics, **hot kit** | 68.9 | 79.4 |
+| 1x San Ace B97 `9BMB12P2S01` | 74.5 | 85.3 |
+| 2x San Ace 38 `9GA0312P3J001` | 73.3 | 84.0 |
+| 2x Arctic `S4028-15K` | 89.9 | 101.6 |
 
-The last two values only show that the fans cannot cool the card.
+2x Arctic `S4028-6K` and 2x Noctua `NF-A4x20` cannot cool the card at all.
 
 ## Choice of the heatsink
 
@@ -123,7 +138,18 @@ The last two values only show that the fans cannot cool the card.
 </picture>
 </p>
 
-More fins cool better but slow the air. With 44 fins the thermal resistance is 0.134 °C/W, the pressure drop is 24.8 mmH₂O and the gap between fins is 1.71 mm, which can still be manufactured.
+More fins cool better but slow the air. With 54 fins the thermal resistance from the plates to the air is 0.106 °C/W, the pressure drop is 44.1 mmH₂O at 22 CFM and the gap between fins is 1.31 mm, which is normal for stacked fins.
+
+| Fins | Noise, 120&nbsp;W | Chip, 233&nbsp;W |
+| ---: | ---: | ---: |
+| 44 | 38.2&nbsp;dBA | 81.2&nbsp;°C |
+| 48 | 39.2&nbsp;dBA | 79.6&nbsp;°C |
+| **54** | **41.1&nbsp;dBA** | **78.3&nbsp;°C** |
+
+- **Noise:** quiet kit, decode with 120 W and 30 °C air, chip at 78 °C.
+- **Chip:** hot kit at full speed, 233 W and 42 °C air.
+
+54 fins were chosen because the quality of heat pipes and compound is not known yet: [weak ones](../heatsink.md#open-points) cost 2 to 3 °C. If the first sample is good, a stack with fewer fins makes the card quieter. The [heatsink page](../heatsink.md#other-designs) compares also other materials.
 
 ## Along the card
 
@@ -132,52 +158,55 @@ More fins cool better but slow the air. With 44 fins the thermal resistance is 0
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/axial-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/axial-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/axial-dark.svg">
-  <img src="../assets/charts/axial-light.svg" width="100%" alt="Air and metal temperature along the length of the card">
+  <img src="../assets/charts/axial-light.svg" width="100%" alt="Temperature of the heatsink plate along the card, with heat pipes and with solid copper">
 </picture>
 </p>
 
-The two modules near the bracket receive warmer air. The vapour chamber spreads the heat, so they are only 1.3 °C hotter than the others. With plain copper the difference would be 7.7 °C.
+The two modules near the bracket receive warmer air. The heat pipes spread the heat, so these modules are only 2.8 °C hotter than the others. With plates of solid copper the difference would be 10.1 °C.
 
 ## Other parts
 
 | Part | Result | Limit |
 | :--- | ---: | ---: |
-| Memory under the modules, server air | 79.6&nbsp;°C | 80&nbsp;°C |
-| Memory under the modules, hot kit at 85%, 215 W, 42 °C air | 77.0&nbsp;°C | 80&nbsp;°C |
-| Memory under the modules, hot kit at 92%, 215 W, 45 °C air | 78.9&nbsp;°C | 80&nbsp;°C |
-| Memory above the modules | 75.5&nbsp;°C | 76&nbsp;°C |
-| SSD at 3 W, own heatsink, 42 °C air, full fan speed | 65.9&nbsp;°C | 70&nbsp;°C |
-| SSD at 3 W, own heatsink, 30 °C air, 45% fan speed | 67.9&nbsp;°C | 70&nbsp;°C |
+| Memory on the backplates, hot kit, 233&nbsp;W, 42&nbsp;°C air | 78.8&nbsp;°C | 80&nbsp;°C |
+| Memory on the backplates, hot kit, 200&nbsp;W, 45&nbsp;°C air | 78.5&nbsp;°C | 80&nbsp;°C |
+| Memory on the heatsink, hot kit, 233&nbsp;W, 42&nbsp;°C air | 72.9&nbsp;°C | 80&nbsp;°C |
+| SSD at 3&nbsp;W, quiet kit at 93%, 35&nbsp;°C air | 61.9&nbsp;°C | 70&nbsp;°C |
+| SSD at 3&nbsp;W, quiet kit at 55%, 30&nbsp;°C air | 68.0&nbsp;°C | 70&nbsp;°C |
+| SSD at 3&nbsp;W, hot kit, 45&nbsp;°C air | 67.1&nbsp;°C | 70&nbsp;°C |
 | SFP+ case | 67.5&nbsp;°C | 70&nbsp;°C |
 | Power stage chip | 92.3&nbsp;°C | 125&nbsp;°C |
 | PCIe switch chip | 96.1&nbsp;°C | 125&nbsp;°C |
 
-Air at 45 °C where not stated, 215 W, no air movement behind the backplates. A slow stream of air along the backplates lowers the memory by 3 to 8 °C. The margins on memory, SSD and SFP+ are small and depend on estimated pad and contact values. They need a measurement.
+The margins on memory, SSD and SFP+ are small and depend on estimated pad and contact values. They need a measurement.
 
-A drive that writes at its full 3 W needs at least 45% fan speed. At the 41% of the decode condition it would reach about 70 °C.
-
-At 2,000 m altitude with 35 °C air the modules reach 70.3 °C.
+A drive that writes at its full 3 W needs at least 55% fan speed. At the 48% of the decode condition it would reach 71.7 °C.
 
 ## In a server without own fans
 
-If the server pushes 25 CFM through the card at 45 °C, the modules reach 74.1 °C at 200 W, 76.3 °C at 215 W and 78.7 °C at 233 W.
+If the server pushes 25 CFM through the card, the chips reach 77.5 °C at 200 W and 79.6 °C at 215 W with air of 45 °C, and 78.4 °C at 233 W with air of 42 °C. At 2,000 m altitude with 35 °C air and 215 W they reach 73.4 °C.
+
+The card needs a pressure of 72.6 mmH₂O (712 Pa) for this airflow. Only strong server fans reach it.
 
 ## What the model leaves out
 
-- These pages use a 1D model. The loss of the duct and of the bracket grille comes from the [3D flow](airflow.md), which has not been measured either.
-- The temperature of the air inside the PC case is an input, not a result.
-- The contact between module and heatsink uses an assumed 0.048 °C/W for each module.
-- Noise comes from fan data sheets and a scaling law, not from a recording.
+- **Heatsink in 3D, air in 1D.** The heat flow in blocks, pipes and strips is a [3D calculation](../heatsink.md#repeat-it). The air between the fins comes from a formula. The loss of the duct and of the bracket grille comes from the [3D flow](airflow.md).
+- **Heat pipes.** Wick and steam are assumed with values on the safe side.
+- **Compound.** 0.08 °C·cm²/W, the highest value of the PTM7950 data sheet (0.04 to 0.08).
+- **The limit itself.** The Axera specification gives 80 °C for the surface of the plate that takes the heat, and the chip slows down at 100 °C inside. This project keeps 80 °C already on the chip, which is stricter.
+- **Air in the PC.** Its temperature is an input, not a result.
+- **Noise** comes from fan data sheets and a scaling law, not from a recording.
 
 ## Repeat it
 
 ```bash
+python3 docs/calc/heatsink_a4.py
 python3 docs/calc/cooling_limits.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
 ```
 
-Full output: [thermal_a4.txt](data/thermal_a4.txt), [thermal_sim_a4.txt](data/thermal_sim_a4.txt).
+Full output: [heatsink_a4.txt](data/heatsink_a4.txt), [thermal_a4.txt](data/thermal_a4.txt), [thermal_sim_a4.txt](data/thermal_sim_a4.txt).
 
 ---
 

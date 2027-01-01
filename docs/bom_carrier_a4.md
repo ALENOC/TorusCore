@@ -165,7 +165,8 @@ Cost for one card, where nothing else is stated:
 - **Assembly of the boards: $80 to $150.** With stencil and X-ray. Parts of 0201 size, one chip with 196 contacts, connectors with pins.
 - **Bridge `TorusBridge_A4`: $38.64 and the bare board.** Eight sockets TE `2327679-1` at $4.83 (DigiKey, 10 pieces). The 10-layer board of 200 x 39.64 mm has no price yet.
 - **Low-loss material and test coupons of the bridge (`D-46`): no price yet.** See [fast signals](simulations/signal-integrity.md#lowest-cost-qualification-path).
-- **Heatsink, two backplates and ducts: $125 to $240.** Estimate for five sets, milled. The price falls with the quantity.
+- **[Heatsink](heatsink.md) (`D-70`): no price yet.** It is made of common parts so that small workshops can offer it. Only the heat pipes have a known price: about $4 each, so $30 to $40 for the eight. Ask several makers with the [drawing](../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf).
+- **Two backplates and the ducts: no price yet.** Milled aluminium and printed plastic.
 - **Quiet fan kit (`D-48`), the standard one: about $35.50.** Two San Ace `9GA0412P3J01` at about $17.73.
 - **Hot fan kit (`D-48`), in place of the quiet one: $47.26.** Two Mechatronics `MR4028W12B1+6-RSR` at $23.63. For air above 35 °C or power above 215 W.
 - **Thermal pads, compound and insulating films: $24 to $46.** Estimate.

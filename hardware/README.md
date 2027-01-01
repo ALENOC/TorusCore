@@ -39,8 +39,9 @@ Folder [`libraries`](libraries):
 
 Folder [`mechanical`](mechanical), made with SolidCraft 0.47.0:
 
-- **Cooling parts alone:** `toruscore_a4_cooling`, as `.sc`, `.step` and `.json`. Heatsink, backplates, duct, fans, bracket, screws, pads and bridge. 402 bodies, 0 clashes.
-- **Complete card:** `toruscore_a4_full_assembly`, as `.sc`, `.step.gz` and `.json`. The same parts with both real boards. 2320 bodies, 0 clashes. The STEP file is compressed because it is larger than 100 MB.
+- **Heatsink:** `toruscore_a4_heatsink`, as `.sc`, `.step` and `.json`, and the [drawing for the maker](mechanical/toruscore_a4_heatsink_drawing.pdf). 150 bodies, 0 clashes. Explained on the [heatsink page](../docs/heatsink.md).
+- **Cooling parts alone:** `toruscore_a4_cooling`, as `.sc`, `.step` and `.json`. Heatsink, backplates, duct, fans, bracket, screws, pads and bridge. 476 bodies, 0 clashes.
+- **Complete card:** `toruscore_a4_full_assembly`, as `.sc`, `.step.gz` and `.json`. The same parts with both real boards. 2382 bodies, 0 clashes. The STEP file is compressed because it is larger than 100 MB.
 
 Sizes, materials and assembly are on the page [cooling design](../docs/thermal_cooling_design_a4.md).
 
@@ -49,16 +50,17 @@ Sizes, materials and assembly are on the page [cooling design](../docs/thermal_c
 Folder [`scripts`](scripts):
 
 - **`build_bom.py`** makes the parts list and the list on the parts page from the boards. With `--check` it only compares them.
+- **`build_heatsink_solidcraft.py`** makes the 3D model and the drawing of the heatsink.
 - **`build_cooling_solidcraft.py`** makes the 3D models of the card and stops if parts overlap.
 - **`build_3d_models.py`, `build_libraries.py`** make footprints and 3D models of parts.
 - **`build_schematics.py`, `build_pcbs.py`, `route_astar.py`, `build_toruscore_a4.py`** made the drafts of revisions 1.4 to 1.6. **Do not run them on the project files:** the boards were changed by hand after them, and the scripts would remove all corrections. Their output `schematic_pin_net_manifest.json` is out of date.
 
 ## What must be closed before fabrication
 
-- **Axera (`AX-4` to `AX-6`):** connector, height and windows of the module, electrical models of the 32 GT/s lanes, supply data.
+- **Axera (`AX-4` to `AX-6`):** connector and windows of the module, height of its main chip, electrical models of the 32 GT/s lanes, supply data.
 - **Diodes (`DI-4`):** the clock outputs of the PCIe switch may need resistors. The answer can change the boards.
 - **Board maker (`FAB-1`, `FAB-2`):** stack, impedance of 85 Ω ±10% and loss, with a test coupon. The list is on the [supplier page](../docs/gate0_vendor_checklist.md#3-board-maker), the prices in the [design specification](../DESIGN_SPEC.md#31-low-cost-laminate-lock-d-14-d-30).
-- **Temperature (`THM-1`):** a full 3D simulation of air and heat or a measurement.
+- **Temperature (`THM-1`):** a full 3D simulation of air and heat or a measurement, best with a first sample of the heatsink.
 
 ## Repeat the checks
 
@@ -71,7 +73,9 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
+python3 hardware/scripts/build_heatsink_solidcraft.py
 python3 hardware/scripts/build_cooling_solidcraft.py --mode both
 for b in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations \

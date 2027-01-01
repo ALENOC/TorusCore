@@ -42,6 +42,7 @@ TorusCore は、普通の PC で大規模言語モデルを動かすためのオ
   <a href="#the-card">カード</a> &nbsp;·&nbsp;
   <a href="#the-boards">基板</a> &nbsp;·&nbsp;
   <a href="#cooling">冷却</a> &nbsp;·&nbsp;
+  <a href="#heatsink">ヒートシンク</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">シミュレーション</a> &nbsp;·&nbsp;
   <a href="#project-status">状況</a> &nbsp;·&nbsp;
   <a href="#help-the-project">協力</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="空気の流れのアニメーション。ファンから入り、ヒートシンクで温まり、ブラケットのグリルから出ます"></p>
 
-二基の 40 mm ファンが、密閉ダクトを通して空気を送ります。44 枚のフィンを持つ銅ヒートシンクが、下から二つ、上から二つ、四つのモジュールすべてに同時に接触します。空気はブラケットのグリルから PC の外へ出ます。アニメーションは、カバーを非表示にした [3D 流体計算](../simulations/airflow.md)です。色は空気の温度を表します。
+二基の 40 mm ファンが、密閉ダクトを通して空気を送ります。銅の[ヒートシンク](#heatsink)が、下から二つ、上から二つ、四つのモジュールすべてに同時に接触します。空気はブラケットのグリルから PC の外へ出ます。アニメーションは、カバーを非表示にした [3D 流体計算](../simulations/airflow.md)です。色は空気の温度を表します。
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="カードの分解図"></p>
 
@@ -179,15 +180,42 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 
 画像はプロジェクトの CAD ファイルから作成しています。印刷ロゴはイメージとして描いたものです。
 
+<a id="heatsink"></a>
+
+## ヒートシンク
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="ヒートシンク単体：平らなヒートパイプを持つ二枚の銅プレート、チップとメモリ用の盛り上がった銅、プレートの間のアルミフィン"></p>
+
+モジュールのメインチップには蓋がありません。ヒートシンクは、わずか 12.8 x 10.0 mm のむき出しのシリコンに直接触れます。そのため、熱が出る場所に**盛り上がった銅**があります。メインチップごとに銅ブロックが一つ、メモリチップ二つごとに銅バーが一本です。**ヒートパイプ**は中に少量の水が入った密閉銅管で、熱をカードの長さ方向に運びます。薄いアルミフィンがその熱を空気に渡します。
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="分解したヒートシンクの部品"></p>
+
+| 部品 | 数 | 寸法（mm） |
+| :--- | ---: | ---: |
+| 平らなヒートパイプ | 8 | 2.0 x 8.3 x 174 |
+| メインチップ用の銅ブロック | 4 | 24 x 24 x 1.0 |
+| メモリ用の銅バー | 8 | 12 x 40 x 1.0 |
+| アルミフィン | 54 | 厚さ 0.2 |
+| ヒートシンク全体、567 g | 1 | 176 x 80 x 19 |
+
+- **低価格で作れる設計。** 一般的な部品、一回のはんだ付け、片面一回の切削だけで作れるので、小さな工場でも対応できます。
+- **ヒートパイプはしっかり固定されます。** 全長にわたってはんだ付けされ、片側はフィン、反対側は銅バーと銅ブロックに固定されています。計算では、50 g の衝撃ではんだにかかる負荷は最大 1.0 MPa です。100 °C でもはんだは 15.6 MPa に耐えます。試作品での確認が必要です。
+- **メーカー向けファイル：** [図面（PDF）](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf)と [3D モデル（STEP）](../../hardware/mechanical/toruscore_a4_heatsink.step)。
+
+> [!WARNING]
+> **試作品も含めて、まだ注文しないでください。** メインチップの高さがまだ確定していません。Axera による確認か、実物のモジュールの測定が必要です。
+
+[ヒートシンクのページ](../heatsink.md)（英語）に、すべての部品、公差、温度、メーカーに確認する内容があります。
+
 <a id="simulations"></a>
 
 ## シミュレーション
 
 | 確認項目 | 結果 | 限度値 |
 | :--- | ---: | ---: |
-| モジュール温度、215 W、35 °C の空気 | 78.3&nbsp;°C | 80&nbsp;°C |
-| ファン位置で最も熱い空気、215 W、静音 / 強力ファンキット | 35 / 45&nbsp;°C | - |
-| モデルが応答中のファン騒音 | 38&nbsp;dBA | 38&nbsp;dBA |
+| チップ温度、215 W、35 °C の空気 | 77.8&nbsp;°C | 80&nbsp;°C |
+| ファン位置で最も熱い空気、静音キット 215 W / 強力キット 200 W | 35 / 45&nbsp;°C | - |
+| モデルが応答中のファン騒音 | 41&nbsp;dBA | 38&nbsp;dBA |
 | 32 本の高速レーンで最も小さいアイ | 56.7&nbsp;mV<br>0.53&nbsp;UI | 15&nbsp;mV<br>0.30&nbsp;UI 以上 |
 | 最悪の 32 GT/s レーンの損失、カード一枚、公称値 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 同じレーン、基板材料が最悪条件の場合 | 29.0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 
 **公称値**と**最悪条件**は基板材料の状態を表します。公称値は標準の基板材料の典型的なロットです。最悪条件は、同じ材料で損失が 20% 大きいロットです。これはプロジェクトの仮定であり、測定値ではありません（[正確な意味](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)）。
 
-独立したレビューはまだ行われていません。表の一行は目標値を超えています。基板材料が最悪条件の場合、PCB-A と PCB-B の間の 16 本のレーンのうち 4 本で、損失が 28 dB を超えます。モデルでは、これらのレーンのアイは開いたままです。提案中の二枚リングでは、公称値でも一つのレーンが目標値を超えます。10 Gb/s では、標準の基板材料を使ったモデル計算で、二つの SFP+ ポートのすべての銅の経路が 8.2 dB の限度値を下回ります。理由と対策案は[高速信号](../simulations/signal-integrity.md)で説明しています。
+独立したレビューはまだ行われていません。表の二行は目標値を超えています。一つ目は騒音です。小さなむき出しのチップには、計画より多くの空気が必要です。二つ目は損失です。基板材料が最悪条件の場合、PCB-A と PCB-B の間の 16 本のレーンのうち 4 本で、損失が 28 dB を超えます。モデルでは、これらのレーンのアイは開いたままです。提案中の二枚リングでは、公称値でも一つのレーンが目標値を超えます。10 Gb/s では、標準の基板材料を使ったモデル計算で、二つの SFP+ ポートのすべての銅の経路が 8.2 dB の限度値を下回ります。理由と対策案は[高速信号](../simulations/signal-integrity.md)で説明しています。
 
 ### 高速レーン
 
@@ -219,7 +247,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="六つの動作条件におけるモジュール温度とファン騒音">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="六つの動作条件におけるチップとメモリの温度とファン騒音">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 
 配線と 3D アセンブリは完了しています。次の点が解決するまで、製造は保留です。
 
-- **モジュールの高さ。** Axera の二つの文書で 1.97 mm の差があります。ヒートシンクはこの値に左右されます。
+- **メインチップの高さ。** Axera の公開資料には 2.00、2.44、3.97 mm という値があります。ヒートシンクはこの値に左右されます。
 - **モジュールのコネクタとねじ。** 型番、ランドパターン、モジュールの固定方法を Axera に確認する必要があります。
 - **32 GT/s リンク。** ブリッジで損失が増えます。Axera とソケットメーカーの電気モデルで信号を確認する必要があります。提案中の二枚リングには、より良い材料か短い配線が必要です。
 - **PCIe スイッチのクロック出力。** 公開データシートには、グラウンドへの抵抗が必要かどうかが書かれていません。答えによって基板が変わる可能性があるため、製造の前に Diodes の回答が必要です。
 - **気流と温度。** 余裕は小さいです。試作機で実測する必要があります。
 - **基板メーカー。** 層構成、インピーダンス、金接点の確認と、テストクーポンが必要です。
-- **コントローラのファームウェア。** 作成済みで、PC とエミュレータでのテストに合格していますが、実際のカードではまだ一度も動かしていません。
+- **コントローラのファームウェア。** 作成済みで、PC とエミュレータでのテストに合格していますが、実際のカードではまだ一度も動かしていません。温度の限度値は、むき出しのチップに合わせて設定し直す必要があります。
 
 完全な一覧は [docs/status.md](../status.md) にあります。Axera への質問は [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md) にあります。
 
@@ -273,6 +301,7 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 - [docs/simulations](../simulations/README.md)：すべてのシミュレーション結果
 - [docs/bridges.md](../bridges.md)：一枚用と二枚用のブリッジ基板
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：カードの仕組みと予想速度
+- [docs/heatsink.md](../heatsink.md)：ヒートシンク（部品、図面、製作の依頼）
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md)：冷却設計
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md)：部品表と費用
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：マイコンのピン配置と電源シーケンス
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

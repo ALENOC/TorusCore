@@ -42,6 +42,7 @@ TorusCore é uma placa portadora de hardware aberto que executa grandes modelos 
   <a href="#the-card">Placa</a> &nbsp;·&nbsp;
   <a href="#the-boards">PCBs</a> &nbsp;·&nbsp;
   <a href="#cooling">Refrigeração</a> &nbsp;·&nbsp;
+  <a href="#heatsink">Dissipador</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">Simulações</a> &nbsp;·&nbsp;
   <a href="#project-status">Status</a> &nbsp;·&nbsp;
   <a href="#help-the-project">Ajude</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ Frente e verso da PCB-A, depois da PCB-B. As aberturas dão espaço para os chip
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="Animação do ar: ele entra pelas ventoinhas, esquenta no dissipador e sai pela grade do suporte"></p>
 
-Duas ventoinhas de 40 mm empurram o ar por um duto vedado. Um dissipador de cobre com 44 aletas toca os quatro módulos de uma vez, dois por baixo e dois por cima. O ar sai do PC pela grade do suporte. A animação mostra um [cálculo de fluxo 3D](../simulations/airflow.md) com as tampas ocultas. A cor é a temperatura do ar.
+Duas ventoinhas de 40 mm empurram o ar por um duto vedado. Um [dissipador](#heatsink) de cobre toca os quatro módulos de uma vez, dois por baixo e dois por cima. O ar sai do PC pela grade do suporte. A animação mostra um [cálculo de fluxo 3D](../simulations/airflow.md) com as tampas ocultas. A cor é a temperatura do ar.
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="Vista explodida da placa"></p>
 
@@ -179,15 +180,42 @@ De cima para baixo: backplate, PCB-B, dissipador com duto e ventoinhas, PCB-A, b
 
 As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado apenas como ilustração.
 
+<a id="heatsink"></a>
+
+## Dissipador
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="O dissipador sozinho: duas chapas de cobre com tubos de calor planos, cobre elevado para chips e memória, aletas de alumínio entre as chapas"></p>
+
+Os chips principais dos módulos não têm tampa: o dissipador toca o silício exposto, de apenas 12,8 x 10,0 mm. Por isso ele tem **cobre elevado** onde o calor nasce: um bloco sobre cada chip principal e uma barra sobre cada dois chips de memória. Os **tubos de calor (heat pipes)**, tubos de cobre fechados com um pouco de água dentro, levam o calor ao longo da placa. Aletas finas de alumínio passam o calor para o ar.
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="As peças do dissipador separadas"></p>
+
+| Peça | Qtd. | Medidas em mm |
+| :--- | ---: | ---: |
+| Tubos de calor planos | 8 | 2,0 x 8,3 x 174 |
+| Blocos de cobre para os chips principais | 4 | 24 x 24 x 1,0 |
+| Barras de cobre para a memória | 8 | 12 x 40 x 1,0 |
+| Aletas de alumínio | 54 | 0,2 de espessura |
+| Dissipador completo, 567 g | 1 | 176 x 80 x 19 |
+
+- **Feito para custar pouco.** Ele precisa só de peças comuns, uma soldagem e uma fresagem por lado, então oficinas pequenas também podem oferecê-lo.
+- **Os tubos de calor ficam firmes no lugar.** Eles são soldados em todo o comprimento, entre as aletas de um lado e as barras e os blocos de cobre do outro. No cálculo, um choque de 50 g carrega a solda com no máximo 1,0 MPa. A 100 °C a solda aguenta 15,6 MPa. Uma amostra precisa confirmar isso.
+- **Arquivos para o fabricante:** [desenho (PDF)](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf) e [modelo 3D (STEP)](../../hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **Ainda não o encomende, nem como amostra.** A altura do chip principal ainda está em aberto: a Axera precisa confirmá-la, ou um módulo real precisa ser medido.
+
+A [página do dissipador](../heatsink.md) traz todas as peças, as tolerâncias, as temperaturas e o que perguntar a um fabricante (em inglês).
+
 <a id="simulations"></a>
 
 ## Simulações
 
 | Teste | Valor | Limite |
 | :--- | ---: | ---: |
-| Tempe&shy;ratura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
-| Ar mais quente nas ventoinhas, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
-| Ruído das ventoinhas enquanto um modelo responde | 38&nbsp;dBA | 38&nbsp;dBA |
+| Tempe&shy;ratura dos chips, 215 W, ar a 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
+| Ar mais quente nas ventoinhas, kit silencioso com 215 W / potente com 200 W | 35 / 45&nbsp;°C | - |
+| Ruído das ventoinhas enquanto um modelo responde | 41&nbsp;dBA | 38&nbsp;dBA |
 | Menor olho das 32 lanes rápidas | 56,7&nbsp;mV<br>0,53&nbsp;UI | no mínimo 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perda da pior lane de 32 GT/s, uma placa, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | A mesma lane, pior caso do material da PCB | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 
 **Nominal** e **pior caso** descrevem o material da PCB. Nominal é um lote típico do laminado padrão. O pior caso é um lote do mesmo laminado com 20% mais perda. É uma hipótese do projeto, não um valor medido ([significado exato](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do objetivo: no pior caso do material, 4 das 16 lanes entre PCB-A e PCB-B perdem mais de 28 dB. No modelo, os olhos delas continuam abertos. No anel proposto de duas placas, uma lane fica acima do objetivo também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+Ainda não foi feita nenhuma revisão independente. Duas linhas da tabela estão acima do objetivo. A primeira é o ruído: os pequenos chips expostos precisam de mais ar do que o previsto. A segunda é a perda: no pior caso do material, 4 das 16 lanes entre PCB-A e PCB-B perdem mais de 28 dB. No modelo, os olhos delas continuam abertos. No anel proposto de duas placas, uma lane fica acima do objetivo também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
 
 ### Lanes rápidas
 
@@ -219,7 +247,7 @@ Os módulos trocam dados por 32 lanes, cada uma a 32 GT/s. A imagem mostra as du
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura do módulo e ruído das ventoinhas em seis condições de operação">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura dos chips e da memória e ruído das ventoinhas em seis condições de operação">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ Os módulos trocam dados por 32 lanes, cada uma a 32 GT/s. A imagem mostra as du
 
 O roteamento e a montagem 3D estão concluídos. A fabricação está suspensa até que estes pontos sejam resolvidos:
 
-- **Altura do módulo.** Dois documentos da Axera diferem em 1,97 mm. O dissipador depende desse valor.
+- **Altura do chip principal.** Os documentos públicos da Axera dão 2,00, 2,44 e 3,97 mm. O dissipador depende desse valor.
 - **Conector do módulo e parafusos.** A Axera precisa confirmar o código da peça, o land pattern e a forma de fixar o módulo.
 - **Links de 32 GT/s.** A ponte aumenta a perda. O sinal precisa ser verificado com os modelos elétricos da Axera e do fabricante do soquete, e o anel proposto de duas placas precisa de um material melhor ou de trilhas mais curtas.
 - **Saídas de clock do switch PCIe.** A folha de dados pública não diz se elas precisam de resistores para o terra. A Diodes precisa responder antes da fabricação, porque a resposta pode mudar as placas.
 - **Fluxo de ar e temperatura.** As margens são pequenas. Elas precisam de uma medição em uma amostra.
 - **Fabricante das PCBs.** O empilhamento, a impedância e os contatos dourados precisam de confirmação e de um cupom de teste.
-- **Firmware do controlador.** Está escrito e passa nos testes em um PC e em um emulador, mas nunca rodou em uma placa.
+- **Firmware do controlador.** Está escrito e passa nos testes em um PC e em um emulador, mas nunca rodou em uma placa. Seus limites de temperatura precisam ser ajustados de novo para os chips expostos.
 
 A lista completa está em [docs/status.md](../status.md). As perguntas para a Axera estão em [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -273,6 +301,7 @@ Se você encontrar algo para corrigir, [abra uma issue](https://github.com/ALENO
 - [docs/simulations](../simulations/README.md): todos os resultados de simulação
 - [docs/bridges.md](../bridges.md): PCBs de ponte para uma e duas placas
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): como a placa funciona, velocidade esperada
+- [docs/heatsink.md](../heatsink.md): dissipador: peças, desenho, como mandar fabricar
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): projeto da refrigeração
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista de componentes e custo
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pinos do microcontrolador e sequência de energização
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

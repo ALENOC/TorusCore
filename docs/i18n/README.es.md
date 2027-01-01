@@ -42,6 +42,7 @@ TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes model
   <a href="#the-card">Tarjeta</a> &nbsp;·&nbsp;
   <a href="#the-boards">Placas</a> &nbsp;·&nbsp;
   <a href="#cooling">Refrigeración</a> &nbsp;·&nbsp;
+  <a href="#heatsink">Disipador</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">Simulaciones</a> &nbsp;·&nbsp;
   <a href="#project-status">Estado</a> &nbsp;·&nbsp;
   <a href="#help-the-project">Ayuda</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ Cara superior e inferior de la PCB-A, y después de la PCB-B. Las aberturas deja
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="Animación del aire: entra por los ventiladores, se calienta en el disipador y sale por la rejilla de la chapa"></p>
 
-Dos ventiladores de 40 mm empujan el aire por un conducto sellado. Un disipador de cobre con 44 aletas toca los cuatro módulos a la vez, dos desde abajo y dos desde arriba. El aire sale del PC por la rejilla de la chapa. La animación muestra un [cálculo 3D del flujo](../simulations/airflow.md) con las tapas ocultas. El color indica la temperatura del aire.
+Dos ventiladores de 40 mm empujan el aire por un conducto sellado. Un [disipador](#heatsink) de cobre toca los cuatro módulos a la vez, dos desde abajo y dos desde arriba. El aire sale del PC por la rejilla de la chapa. La animación muestra un [cálculo 3D del flujo](../simulations/airflow.md) con las tapas ocultas. El color indica la temperatura del aire.
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="Vista despiezada de la tarjeta"></p>
 
@@ -179,15 +180,42 @@ De arriba abajo: placa trasera, PCB-B, disipador con conducto y ventiladores, PC
 
 Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está dibujado como ilustración.
 
+<a id="heatsink"></a>
+
+## Disipador
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="El disipador solo: dos placas de cobre con tubos de calor planos, cobre elevado para chips y memoria, aletas de aluminio entre las placas"></p>
+
+Los chips principales de los módulos no tienen tapa: el disipador toca el silicio desnudo, de solo 12,8 x 10,0 mm. Por eso tiene **cobre elevado** donde nace el calor: un bloque sobre cada chip principal y una barra sobre cada dos chips de memoria. Los **tubos de calor**, tubos de cobre cerrados con un poco de agua dentro, llevan el calor a lo largo de la tarjeta. Unas aletas finas de aluminio lo pasan al aire.
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="Las piezas del disipador separadas"></p>
+
+| Pieza | Cant. | Medidas en mm |
+| :--- | ---: | ---: |
+| Tubos de calor planos | 8 | 2,0 x 8,3 x 174 |
+| Bloques de cobre para los chips principales | 4 | 24 x 24 x 1,0 |
+| Barras de cobre para la memoria | 8 | 12 x 40 x 1,0 |
+| Aletas de aluminio | 54 | 0,2 de grosor |
+| Disipador completo, 567 g | 1 | 176 x 80 x 19 |
+
+- **Pensado para costar poco.** Solo necesita piezas comunes, una soldadura y un fresado por lado, así que también pueden ofrecerlo talleres pequeños.
+- **Los tubos de calor quedan firmes en su sitio.** Están soldados en toda su longitud, entre las aletas por un lado y las barras y los bloques de cobre por el otro. En el cálculo, un golpe de 50 g carga la soldadura con 1,0 MPa como máximo. A 100 °C la soldadura aguanta 15,6 MPa. Una muestra debe confirmarlo.
+- **Archivos para el fabricante:** [plano (PDF)](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf) y [modelo 3D (STEP)](../../hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **No lo pidas todavía, ni siquiera como muestra.** La altura del chip principal sigue abierta: Axera debe confirmarla o hay que medir un módulo real.
+
+La [página del disipador](../heatsink.md) tiene todas las piezas, las tolerancias, las temperaturas y qué preguntar a un fabricante (en inglés).
+
 <a id="simulations"></a>
 
 ## Simulaciones
 
 | Prueba | Valor | Límite |
 | :--- | ---: | ---: |
-| Tempe&shy;ratura de los módulos, 215 W, aire a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
-| Aire más caliente en los ventila&shy;dores, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
-| Ruido de los ventila&shy;dores mientras responde un modelo | 38&nbsp;dBA | 38&nbsp;dBA |
+| Tempe&shy;ratura de los chips, 215 W, aire a 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
+| Aire más caliente en los ventila&shy;dores, kit silencioso con 215 W / potente con 200 W | 35 / 45&nbsp;°C | - |
+| Ruido de los ventila&shy;dores mientras responde un modelo | 41&nbsp;dBA | 38&nbsp;dBA |
 | Ojo más pequeño de los 32 carriles rápidos | 56,7&nbsp;mV<br>0,53&nbsp;UI | al menos 15&nbsp;mV<br>0,30&nbsp;UI |
 | Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | El mismo carril, material de placa en el peor caso | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 
 **Nominal** y **peor caso** describen el material de la placa. Nominal es un lote típico del laminado estándar. El peor caso es un lote del mismo laminado con un 20% más de pérdida. Es una hipótesis del proyecto, no un valor medido ([significado exacto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su objetivo: con el material en el peor caso, 4 de los 16 carriles entre PCB-A y PCB-B pierden más de 28 dB. En el modelo, sus ojos siguen abiertos. En el anillo propuesto de dos tarjetas, un carril supera el objetivo también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+Todavía no se ha hecho ninguna revisión independiente. Dos líneas de la tabla superan su objetivo. La primera es el ruido: los pequeños chips desnudos necesitan más aire de lo previsto. La segunda es la pérdida: con el material en el peor caso, 4 de los 16 carriles entre PCB-A y PCB-B pierden más de 28 dB. En el modelo, sus ojos siguen abiertos. En el anillo propuesto de dos tarjetas, un carril supera el objetivo también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
 
 ### Carriles rápidos
 
@@ -219,7 +247,7 @@ Los módulos intercambian datos por 32 carriles, cada uno a 32 GT/s. La imagen m
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura de los módulos y ruido de los ventiladores en seis condiciones de funcionamiento">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura de chips y memoria y ruido de los ventiladores en seis condiciones de funcionamiento">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ Los módulos intercambian datos por 32 carriles, cada uno a 32 GT/s. La imagen m
 
 El ruteado y el montaje 3D están completos. La fabricación está detenida hasta que se cierren estos puntos:
 
-- **Altura del módulo.** Dos documentos de Axera difieren en 1,97 mm. El disipador depende de este valor.
+- **Altura del chip principal.** Los documentos públicos de Axera dan 2,00, 2,44 y 3,97 mm. El disipador depende de este valor.
 - **Conector y tornillos del módulo.** Axera debe confirmar la referencia, la huella y la forma de fijar el módulo.
 - **Enlaces de 32 GT/s.** El puente añade pérdidas. La señal debe comprobarse con los modelos eléctricos de Axera y del fabricante de los zócalos, y el anillo propuesto de dos tarjetas necesita un material mejor o pistas más cortas.
 - **Salidas de reloj del switch PCIe.** La hoja de datos pública no dice si necesitan resistencias a masa. Diodes debe responder antes de la fabricación, porque la respuesta puede cambiar las placas.
 - **Flujo de aire y temperatura.** Los márgenes son pequeños. Hace falta una medición en una muestra.
 - **Fabricante de las placas.** El apilado, la impedancia y los contactos dorados necesitan confirmación y un cupón de prueba.
-- **Firmware del controlador.** Está escrito y pasa sus pruebas en un PC y en un emulador, pero nunca se ha ejecutado en una tarjeta.
+- **Firmware del controlador.** Está escrito y pasa sus pruebas en un PC y en un emulador, pero nunca se ha ejecutado en una tarjeta. Sus límites de temperatura deben ajustarse de nuevo para los chips desnudos.
 
 La lista completa está en [docs/status.md](../status.md). Las preguntas para Axera están en [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -273,6 +301,7 @@ Si encuentra algo que corregir, [abra una issue](https://github.com/ALENOC/Torus
 - [docs/simulations](../simulations/README.md): todos los resultados de las simulaciones
 - [docs/bridges.md](../bridges.md): placas puente para una y dos tarjetas
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): cómo funciona la tarjeta, velocidad esperada
+- [docs/heatsink.md](../heatsink.md): disipador: piezas, plano, cómo encargarlo
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): diseño de la refrigeración
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista de componentes y coste
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pines del microcontrolador y secuencia de encendido
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

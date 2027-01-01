@@ -25,7 +25,8 @@ Heights, connector and electrical data are also in the public request [`AXERA-TE
 
 ### AX-5: heights and connector (open, blocking)
 
-- **Main chip (`F-16`).** Which height is right: 3.97 mm of the 3D model or 2.00 mm of the drawing?
+- **Main chip (`F-16`).** Which height is right? The drawing has 2.00 mm, the first 3D model 3.97 mm and the [newest 3D model](https://huggingface.co/AXERA-TECH/A256S-Community-Hub/tree/main/hardware) (2026-12-24) 2.44 mm. This model and the picture on the [product page](https://www.axera-tech.com/en/product/3296.html) show a chip without lid: is this also so on the modules that are sold?
+- **Force on the chip.** Which pressure is allowed on the bare chip, and where does the limit of 80 °C of the specification apply: on the chip or on the plate of the cooler?
 - **Inductors.** 6.95 or 4.84 mm, and 2.77 or 1.80 mm?
 - **Connector (`F-11`).** Is TE `2513069-1` the right part, with its contacts and its torque? Is it sold with the module?
 - **Board windows under the memory chips (`D-40`).** Are they allowed?
@@ -103,7 +104,7 @@ Heights, connector and electrical data are also in the public request [`AXERA-TE
 
 ### THM-1: temperatures (open)
 
-- **Question.** A full 3D simulation of air and heat, or a measurement on the first card. The model of the heatsink gives 0.134 °C/W.
-- **Why.** Needed before the tools of the heatsink are paid.
+- **Question.** A full 3D simulation of air and heat, or a measurement on the first card. The model of the [heatsink](heatsink.md) gives 0.106 °C/W from its plates to the air and 77.8 °C on the chips at 215 W.
+- **Why.** The margins are small. One sample of the heatsink can be measured first, before more are ordered.
 
 **Closed:** MECH-1, mirrored positions of PCB-B, checked in the 3D assembly with 0 overlaps. Older questions about the Microchip switches `PM40028` and `PM40036`: the project uses the Diodes switch (`D-12`).

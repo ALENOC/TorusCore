@@ -73,6 +73,8 @@ After a fault both 12 V branches stay off, also after a restart of the controlle
 
 No branch gets power without a permit from [cooling_step](cooling_guard.h). It needs both fans at speed before the modules start. When a fan, a supply, a sensor or a temperature fails, it takes the permit away and does not give it back. The permit alone is not enough: cable, power and reset times are checked too.
 
+**The temperature limits must be set again (`F-34`).** The values in [src/board.h](src/board.h) are older than the new [heatsink](../docs/heatsink.md). They are on the safe side, but the fans run faster than needed and the card asks for less load too early. See [fans and their control](../docs/thermal_cooling_design_a4.md#fans-and-their-control).
+
 ## Data between the modules and the controller
 
 The controller reads each module over I2C0. The module answers at address `0x64` like a small memory of 256 bytes. Linux has a driver for this. Set it up on each module, then start the agent:

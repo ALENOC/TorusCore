@@ -42,6 +42,7 @@ TorusCore 是一张开源硬件载板卡，可以在普通 PC 上运行大语言
   <a href="#the-card">整卡</a> &nbsp;·&nbsp;
   <a href="#the-boards">电路板</a> &nbsp;·&nbsp;
   <a href="#cooling">散热</a> &nbsp;·&nbsp;
+  <a href="#heatsink">散热器</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">仿真</a> &nbsp;·&nbsp;
   <a href="#project-status">状态</a> &nbsp;·&nbsp;
   <a href="#help-the-project">参与</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="气流动画：空气从风扇进入，在散热器中升温，从挡板的格栅排出"></p>
 
-两个 40 mm 风扇把空气推过一个密封风道。一个有 44 片鳍片的铜散热器同时接触全部四个模块，两个在下面，两个在上面。空气通过挡板的格栅排出机箱。动画展示了隐藏盖板后的 [3D 流动计算](../simulations/airflow.md)。颜色表示空气温度。
+两个 40 mm 风扇把空气推过一个密封风道。一个铜[散热器](#heatsink)同时接触全部四个模块，两个在下面，两个在上面。空气通过挡板的格栅排出机箱。动画展示了隐藏盖板后的 [3D 流动计算](../simulations/airflow.md)。颜色表示空气温度。
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="整卡爆炸图"></p>
 
@@ -179,15 +180,42 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 这些图片来自项目的 CAD 文件。印刷的标志仅为示意绘制。
 
+<a id="heatsink"></a>
+
+## 散热器
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="单独的散热器：两块带扁平热管的铜板，为芯片和内存准备的凸起铜块，铜板之间是铝鳍片"></p>
+
+模块的主芯片没有顶盖：散热器直接接触裸露的硅片，只有 12.8 x 10.0 mm。因此在发热的位置有**凸起的铜**：每个主芯片上有一个铜块，每两颗内存芯片上有一根铜条。**热管**是内部有少量水的密封铜管，把热量沿板卡的长度方向传开。薄铝鳍片再把热量传给空气。
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="拆开的散热器零件"></p>
+
+| 零件 | 数量 | 尺寸（mm） |
+| :--- | ---: | ---: |
+| 扁平热管 | 8 | 2.0 x 8.3 x 174 |
+| 主芯片的铜块 | 4 | 24 x 24 x 1.0 |
+| 内存的铜条 | 8 | 12 x 40 x 1.0 |
+| 铝鳍片 | 54 | 厚 0.2 |
+| 完整散热器，567 g | 1 | 176 x 80 x 19 |
+
+- **为低价格而设计。** 只需要常见零件、一次焊接和每面一次铣削，小型工厂也能制作。
+- **热管固定牢固。** 热管全长焊接，一侧是鳍片，另一侧是铜条和铜块。计算中，50 g 的冲击给焊料带来的载荷最多为 1.0 MPa。在 100 °C 时焊料可以承受 15.6 MPa。这需要用样品确认。
+- **给制造商的文件：** [图纸（PDF）](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf)和 [3D 模型（STEP）](../../hardware/mechanical/toruscore_a4_heatsink.step)。
+
+> [!WARNING]
+> **暂时不要订购，样品也不要。** 主芯片的高度还没有确定：需要 Axera 确认，或者测量真实的模块。
+
+[散热器页面](../heatsink.md)（英文）列出了全部零件、公差、温度以及应向制造商询问的内容。
+
 <a id="simulations"></a>
 
 ## 仿真
 
 | 检查项 | 结果 | 限值 |
 | :--- | ---: | ---: |
-| 模块温度，215 W，35 °C 空气 | 78.3&nbsp;°C | 80&nbsp;°C |
-| 风扇处最热空气，215 W，静音 / 强力风扇套件 | 35 / 45&nbsp;°C | - |
-| 模型回答时的风扇噪声 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 芯片温度，215 W，35 °C 空气 | 77.8&nbsp;°C | 80&nbsp;°C |
+| 风扇处最热空气，静音套件 215 W / 强力套件 200 W | 35 / 45&nbsp;°C | - |
+| 模型回答时的风扇噪声 | 41&nbsp;dBA | 38&nbsp;dBA |
 | 32 条高速通道中最小的眼图开口 | 56.7&nbsp;mV<br>0.53&nbsp;UI | 至少 15&nbsp;mV<br>0.30&nbsp;UI |
 | 最差 32 GT/s 通道的损耗，单卡，标称值 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 同一通道，最差情况的板材 | 29.0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 **标称值**和**最差情况**描述的是板材。标称值指标准板材的典型批次。最差情况指同一种板材中损耗高 20% 的批次。这是本项目的假设，不是实测值（[确切含义](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)）。
 
-目前还没有做过任何独立评审。表中有一行超出目标值：在最差情况的板材下，PCB-A 与 PCB-B 之间的 16 条通道中有 4 条损耗超过 28 dB。在模型中，它们的眼图仍然张开。在提议的双卡环路中，有一条通道即使按标称值也超出目标值。在 10 Gb/s 时，按模型计算，使用标准板材时两个 SFP+ 端口的所有铜线路径都低于 8.2 dB 限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
+目前还没有做过任何独立评审。表中有两行超出目标值。第一行是噪声：小尺寸的裸芯片需要比计划更多的空气。第二行是损耗：在最差情况的板材下，PCB-A 与 PCB-B 之间的 16 条通道中有 4 条损耗超过 28 dB。在模型中，它们的眼图仍然张开。在提议的双卡环路中，有一条通道即使按标称值也超出目标值。在 10 Gb/s 时，按模型计算，使用标准板材时两个 SFP+ 端口的所有铜线路径都低于 8.2 dB 限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
 
 ### 高速通道
 
@@ -219,7 +247,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="六种工作条件下的模块温度和风扇噪声">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="六种工作条件下的芯片和内存温度以及风扇噪声">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 
 布线和 3D 装配已经完成。在以下问题解决之前，制造暂停：
 
-- **模块高度。** Axera 的两份文档相差 1.97 mm。散热器取决于这个数值。
+- **主芯片高度。** Axera 的公开资料给出 2.00、2.44 和 3.97 mm。散热器取决于这个数值。
 - **模块连接器和螺丝。** 需要 Axera 确认料号、焊盘图形和模块的固定方式。
 - **32 GT/s 链路。** 桥接板会增加损耗。必须用 Axera 和插座厂商的电气模型检查信号，提议的双卡环路还需要更好的板材或更短的走线。
 - **PCIe 交换芯片的时钟输出。** 公开的数据手册没有说明它们是否需要对地电阻。Diodes 必须在制造前答复，因为答复可能会改变电路板。
 - **气流和温度。** 余量很小。需要在样机上实测。
 - **制板厂。** 叠层、阻抗和金触点需要确认，并制作测试样条。
-- **控制器固件。** 已编写完成，并通过了在电脑和仿真器中的测试，但从未在板卡上运行过。
+- **控制器固件。** 已编写完成，并通过了在电脑和仿真器中的测试，但从未在板卡上运行过。它的温度限值还需要针对裸芯片重新设定。
 
 完整列表见 [docs/status.md](../status.md)。向 Axera 提出的问题见 [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md)。
 
@@ -273,6 +301,7 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - [docs/simulations](../simulations/README.md)：全部仿真结果
 - [docs/bridges.md](../bridges.md)：单卡和双卡的桥接板
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：板卡的工作原理和预期速度
+- [docs/heatsink.md](../heatsink.md)：散热器（零件、图纸、委托制造）
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md)：散热设计
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md)：元器件清单和成本
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：微控制器引脚和上电时序
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

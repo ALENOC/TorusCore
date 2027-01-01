@@ -1,0 +1,107 @@
+1. Sizes of the heatsink, mm
+  outside 176 x 80 x 17.0, lower face 7.740 over the back of PCB-A, 19.00 between two opposite contact faces
+  8 heat pipes 2.0 x 8.3 x 174, strips 14.1 and 31.9 wide
+  4 chip blocks 24 x 24 x 1.00, 8 memory bars 12 x 40 x 1.00, all faces of one side in one plane
+  54 aluminium fins of 0.20, 1.31 apart, in a stack of 13.0
+
+2. Heat table of the other scripts (HEAT_TABLE in thermal_a4.py)
+  W/K of the air | chip: K for 1 W in each chip, at each pad, spread | copper under the warmest pad: the same
+    (2.0723, 2.1378, 7.7089, 0.9367, 1.9615, 7.9259, 0.9516),
+    (3.4084, 1.4064, 4.7878, 0.5728, 1.2279, 4.9961, 0.5848),
+    (5.0144, 1.0616, 3.4114, 0.4018, 0.8802, 3.6077, 0.4114),
+    (7.1567, 0.8545, 2.5851, 0.2996, 0.6698, 2.7681, 0.3070),
+    (9.8350, 0.7278, 2.0797, 0.2374, 0.5401, 2.2510, 0.2432),
+    (13.0491, 0.6454, 1.7518, 0.1972, 0.4555, 1.9136, 0.2018),
+  [PASS] HEAT_TABLE in thermal_a4.py is up to date
+  16.3 CFM, 215 W, 35 C air: chip 74.69 C directly, 74.72 C with smaller cells, 74.61 C from the table
+  [PASS] Table and cell size change the result by less than 0.3 K
+
+3. Hottest chip with the fans of the card, limit 80 C on the surface of the chip
+  kit   |   W | air C | full speed: CFM | chip C | copper at the memory C | fan for 80 C | dBA | fan for 78 C | dBA
+  quiet | 200 |    30 |            17.9 |   67.6 |                   59.9 |          72% | 49.9 |          75% | 50.8
+  [PASS] quiet kit, 200 W, 30 C air: chip <= 80 C at full speed (67.6 C)
+  quiet | 215 |    35 |            17.8 |   75.5 |                   67.6 |          88% | 54.2 |          93% | 55.4
+  [PASS] quiet kit, 215 W, 35 C air: chip <= 80 C at full speed (75.5 C)
+  hot   | 200 |    30 |            25.3 |   61.6 |                   53.8 |          55% | 55.0 |          57% | 55.8
+  [PASS] hot kit, 200 W, 30 C air: chip <= 80 C at full speed (61.6 C)
+  hot   | 215 |    35 |            25.3 |   68.9 |                   60.8 |          67% | 59.3 |          71% | 60.6
+  [PASS] hot kit, 215 W, 35 C air: chip <= 80 C at full speed (68.9 C)
+  hot   | 215 |    42 |            25.2 |   76.3 |                   68.2 |          85% | 64.5 |          93% | 66.4
+  [PASS] hot kit, 215 W, 42 C air: chip <= 80 C at full speed (76.3 C)
+  hot   | 215 |    45 |            25.2 |   79.4 |                   71.4 |          98% | 67.6 |           no |    -
+  [PASS] hot kit, 215 W, 45 C air: chip <= 80 C at full speed (79.4 C)
+  hot   | 233 |    35 |            25.3 |   70.8 |                   62.8 |          72% | 60.9 |          77% | 62.3
+  [PASS] hot kit, 233 W, 35 C air: chip <= 80 C at full speed (70.8 C)
+  hot   | 233 |    42 |            25.2 |   78.3 |                   70.2 |          93% | 66.4 |           no |    -
+  [PASS] hot kit, 233 W, 42 C air: chip <= 80 C at full speed (78.3 C)
+
+4. Other ways to build it: hottest chip at full fan speed, C
+  design                   | quiet kit, 215 W, 35 C | hot kit, 215 W, 45 C
+  chosen                   |                   75.5 |                 79.4
+  copper fins              |                   75.4 |                 79.3
+  3 pipes in each plate    |                   75.8 |                 79.7
+  aluminium strips         |                   76.4 |                 80.3
+  vapour chambers          |                   73.2 |                 77.1
+  solid copper plates      |                   81.0 |                 84.7
+
+5. What is not known yet: hottest chip at full fan speed, C
+  design                   | quiet kit, 215 W, 35 C | hot kit, 215 W, 45 C
+  chosen                   |                   75.5 |                 79.4
+  weak heat pipes          |                   77.6 |                 81.5
+  good heat pipes          |                   73.8 |                 77.7
+  compound twice as thick  |                   78.3 |                 82.2
+  chip 38 W of 52 W        |                   74.0 |                 77.9
+
+6. Number of fins: hottest chip at full fan speed, C
+  design                   | quiet kit, 215 W, 35 C | hot kit, 215 W, 45 C
+  44 fins                  |                   77.1 |                 82.1
+  46 fins                  |                   76.5 |                 81.3
+  48 fins                  |                   76.0 |                 80.6
+  50 fins                  |                   75.7 |                 80.1
+  52 fins                  |                   75.5 |                 79.7
+  chosen                   |                   75.5 |                 79.4
+  56 fins                  |                   75.6 |                 79.3
+  58 fins                  |                   75.9 |                 79.2
+  60 fins                  |                   76.3 |                 79.2
+  chosen, with 10% less pressure from the fans: 76.9 C and 80.4 C
+  fins | 120 W, 30 C air, quiet kit: fan for a chip at 78 C | dBA | 233 W, 42 C air, hot kit at full speed: chip C
+    44 |                                               42% | 38.2 | 81.2
+    48 |                                               44% | 39.2 | 79.6
+    54 |                                               48% | 41.1 | 78.3
+
+7. Along the card: 16.3 CFM between the fins, 215 W, 35 C air
+  heat pipes: chips 71.9 C (fan side) and 74.7 C (bracket side), heat in the air 215.0 W
+  [PASS] The air takes the heat of the modules
+  one pipe carries at most 9.0 W along its length (a maker lists 33 W for this size), highest heat flow into a wick 15.8 W/cm2
+  [PASS] Heat of one pipe <= 75% of 33 W
+  [PASS] Heat flow into a wick <= 25 W/cm2
+  solid copper: chips 70.1 C (fan side) and 80.2 C (bracket side), heat in the air 215.0 W
+  [PASS] The air takes the heat of the modules
+
+8. Forces on one side of the heatsink, N
+  26 N on each bare chip (0.20 MPa), 5 N on each of eight soft pads (0.03 MPa), together 93 N
+  springs only at the two posts between the modules (x = 147 mm on the card): 41 N at the PCIe side, 52 N at the other
+  the pressure planned before (0.24 MPa on 35 x 35 mm, 294 N) would be 2.3 MPa on a bare chip
+
+9. How the pipes are held: solder Sn42Bi58, melts at 138 C
+  one pipe: 951 mm2 of solder to the feet of the fins, 302 mm2 to the four memory bars, strips or pipes on both sides
+  shock of 50 g: 0.005 MPa on the solder of a pipe, 1.0 MPa on the solder of the four tubes (0.020 MPa at rest)
+  60 C warmer or colder: 4.3 MPa at the ends of the aluminium fins, nothing between the copper parts
+  strength of this solder at 100 C: 15.6 MPa for a short time, 7.9 MPa for 1000 cycles, 0.9 MPa for 1000 hours
+  [PASS] A shock of 50 g loads the solder with <= 1/5 of its strength at 100 C (1.0 MPa)
+  [PASS] Warm and cold 1000 times: solder of the fins <= its strength for 1000 cycles at 100 C (4.3 MPa)
+  [PASS] Weight at rest <= 1/5 of the strength for 1000 hours at 100 C (0.020 MPa)
+  [PASS] Flat pipes swell from 110 C if nothing holds them: copper at least 25 C cooler at the limit of the chips (80 C)
+
+10. Weight, g
+  8 flat heat pipes       111.8
+  4 copper strips         273.8
+  54 aluminium fins        79.4
+  4 chip blocks            20.6
+  8 memory bars            34.4
+  4 covers                  5.3
+  4 copper tubes           17.2
+  solder                   24.5
+  total                   567.0
+
+[MODEL] THM-1 stays open: nothing is measured yet.

@@ -57,14 +57,14 @@ After a fault both branches go off and stay off. The [firmware page](../firmware
 
 - **One fan stops, a sensor gives no data, a supply fails, or a temperature is too high:** the controller resets the modules, turns both branches off and stores the fault.
 - **A module gives no data:** full fan speed, and above 150 W the card stops.
-- **Fan speed:** at least 35% with the quiet kit and 26% with the hot kit. Full speed above 70 °C at the top of a module. A module at 78 °C stops the card, the limit is 80 °C.
+- **Fan speed:** at least 35% with the quiet kit and 26% with the hot kit. Full speed above 70 °C on a main chip. A module at 78 °C stops the card, the limit is 80 °C. These values are older than the calculation with bare chips and must be set again (`F-34`).
 - **Watchdog:** a frozen controller resets itself, and the resistors turn both branches off.
 
 **What to know**
 
 - Each fan has its own control (`PA9`, `PB7`, 25 kHz, through a transistor that inverts the signal) and its own speed signal (`PC14`, `PF1`).
 - Both fans share one supply from branch A, through `U_EFUSE_FAN`. A fan without supply cannot run, whatever the controller asks.
-- A blocked grille does not stop the fans. Only the temperatures show it, so the [memory limits](simulations/thermal.md#check-the-memory-before-choosing-a-fan-speed) always count.
+- A blocked grille does not stop the fans. Only the temperatures show it, so the [memory limits](simulations/thermal.md#lowest-fan-speed) always count.
 - Air from outside, without own fans, needs its own proof of airflow. The firmware does not support this.
 
 **Test on the first boards, with each fault made on purpose:** loss of branch A, open fan eFuse, each fan stopped, controller in reset, controller frozen. Record both enable signals, the fan supply, the fan speeds and the highest temperature.

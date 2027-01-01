@@ -26,7 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from thermal_a4 import (FIN_HEIGHT_MM, N_FIN_DEFAULT, POCKET_FRAC_W_DEFAULT, VENT_CASE_SLOTS_MM, VENT_UNEVEN,
-                        air_props, eval_vc_heatsink_ntu, exit_loss_mmh2o, vent_areas_mm2, vent_holes)
+                        air_props, eval_heatsink_ntu, exit_loss_mmh2o, vent_areas_mm2, vent_holes)
 
 HERE = pathlib.Path(__file__).resolve().parent
 CAD = HERE.parents[1] / "hardware" / "mechanical" / "toruscore_a4_cooling.json"
@@ -38,9 +38,9 @@ CFM = 4.71947e-4
 Q_TOT, T_IN, P_HEAT = 25.0, 45.0, 215.0
 FANS_YZ = ((33.5, 17.45), (74.5, 17.45))
 R_HUB, R_BORE = 9.6, 18.0
-CORE = ((59.0, 235.0), (13.8, 93.8), (9.54, 22.94))
-Z_FLOOR = 8.34
-SKIP = ("Fin_", "Boss_", "Fan_4028", "Intake_Bellmouth", "J_", "Socket", "Bridge", "Harness", "M25", "Standoff", "Spacer", "Film")
+CORE = ((59.0, 235.0), (13.8, 93.8), (9.74, 22.74))     # between the two plates of the heatsink
+Z_FLOOR = 8.34                                          # floor of the plastic duct
+SKIP = ("Fin_", "Tube_", "Fan_4028", "Intake_Bellmouth", "J_", "Socket", "Bridge", "Harness", "M25", "Standoff", "Spacer", "Film")
 X, Y, Z = (LO[k] + DX * (np.arange(SHAPE[k]) + 0.5) for k in range(3))
 
 
@@ -208,7 +208,7 @@ def solve(steps: int, avg: int, u_lat: float = 0.045, *, total_cfm=Q_TOT, swirl=
     edge = np.minimum(cells, np.array(SHAPE) - 1 - cells)
     edge[:, 0] = cells[:, 0]                        # the card side is not an open edge
     kind[outside & (edge.min(1) < 13)] = 2
-    ref = eval_vc_heatsink_ntu(0.88 * total_cfm, T_IN, P_HEAT, n_fin=N_FIN_DEFAULT, h_fin_mm=FIN_HEIGHT_MM,
+    ref = eval_heatsink_ntu(0.88 * total_cfm, T_IN, P_HEAT, n_fin=N_FIN_DEFAULT, h_fin_mm=FIN_HEIGHT_MM,
                                pocket_frac_w=POCKET_FRAC_W_DEFAULT, duct_loss_mult=1.0)
     air45 = air_props(T_IN + 10.0)
     q_core = total_cfm * CFM                            # the whole budget passes here; drag scaled to the reference point
@@ -263,7 +263,7 @@ def solve(steps: int, avg: int, u_lat: float = 0.045, *, total_cfm=Q_TOT, swirl=
     print(f"solved in {time.time()-t0:.0f} s", flush=True)
     vel = um / to_lat
     pa = pm * air45["rho"] / to_lat**2
-    tw = ref["t_vc_surface_c"]
+    tw = ref["t_plate_c"]
     dt_air = P_HEAT / (air45["rho"] * air45["cp"] * total_cfm * CFM)
     ntu = -np.log(1.0 - dt_air / (tw - T_IN))
     temp = np.full(n, T_IN, np.float32)

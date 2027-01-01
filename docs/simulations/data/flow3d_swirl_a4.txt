@@ -1,10 +1,10 @@
-requested 21.3 CFM, swirl ratio 0.5
+requested 17.8 CFM, swirl ratio 0.5
 grille on the grid: 930 mm2 open in the main window, 973 mm2 nominal
-grid (np.int64(386), np.int64(118), np.int64(53)), 715728 air cells, 241747 in the fins, fan ring 902 mm2, 11.14 m/s, dt 5.06 us, 91 ms
-solved in 850 s
-flow [CFM]  x=305: 21.00  x=270: 21.00  x=200: 21.52  x=100: 21.57  x=30: 21.00  x=5: 21.00
-total pressure [Pa]  fans 538  before fins 393  after fins 148  before grille 130
-exit loss: 3D 130 Pa, formula with even flow 83 Pa, ratio 1.58 (VENT_UNEVEN in thermal_a4.py: 1.4)
-velocity spread in the middle of the fins: 22.6%
-air after the fins 64.7 C, energy balance 64.7 C, heat residual 4.2e-02 K
+grid (386, 118, 53), 714821 air cells, 240840 in the fins, fan ring 902 mm2, 9.31 m/s, dt 5.06 us, 91 ms
+solved in 344 s
+flow [CFM]  x=305: 17.55  x=270: 17.55  x=200: 17.99  x=100: 18.03  x=30: 17.55  x=5: 17.55
+total pressure [Pa]  fans 546  before fins 437  after fins 107  before grille 94
+exit loss: 3D 94 Pa, formula with even flow 58 Pa, ratio 1.63 (VENT_UNEVEN in thermal_a4.py: 1.4)
+velocity spread in the middle of the fins: 18.9%
+air after the fins 68.6 C, energy balance 68.6 C, heat residual 5.7e-02 K
 [MODEL] THM-1 stays open: actual fan profile, leaks and the air of the PC case are not included.

@@ -12,12 +12,12 @@ All tests of the TorusCore-A4 card, revision 1.8. Each page shows the result, th
 
 | Test | Main result and state |
 | :--- | :--- |
-| [Temperature and noise](thermal.md) | 78.3&nbsp;°C at 215&nbsp;W in 35&nbsp;°C air, limit 80&nbsp;°C.<br>**Passes in the model** |
-| [Airflow in the duct](airflow.md) | The sealed duct lowers the modules by 2&nbsp;°C.<br>**3D simulation open** |
+| [Temperature and noise](thermal.md) | Chips at 77.8&nbsp;°C with 215&nbsp;W in 35&nbsp;°C air, limit 80&nbsp;°C.<br>**Passes in the model, noise over the target** |
+| [Airflow in the duct](airflow.md) | The sealed duct lowers the chips by 2&nbsp;°C.<br>**Measurement open** |
 | [Fast signals, eyes](signal-integrity.md#eye-diagrams-of-the-32-lanes) | Smallest eye 56.7&nbsp;mV and 0.53&nbsp;UI, limit 15&nbsp;mV and 0.30&nbsp;UI.<br>**Passes in the model, vendor models needed** |
 | [Fast signals, loss](signal-integrity.md#loss-between-the-boards) | 26.2&nbsp;dB nominal, 29.0&nbsp;dB worst case, target 28&nbsp;dB.<br>**Over the target in the worst case** |
 | [Power supply](power-integrity.md) | 2.37% largest drop, limit 5%.<br>**Passes in the model** |
-| [Board and assembly checks](board-checks.md) | 0 rule errors, 0 clashes.<br>**Module height open** |
+| [Board and assembly checks](board-checks.md) | 0 rule errors, 0 clashes.<br>**Chip height open** |
 
 **Nominal** and **worst case** describe the board material: a typical lot of the standard laminate, and a lot of the same laminate with 20% more loss. [Exact meaning](signal-integrity.md#what-nominal-and-worst-case-mean).
 
@@ -28,7 +28,7 @@ All tests of the TorusCore-A4 card, revision 1.8. Each page shows the result, th
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Module temperature and fan noise in six operating conditions">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Chip temperature, memory temperature and fan noise in six operating conditions">
 </picture>
 </p>
 
@@ -51,9 +51,10 @@ The charts are drawn from these files and from the scripts in [docs/calc](../cal
 
 **Temperature and air**
 
-- [thermal_a4.txt](data/thermal_a4.txt): heatsink, height and part temperatures
-- [thermal_sim_a4.txt](data/thermal_sim_a4.txt): fans, axial model and changing load
-- [cooling_limits.csv](data/cooling_limits.csv): module and memory temperature against fan speed
+- [heatsink_a4.txt](data/heatsink_a4.txt) and [heatsink_a4.csv](data/heatsink_a4.csv): sizes, temperatures, forces and weight of the [heatsink](../heatsink.md)
+- [thermal_a4.txt](data/thermal_a4.txt): heat of the card, fins, heights and temperatures of other parts
+- [thermal_sim_a4.txt](data/thermal_sim_a4.txt): fans, operating conditions and changing load
+- [cooling_limits.csv](data/cooling_limits.csv): chip and memory temperature, lowest fan speed
 - [fem_cfd_a4.txt](data/fem_cfd_a4.txt): 2D airflow
 - [flow3d_a4.txt](data/flow3d_a4.txt) and [flow3d_swirl_a4.txt](data/flow3d_swirl_a4.txt): 3D airflow
 

@@ -38,12 +38,12 @@ Reports: PCB-A [DRC](data/pcb-a_drc.json) and [ERC](data/pcb-a_erc.json), PCB-B 
 
 | Pair of parts | Bodies | Clashes |
 | :--- | ---: | ---: |
-| Cooling parts, pads, screws and module envelopes with each other | 402 | 0 |
-| The same parts with both boards and the bridge | 2,320 | 0 |
+| Cooling parts, pads, screws and module envelopes with each other | 476 | 0 |
+| The same parts with both boards and the bridge | 2,382 | 0 |
 
-The run of 2026-12-31 first found one contact: the new capacitor `C_SSDB_B2` touched the rear seal of the duct. The seal now has a notch there, and the table shows the result after the change.
+The table is from 2027-01-01, with the new [heatsink](../heatsink.md) (`D-70`).
 
-The detailed Axera model of each module has thousands of bodies and is not part of the second check. It was checked against the card in revision 1.6 (0 clashes). Since revision 1.7 the modules are represented by envelopes with the official heights and by their memory chips.
+The detailed Axera model of each module has thousands of bodies and is not part of these two checks: it needs too much memory. In the first check the modules are simple bodies with the heights of the newest Axera model: board, bare chip with its frame, memory chips and tall inductors. In addition all 1,151 parts of the newest detailed model were compared with the heatsink, each one as a simple box: apart from the main chip and its frame, none is closer than 0.64 mm.
 
 ## Height inside the slot
 
@@ -51,31 +51,31 @@ The detailed Axera model of each module has thousands of bodies and is not part 
 | :--- | ---: |
 | Lower backplate, below PCB-A | 2.55&nbsp;mm |
 | PCB-A | 0 to 1.64&nbsp;mm |
-| Heatsink | 8.34 to 24.14&nbsp;mm |
+| Heatsink with its raised areas | 6.74 to 25.74&nbsp;mm |
 | PCB-B | 30.84 to 32.48&nbsp;mm |
 | Top of the upper backplate | 33.88&nbsp;mm |
 | Limit for a dual-slot card | 34.79&nbsp;mm |
 
-The margin is 0.91 mm, and 0.56 mm with normal production tolerances. If every tolerance adds up in the worst direction, the card is 0.21 mm too high.
+The margin is 0.91 mm, and 0.60 mm with normal production tolerances. If every tolerance adds up in the worst direction, the card is 0.06 mm too high.
 
 > [!WARNING]
-> The module height is not certain. The Axera 3D model gives 3.97 mm for the main chip and the Axera drawing gives 2.00 mm. The heatsink follows the 3D model. Do not order it before Axera confirms the value (`F-16`).
+> The height of the main chip is not certain. The newest Axera 3D model gives 2.44 mm, the older one 3.97 mm and the drawing 2.00 mm. The heatsink follows the newest model. Do not order it before Axera confirms the value or a real module is measured (`F-16`).
 
 ## Mass
 
 | Part | Mass |
 | :--- | ---: |
-| Heatsink | 509&nbsp;g |
+| Heatsink with solder | 567&nbsp;g |
 | Backplates | 164&nbsp;g |
-| SSD heatsinks, thermal pads and compound | 42&nbsp;g |
+| SSD heatsinks, thermal pads and compound | 45&nbsp;g |
 | Fans and intake duct | 75&nbsp;g |
-| Bracket and seals | 37&nbsp;g |
+| Bracket and seals | 38&nbsp;g |
 | Exhaust duct | 15&nbsp;g |
 | Bridge with sockets | 36&nbsp;g |
 | Screws, standoffs and 12 V harness | 30&nbsp;g |
 | Switch heatsink | 4&nbsp;g |
-| Boards, modules and other parts | 332&nbsp;g |
-| **Total** | **1,244&nbsp;g** |
+| Boards, modules and other parts | 313&nbsp;g |
+| **Total** | **1,287&nbsp;g** |
 
 ## Repeat it
 

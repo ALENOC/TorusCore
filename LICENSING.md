@@ -96,7 +96,7 @@ If you send a change, you agree that it is published under the licence of the fo
 
 ## Material from others
 
-- **3D model of the A256S module with its connector.** Axera, MIT. File `Axera_A256S_Official_3106B.step`, unchanged. It is also inside the STEP file of the full assembly and visible in the pictures. Axera publishes it in the releases of [a256s-docs](https://github.com/AXERA-TECH/a256s-docs/releases/tag/hardware-3d-20261218). The copyright notice is in the `.license` file next to the model. Keep it when you copy the model.
+- **3D model of the A256S module with its connector.** Axera, MIT. File `Axera_A256S_Official_3106B.step`, unchanged. It is also inside the STEP file of the full assembly and visible in the pictures. There a bare chip with its frame replaces the simple block that stands for the main chip. Axera publishes it in the releases of [a256s-docs](https://github.com/AXERA-TECH/a256s-docs/releases/tag/hardware-3d-20261218). The copyright notice is in the `.license` file next to the model. Keep it when you copy the model.
 - **Pin table of the A256S module.** Axera, MIT. Used for `a256s_pinout_verified.json`, the footprint and the symbol.
 - **Standard footprints and 3D models.** KiCad libraries, CC-BY-SA-4.0 with an [exception for designs](https://www.kicad.org/libraries/license/): a design may use library parts without taking over their licence. Used on the boards and in their STEP files. The library collections themselves are not included here.
 - **Inter typeface.** The Inter Project Authors, SIL OFL 1.1. Used for logo and charts, as drawn outlines. No font file is included.

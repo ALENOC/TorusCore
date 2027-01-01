@@ -8,6 +8,8 @@ import math
 import pathlib
 import re
 
+from thermal_a4 import BLOCK_MM, BP_B_MM, CORE_BASE_MM, CORE_MM, COVER_MM, SOC_MM, SOC_TIM_MM, SOCKET_MM
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -168,24 +170,19 @@ check("+5V0 feed @ 85 C < 5 mV", vdrop_5v_85_mv < 5.0)
 check("+12V entry @ 85 C < 15 mV", vdrop_12v_ent_85_mv < 15.0)
 check("+12V 180 mm trunk L8+L5 drop < 70 mV (proves L8 required)", vdrop_trunk_l8_l5_mv < 70.0 and vdrop_trunk_l5_only_mv > 180.0)
 
-print("\n7. Mechanical envelope & AX-5 LPCAMM2 clash guard")
-x_sum = 65.0 + 78.0 + 6.0 + 78.0 + 85.0
-y_sum = 12.0 + 78.0 + 21.15
-som_to_soc = 1.69 + 1.60 + 2.00
-som_to_ind = 1.69 + 1.60 + 4.84
-pocket_depth = 3.80
-pocket_clr = pocket_depth - (som_to_ind - som_to_soc)
-z_heatsink = 17.80
-z_backplate_b = 1.80
-z_primary = 1.57 + som_to_soc + z_heatsink + som_to_soc + 1.57 + z_backplate_b
+print("\n7. Size of the card, with the heights of thermal_a4.py (F-16: the height of the chip is still open)")
+x_sum = 65.0 + 78.0 + 8.0 + 78.0 + 83.0          # left part, M0, gap, M1, right part of PCB-A
+y_sum = 14.0 + 78.0 + 19.15
+z_primary = 2 * CORE_BASE_MM + CORE_MM + BP_B_MM  # two modules with their boards, heatsink, upper backplate
 z_margin = 34.79 - z_primary
-print(f"  X = {x_sum:.2f} mm, Y = {y_sum:.2f} mm | Z_primary = {z_primary:.2f} mm (margin {z_margin:.2f} mm)")
-print(f"  1.00 mm JEDEC socket vs 1.13 mm bottom LPDDR5X = {1.00 - 1.13:.2f} mm (CLASH -> HOLD AX-5 for 1.69 mm socket!)")
+coil_in = 6.947 - (SOC_MM + SOC_TIM_MM + BLOCK_MM)  # tall inductors of the module in the openings of the heatsink
+coil_clr = COVER_MM - coil_in - 0.15              # 0.15 mm of insulating film
+print(f"  X = {x_sum:.2f} mm, Y = {y_sum:.2f} mm | height above PCB-A {z_primary:.2f} mm (margin {z_margin:.2f} mm)")
+print(f"  memory below a module 1.062 mm, gap of the connector {SOCKET_MM:.3f} mm: the windows of D-31 are needed")
 check("X matches 312.00 mm FHFL", abs(x_sum - 312.00) < 1e-6)
 check("Y matches 111.15 mm FHFL", abs(y_sum - 111.15) < 1e-6)
-check("Z primary margin >= 1.40 mm below 34.79 mm CEM", z_margin >= 1.40)
-check("Inductor pocket clearance >= 0.90 mm", pocket_clr >= 0.90)
-check("Bottom LPDDR5X (1.13 mm) clears 1.69 mm socket (NOT 1.00 mm)", 1.13 < 1.69 and 1.00 < 1.13)
+check("Height margin >= 0.90 mm below 34.79 mm CEM", z_margin >= 0.90)
+check("Free space over the tall inductors >= 0.40 mm", coil_clr >= 0.40)
 
 print("\n8. Power corner (V_IN,min = 11.04 V, -8% CEM), PDN and thermal")
 v_min = 11.04

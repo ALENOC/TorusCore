@@ -15,8 +15,8 @@ Requirements, rules, decisions and findings of the TorusCore-A4 card. The KiCad 
 3. [Stack, material and signal loss](#3-stack-material-loss-and-supply)
 4. [Layout, footprints and first start](#4-layout-footprints-and-first-start)
 5. [Gates](#5-gates): the steps of the project
-6. [Decision log](#6-decision-log): `D-01` to `D-69`
-7. [Findings](#7-findings): `F-01` to `F-33`
+6. [Decision log](#6-decision-log): `D-01` to `D-70`
+7. [Findings](#7-findings): `F-01` to `F-34`
 8. [Older results](#8-older-results)
 
 **Codes used in the project:**
@@ -60,9 +60,10 @@ Requirements, rules, decisions and findings of the TorusCore-A4 card. The KiCad 
 - **Card.** Full height, full length, two slots, slot distance 40.64 mm.
 - **PCB-A.** 312.00 x 111.15 mm, 1.57 ±0.13 mm thick, edge contact of PCIe CEM 4.0 to 5.1 (`D-23`).
 - **PCB-B.** 245.00 x 98.00 mm, same thickness, mounted face down above the heatsink. A cut-out in one corner leaves room for the 12 V plug.
-- **Height.** 33.88 mm from the underside of PCB-A, limit 34.79 mm. The margin is 0.91 mm, or 0.56 mm with tolerances. Below PCB-A there are 2.55 mm, limit 2.67 mm.
+- **Height.** 33.88 mm from the underside of PCB-A, limit 34.79 mm. The margin is 0.91 mm, or 0.60 mm with tolerances. Below PCB-A there are 2.55 mm, limit 2.67 mm.
 - **Flatness.** At most 0.50% over the board and 0.10 mm under each module.
-- **Heat.** 234 W at nominal load: 50 W from each module and 34 W from the other parts. Module tops and memory stay at or below 80 °C. The quiet fan kit is for air up to 35 °C, the hot kit allows 215 W at 45 °C (`D-48`). See [temperature and noise](docs/simulations/thermal.md) and the [cooling design](docs/thermal_cooling_design_a4.md).
+- **Heat.** 234 W at nominal load: 50 W from each module and 34 W from the other parts. Main chips and memory stay at or below 80 °C. The quiet fan kit is for air up to 35 °C, the hot kit allows 233 W at 42 °C and 200 W at 45 °C (`D-48`). See [temperature and noise](docs/simulations/thermal.md), the [cooling design](docs/thermal_cooling_design_a4.md) and the [heatsink](docs/heatsink.md).
+- **Noise.** Target 38 dBA while a model answers (120 W, 30 °C air). Not met: 41 dBA in the model.
 - **Surface.** First boards: gold over nickel (ENIG) everywhere, with the PCIe contact bevelled at 30°. Series: hard gold on the edge contacts, at least 0.76 µm.
 - **Colour.** Black solder mask, white print.
 - **Manufacturing class.** IPC-6012, IPC-A-600 and IPC-A-610, Class 2.
@@ -72,7 +73,7 @@ Requirements, rules, decisions and findings of the TorusCore-A4 card. The KiCad 
 ### 1.3 When the card works
 
 1. **PCB-A alone, modules `M0` and `M1`.** All supplies stay within ±3% and under 50 mV of ripple with a load step from 0 to 15 A. A module place without power has less than 0.1 V on its `VDDIO` pins. The card does not start with a cable below 300 W. An older PC with PCIe 3.0 and a newer one find the switch and both modules without errors. AXLink between `M0` and `M1` runs for 24 hours at 32 GT/s without errors. The modules start from their built-in storage.
-2. **Complete card with the A4 bridge.** The ring of four modules runs at 32 GT/s with four lanes and never falls back to a lower speed. The PC finds all four modules. After 24 hours at about 220 W the module tops are at or below 80 °C. The card reaches at least 85% of the calculated speed for language models.
+2. **Complete card with the A4 bridge.** The ring of four modules runs at 32 GT/s with four lanes and never falls back to a lower speed. The PC finds all four modules. After 24 hours at about 220 W the main chips and the memory are at or below 80 °C. The card reaches at least 85% of the calculated speed for language models.
 3. **Two cards.** Both fit at a distance of 40.64 mm and run as two separate rings of four. The PC shares the requests. One ring of eight modules with the A8 bridge is a **proposal, pending Axera approval** (`D-38`).
 
 ### 1.4 Block diagram
@@ -116,7 +117,7 @@ The target is **Class B**, for homes and offices, with 6 dB of margin. Nothing h
 - **R-01, AXLink software may allow only four modules in one group.** Two cards therefore run as two rings of four.
 - **R-02, `PHY0` and `PHY1` of a module may not work together in the needed modes.** Test on a development kit or on the first board. Plan B: the PC link over `PHY3`.
 - **R-03, modules with 128 GB may not start from the SSD.** The first cards use modules with 32 or 64 GB.
-- **R-04, height of the card.** Closed: 0.91 mm of margin. The height of the module itself is open (`F-16`).
+- **R-04, height of the card.** Closed: 0.91 mm of margin. The height of the main chip is open (`F-16`).
 - **R-05, loss of the 32 GT/s lanes.** In the model all lanes work, with reserve. Vendor models are needed (`F-14`).
 - **R-06, supply of parts.** The PCIe switch has one source and 40 weeks of delivery time for new stock: buy it early. The module connector must not be bought before Axera confirms it (`AX-5`).
 - **R-07, pins of the PCIe switch.** Closed: 196 of 196 contacts checked against the data sheet.
@@ -332,16 +333,16 @@ All rules are in the `.kicad_dru` and `.kicad_pro` files of each board. A new ru
 2. **PCB-A without modules** on a laboratory supply: all voltages, load step from 0 to 15 A, less than 0.1 V on the `VDDIO` contacts, PCIe switch over I2C and JTAG.
 3. **PCB-A with two modules** of 32 GB in an older and in a newer PC, then AXLink for 24 hours.
 4. **PCB-B** on the laboratory supply.
-5. **Complete card,** 24 hours at about 220 W with the module tops at or below 80 °C.
+5. **Complete card,** 24 hours at about 220 W with main chips and memory at or below 80 °C.
 6. **Two cards** with their own bridges. One ring of eight modules only after the approval of Axera.
 
 ## 5. Gates
 
 The project has six steps. A step is closed only when nothing important is open in it.
 
-- **`G1`, requirements and parts.** Open: module connector and height (`AX-5`).
+- **`G1`, requirements and parts.** Open: module connector and chip height (`AX-5`).
 - **`G2`, stack and net classes.** Open: confirmation of the board maker (`FAB-1`, `FAB-2`).
-- **`G3`, schematic and placement.** Corrected after two reviews. Open: `F-16`, `F-24`, `F-27`.
+- **`G3`, schematic and placement.** Corrected after two reviews. Open: `F-16`, `F-24`, `F-27`, `F-34`.
 - **`G4`, routing, signals, supplies.** Routed, no rule errors. Open: 32 GT/s sign-off (`F-14`), `F-25`.
 - **`G5`, final review.** Blocked by the open points above.
 - **`G6`, release for fabrication.** **`G6 FAB HOLD`**.
@@ -350,7 +351,16 @@ The review of 2026-12-31 found no new critical error but 12 serious ones, and th
 
 ## 6. Decision log
 
-The letter and number in brackets is the priority (see the codes at the top of the page). "Owner" marks a decision of the project owner. Newest decisions come first. The older texts are shortened: decisions that were replaced are kept with their number and the decision that replaced them. Revision 1.8 has `D-51` to `D-69`, revision 1.7 has `D-34` to `D-50`.
+The letter and number in brackets is the priority (see the codes at the top of the page). "Owner" marks a decision of the project owner. Newest decisions come first. The older texts are shortened: decisions that were replaced are kept with their number and the decision that replaced them. Revision 1.8 has `D-51` to `D-70`, revision 1.7 has `D-34` to `D-50`.
+
+### Heatsink, 2027-01-01
+
+- **`D-70`, heatsink that a low-cost maker can build (P5, P4, owner).** The chips of the modules have no lid (`F-34`), so the older heatsink did not cool them well enough, and its two vapour chambers and very thin copper fins would have been expensive. The boards do not change.
+  - **Common parts:** eight straight heat pipes of 6 mm pressed to 2.0 mm, copper strips, 54 stacked aluminium fins of 0.20 mm, one soldering step, one milling pass on each side.
+  - **Raised copper (owner):** four blocks of 24 x 24 mm for the main chips and eight bars of 12 x 40 mm for the memory, all at the same height. 19.00 ±0.05 mm between the two sides.
+  - **Less force:** 0.20 MPa on each bare chip (26 N) in place of 294 N.
+  - **Result `[MODEL][TO-VERIFY]`:** chips at 75.5 °C with the quiet kit at full speed (215 W, air of 35 °C) and at 78.3 °C with the hot kit (233 W, 42 °C). Noise while a model answers 41 dBA, target 38 dBA. Weight 567 g.
+  - **If Axera gives another chip height,** only the finished height of blocks and bars changes. Drawing, parts and open points are on the [heatsink page](docs/heatsink.md).
 
 ### Revision number and fast lanes, 2027-01-01
 
@@ -392,7 +402,7 @@ The letter and number in brackets is the priority (see the codes at the top of t
 
 - **`D-50`, distance of ground vias (P4).** Up to 1.80 mm is accepted. A 3D simulation shows less than 0.1 dB of difference. The target for new lanes stays 0.80 mm, with ground vias in pairs.
 - **`D-49`, input of the 5 V converters (P1, P4).** 1 µF directly at pin 21 of each converter, as TI asks. The converters of the branch that stays on see 15.1 V at most when the other eFuse opens at 84 A, limit 16 V `[MODEL][TO-VERIFY]`.
-- **`D-48`, two fan kits (P1, owner).** Quiet kit San Ace 40 `9GA0412P3J01` for air up to 35 °C and 215 W. Hot kit Mechatronics `MR4028W12B1+6-RSR` for 215 W at 45 °C or 233 W at 42 °C. Same size and same connector.
+- **`D-48`, two fan kits (P1, owner).** Quiet kit San Ace 40 `9GA0412P3J01` for air up to 35 °C and 215 W. Hot kit Mechatronics `MR4028W12B1+6-RSR` for 233 W at 42 °C or 200 W at 45 °C (since `D-70`, before 215 W at 45 °C). Same size and same connector.
 - **`D-47`, retimer for SFP+ port 1 (P4, owner).** TI `DS110DF111SQ/NOPB` beside the bridge notch. One chip serves both directions, and resistors set it. See [the retimer page](docs/sfp1_retimer.md).
 - **`D-46`, low-loss laminate for the bridge only (P4, P5).** Limits at 16 GHz: bridge 0.050 dB/mm, carriers 0.090 dB/mm. All 16 lanes are then under 28 dB `[MODEL][TO-VERIFY]`. The bridge traces are 0.19 mm wide, before 0.10 mm, and have 84.7 Ω.
 - **`D-45`, ground vias and boot resistors (P4, P5).** Ground vias were added near the 32 GT/s vias. `AX_M1_M0_L2` keeps 15 mm on `L8` as an exception. The optional boot resistors are no longer required.
@@ -407,7 +417,7 @@ The letter and number in brackets is the priority (see the codes at the top of t
 <summary><b>Bridges, bracket, modules and cooling, 2026-12-30: D-34 to D-40</b></summary>
 
 - **`D-40`, module contacts (P2, owner).** Contacts, holes and four through slots follow the public Axera drawing `A256S_3106B_TOP_DDR_R4`. The windows under the memory stay, although the drawing asks for an intact board there: Axera must confirm this (`AX-5`).
-- **`D-39`, contact of memory and SSDs (P1, P2, owner).** Raised blocks on the backplates and on the heatsink reach every memory chip through 32 thermal pads. Thermal compound on the four main chips. An insulating film on both backplates. One small heatsink for each SSD.
+- **`D-39`, contact of memory and SSDs (P1, P2, owner).** Raised blocks on the backplates and on the heatsink (copper bars since `D-70`) reach every memory chip through 32 thermal pads. Thermal compound on the four main chips. An insulating film on both backplates. One small heatsink for each SSD.
 - **`D-38`, A8 is a proposal (P5, owner).** The public Axera documents describe only systems of two and four modules. Two cards work as two rings of four. The A8 bridge stays in the repository as a proposal, pending Axera approval. It changes nothing on the carriers.
 - **`D-37`, 12 V between the boards (P1, P2).** `J_PWR_INT_B` moved to the top edge of PCB-B, out of the air duct. The harness is about 65 mm long.
 - **`D-36`, fixing of the modules (P2, owner).** Five M2.5 screws for each module into standoffs in the backplates, support bars behind the two connectors of PCB-A, 0.18 ±0.015 N·m. To be confirmed by Axera and TE.
@@ -423,7 +433,7 @@ The letter and number in brackets is the priority (see the codes at the top of t
 - **`D-32`, three connectors that matched no real part (P2, owner).** M.2, SFP+ and USB-C connectors replaced by real parts (`F-13`).
 - **`D-31`, windows under the modules (P2, owner).** Approved on 2026-12-29. This reverses `D-15` for windows that go through the whole board. Pockets that do not go through stay forbidden.
 - **`D-30`, laminate `NP-175F` (P5, P4, owner).** For prototype and series, $382.28 for five sets. Low-loss laminates are no longer required for the carriers.
-- **`D-29`, quiet cooling core and sealed duct (P4).** 44 fins of 0.15 mm, two vapour chamber plates of 1.20 mm.
+- **`D-29`, quiet cooling core and sealed duct (P4).** 44 fins of 0.15 mm, two vapour chamber plates of 1.20 mm. The duct stays, the heatsink is replaced by `D-70`.
 - **`D-28`, fewer parts with only one source (P5).** Other makers where possible: `TCKE812NA`, `SY8388A`, `LM75BD`, `AP7361C`.
 - **`D-27`, windows under the lower module parts (P2).** With the 1.00 mm connector the lower parts of the module would touch a closed board. Approved with `D-31`.
 
@@ -434,7 +444,7 @@ The letter and number in brackets is the priority (see the codes at the top of t
 
 - **`D-26`, official 3D model of Axera checked.** The connector in the model is TE `2513069-1`, and its inductors are higher than in the drawing. All voltage drops are under 5% since then.
 - **`D-25`, first complete routing of both boards.** No rule errors. The copper loss of PCB-A fell from 24.4 to 6.9 W.
-- **`D-24`, fans and fins.** Two PWM fans San Ace 40, or one blower San Ace B97. 42 fins, now 44 (`D-29`).
+- **`D-24`, fans and fins.** Two PWM fans San Ace 40, or one blower San Ace B97. 42 fins, now 54 (`D-70`).
 - **`D-23`, PCIe contact as in the standard.** Board thickness 1.57 mm, 3D model for every part.
 - **`D-22`, first complete cooling design in CAD.** Replaced by `D-24`.
 - **`D-21`, two SFP+ ports (owner).** They share the SSD lanes of `M0` and `M1`. The 5 V converter is `TPS548B28RWWR`.
@@ -447,7 +457,7 @@ The letter and number in brackets is the priority (see the codes at the top of t
 - **`D-14`, one low-cost 8-layer stack for both boards (owner).** The first plan with 10 and 12 layers in low-loss laminate cost $1,800 to $3,200 for five sets.
 - **`D-13`, module connector.** 644 contacts, JEDEC `JESD318`. Two possible parts, to be confirmed by Axera.
 - **`D-12`, PCIe switch of Diodes (owner).** `PI7C9X3G808GPCHFCEX` replaces a Microchip switch: public data sheet, 2.9 W in place of 15 W, about $50 in place of $243.
-- **`D-11`, height of the heatsink.** Lower core and deeper pockets for the inductors of the modules. Current values in `D-29`.
+- **`D-11`, height of the heatsink.** Lower core and deeper pockets for the inductors of the modules. Current values in `D-70`.
 - **`D-10`, distance between converters and fast connectors.** At least 15 mm. The USB-C filter moved beside the bracket.
 - **`D-09`, links between the boards above the modules.** Before, they were at the end of the card and the lanes were 240 mm long. The cut-out in the corner of PCB-B dates from here.
 - **`D-08`, separate reference clocks** for the PC side and for AXLink.
@@ -466,7 +476,8 @@ The letter and number in brackets is the priority (see the codes at the top of t
 ### Open
 
 - **`F-14`, high: loss of the 32 GT/s lanes.** The first length limits (60 and 55 mm) are not met: the longest lanes have 121 mm plus the bridge, and 148 mm on one board. In the model all 32 lanes pass with the limits of PCIe 5.0, also with 8 dB more loss. The smallest eye has 56.7 mV and 0.53 UI. The loss target of 28 dB is met with the limits of `D-46` (margin 1.1 dB) and missed by 4 of 16 lanes with worst-case material. The model contains the disturbance between the lanes, but not the traces and the real receiver of the modules. Eight lanes are still 23 to 37 mm longer than the direct way: `M1-M3.3` and seven that stay on one board. Needed: vendor models (IBIS-AMI) and a test coupon.
-- **`F-16`, critical: height of the module.** The public 3D model `3106B` and the public drawing of Axera differ by 1.97 mm at the main chip (3.97 and 2.00 mm) and also at the inductors (6.95 and 4.84 mm). The heatsink follows the 3D model. Do not order it before Axera confirms the value (`AX-5`). The boards do not change.
+- **`F-16`, critical: height of the main chip.** The public sources of Axera do not agree: 2.00 mm in the drawing, 3.97 mm in the first 3D model `3106B` and 2.44 mm in its [newest version](https://huggingface.co/AXERA-TECH/A256S-Community-Hub/tree/main/hardware) of 2026-12-24. The tall inductors have 6.95 mm in the models and 4.84 mm in the drawing. The heatsink follows the newest model. In that model the board of the module is also up to 0.15 mm thinner. Do not order heatsinks for the card before Axera confirms the value or a real module is measured (`AX-5`). The boards do not change.
+- **`F-34`, high: the main chips have no lid.** The newest 3D model and the product picture of Axera show bare silicon of 12.8 x 10.0 mm with a metal frame around it. All calculations before `D-70` counted with the package of 35 x 35 mm. So the published temperatures were too low, and the planned force (294 N) would have been 2.3 MPa on the chip. Corrected with the new heatsink. **Still open:** fan curve and temperature limits of the [firmware](firmware/README.md) are from the older model. With them the fans run faster than needed (48 dBA in place of 41 dBA while a model answers), and at 215 W in 35 °C air the card asks for less load at 75 °C although the limit is 80 °C. Also the power curve of the fans is too low for the new heatsink. Set them again before the first test at full load.
 - **`F-11`, critical: connector of the module.** The public 3D model contains TE `2513069-1`, 1.01 mm between carrier and module. The 1.69 mm in the Axera table are most likely not its height. Do not buy it before Axera confirms the part number (`AX-5`).
 - **`F-24`, high: clock outputs of the PCIe switch.** The public data sheet does not say if they need 49.9 Ω to ground. Ask Diodes before fabrication.
 - **`F-25`, medium: 5 V supply of the modules.** A step of 15 A can reach 73 mV, and the impedance is over 3.33 mΩ near 3 MHz. Axera must give the allowed range (`AX-6`). Measure on the first boards.

@@ -1,29 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Rev. 1.7 D-35 duct sensitivity, two *independent* 2D sections [MODEL][TO-VERIFY].
+"""Air in the duct of TorusCore-A4 Rev. 1.8, two separate 2D sections [MODEL][TO-VERIFY].
 
-Steady incompressible Navier-Stokes with a linearized anisotropic Brinkman
-core, Taylor-Hood P2/P1, Newton continuation and P1 SUPG heat transport.
+Steady incompressible Navier-Stokes with a linearized anisotropic Brinkman core for the fins,
+Taylor-Hood P2/P1, Newton continuation and P1 SUPG heat transport.
 Requires scikit-fem 12, NumPy, SciPy and (for plots only) Pillow.
 
-Rev. 1.6 D-29 upgrades:
-  - 44-fin x 13.40 mm C1100 Cu VC core (pocket_frac_w = 0.06, 0 shallow pockets).
-  - Smooth tapered XZ intake floor/roof ramps (X = 313 -> 235 mm) and 15-deg
-    exhaust roof diffuser (X = 59 -> 40 mm), replacing abrupt 90-deg steps.
-  - Rev. 1.7: exhaust bay raised to 33.0 mm, bracket grille as a resistance layer (X = 0 -> 3 mm)
-    and the solid rib between the two slots of the PC case (Z = 12.3 -> 18.6 mm).
-  - Shortened XY anti-swirl splitter (X = 265..313 mm) leaving a 30 mm
-    settling/equalization zone ahead of the core face (X = 235 mm).
-  - Physical laminar viscosity NU_core = AIR["nu"] inside the laminar fin
-    channels (Re_Dh < 2000) while keeping eddy diffusivity NU_T = 4e-4 m^2/s
-    in the free intake/exhaust plenums, eliminating the artificial Brinkman
-    wall-boundary-layer artifact on XZ core CV.
+Three cases in each section: open at the sides, duct with steps of 90 degrees, and the duct of the card
+(ramps before the fins, higher exhaust, wall in the middle against swirl, grille in the bracket).
 
-The 25 CFM budget reserves 3 CFM for the separate board cooling circuit.
-Both sections receive the same 22 CFM at 45 C. Zero leakage with closed walls
-is a boundary condition. Neither section predicts 3D case recirculation, fan
-swirl, turbulence intensity, sealing quality, or a fan operating point.
-Keep THM-1 open for external 3D conjugate CFD and instrumented hardware tests.
+The 25 CFM budget reserves 3 CFM for the air outside the fins. Both sections receive the same 22 CFM at 45 C.
+Zero leakage with closed walls is a boundary condition. Neither section predicts 3D recirculation in the PC case,
+fan swirl, turbulence, sealing quality or the working point of the fans. THM-1 stays open until hardware is measured.
 """
 from __future__ import annotations
 
@@ -41,18 +29,20 @@ from skfem.helpers import ddot, dot, grad, mul
 from skfem.models.general import divergence
 
 from thermal_a4 import (
+    BASE_MM,
     CORE_BASE_MM,
     FIN_HEIGHT_MM,
     N_FIN_DEFAULT,
     POCKET_FRAC_W_DEFAULT,
-    VC_MM,
+    STACK_MM,
     air_props,
-    eval_vc_heatsink_ntu,
+    chip_and_pad,
+    eval_heatsink_ntu,
     exit_loss_mmh2o,
     vent_areas_mm2,
 )
 
-BOTTOM = CORE_BASE_MM + VC_MM
+BOTTOM = CORE_BASE_MM + BASE_MM + (STACK_MM - FIN_HEIGHT_MM) / 2
 TOP = BOTTOM + FIN_HEIGHT_MM
 TIN, LOAD = 45.0, 215.0
 CFM = 0.00047194745
@@ -65,8 +55,8 @@ GRILLE_PA = exit_loss_mmh2o(22.0) * 9.80665 - 0.5 * AIR_EXIT_RHO * (22.0 * CFM /
 AIR = air_props(TIN + 10.0)
 RHO, CP = AIR["rho"], AIR["cp"]
 # Free-plenum eddy diffusivity closure [MODEL]: 0.4 mm mixing length at 1 m/s
-# fluctuation velocity, Pr_t = 0.9. Inside the 1.71 mm laminar fin channels
-# (Re_Dh ~ 1767 < 2000), use physical laminar air viscosity & thermal diffusivity.
+# fluctuation velocity, Pr_t = 0.9. Inside the laminar fin channels
+# (Reynolds below 2000), use physical laminar air viscosity & thermal diffusivity.
 NU_T = 4e-4
 NU_AIR = AIR["nu"]
 ALPHA_AIR = AIR["k"] / (RHO * CP)
@@ -106,7 +96,7 @@ def duct(section, variant, step, leak):
         yedges = [12.8, 13.8, 33.5, 53.6, 54.4, 74.5, 93.8, 94.8]
         depth = FIN_HEIGHT_MM * 1e-3
     else:
-        # Include boundary-layer Z-knots (0.8 mm from VC plates) to resolve physical laminar core BL
+        # Include boundary-layer Z-knots (0.8 mm from the plates) to resolve physical laminar core BL
         yedges = [-2.55, 1.7, 4.2, 6.5, BOTTOM, BOTTOM + 0.8, 10.8, 11.4, 12.3, 17.45, 18.6, TOP - 0.8, TOP, 25.5, 28.0, 29.95, 33.0, 37.45]
         depth = 80e-3
 
@@ -185,7 +175,7 @@ def core_lam_weight(x):
 @BilinearForm
 def stokes_brinkman(u, v, w):
     in_core = core(w.x)
-    # Physical laminar cross-stream viscosity NU_AIR inside the 1.71 mm fin channels
+    # Physical laminar cross-stream viscosity NU_AIR inside the fin channels
     # (with smooth 15 mm ~5 Dh hydrodynamic relaminarization at core entry/exit);
     # streamwise viscosity keeps Galerkin cell-Re stable along the channel axis.
     nu_perp = NU_AIR + NU_T * (1.0 - core_lam_weight(w.x))
@@ -213,9 +203,9 @@ def newton_term(u, v, w):
 def solve_flow(mesh, depth, inlet, exit_, vents, walls, section, grille=False):
     vel = Basis(mesh, VEC, intorder=ORDER)
     pre = Basis(mesh, SCALAR, intorder=ORDER)
-    # Compute effective core resistance at 22 CFM from the 44-fin model.
+    # Compute effective core resistance at 22 CFM from the channel formula.
     # No extra plenum multiplier here; inlet, ramps, and expansions are modeled explicitly.
-    reference = eval_vc_heatsink_ntu(
+    reference = eval_heatsink_ntu(
         22.0,
         TIN,
         LOAD,
@@ -226,7 +216,7 @@ def solve_flow(mesh, depth, inlet, exit_, vents, walls, section, grille=False):
     )
     speed = FLOW / (0.080 * (FIN_HEIGHT_MM * 1e-3))
     # Match depth-averaged straight-core pressure gradient using physical core NU_AIR
-    # so wall shear on the top/bottom VC plates is never double-counted.
+    # so wall shear on the two side plates is never double-counted.
     resistance = reference["dp_pa"] / (RHO * 0.176 * speed)
     width = 0.080 if section == "XY" else FIN_HEIGHT_MM * 1e-3
 
@@ -311,7 +301,7 @@ def discharge(t, v, w):
 
 def solve_heat(mesh, depth, vel, pre, u, q_exit):
     """Solve unit wall rise, then scale it to the specified integrated power."""
-    ref = eval_vc_heatsink_ntu(
+    ref = eval_heatsink_ntu(
         q_exit / CFM,
         TIN,
         LOAD,
@@ -335,16 +325,16 @@ def solve_heat(mesh, depth, vel, pre, u, q_exit):
     residual = abs(RHO * CP * depth * (out @ excess).sum() / LOAD - 1.0)
     if not (heat > 0 and residual < 1e-6 and np.isfinite(theta).all()):
         raise RuntimeError("Thermal balance failed")
-    # Same spreading and interface resistances as thermal_a4 and thermal_sim_a4.
-    ttp = TIN + wall_rise + LOAD * (0.012 + 0.048 / 4.0)
-    return TIN + excess, ttp, residual
+    # The chips are hotter than an even plate by the amount of the 3D heat calculation (heat table in thermal_a4.py)
+    chip = TIN + wall_rise + chip_and_pad(q_exit / CFM, TIN, LOAD)[0] - ref["t_plate_c"]
+    return TIN + excess, chip, residual
 
 
 def run(section, variant, step, leak, plots):
     mesh, depth, inlet, exit_, vents, walls = duct(section, variant, step, leak)
     vel, pre, u, p, q_exit, q_leak, steps, residual = solve_flow(
         mesh, depth, inlet, exit_, vents, walls, section, grille=variant == "sealed")
-    t, ttp, heat_err = solve_heat(mesh, depth, vel, pre, u, q_exit)
+    t, chip, heat_err = solve_heat(mesh, depth, vel, pre, u, q_exit)
 
     def mean_pressure(facets):
         fb = surface(mesh, facets, SCALAR)
@@ -358,7 +348,7 @@ def run(section, variant, step, leak, plots):
     region = (vel.global_coordinates()[0] > 0.235) & (vel.global_coordinates()[0] < 0.313)
     rms = np.sqrt((omega**2 * region * vel.dx).sum() / (region * vel.dx).sum())
 
-    # Spatial samples of the homogenized core at the 43 nominal channel centers
+    # Spatial samples of the homogenized core at the centres of the channels
     n_ch = N_FIN_DEFAULT - 1
     ymin, ymax = (13.8, 93.8) if section == "XY" else (BOTTOM, TOP)
     span = ymin + (ymax - ymin) * (np.arange(n_ch) + 0.5) / n_ch
@@ -373,15 +363,15 @@ def run(section, variant, step, leak, plots):
           f"energy error {heat_err:.2e}\n"
           f"  core {q_exit/CFM:.2f} CFM, vent {q_leak/FLOW:.2%} of modeled inlet, "
           f"CV_in {cv_in:.2%}, CV_mid {cv_mid:.2%}, plenum vorticity RMS {rms:.0f} 1/s, dP {dp:.1f} Pa\n"
-          f"  isothermal TTP estimate {ttp:.2f} C, peak exhaust {t[exit_nodes].max():.2f} C",
+          f"  chip estimate {chip:.2f} C, peak exhaust {t[exit_nodes].max():.2f} C",
           flush=True)
     if variant != "open":
-        available = 535.0 * (1.0 - (25.0 / 47.4) ** 1.65)
-        print(f"  Mode B1 estimated fan margin at 25 CFM, full duty: {available - dp:+.1f} Pa")
+        available = 909.0 * (1.0 - (25.0 / 65.2) ** 1.65)
+        print(f"  pressure left from the fans of the hot kit at 25 CFM and full speed: {available - dp:+.1f} Pa")
     if plots and variant in ("open", "sealed"):
         vortex = pre.project(omega)
         render(plots / f"{name}.png", mesh, vel, u, p, t, vortex, name)
-    return dict(rms=rms, dp=dp, cv_in=cv_in, cv_mid=cv_mid, ttp=ttp, residual=residual, heat_err=heat_err)
+    return dict(rms=rms, dp=dp, cv_in=cv_in, cv_mid=cv_mid, chip=chip, residual=residual, heat_err=heat_err)
 
 
 def render(path, mesh, vel, u, p, t, vortex, name):
@@ -482,7 +472,7 @@ def main():
     plots = None if args.no_plots else args.plots_dir
     if plots:
         plots.mkdir(parents=True, exist_ok=True)
-    print(f"[MODEL] Rev. 1.7 D-35: 22 CFM duct + 3 CFM bypass, 45 C, 215 W, "
+    print(f"[MODEL] 22 CFM between the fins + 3 CFM outside, 45 C, 215 W, "
           f"{N_FIN_DEFAULT} fins x {FIN_HEIGHT_MM:g} mm, pk={POCKET_FRAC_W_DEFAULT:g}, "
           f"laminar NU_core={NU_AIR:.2e} / plenum NU_T={NU_T:.1e}")
     print(f"Open reference: {args.leak_mm:g} mm total XY vent width ({args.leak_mm * FIN_HEIGHT_MM:g} mm2). "
@@ -491,14 +481,14 @@ def main():
     for section in ("XY", "XZ"):
         res = {v: run(section, v, args.step_mm, args.leak_mm, plots) for v in variants}
         op, sd = res["open"], res["sealed"]
-        print(f"{section} D-29 sealed vs open: vorticity {sd['rms']/op['rms'] - 1:+.1%}, "
+        print(f"{section} duct of the card against open sides: vorticity {sd['rms']/op['rms'] - 1:+.1%}, "
               f"CV_mid {sd['cv_mid'] - op['cv_mid']:+.2%}, dP {sd['dp'] - op['dp']:+.1f} Pa, "
-              f"TTP {sd['ttp'] - op['ttp']:+.2f} C")
+              f"chip {sd['chip'] - op['chip']:+.2f} C")
         if "stepped" in res:
             st = res["stepped"]
-            print(f"{section} D-29 tapered vs 90-deg stepped: vorticity {sd['rms']/st['rms'] - 1:+.1%}, "
+            print(f"{section} ramps against steps: vorticity {sd['rms']/st['rms'] - 1:+.1%}, "
                   f"CV_in {sd['cv_in'] - st['cv_in']:+.2%}, CV_mid {sd['cv_mid'] - st['cv_mid']:+.2%}, "
-                  f"dP {sd['dp'] - st['dp']:+.1f} Pa, TTP {sd['ttp'] - st['ttp']:+.2f} C")
+                  f"dP {sd['dp'] - st['dp']:+.1f} Pa, chip {sd['chip'] - st['chip']:+.2f} C")
     print("THM-1 open. No 3D turbulence or case recirculation qualification.")
 
 

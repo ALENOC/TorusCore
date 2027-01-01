@@ -30,7 +30,7 @@ The Axera A256S is a finished module with processor, memory and supplies. So the
 ## Two boards with one heatsink
 
 - **Why two boards.** A module measures 78 x 78 mm. Four of them in a row need 312 mm, the whole length of a card, and nothing else would fit. On the back of a card only 2.67 mm are allowed. So two boards face each other with two modules each.
-- **Why one heatsink between them.** It touches all four modules and uses the whole air. The heat is spread over four chips of 35 x 35 mm, about 4 W on each square centimetre, which air can cool.
+- **Why one heatsink between them.** It touches all four modules and uses the whole air. The heat is spread over four chips, about 44 W on each. That is little for a heatsink with heat pipes, so air can cool it.
 - **Why two slots.** Two cards then fit in a normal ATX PC, at the normal distance of 40.64 mm.
 
 ## A PCIe switch on the card
@@ -71,7 +71,7 @@ The contacts are recessed in the board edge, so the card does not become taller.
 
 ## One shared heatsink and two fan kits
 
-- **Copper with vapour chambers (`D-29`).** They spread the heat between the modules in cool and in warm air. 44 fins are the best balance between cooling and airflow.
+- **Flat heat pipes and raised copper (`D-70`).** The chips of the modules have no lid and are small, 12.8 x 10.0 mm, so the heat must be spread at once. A copper block on each chip, copper bars on the memory and eight flat heat pipes do this. The [heatsink](heatsink.md) uses only common parts, so that also a low-cost maker can build it. The plan before it had two vapour chambers, which are made to order.
 - **Closed duct and grille (`D-35`).** All the air passes the fins and leaves the PC. A first grille with 50 small holes lost too much pressure, the present one has 31 larger holes.
 - **Two kits of the same size (`D-48`).** A quiet one for rooms up to 35 °C, a stronger one for warm rooms. Normal PC fans do not have enough pressure for this heatsink.
 
@@ -98,7 +98,7 @@ The parts of one card cost $396.37, before these changes $499.33. See the [parts
 - **No switch, slot divided by the PC.** Works only in some PCs.
 - **Low-loss laminate for all boards.** Too expensive for the small gain.
 - **Redrivers.** More cost, more heat and two more transitions in every lane, without need.
-- **Round capacitors with wires.** About $35 less for one card, but 8 mm high, and only 6.7 mm are free under the heatsink.
+- **Round capacitors with wires.** About $35 less for one card, but 8 mm high, and only 6.1 mm are free under the heatsink.
 
 ## Revisions
 
@@ -107,4 +107,4 @@ The parts of one card cost $396.37, before these changes $499.33. See the [parts
 - **1.5.** First complete routing of both boards, much less loss in the supply copper.
 - **1.6, 2026-12-29.** Official 3D model of the module, windows under the modules, `NP-175F`, real connectors, closed air duct.
 - **1.7, 2026-12-30.** Bridge in place of cables, grille, modules held by screws, one pad for each memory chip. First review: cooling protection in hardware, two fan kits, retimer.
-- **1.8, 2027-01-01.** Second review with 38 corrections, firmware, cheaper parts, new footprints for the 12 V connectors. Shorter lanes between `M2` and the bridge (`D-67`), vias of neighbouring lanes moved apart (`D-68`). Name and revision printed on all boards. Older files with a part of these changes still say 1.7: do not use them (`D-69`).
+- **1.8, 2027-01-01.** Second review with 38 corrections, firmware, cheaper parts, new footprints for the 12 V connectors. Shorter lanes between `M2` and the bridge (`D-67`), vias of neighbouring lanes moved apart (`D-68`). New heatsink with flat heat pipes and raised copper for bare chips (`D-70`). Name and revision printed on all boards. Older files with a part of these changes still say 1.7: do not use them (`D-69`).

@@ -3,10 +3,10 @@
 
 # Cooling design
 
-How the card moves 234 W of heat out of the PC: the parts, their heights, their materials and the order of assembly. Calculated temperatures and noise are on the page [temperature and noise](simulations/thermal.md), the air on the page [airflow](simulations/airflow.md).
+How the card moves 234 W of heat out of the PC: the parts, their heights, their materials and the order of assembly. The heatsink has [its own page](heatsink.md) with the drawing for the maker. Calculated temperatures and noise are on the page [temperature and noise](simulations/thermal.md), the air on the page [airflow](simulations/airflow.md).
 
 > [!WARNING]
-> **Do not order the heatsink yet.** Nothing has been built or measured, and the height of the module is not certain: 3.97 mm in the 3D model of Axera, 2.00 mm in its drawing (`F-16`). The heatsink follows the 3D model.
+> **Nothing has been built or measured yet.** Also the height of the main chip is not certain: the public sources of Axera give 2.00, 2.44 and 3.97 mm (`F-16`). The heatsink follows the newest 3D model, 2.44 mm.
 
 **On this page:** [how it works](#how-it-works) · [heat](#how-much-heat) · [way of the heat](#way-of-the-heat) · [heights](#heights) · [parts](#the-parts) · [fans](#fans-and-their-control) · [assembly](#assembly) · [weight and checks](#weight-and-checks) · [open points](#open-points) · [older versions](#older-versions)
 
@@ -16,10 +16,10 @@ How the card moves 234 W of heat out of the PC: the parts, their heights, their 
 
 1. **Two fans** at the end of the card push cool air into a closed duct.
 2. **The fresh air first cools the four SSDs,** which have their own small heatsinks in the duct.
-3. **One copper heatsink** between the two boards touches all four modules, two from below and two from above.
+3. **One copper [heatsink](heatsink.md)** between the two boards touches all four modules, two from below and two from above.
 4. **The warm air** passes the PCIe switch and leaves the PC through the grille of the bracket.
 
-One shared heatsink uses the whole air for all modules. Two flat copper chambers with a little water inside (vapour chambers) spread the heat, so the modules that get the warmer air are only 1.3 °C hotter than the others.
+One shared heatsink uses the whole air for all modules. Flat heat pipes, closed copper tubes with a little water inside, spread the heat along the card. So the modules that get the warmer air are only 2.8 °C hotter than the others.
 
 ## How much heat
 
@@ -42,16 +42,17 @@ One shared heatsink uses the whole air for all modules. Two flat copper chambers
 
 | Part | Hottest | Limit |
 | :--- | ---: | ---: |
-| Module top, 215 W, 45 °C air | 79.4&nbsp;°C | 80&nbsp;°C |
-| Memory below the modules, hot fan kit | 78.9&nbsp;°C | 80&nbsp;°C |
-| Memory above the modules | 75.5&nbsp;°C | 76&nbsp;°C |
-| SSD, 42 °C air | 65.9&nbsp;°C | 70&nbsp;°C |
+| Main chip, quiet kit, 215 W, 35 °C air | 77.8&nbsp;°C | 80&nbsp;°C |
+| Main chip, hot kit, 233 W, 42 °C air | 78.2&nbsp;°C | 80&nbsp;°C |
+| Memory on the backplates, hot kit | 78.8&nbsp;°C | 80&nbsp;°C |
+| Memory on the heatsink, hot kit | 72.9&nbsp;°C | 80&nbsp;°C |
+| SSD, 45 °C air | 67.1&nbsp;°C | 70&nbsp;°C |
 | SFP+ case | 67.5&nbsp;°C | 70&nbsp;°C |
 | 5 V converter, chip | 92.3&nbsp;°C | 125&nbsp;°C |
 | PCIe switch, chip | 96.1&nbsp;°C | 125&nbsp;°C |
 
-- **Main chips.** Thermal compound of 0.12 mm (PTM7950) between each of the four chips and the heatsink. The model uses 0.048 °C/W for each contact, which also covers a surface that is not perfectly flat.
-- **Memory (`D-39`).** Each module has four memory chips on each side, 32 in total. Raised copper blocks on the heatsink reach the inner ones. Raised aluminium blocks on the backplates pass through the windows of the boards and reach the outer ones. Every chip has its own thermal pad.
+- **Main chips.** They have no lid: the cooler touches the bare silicon, 12.8 x 10.0 mm. A thin layer of compound (PTM7950, 0.05 mm) and a raised copper block of 24 x 24 mm take the heat to the heat pipes.
+- **Memory (`D-39`, `D-70`).** Each module has four memory chips on each face, 32 in total. Raised copper bars on the heatsink reach the inner ones. Raised aluminium blocks on the backplates pass through the windows of the boards and reach the outer ones. Every chip has its own thermal pad. Copper in place of aluminium on the backplates would change less than 0.1 °C.
 - **5 V converters.** The heat goes through filled vias into a copper area on the back of the board, and through a thermal pad into the backplate. The calculation needs this pad. It is not in the 3D model yet.
 - **PCIe switch.** Own heatsink of 15 x 15 x 10 mm in a separate channel of the exhaust.
 - **SSDs.** One heatsink for each drive, base 20 x 25 mm, seven fins of 5.5 mm. They pass through the wall of the intake duct.
@@ -68,16 +69,18 @@ Heights are counted from the lower face of PCB-A, in mm.
 | :--- | ---: | ---: |
 | Lower backplate and film | -2.55 | -1.45 |
 | PCB-A | 0.00 | 1.64 |
-| Connector, `M0` and `M1` | 1.64 | 8.22 |
-| Heatsink | 8.34 | 24.14 |
-| `M2` and `M3`, connector | 24.26 | 30.84 |
+| Connector, `M0` and `M1` | 1.64 | 6.69 |
+| Heatsink, raised areas | 6.74 | 7.74 |
+| Heatsink, plates and fins | 7.74 | 24.74 |
+| Heatsink, raised areas | 24.74 | 25.74 |
+| `M2` and `M3`, connector | 25.79 | 30.84 |
 | PCB-B | 30.84 | 32.48 |
 | Upper backplate | 32.54 | 33.88 |
 
-- **Above PCB-A the limit for two slots is 34.79 mm.** The margin is 0.91 mm, or 0.56 mm with normal tolerances. If every tolerance adds up in the worst direction, the card is 0.21 mm too high.
+- **Above PCB-A the limit for two slots is 34.79 mm.** The margin is 0.91 mm, or 0.60 mm with normal tolerances. If every tolerance adds up in the worst direction, the card is 0.06 mm too high.
 - **Below PCB-A the limit is 2.67 mm.** The margin is 0.12 mm.
-- **One module** has 1.01 mm of connector, 1.60 mm of board and 3.97 mm of main chip, from the Axera 3D model `3106B`.
-- **The gaps of 0.12 mm** at the heatsink are the thermal compound.
+- **One module** has 1.01 mm of connector, 1.60 mm of board and 2.44 mm of main chip. The chip height is from the [newest 3D model](https://huggingface.co/AXERA-TECH/A256S-Community-Hub/tree/main/hardware) of Axera (2026-12-24).
+- **The gaps of 0.05 mm** at the heatsink are the thermal compound.
 - **Two cards** stand 40.64 mm apart. Between the fans of the two cards 0.64 mm remain free.
 
 ## The parts
@@ -86,12 +89,15 @@ Heights are counted from the lower face of PCB-A, in mm.
 
 <p><img src="assets/renders/heatsink-fins.webp" width="100%" alt="Fins of the heatsink with the upper plate hidden"></p>
 
-- **Size.** 176 x 80 x 15.8 mm, copper C1100, nickel plated.
-- **Plates.** Two vapour chambers of 1.20 mm.
-- **Fins.** 44 fins, 0.15 mm thick and 13.4 mm high, with gaps of 1.71 mm. Fewer fins cool less, more fins slow the air too much. See the [choice of the heatsink](simulations/thermal.md#choice-of-the-heatsink).
-- **Result of the model.** 0.134 °C/W and a pressure drop of 24.8 mmH₂O with 22 CFM through the fins.
-- **Pockets.** 17.5 x 8.6 mm and 3.6 mm deep, one for each module, for its two tall inductors (6.95 mm in the 3D model). 0.59 mm stay free, with an insulating film of 0.15 mm inside.
-- **Ground.** Four copper posts join the heatsink to the ground of both boards, so that it does not work as an antenna.
+The [heatsink page](heatsink.md) has all parts, the drawing and the instructions for the maker. In short:
+
+- **Size.** 176 x 80 x 17.0 mm, and 19.00 mm between the raised areas of both sides.
+- **Plates.** Each one has four flat heat pipes with a copper strip on both sides, 2.0 mm thick.
+- **Raised copper.** Four blocks for the main chips, eight bars for the memory.
+- **Fins.** 54 aluminium fins, 0.20 mm thick, with gaps of 1.31 mm. See the [choice of the heatsink](simulations/thermal.md#choice-of-the-heatsink).
+- **Result of the model.** 0.106 °C/W from the plates to the air and a pressure drop of 44.1 mmH₂O with 22 CFM through the fins.
+- **Openings with covers.** One for each module, 4.1 mm deep, for its two tall inductors (6.95 mm in the 3D model). 0.49 mm stay free, with an insulating film of 0.15 mm inside.
+- **Ground.** Four copper tubes join the heatsink to the ground of both boards, so that it does not work as an antenna.
 
 ### Backplates
 
@@ -119,7 +125,7 @@ Two fans of 40 x 40 x 28 mm stand behind the end of PCB-A. With them the card is
 There are two kits with the same size and the same connector (`D-48`):
 
 - **Quiet kit, the standard one:** two San Ace 40 `9GA0412P3J01`, for air up to 35 °C and up to 215 W.
-- **Hot kit:** two Mechatronics `MR4028W12B1+6-RSR`, for 215 W at 45 °C or 233 W at 42 °C. It is louder.
+- **Hot kit:** two Mechatronics `MR4028W12B1+6-RSR`, for 233 W at 42 °C or 200 W at 45 °C. It is louder.
 
 In a server the fans of the case can push the air, at least 25 CFM. The firmware of today needs the signals of its own fans, so this use needs a change of the firmware.
 
@@ -127,7 +133,7 @@ In a server the fans of the case can push the air, at least 25 CFM. The firmware
 
 | Measured value | Slow | Full speed |
 | :--- | :--- | :--- |
-| Top of the hottest module | 26% at 45&nbsp;°C<br>50% at 60&nbsp;°C | 70&nbsp;°C |
+| Hottest main chip | 26% at 45&nbsp;°C<br>50% at 60&nbsp;°C | 70&nbsp;°C |
 | Exhaust air | 26% at 48&nbsp;°C | 58&nbsp;°C |
 | Board | 26% at 60&nbsp;°C | 70&nbsp;°C |
 | Power of the card | 45% at 140&nbsp;W<br>65% at 235&nbsp;W | 270&nbsp;W |
@@ -136,6 +142,9 @@ In a server the fans of the case can push the air, at least 25 CFM. The firmware
 - **Change of speed:** 6% per second up and 2.5% down, so the noise has no jumps.
 - **Too hot:** at 75 °C the modules are asked to do less, at 78 °C the card stops, at 82 °C it stops at once.
 - **A fan stops:** both 12 V branches go off. See the [protection](mcu_pinout_a4.md#cooling-protection).
+
+> [!NOTE]
+> **These temperatures are still from the older heat model (`F-34`).** The bare chips get hotter than it said. So the fans of today run faster than needed, and with 215 W in 35 °C air the card would ask for less load although the chips are under their limit. The values must be set again before the first test at full load.
 
 ## Assembly
 
@@ -146,64 +155,69 @@ Each module is held by five M2.5 x 6 screws in threaded standoffs that sit in th
 1. **Put the insulating films and the backplates** behind the boards. Check that no metal touches a pin.
 2. **Put the thermal pads** on the raised blocks of the backplates.
 3. **Screw the modules first:** 0.18 ±0.015 N·m, crosswise, with a calibrated torque driver. This value must be confirmed by Axera and TE (`AX-5`).
-4. **Put pads and thermal compound** on the heatsink.
-5. **Close the heatsink between the two boards** with screws on springs. The pressure on the main chips, about 0.24 MPa, must not load the connectors of the modules.
+4. **Put the soft pads on the copper bars** of the heatsink and the compound on its four chip blocks.
+5. **Close the heatsink between the two boards** with screws on springs. Each main chip gets 26 N (0.20 MPa), each side 93 N in total. Close it slowly and evenly: a bare chip can break. The force must not load the connectors of the modules.
 6. **Join heatsink and backplates to ground** at the gold rings of the boards, through the openings in the films.
 7. **Add duct, fans, bracket, the 12 V harness and the bridge.**
 
-The card weighs about 1.2 kg. Support its free end in a PC that stands upright.
+The card weighs about 1.3 kg. Support its free end in a PC that stands upright.
 
-Costs are in the [parts list](bom_carrier_a4.md#what-is-not-in-the-total): heatsink, backplates and ducts $125 to $240, pads, compound and films $24 to $46, all estimates.
+Costs are in the [parts list](bom_carrier_a4.md#what-is-not-in-the-total). The heatsink has no price yet.
 
 ## Weight and checks
 
 | Part | Mass (g) |
 | :--- | ---: |
-| Heatsink with memory blocks | 509.1 |
+| Heatsink with solder | 567.0 |
 | Lower backplate with memory blocks | 87.8 |
 | Upper backplate with memory blocks | 76.5 |
 | Fans and intake duct | 75.0 |
-| Bracket and seals | 37.4 |
+| Bracket and seals | 38.3 |
 | Bridge with sockets | 36.0 |
 | SSD heatsinks | 26.7 |
 | Module screws and standoffs | 24.1 |
-| Thermal pads and compound | 15.3 |
+| Thermal pads and compound | 18.7 |
 | Exhaust duct | 14.7 |
 | 12 V harness between the boards | 5.7 |
 | PCIe switch heatsink | 3.5 |
-| Bare boards, modules, other parts | 331.8 |
-| **Total** | **1243.6** |
+| Bare boards, modules, other parts | 312.9 |
+| **Total** | **1286.9** |
 
-**Clash check in SolidCraft 0.47.0:** 0 clashes inside the cooling assembly (402 bodies) and 0 between cooling parts, both boards and the bridge (2320 bodies). In revision 1.6 the detailed Axera model of each module was also checked against the card, with 0 clashes. This last check was not repeated.
+**Clash check in SolidCraft 0.47.0:** 0 clashes inside the cooling assembly (476 bodies) and 0 between cooling parts, both boards and the bridge (2382 bodies). The modules are simple bodies in this check. So all 1,151 parts of the newest Axera model were also compared with the heatsink, each one as a simple box: apart from the main chip and its frame, none is closer than 0.64 mm.
 
 **Connector of the module against the board:** the three pegs fit their holes with 0.06 to 0.12 mm of space. The model shows the spring contacts without pressure, so they reach 0.28 mm below the board surface. No copper lies within 0.25 mm of the 22 contacts that the module does not use.
 
 **Files:**
 
+- Heatsink alone: [drawing](../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf), [`toruscore_a4_heatsink.step`](../hardware/mechanical/toruscore_a4_heatsink.step), also as `.sc` and `.json`
 - Cooling parts alone: [`toruscore_a4_cooling.sc`](../hardware/mechanical/toruscore_a4_cooling.sc), also as `.step` and `.json`
 - Complete card with both boards: [`toruscore_a4_full_assembly.sc`](../hardware/mechanical/toruscore_a4_full_assembly.sc), also as `.step.gz` and `.json`
-- Script that makes them: [`build_cooling_solidcraft.py`](../hardware/scripts/build_cooling_solidcraft.py)
+- Scripts that make them: [`build_heatsink_solidcraft.py`](../hardware/scripts/build_heatsink_solidcraft.py) and [`build_cooling_solidcraft.py`](../hardware/scripts/build_cooling_solidcraft.py)
 
 ```bash
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
+python3 hardware/scripts/build_heatsink_solidcraft.py
 python3 hardware/scripts/build_cooling_solidcraft.py --mode both
 ```
 
-The last command needs SolidCraft and a STEP export of both boards (`kicad-cli pcb export step --subst-models`). Export one board at a time: the exports share one temporary file.
+The last two commands need SolidCraft, the last one also a STEP export of both boards (`kicad-cli pcb export step --subst-models`). Export one board at a time: the exports share one temporary file.
 
 ## Open points
 
-1. **Height of the module (`AX-5`, `F-16`).** Axera must confirm the main chip (3.97 or 2.00 mm) and the inductors (6.95 or 4.84 mm) before the heatsink is made.
-2. **Temperatures (`THM-1`).** A full 3D simulation of air and heat, or a measurement on the first card, before the tools are paid. Most important: memory, SSD and SFP+, which have the smallest margins.
-3. **Flatness and torque.** Flatness of the main chips, torque of the module screws and real thickness of the pressed pads.
+1. **Height of the module (`AX-5`, `F-16`).** Axera must confirm the main chip (2.44, 2.00 or 3.97 mm) and the inductors (6.95 or 4.84 mm), or a real module must be measured, before the heatsink gets its last milling.
+2. **Temperatures (`THM-1`).** A full 3D simulation of air and heat, or a measurement on the first card. Most important: main chips, memory, SSD and SFP+, which have the smallest margins.
+3. **Springs, flatness and torque.** Type and place of the springs of the heatsink, flatness of the main chips, torque of the module screws and real thickness of the pressed pads.
 4. **Pads of the 5 V converters.** Add them to the 3D model.
-5. **Support of the card.** Check how the PC case holds 1.2 kg.
+5. **Support of the card.** Check how the PC case holds 1.3 kg.
+6. **Limits in the firmware (`F-34`).** Set fan curve and temperature limits again for bare chips.
 
 ## Older versions
 
 - **First heatsink of revision 1.4 (`D-22`).** 88 mm wide, 48 fins of 0.20 mm: 0.125 °C/W and 23.7 mmH₂O.
 - **Second one of revision 1.4 (`D-24`).** 80 mm wide, 42 fins of 0.15 mm: 0.135 °C/W and 22.8 mmH₂O.
-- **Now (`D-29`).** 80 mm wide, 44 fins of 0.15 mm, lower: 0.134 °C/W and 24.8 mmH₂O.
+- **Third one (`D-29`).** 80 mm wide, 44 copper fins of 0.15 mm between two vapour chambers: 0.134 °C/W and 24.8 mmH₂O.
+- **Now (`D-70`).** Flat heat pipes, raised copper for chips and memory, 54 aluminium fins: 0.106 °C/W and 44.1 mmH₂O.
 
-The first versions were 17.8 mm high. The official 3D model of the module left only 15.8 mm. Older pages also showed lower temperatures, because the first model left out the loss of the grille, of the intake and of the SSD heatsinks.
+**Why older pages show lower temperatures.** The first model left out the loss of the grille, of the intake and of the SSD heatsinks. And all versions before `D-70` counted with a chip surface of 35 x 35 mm. That is the size of the package. The bare chip itself has only 12.8 x 10.0 mm, so its heat is much more concentrated.

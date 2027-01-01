@@ -48,7 +48,7 @@ def main() -> None:
         ax.set_title("Pressure left in the air (total pressure)", loc="left", fontsize=13.5, color=fg)
         ax.set_ylabel("Pa")
         ax.set_xlabel("Position along the card (mm). Bracket on the left, fans on the right")
-        ax.set_ylim(0, 720)
+        ax.set_ylim(0, 920)
         ax.set_xlim(-28, 313)
         ax.grid(axis="y", color=grid, lw=0.9)
         for k in ("top", "right"):

@@ -40,7 +40,7 @@ PCB-A alone, with two modules and up to 256 GB, is only for the first tests. Two
 - **Bridge `TorusBridge_A4`, 200 x 39.64 mm.** Joins the two boards and closes the ring. See [bridge boards](bridges.md).
 - **Bridge `TorusBridge_A8`, 200 x 81.28 mm.** The proposal for two cards.
 
-Heatsink, fans and bracket are on the page [cooling design](thermal_cooling_design_a4.md).
+The [heatsink](heatsink.md) has its own page. Fans, duct and bracket are on the page [cooling design](thermal_cooling_design_a4.md).
 
 ## The modules
 
@@ -50,7 +50,7 @@ The data come from the public [Axera documentation](https://a256s.readthedocs.io
 - **Memory.** 32, 64 or 128 GB of LPDDR5X, 256 bits wide, 273 GB/s.
 - **Storage.** Modules with 32 and 64 GB have built-in storage (eMMC) and start from it. Modules with 128 GB have none and are made to start from an SSD. The first cards use 32 or 64 GB.
 - **Power.** One supply of 5 V, 50 W continuous. The carrier must be able to give at least 15 A for short peaks.
-- **Temperature.** The top must stay at or below 80 °C. Inside, the chip slows down at 100 °C.
+- **Temperature.** The main chip has no lid. Its surface must stay at or below 80 °C. Inside, the chip slows down at 100 °C.
 - **Size.** 78 x 78 mm, five screws, connector with 644 contacts: 82 for 5 V, 453 for ground, 105 for signals, 4 unused.
 
 **The four fast ports of a module**

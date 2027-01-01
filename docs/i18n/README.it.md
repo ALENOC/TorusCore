@@ -42,6 +42,7 @@ TorusCore è una scheda carrier open hardware che esegue modelli linguistici di 
   <a href="#the-card">Scheda</a> &nbsp;·&nbsp;
   <a href="#the-boards">Circuiti stampati</a> &nbsp;·&nbsp;
   <a href="#cooling">Raffreddamento</a> &nbsp;·&nbsp;
+  <a href="#heatsink">Dissipatore</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">Simulazioni</a> &nbsp;·&nbsp;
   <a href="#project-status">Stato</a> &nbsp;·&nbsp;
   <a href="#help-the-project">Aiuta</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ Lato superiore e inferiore di PCB-A, poi di PCB-B. Le aperture lasciano spazio a
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="Animazione dell'aria: entra dalle ventole, si scalda nel dissipatore ed esce dalla griglia della staffa"></p>
 
-Due ventole da 40 mm spingono l'aria in un condotto sigillato. Un dissipatore in rame con 44 alette tocca tutti e quattro i moduli insieme, due da sotto e due da sopra. L'aria esce dal PC attraverso la griglia della staffa. L'animazione mostra un [calcolo 3D del flusso](../simulations/airflow.md) con le coperture nascoste. Il colore indica la temperatura dell'aria.
+Due ventole da 40 mm spingono l'aria in un condotto sigillato. Un [dissipatore](#heatsink) in rame tocca tutti e quattro i moduli insieme, due da sotto e due da sopra. L'aria esce dal PC attraverso la griglia della staffa. L'animazione mostra un [calcolo 3D del flusso](../simulations/airflow.md) con le coperture nascoste. Il colore indica la temperatura dell'aria.
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="Vista esplosa della scheda"></p>
 
@@ -179,15 +180,42 @@ Dall'alto in basso: piastra di alluminio, PCB-B, dissipatore con condotto e vent
 
 Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato a scopo illustrativo.
 
+<a id="heatsink"></a>
+
+## Dissipatore
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="Il dissipatore da solo: due piastre di rame con heat pipe piatte, rialzi in rame per chip e memoria, alette di alluminio tra le piastre"></p>
+
+I chip principali dei moduli non hanno coperchio: il dissipatore tocca il silicio nudo, solo 12,8 x 10,0 mm. Per questo ha **rialzi in rame** dove nasce il calore: un blocco su ogni chip principale e una barra ogni due chip di memoria. Le **heat pipe**, tubi di rame chiusi con poca acqua dentro, portano il calore lungo la scheda. Sottili alette di alluminio lo cedono all'aria.
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="I pezzi del dissipatore separati"></p>
+
+| Pezzo | N. | Misure in mm |
+| :--- | ---: | ---: |
+| Heat pipe piatte | 8 | 2,0 x 8,3 x 174 |
+| Blocchi di rame per i chip principali | 4 | 24 x 24 x 1,0 |
+| Barre di rame per la memoria | 8 | 12 x 40 x 1,0 |
+| Alette di alluminio | 54 | spessore 0,2 |
+| Dissipatore completo, 567 g | 1 | 176 x 80 x 19 |
+
+- **Pensato per costare poco.** Servono solo pezzi comuni, una saldatura e una fresatura per lato, quindi anche piccole officine possono offrirlo.
+- **Le heat pipe restano ferme al loro posto.** Sono saldate per tutta la lunghezza, tra le alette da un lato e le barre e i blocchi di rame dall'altro. Nel calcolo un urto di 50 g carica la saldatura con 1,0 MPa al massimo. A 100 °C la saldatura regge 15,6 MPa. Un campione deve confermarlo.
+- **File per il costruttore:** [disegno (PDF)](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf) e [modello 3D (STEP)](../../hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **Non ordinarlo ancora, nemmeno come campione.** L'altezza del chip principale è ancora aperta: deve confermarla Axera, oppure va misurato un modulo reale.
+
+La [pagina del dissipatore](../heatsink.md) riporta tutti i pezzi, le tolleranze, le temperature e che cosa chiedere a un costruttore (in inglese).
+
 <a id="simulations"></a>
 
 ## Simulazioni
 
 | Verifica | Valore | Limite |
 | :--- | ---: | ---: |
-| Tempe&shy;ratura dei moduli, 215 W, aria a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
-| Aria più calda alle ventole, 215 W, kit silenzioso / potente | 35 / 45&nbsp;°C | - |
-| Rumore delle ventole mentre un modello risponde | 38&nbsp;dBA | 38&nbsp;dBA |
+| Tempe&shy;ratura dei chip, 215 W, aria a 35 °C | 77,8&nbsp;°C | 80&nbsp;°C |
+| Aria più calda alle ventole, kit silenzioso con 215 W / potente con 200 W | 35 / 45&nbsp;°C | - |
+| Rumore delle ventole mentre un modello risponde | 41&nbsp;dBA | 38&nbsp;dBA |
 | Occhio più piccolo delle 32 lane veloci | 56,7&nbsp;mV<br>0,53&nbsp;UI | almeno 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perdita della lane a 32 GT/s peggiore, una scheda, nominale | 26,2&nbsp;dB | 28&nbsp;dB |
 | La stessa lane, materiale del circuito nel caso peggiore | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 
 **Nominale** e **caso peggiore** descrivono il materiale del circuito. Nominale è un lotto tipico del laminato standard. Caso peggiore è un lotto dello stesso laminato con il 20% di perdita in più. È un'ipotesi del progetto, non un valore misurato ([significato esatto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera l'obiettivo: con il materiale nel caso peggiore 4 delle 16 lane tra PCB-A e PCB-B perdono più di 28 dB. Nel modello i loro occhi restano aperti. Nell'anello proposto di due schede una lane supera l'obiettivo anche con i valori nominali. A 10 Gb/s tutti i tratti di rame delle due porte SFP+ sono sotto il limite di 8,2 dB nel modello, con il laminato standard. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
+Non è ancora stata fatta nessuna revisione indipendente. Due righe della tabella superano l'obiettivo. La prima è il rumore: i piccoli chip nudi hanno bisogno di più aria del previsto. La seconda è la perdita: con il materiale nel caso peggiore 4 delle 16 lane tra PCB-A e PCB-B perdono più di 28 dB. Nel modello i loro occhi restano aperti. Nell'anello proposto di due schede una lane supera l'obiettivo anche con i valori nominali. A 10 Gb/s tutti i tratti di rame delle due porte SFP+ sono sotto il limite di 8,2 dB nel modello, con il laminato standard. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
 
 ### Lane veloci
 
@@ -219,7 +247,7 @@ I moduli si scambiano i dati su 32 lane, ognuna a 32 GT/s. L'immagine mostra le 
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura dei moduli e rumore delle ventole in sei condizioni di funzionamento">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Temperatura di chip e memoria e rumore delle ventole in sei condizioni di funzionamento">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ I moduli si scambiano i dati su 32 lane, ognuna a 32 GT/s. L'immagine mostra le 
 
 Sbroglio e assemblaggio 3D sono completi. La produzione è ferma finché questi punti non sono chiusi:
 
-- **Altezza del modulo.** Due documenti Axera differiscono di 1,97 mm. Il dissipatore dipende da questo valore.
+- **Altezza del chip principale.** I documenti pubblici di Axera indicano 2,00, 2,44 e 3,97 mm. Il dissipatore dipende da questo valore.
 - **Connettore e viti del modulo.** Axera deve confermare il codice del componente, il land pattern e il modo di fissare il modulo.
 - **Collegamenti a 32 GT/s.** Il ponticello aggiunge perdite. Il segnale va verificato con i modelli elettrici di Axera e del produttore dei connettori, e l'anello proposto a due schede richiede un materiale migliore o piste più corte.
 - **Uscite di clock dello switch PCIe.** La scheda tecnica pubblica non dice se servono resistenze verso massa. Diodes deve rispondere prima della produzione, perché la risposta può cambiare le schede.
 - **Flusso d'aria e temperatura.** I margini sono ridotti. Serve una misura su un campione.
 - **Produttore dei circuiti stampati.** Stack, impedenza e contatti dorati richiedono una conferma e un coupon di prova.
-- **Firmware del controller.** È scritto e supera i test su PC e in un emulatore, ma non è mai stato eseguito su una scheda.
+- **Firmware del controller.** È scritto e supera i test su PC e in un emulatore, ma non è mai stato eseguito su una scheda. I suoi limiti di temperatura vanno regolati di nuovo per i chip nudi.
 
 L'elenco completo è in [docs/status.md](../status.md). Le domande per Axera sono in [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -273,6 +301,7 @@ Se trovi qualcosa da correggere, [apri una issue](https://github.com/ALENOC/Toru
 - [docs/simulations](../simulations/README.md): tutti i risultati delle simulazioni
 - [docs/bridges.md](../bridges.md): ponticelli per una e due schede
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): come funziona la scheda, velocità prevista
+- [docs/heatsink.md](../heatsink.md): dissipatore: pezzi, disegno, come farlo costruire
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): progetto del raffreddamento
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista dei componenti e costo
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pin del microcontrollore e sequenza di accensione
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

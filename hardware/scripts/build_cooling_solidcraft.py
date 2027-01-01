@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Generate parametric SolidCraft v0.47.0 3D CAD assemblies for TorusCore-A4 Rev. 1.8.
 
-Rev. 1.7 D-35 cooling & sealed aero duct assembly:
-  - Central C1100 Cu VC (2x 1.20 mm plates) + 44x 13.40 mm x 0.15 mm skived/zipper fins
-    (15.80 mm total core Z = 8.34..24.14 mm, shrunk 17.5x8.6x3.60 mm deep pockets only, 0 shallow pockets)
-  - Official 3106B A256S SOM Z-stack (1.013 mm socket, 1.600 mm SOM PCB, 3.967 mm SoC, 0.120 mm PTM7950 TIM)
+Cooling and sealed air duct:
+  - Heatsink with eight flat heat pipes, 54 aluminium fins of 0.20 mm, copper blocks for the four bare chips and copper bars
+    for the memory (D-70). Its bodies come from build_heatsink_solidcraft.py, its sizes from docs/calc/heatsink_a4.py
+  - Heights with the official 3106B A256S model (1.013 mm socket, 1.600 mm module board) and a bare chip of 2.437 mm
     -> Z_PCBB = 30.84..32.48 mm, Al_Backplate_B = 32.54..33.88 mm (<= 34.79 mm CEM, +0.91 mm margin)
   - Bracket with a vent grille (holes from docs/calc/thermal_a4.py, same as the flow model)
   - Bridge PCB TorusBridge_A4 with its eight sockets, and the windows it needs in both backplates
@@ -31,7 +31,7 @@ Also runs native SolidCraft B-Rep verification:
 Coordinate convention (right-handed mm):
   +X: PCIe bracket (0.0) -> card tail (312.0)
   +Y: PCIe bottom edge (0.0) -> top edge with the bridge fingers (111.15)  [Y_mech = 111.15 - Y_kicad]
-  +Z: PCB-A secondary face (0.0) -> PCB-A primary (1.64) -> Central VC HS (8.34..24.14)
+  +Z: PCB-A secondary face (0.0) -> PCB-A primary (1.64) -> heatsink (7.74..24.74)
       -> PCB-B (30.84..32.48) -> Backplate_PCB_B outer face (33.88 <= 34.79 CEM)
 """
 
@@ -48,13 +48,19 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "docs" / "calc"))
 
-from thermal_a4 import VENT_CORNER_R_MM, vent_holes  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import heatsink_a4 as hs  # noqa: E402
+from build_heatsink_solidcraft import heatsink_commands, material_commands  # noqa: E402
+from thermal_a4 import (BASE_MM, BLOCK_MM, CARRIER_MM, CORE_BASE_MM, CORE_MM, SOC_MM, SOC_TIM_MM, SOCKET_MM, SOM_PCB_MM,  # noqa: E402
+                        VENT_CORNER_R_MM, vent_holes)
 
 MECH_DIR = ROOT / "hardware" / "mechanical"
 PCBA_STEP = ROOT / "hardware" / "TorusCore_A4_Base" / "TorusCore_A4_Base.step"
 PCBB_STEP = ROOT / "hardware" / "TorusCore_A4_Mezz" / "TorusCore_A4_Mezz.step"
 SOM_STEP = ROOT / "hardware" / "libraries" / "TorusCore_A4.3dshapes" / "Axera_A256S_Official_3106B.step"
 SOM_STEP_X, SOM_STEP_Y, SOM_STEP_Z = 18.297, 60.979, 2.650  # origin of the Axera model from the lower left module corner and the board
+SOM_STEP_CHIP = "\u5b9e\u4f531 (76)"  # its placeholder for the main chip, 35 x 35 x 3.0 mm
 BRIDGE_STEP = ROOT / "hardware" / "TorusBridge_A4" / "TorusBridge_A4.step"
 SCRATCH_RENDER = pathlib.Path(tempfile.gettempdir()) / "tca4" / "cooling_renders"
 
@@ -73,58 +79,44 @@ PCB_B_KO_X0 = PCB_B_X0 + 212.00  # 275.00
 PCB_B_KO_Y0 = 60.00              # 111.00 - 51.00
 
 SOM_SIZE = 78.00
-SOM_SOCK_H = 1.013   # Official 3106B STEP socket height (owner-approved carrier windows clear bottom DRAM)
-SOM_PCB_T = 1.600
-SOC_H = 3.967        # Official 3106B STEP AX8860P top above SOM top
-SOC_TIM = 0.120      # Compressed PTM7950 TIM
-SOC_W = 35.00
-IND_695_H = 6.950    # Official 3106B STEP DRMOS riser inductors L1/L2 (only tall parts > SoC!)
+SOM_SOCK_H = SOCKET_MM   # socket height of the official 3106B model (carrier windows clear the lower memory)
+SOM_PCB_T = SOM_PCB_MM
+# Chip package of the newest Axera model (2026-12-24): package 35 x 35, metal frame around a bare chip
+PKG_W, PKG_H = 35.00, 1.537
+FRAME_H = SOC_MM + hs.FRAME_OVER_DIE
 
-# Z-stack exact planes (synced 1:1 with docs/calc/thermal_a4.py Rev. 1.6 D-29)
+# Heights, the same as in docs/calc/thermal_a4.py
 Z_BP_A_BOT = -2.550
 Z_LINER_A_BOT = -1.550
 Z_PCBA_BOT = 0.000
 Z_PCBA_TOP = PCB_A_T                                        # 1.640
 Z_SOM_A_BOT = Z_PCBA_TOP + SOM_SOCK_H                       # 2.653
 Z_SOM_A_TOP = Z_SOM_A_BOT + SOM_PCB_T                       # 4.253
-Z_HS_BOT = Z_SOM_A_TOP + SOC_H + SOC_TIM                    # 8.340
-Z_VC_T = 1.200
-Z_FIN_H = 13.400
-Z_HS_H = 2.0 * Z_VC_T + Z_FIN_H                             # 15.800
-Z_HS_TOP = Z_HS_BOT + Z_HS_H                                # 24.140
-Z_SOM_B_BOT = Z_HS_TOP + SOC_TIM + SOC_H                    # 28.227
+Z_HS_BOT = Z_SOM_A_TOP + SOC_MM + SOC_TIM_MM + BLOCK_MM     # 7.740
+Z_HS_TOP = Z_HS_BOT + CORE_MM                               # 24.740
+Z_SOM_B_BOT = Z_HS_TOP + BLOCK_MM + SOC_TIM_MM + SOC_MM     # 28.227
 Z_SOM_B_TOP = Z_SOM_B_BOT + SOM_PCB_T                       # 29.827
 Z_PCBB_BOT = Z_SOM_B_TOP + SOM_SOCK_H                       # 30.840
 Z_PCBB_TOP = Z_PCBB_BOT + PCB_B_T                           # 32.480
 Z_BP_B_GAP = 0.060
 Z_BP_B_T = 1.340                                            # 1.400 incl. 0.060 gap -> 33.880 mm
 Z_BP_B_TOP = Z_PCBB_TOP + Z_BP_B_GAP + Z_BP_B_T             # 33.880 (<= 34.79 CEM, +0.910 mm margin!)
+assert abs(Z_HS_BOT - CORE_BASE_MM) < 1e-6 and abs(PCB_A_T - CARRIER_MM) < 1e-6, "heights differ from docs/calc/thermal_a4.py"
 
-# Central vapor-chamber + zipper/skived C1100 Cu fin core (Rev. 1.6 D-29: 44x 0.15 mm x 13.40 mm)
-HS_X0 = 59.00
-HS_L = 176.00
-HS_Y0 = 13.80   # Clears PCIe CEM 12.75 mm bottom step (Y_kicad = 98.40) by 1.05 mm
-HS_W = 80.00    # Y_mech = 13.80..93.80 / Y_kicad = 17.35..97.35 (clears the bridge fingers and sockets)
-FIN_N = 44
-FIN_T = 0.150
-FIN_PITCH = (HS_W - FIN_N * FIN_T) / (FIN_N - 1) + FIN_T    # 1.857 mm pitch (1.707 mm gap, laminar quiet core)
-POCKET_DEEP = 3.600
-POCKET_WALL = 0.800
+# Heatsink: corner on the card, length and width
+HS_X0, HS_Y0 = hs.CORNER_ON_CARD                            # clears the PCIe CEM 12.75 mm bottom step by 1.05 mm
+HS_L, HS_W = hs.LENGTH, hs.WIDTH                            # Y = 13.80..93.80, clears the bridge fingers and sockets
+# Plastic duct in front of and behind the heatsink: outer faces of its floor and roof, their thickness, height between them
+Z_DUCT_BOT, Z_DUCT_TOP, DUCT_T = 8.340, 24.140, 1.200
+DUCT_H = Z_DUCT_TOP - Z_DUCT_BOT - 2.0 * DUCT_T             # 13.400
 
 # Exact coaxial SOM positions (X0, Y0 in mechanical coords, matching build_pcbs.py to 0.000 mm!)
 SOM_A = [("M0", 65.00, 14.00), ("M1", 151.00, 14.00)]
 SOM_B = [("M2", 65.00, 14.00), ("M3", 151.00, 14.00)]
 
-# SOM internal local coords from official 3106B STEP audit (origin = SOM bottom-left)
-SOC_LX, SOC_LY = 21.86, 13.34
-IND695_L = [(6.94, 60.67, 5.30, 5.50), (16.08, 60.67, 5.30, 5.50)]
-# Shrunk deep pocket ONLY (17.5 x 8.6 mm clearing 6.94..21.38 x 60.67..66.17 by >=1.5 mm; 0 shallow pockets!)
-P_DEEP_LOCAL = (5.40, 59.10, 17.50, 8.60)
-# Mirrored X for PCB-B SOMs (MECH-1: flipped 180 deg face-down -> opposing pockets do not overlap!)
-P_DEEP_LOCAL_B = (SOM_SIZE - P_DEEP_LOCAL[0] - P_DEEP_LOCAL[2], P_DEEP_LOCAL[1], P_DEEP_LOCAL[2], P_DEEP_LOCAL[3])
-
-# Coaxial conductive 0V bosses inside Central_VC_Heatsink (matching pcba_bosses & pcbb_bosses in build_pcbs.py)
-BOSS_0V_COORDS = [(147.0, 17.65), (147.0, 66.15), (233.0, 17.65), (233.0, 67.15)]
+# Inductors of a module from its lower left corner (official 3106B model): x, y, length, width, height
+IND_L = [(6.94, 60.67, 5.30, 5.50, 6.950), (16.08, 60.67, 5.30, 5.50, 6.950), (16.17, 3.10, 5.20, 5.20, 2.840), (57.05, 3.10, 5.20, 5.20, 2.840),
+         (43.26, 60.83, 6.60, 6.60, 2.840), (56.22, 60.83, 6.60, 6.60, 2.840)]
 
 # Through-hole pin rows on PCB-A in mechanical coordinates: name, X min, X max, Y min, Y max (from the routed board)
 THT_TAILS_A = [
@@ -302,7 +294,7 @@ def fixing_commands() -> list[dict]:
 RAM_XY = [(14.48, 20.87), (14.48, 40.82), (64.23, 20.87), (64.23, 40.82)]
 RAM_L, RAM_W = 12.40, 15.00
 RAM_TOP_H, RAM_BOT_H = 1.067, 1.062          # height over the two faces of the module
-PED_VC_H, PED_A_H, PED_B_H = 2.150, 2.380, 0.890   # raised metal: heatsink, backplate A, backplate B (docs/calc/thermal_a4.py)
+PED_A_H, PED_B_H = 2.380, 0.890              # raised metal of the two backplates (docs/calc/cooling_limits.py)
 # Openings of the carriers under each module (local x0, y0, x1, y1), as routed on PCB-A. PCB-B is the mirror image.
 WINDOWS = [(7.68, 12.77, 21.28, 28.97), (7.68, 32.72, 21.28, 48.92), (57.43, 12.77, 71.03, 28.97), (57.43, 32.72, 71.03, 48.92),
            (24.69, 16.50, 35.69, 21.71), (24.69, 40.00, 35.69, 45.24), (43.15, 16.50, 54.15, 21.71), (43.15, 40.00, 54.15, 45.24),
@@ -319,37 +311,50 @@ def local_x(x: float, dx: float, up: bool) -> float:
 
 
 def pedestals(where: str) -> list[dict]:
-    """Raised areas that reach the memory packages: on the heatsink ("vc") or through the carrier windows on a backplate ("A", "B")."""
+    """Raised areas of a backplate ("A", "B") that reach the outer memory packages through the carrier windows."""
     cmds = []
     for label, sx, sy, up in modules():
         for k, (cx, cy) in enumerate(RAM_XY):
-            if where == "vc":
-                dx, dy, h = 11.5, 14.0, PED_VC_H
-                z, body = (Z_HS_BOT - h, "VC_Bot_Plate") if up else (Z_HS_TOP, "VC_Top_Plate")
-            elif (where == "A") == up:
+            if (where == "A") == up:
                 dx, dy, h = 11.0, 14.0, PED_A_H if up else PED_B_H
                 z, body = (Z_BP_A_BOT + 1.0, "Al_Backplate_A") if up else (Z_PCBB_TOP + Z_BP_B_GAP - h, "Al_Backplate_B")
-            else:
-                continue
-            cmds.append(box_cmd(f"RAM_Pedestal_{where}_{label}_{k}", sx + local_x(cx - dx / 2, dx, up), sy + cy - dy / 2, z, dx, dy, h, op="join", targets=[body]))
+                cmds.append(box_cmd(f"RAM_Pedestal_{where}_{label}_{k}", sx + local_x(cx - dx / 2, dx, up), sy + cy - dy / 2, z, dx, dy, h, op="join", targets=[body]))
     return cmds
 
 
+def chip_commands(base: float = 0.0) -> tuple[list[dict], list[str]]:
+    """The chip packages as in the newest Axera model: package, metal frame around it, bare chip in the middle.
+    base: free height below the package, for the module model that brings its own parts."""
+    cmds, names = [], []
+    for label, sx, sy, up in modules():
+        cx, cy = sx + local_x(hs.DIE_LOCAL[0], 0.0, up), sy + hs.DIE_LOCAL[1]
+
+        def part(name: str, dx: float, dy: float, z0: float, z1: float, **kw) -> dict:
+            return box_cmd(name, cx - dx / 2, cy - dy / 2, Z_SOM_A_TOP + z0 if up else Z_SOM_B_BOT - z1, dx, dy, z1 - z0, **kw)
+
+        names += [f"SoC_{label}_Package", f"SoC_{label}_Frame", f"SoC_{label}_Die"]
+        cmds += [part(names[-3], PKG_W, PKG_W, base, PKG_H), part(names[-2], hs.FRAME_OUT, hs.FRAME_OUT, PKG_H, FRAME_H),
+                 part("", hs.FRAME_IN, hs.FRAME_IN, PKG_H - 0.1, FRAME_H + 0.1, op="cut", targets=[names[-2]]), part(names[-1], *hs.DIE, PKG_H, SOC_MM)]
+    return cmds, names
+
+
 def interface_commands() -> list[dict]:
-    """Thermal pads on all 32 memory packages, thermal compound on the four processors."""
+    """Thermal pads on all 32 memory packages, thermal compound on the four bare chips."""
     cmds: list[dict] = [{"command": "component.create", "params": {"name": "Thermal_Interfaces", "parent": 0, "activate": True}}]
     pads, paste = [], []
     for label, sx, sy, up in modules():
         for k, (cx, cy) in enumerate(RAM_XY):
             x, y = sx + local_x(cx - 6.0, 12.0, up), sy + cy - 7.25
-            z_ram, z_ped = (Z_SOM_A_TOP + RAM_TOP_H, Z_HS_BOT - PED_VC_H) if up else (Z_HS_TOP + PED_VC_H, Z_SOM_B_BOT - RAM_TOP_H)
+            z_ram, z_ped = (Z_SOM_A_TOP + RAM_TOP_H, Z_HS_BOT - BLOCK_MM) if up else (Z_HS_TOP + BLOCK_MM, Z_SOM_B_BOT - RAM_TOP_H)
             pads.append(f"Pad_RAM_{label}_{k}_In")
             cmds.append(box_cmd(pads[-1], x, y, z_ram + 0.005, 12.0, 14.5, z_ped - z_ram - 0.01))
             z0, z1 = (Z_BP_A_BOT + 1.0 + PED_A_H, Z_SOM_A_BOT - RAM_BOT_H) if up else (Z_SOM_B_TOP + RAM_BOT_H, Z_PCBB_TOP + Z_BP_B_GAP - PED_B_H)
             pads.append(f"Pad_RAM_{label}_{k}_Out")
             cmds.append(box_cmd(pads[-1], x, y, z0 + 0.005, 12.0, 14.5, z1 - z0 - 0.01))
         paste.append(f"TIM_SoC_{label}")
-        cmds.append(box_cmd(paste[-1], sx + local_x(SOC_LX + 0.5, SOC_W - 1.0, up), sy + SOC_LY + 0.5, (Z_SOM_A_TOP + SOC_H if up else Z_HS_TOP) + 0.005, SOC_W - 1.0, SOC_W - 1.0, SOC_TIM - 0.01))
+        dx, dy = hs.DIE
+        cmds.append(box_cmd(paste[-1], sx + local_x(hs.DIE_LOCAL[0] - dx / 2, dx, up), sy + hs.DIE_LOCAL[1] - dy / 2,
+                            (Z_SOM_A_TOP + SOC_MM if up else Z_HS_TOP + BLOCK_MM) + 0.005, dx, dy, SOC_TIM_MM - 0.01))
     cmds.append({"command": "material.assign", "params": {"bodies": pads, "material": "Thermal_Pad"}})
     cmds.append({"command": "material.assign", "params": {"bodies": paste, "material": "Thermal_Compound"}})
     return cmds
@@ -370,12 +375,12 @@ def ssd_box(name: str, x: float, y: float, z: float, dx: float, dy: float, dz: f
 def ssd_heatsink_commands() -> list[dict]:
     cmds: list[dict] = [{"command": "component.create", "params": {"name": "SSD_Heatsinks", "parent": 0, "activate": True}}]
     metal, pads = [], []
-    z_floor, z_top, z_chip = Z_HS_BOT, Z_HS_BOT + Z_VC_T, Z_PCBA_TOP + SSD_CHIP_H
+    z_floor, z_top, z_chip = Z_DUCT_BOT, Z_DUCT_BOT + DUCT_T, Z_PCBA_TOP + SSD_CHIP_H
     z_base = z_chip + 1.25                   # 1.5 mm soft pad pressed to 1.25 mm on a 1.0 mm tall chip, 0.75 mm on a 1.5 mm chip
     for n, cx, y, up in SSD_HS:
         nm, wall = f"SSD_Heatsink_{n}", "Plenum_Floor_BotCh" if up else "Plenum_Roof_BotCh"
         x = cx - SSD_BASE_X / 2
-        cmds.append(ssd_box(f"Cut_{nm}", x - 0.2, y - 0.2, z_floor - 0.1, SSD_BASE_X + 0.4, SSD_BASE_Y + 0.4, Z_VC_T + 0.2, up, op="cut", targets=[wall]))
+        cmds.append(ssd_box(f"Cut_{nm}", x - 0.2, y - 0.2, z_floor - 0.1, SSD_BASE_X + 0.4, SSD_BASE_Y + 0.4, DUCT_T + 0.2, up, op="cut", targets=[wall]))
         cmds.append(ssd_box(nm, x, y, z_base, SSD_BASE_X, SSD_BASE_Y, z_top + 0.01 - z_base, up))
         cmds.append(ssd_box(f"{nm}_Flange", x - 1.0, y - 1.0, z_top + 0.01, SSD_BASE_X + 2.0, SSD_BASE_Y + 2.0, 0.5, up, op="join", targets=[nm]))
         pitch = (SSD_BASE_Y - SSD_FIN_T) / (SSD_FINS - 1)
@@ -476,15 +481,13 @@ def fan_commands(name: str, y0: float, z0: float) -> tuple[list[dict], list[str]
 def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds: list[dict] = [
         {"command": "document.units", "params": {"units": "mm"}},
-        {"command": "parameters.add", "params": {"name": "HS_L", "expression": f"{HS_L} mm", "comment": "Central VC fin core length"}},
-        {"command": "parameters.add", "params": {"name": "HS_W", "expression": f"{HS_W} mm", "comment": "PCIe-CEM-clear width (bridge fingers + 12.75 mm step)"}},
-        {"command": "parameters.add", "params": {"name": "HS_H", "expression": f"{Z_HS_H} mm", "comment": "Total central VC+fin height (Rev 1.6 D-29)"}},
-        {"command": "parameters.add", "params": {"name": "VC_T", "expression": f"{Z_VC_T} mm", "comment": "Thin sintered-wick Cu VC plate thickness"}},
-        {"command": "parameters.add", "params": {"name": "FIN_H", "expression": f"{Z_FIN_H} mm", "comment": "Skived/zipper fin height"}},
-        {"command": "parameters.add", "params": {"name": "FIN_T", "expression": f"{FIN_T} mm", "comment": "C1100 Cu fin thickness"}},
-        {"command": "parameters.add", "params": {"name": "POCKET_DEEP", "expression": f"{POCKET_DEEP} mm", "comment": "Shrunk CNC pocket for 6.95 mm DRMOS ind"}},
+        {"command": "parameters.add", "params": {"name": "HS_L", "expression": f"{HS_L} mm", "comment": "Heatsink length along the air"}},
+        {"command": "parameters.add", "params": {"name": "HS_W", "expression": f"{HS_W} mm", "comment": "Heatsink width, clears the bridge fingers and the 12.75 mm step"}},
+        {"command": "parameters.add", "params": {"name": "HS_H", "expression": f"{CORE_MM} mm", "comment": "Heatsink height without chip blocks"}},
+        {"command": "parameters.add", "params": {"name": "HS_PLATE_T", "expression": f"{BASE_MM} mm", "comment": "Flat heat pipes and copper strips"}},
+        {"command": "parameters.add", "params": {"name": "HS_BLOCK_T", "expression": f"{BLOCK_MM} mm", "comment": "Copper under the bare chips and the memory"}},
         {"command": "parameters.add", "params": {"name": "Z_TOTAL", "expression": f"{Z_BP_B_TOP} mm", "comment": "Dual-Slot primary Z (<= 34.79 CEM)"}},
-        {"command": "material.create", "params": {"name": "Copper_C1100", "density_g_cm3": 8.96, "color": "#d4834b", "pbr": {"metallic": 0.95, "roughness": 0.28, "dielectric_ior": 1.5}}},
+        *material_commands(),
         {"command": "material.create", "params": {"name": "Aluminum_6061_T6", "density_g_cm3": 2.70, "color": "#aeb6bf", "pbr": {"metallic": 0.90, "roughness": 0.34, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "Anodized_Al_Black", "density_g_cm3": 2.70, "color": "#2f3640", "pbr": {"metallic": 0.55, "roughness": 0.42, "dielectric_ior": 1.5}}},
         {"command": "material.create", "params": {"name": "PA12_GF_Shroud", "density_g_cm3": 1.22, "color": "#2a2f38", "pbr": {"metallic": 0.05, "roughness": 0.62, "dielectric_ior": 1.5}}},
@@ -500,107 +503,9 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         {"command": "material.create", "params": {"name": "Plastic_Fan", "density_g_cm3": 1.20, "color": "#1a1d22", "pbr": {"metallic": 0.04, "roughness": 0.45, "dielectric_ior": 1.5}}},
     ]
 
-    # 1. Central_VC_Heatsink (15.80 mm Z, 80.0 mm W, 176.0 mm L, 44x 0.15 mm fins, shrunk deep pockets only)
-    cmds.append({"command": "component.create", "params": {"name": "Central_VC_Heatsink", "activate": True, "grounded": True}})
-    vc_bodies = ["VC_Bot_Plate", "VC_Top_Plate"]
-    cmds.append(box_cmd("VC_Bot_Plate", HS_X0, HS_Y0, Z_HS_BOT, HS_L, HS_W, Z_VC_T))
-    cmds.append(box_cmd("VC_Top_Plate", HS_X0, HS_Y0, Z_HS_TOP - Z_VC_T, HS_L, HS_W, Z_VC_T))
-    cmds.extend(pedestals("vc"))
-
-    pocket_boss_bodies: list[str] = []
-    for idx, (_, sx, sy) in enumerate(SOM_A):
-        px, py, pdx, pdy = sx + P_DEEP_LOCAL[0], sy + P_DEEP_LOCAL[1], P_DEEP_LOCAL[2], P_DEEP_LOCAL[3]
-        bname = f"VC_PocketWall_A_{idx}"
-        cmds.append(box_cmd(bname, px - 0.8, py - 0.8, Z_HS_BOT + POCKET_DEEP, pdx + 1.6, pdy + 1.6, POCKET_WALL))
-        pocket_boss_bodies.append(bname)
-    for idx, (_, sx, sy) in enumerate(SOM_B):
-        px, py, pdx, pdy = sx + P_DEEP_LOCAL_B[0], sy + P_DEEP_LOCAL_B[1], P_DEEP_LOCAL_B[2], P_DEEP_LOCAL_B[3]
-        bname = f"VC_PocketWall_B_{idx}"
-        cmds.append(box_cmd(bname, px - 0.8, py - 0.8, Z_HS_TOP - POCKET_DEEP - POCKET_WALL, pdx + 1.6, pdy + 1.6, POCKET_WALL))
-        pocket_boss_bodies.append(bname)
-
-    deep_rects_a = [(sx + P_DEEP_LOCAL[0] - 0.8, sy + P_DEEP_LOCAL[1] - 0.8,
-                     sx + P_DEEP_LOCAL[0] + P_DEEP_LOCAL[2] + 0.8, sy + P_DEEP_LOCAL[1] + P_DEEP_LOCAL[3] + 0.8)
-                    for _, sx, sy in SOM_A]
-    deep_rects_b = [(sx + P_DEEP_LOCAL_B[0] - 0.8, sy + P_DEEP_LOCAL_B[1] - 0.8,
-                     sx + P_DEEP_LOCAL_B[0] + P_DEEP_LOCAL_B[2] + 0.8, sy + P_DEEP_LOCAL_B[1] + P_DEEP_LOCAL_B[3] + 0.8)
-                    for _, sx, sy in SOM_B]
-
-    def fin_segments_in_x(fy0: float, fy1: float) -> list[tuple[float, float, float, float]]:
-        xs = {HS_X0, HS_X0 + HS_L}
-        for rlist in (deep_rects_a, deep_rects_b):
-            for rx0, ry0, rx1, ry1 in rlist:
-                if fy1 > ry0 and fy0 < ry1:
-                    xs.add(max(HS_X0, rx0))
-                    xs.add(min(HS_X0 + HS_L, rx1))
-        x_pts = sorted(xs)
-        segs = []
-        for a, b in zip(x_pts, x_pts[1:]):
-            if b - a < 0.2:
-                continue
-            mid = 0.5 * (a + b)
-            z0 = Z_HS_BOT + Z_VC_T
-            z1 = Z_HS_TOP - Z_VC_T
-            for rx0, ry0, rx1, ry1 in deep_rects_a:
-                if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z0 = max(z0, Z_HS_BOT + POCKET_DEEP + POCKET_WALL)
-            for rx0, ry0, rx1, ry1 in deep_rects_b:
-                if fy1 > ry0 and fy0 < ry1 and rx0 <= mid <= rx1:
-                    z1 = min(z1, Z_HS_TOP - POCKET_DEEP - POCKET_WALL)
-            if z1 - z0 >= 0.5:
-                segs.append((a, b, z0, z1))
-        return segs
-
-    cu_bodies = list(vc_bodies) + pocket_boss_bodies
-    for rx0, ry0, rx1, ry1 in deep_rects_a:
-        cmds.append(box_cmd("cut_bot", rx0, ry0, Z_HS_BOT - 0.05, rx1 - rx0, ry1 - ry0, Z_VC_T + 0.10,
-                            op="cut", targets=["VC_Bot_Plate"]))
-    for rx0, ry0, rx1, ry1 in deep_rects_b:
-        cmds.append(box_cmd("cut_top", rx0, ry0, Z_HS_TOP - Z_VC_T - 0.05, rx1 - rx0, ry1 - ry0, Z_VC_T + 0.10,
-                            op="cut", targets=["VC_Top_Plate"]))
-
-    for fi in range(FIN_N):
-        fy0 = HS_Y0 + fi * FIN_PITCH
-        fy1 = fy0 + FIN_T
-        for si, (xa, xb, za, zb) in enumerate(fin_segments_in_x(fy0, fy1)):
-            spans = [(xa, xb)]
-            for gx, gy in BOSS_0V_COORDS:
-                if fy1 > gy - 3.1 and fy0 < gy + 3.1:
-                    new_spans = []
-                    for s0, s1 in spans:
-                        if s0 < gx + 3.1 and s1 > gx - 3.1:
-                            if gx - 3.1 - s0 > 0.5:
-                                new_spans.append((s0, gx - 3.1))
-                            if s1 - (gx + 3.1) > 0.5:
-                                new_spans.append((gx + 3.1, s1))
-                        else:
-                            new_spans.append((s0, s1))
-                    spans = new_spans
-            for pi, (s0, s1) in enumerate(spans):
-                # Trim north-tail fin ends clearing C_DAMP_A1 (X=237.25, Y_mech=86.56, r=4.0 mm)
-                if fy1 > 81.8 and fy0 < 91.4 and s1 > 232.6:
-                    s1 = min(s1, 232.6)
-                if s1 - s0 < 0.5:
-                    continue
-                bn = f"Fin_{fi:02d}_{si}_{pi}"
-                cmds.append(box_cmd(bn, s0, fy0, za, s1 - s0, FIN_T, zb - za))
-                cu_bodies.append(bn)
-
-    # Corner notch in VC_Bot_Plate clearing C_DAMP_A1 (CP_Elec_8x10.5 at X=237.25, Y_mech=86.56)
-    cmds.append(box_cmd("Cut_CDAMP_A1", 232.4, 81.8, Z_HS_BOT - 0.1, 3.5, 9.6, Z_VC_T + 0.2,
-                        op="cut", targets=["VC_Bot_Plate"]))
-
-    # Coaxial conductive 0V bosses (clear of KiCad outer copper + MountingHole gold ring)
-    for i, (gx, gy) in enumerate(BOSS_0V_COORDS):
-        cmds.append(cyl_cmd(f"Hole_0V_Bot_{i}", gx, gy, Z_HS_BOT - 0.1, 2.85, Z_VC_T + 0.2,
-                            op="cut", targets=["VC_Bot_Plate"]))
-        cmds.append(cyl_cmd(f"Hole_0V_Top_{i}", gx, gy, Z_HS_TOP - Z_VC_T - 0.1, 2.85, Z_VC_T + 0.2,
-                            op="cut", targets=["VC_Top_Plate"]))
-        bn = f"Boss_0V_{i}"
-        cmds.append(cyl_cmd(bn, gx, gy, Z_PCBA_TOP + 0.14, 2.8, (Z_PCBB_BOT - Z_PCBA_TOP) - 0.28))
-        cu_bodies.append(bn)
-
-    cmds.append({"command": "material.assign", "params": {"bodies": cu_bodies, "material": "Copper_C1100"}})
+    # 1. Heatsink with flat heat pipes (D-70)
+    cmds.append({"command": "component.create", "params": {"name": "Central_Heatsink", "activate": True, "grounded": True}})
+    cmds.extend(heatsink_commands(HS_X0, HS_Y0, Z_HS_BOT))
 
     # 2. Backplate_PCB_A (1.00 mm Al + 0.10 mm Kapton @ Z=-2.55..-1.45, <= 2.67 mm CEM, clears B.Cu SMDs + SFP+ press-fit legs)
     cmds.append({"command": "component.create", "params": {"name": "Backplate_PCB_A", "parent": 0, "activate": True}})
@@ -701,8 +606,8 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append({"command": "solid.extrude", "params": {
         "sketch": "Grille_Sk", "distance": 2.5, "operation": "cut", "targets": ["PCIe_DualSlot_Bracket"], "name": "Vent_Grille"}})
     # Fin-core side closures (Al 6061-T6)
-    cmds.append(box_cmd("Core_Side_Bot", HS_X0, 12.80, Z_HS_BOT, HS_L, 0.95, Z_HS_H))
-    cmds.append(box_cmd("Core_Side_Top", HS_X0, 93.85, Z_HS_BOT + 0.50, HS_L, 0.80, Z_HS_H - 1.00))
+    cmds.append(box_cmd("Core_Side_Bot", HS_X0, 12.80, Z_HS_BOT, HS_L, 0.95, CORE_MM))
+    cmds.append(box_cmd("Core_Side_Top", HS_X0, 93.85, Z_HS_BOT + 0.50, HS_L, 0.80, CORE_MM - 1.00))
     # Perimeter EPDM seals closing bypass leaks between core, PCB-A and PCB-B
     epdm_bodies = [
         "Seal_Core_Bot_A", "Seal_Core_Bot_B",
@@ -715,9 +620,9 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Seal_Core_Top_B", PCB_B_X0, 92.20, Z_HS_TOP + 0.05, 172.00, 1.55, Z_PCBB_BOT - Z_HS_TOP - 0.70))  # clears the 0402/0201 row
     # Relief over the I2C switch U_I2C_MUX_SOM_B on PCB-B
     cmds.append(box_cmd("Cut_Seal_B_MUX", 230.30, 92.20, 29.55, 5.70, 1.00, 0.65, op="cut", targets=["Seal_Core_Top_B"]))
-    cmds.append(box_cmd("Seal_Rear_Z_A_Lo", 236.00, 13.80, Z_PCBA_TOP + 0.18, 1.40, 71.70, Z_HS_BOT - Z_PCBA_TOP - 0.25))
-    cmds.append(box_cmd("Seal_Rear_Z_A_Hi", 236.00, 91.20, Z_PCBA_TOP + 0.60, 1.40, 2.55, Z_HS_BOT - Z_PCBA_TOP - 0.67))
-    cmds.append(box_cmd("Seal_Rear_Z_B", 236.00, 13.80, Z_HS_TOP + 0.05, 1.40, 79.95, Z_PCBB_BOT - Z_HS_TOP - 0.15))
+    cmds.append(box_cmd("Seal_Rear_Z_A_Lo", 236.00, 13.80, Z_PCBA_TOP + 0.18, 1.40, 71.70, Z_DUCT_BOT - Z_PCBA_TOP - 0.25))
+    cmds.append(box_cmd("Seal_Rear_Z_A_Hi", 236.00, 91.20, Z_PCBA_TOP + 0.60, 1.40, 2.55, Z_DUCT_BOT - Z_PCBA_TOP - 0.67))
+    cmds.append(box_cmd("Seal_Rear_Z_B", 236.00, 13.80, Z_DUCT_TOP + 0.05, 1.40, 79.95, Z_PCBB_BOT - Z_DUCT_TOP - 0.15))
     cmds.append(box_cmd("Cut_Seal_Rear_B_MUX", 235.95, 88.30, 30.60, 0.40, 4.60, 0.20, op="cut", targets=["Seal_Rear_Z_B"]))
     # Notch over the capacitor C_SSDB_B2 on PCB-B (0603, 0.8 mm high)
     cmds.append(box_cmd("Cut_Seal_Rear_B_CSSD", 235.95, 42.50, 29.80, 1.50, 2.20, 1.00, op="cut", targets=["Seal_Rear_Z_B"]))
@@ -767,17 +672,17 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append(box_cmd("Plenum_KO_Canopy", 275.10, 60.10, Z_BP_B_TOP - 1.00, 37.85, 32.50, 1.00))
     cmds.append(box_cmd("Plenum_KO_FrontLip", 275.10, 60.10, Z_PCBB_BOT + 0.05, 0.85, 32.50, Z_BP_B_TOP - Z_PCBB_BOT - 1.10))
     cmds.append(box_cmd("Plenum_Tail_TopCap", 308.10, 13.80, Z_BP_B_TOP - 1.00, 4.85, 46.25, 1.00))
-    # Anti-swirl splitter & stepped guides aligned to the core (8.34..24.14 mm); steps clear the 6.3 mm and 8 mm electrolytics
-    cmds.append(box_cmd("Plenum_Splitter", 236.00, 53.60, Z_HS_BOT + Z_VC_T + 0.05, 76.95, 0.80, Z_FIN_H - 0.10))
-    cmds.append(box_cmd("Plenum_Floor_BotCh", 236.00, 13.80, Z_HS_BOT, 72.00, 39.75, Z_VC_T))
-    cmds.append(box_cmd("Plenum_Floor_TopCh_F", 236.00, 54.45, Z_HS_BOT, 22.55, 39.35, Z_VC_T))
-    cmds.append(box_cmd("Plenum_Floor_TopCh_S", 258.60, 54.45, Z_HS_BOT, 0.85, 39.35, 13.50 - Z_HS_BOT))
+    # Anti-swirl splitter & stepped guides in front of the heatsink; steps clear the 6.3 mm and 8 mm electrolytics
+    cmds.append(box_cmd("Plenum_Splitter", 236.00, 53.60, Z_DUCT_BOT + DUCT_T + 0.05, 76.95, 0.80, DUCT_H - 0.10))
+    cmds.append(box_cmd("Plenum_Floor_BotCh", 236.00, 13.80, Z_DUCT_BOT, 72.00, 39.75, DUCT_T))
+    cmds.append(box_cmd("Plenum_Floor_TopCh_F", 236.00, 54.45, Z_DUCT_BOT, 22.55, 39.35, DUCT_T))
+    cmds.append(box_cmd("Plenum_Floor_TopCh_S", 258.60, 54.45, Z_DUCT_BOT, 0.85, 39.35, 13.50 - Z_DUCT_BOT))
     cmds.append(box_cmd("Plenum_Floor_TopCh_R", 259.50, 54.45, 12.60, 53.45, 38.15, 0.90))
     # Dual J_FAN0/J_FAN1 header plug cutout (X=274.8 & 288.2, Y_mech=63.15)
     cmds.append(box_cmd("Cut_J_FAN01", 271.50, 60.50, 12.40, 22.50, 6.00, 1.30, op="cut", targets=["Plenum_Floor_TopCh_R"]))
-    cmds.append(box_cmd("Plenum_Roof_BotCh", 236.00, 13.80, Z_HS_TOP - Z_VC_T, 50.60, 39.75, Z_VC_T))
-    cmds.append(box_cmd("Plenum_Roof_TopCh_F", 236.00, 54.45, Z_HS_TOP - Z_VC_T, 24.00, 39.35, Z_VC_T))
-    cmds.append(box_cmd("Plenum_Roof_TopCh_S1", 260.05, 54.45, Z_HS_TOP - Z_VC_T, 0.85, 38.15, 25.50 - (Z_HS_TOP - Z_VC_T)))
+    cmds.append(box_cmd("Plenum_Roof_BotCh", 236.00, 13.80, Z_DUCT_TOP - DUCT_T, 50.60, 39.75, DUCT_T))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_F", 236.00, 54.45, Z_DUCT_TOP - DUCT_T, 24.00, 39.35, DUCT_T))
+    cmds.append(box_cmd("Plenum_Roof_TopCh_S1", 260.05, 54.45, Z_DUCT_TOP - DUCT_T, 0.85, 38.15, 25.50 - (Z_DUCT_TOP - DUCT_T)))
     cmds.append(box_cmd("Plenum_Roof_TopCh_M", 260.95, 54.45, 24.60, 22.55, 38.15, 0.90))
     cmds.append(box_cmd("Plenum_Roof_TopCh_S2", 283.55, 54.45, 24.60, 0.85, 38.15, 2.30))
     cmds.append(box_cmd("Plenum_Roof_TopCh_R", 284.45, 54.45, 26.00, 28.50, 38.15, 0.90))
@@ -796,17 +701,17 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
         "Exh_Floor_Lo_Top", "Exh_Floor_Mid_TopS", "Exh_Floor_Mid_Top",
         "Exh_SW_Skirt_Bot", "Exh_SW_Skirt_Top", "Exh_SW_Floor_Front", "Exh_SW_Floor_Rear",
     ]
-    z_roof_rear = Z_HS_TOP - Z_VC_T  # 22.94
+    z_roof_rear = Z_DUCT_TOP - DUCT_T  # 22.94
     # Rev. 1.7: ramped roof (X = 59 -> 40 mm) up to the full height of the second slot, bay 6 mm wider above the SFP+ cage
     z_bay = 33.00
     slope = (z_bay - z_roof_rear) / (58.95 - 40.0)
     under = lambda x: round(min(z_bay, z_roof_rear + (58.95 - x) * slope) - 0.05, 3)  # top of the walls, 0.05 mm below the roof
     cmds.extend(prism_cmds("Exh_Roof", 12.80, 100.65, [
-        (58.95, z_roof_rear), (58.95, Z_HS_TOP), (40.0, Z_BP_B_TOP), (-0.25, Z_BP_B_TOP), (-0.25, z_bay), (40.0, z_bay)]))
+        (58.95, z_roof_rear), (58.95, Z_DUCT_TOP), (40.0, Z_BP_B_TOP), (-0.25, Z_BP_B_TOP), (-0.25, z_bay), (40.0, z_bay)]))
     cmds.extend(prism_cmds("Exh_Wall_Bot", 12.80, 13.75, [
-        (58.95, Z_HS_BOT), (58.95, under(58.95)), (40.0, under(40.0)), (-0.25, under(0.0)), (-0.25, 10.50), (43.55, 10.50), (43.55, Z_HS_BOT)]))
+        (58.95, Z_DUCT_BOT), (58.95, under(58.95)), (40.0, under(40.0)), (-0.25, under(0.0)), (-0.25, 10.50), (43.55, 10.50), (43.55, Z_DUCT_BOT)]))
     cmds.extend(prism_cmds("Exh_Wall_Top_Rear", 93.85, 94.65, [
-        (58.95, Z_HS_BOT + 0.50), (58.95, under(58.95)), (48.30, under(48.30)), (48.30, Z_HS_BOT + 0.50)]))
+        (58.95, Z_DUCT_BOT + 0.50), (58.95, under(58.95)), (48.30, under(48.30)), (48.30, Z_DUCT_BOT + 0.50)]))
     cmds.extend(prism_cmds("Exh_Wall_Top_Front", 99.85, 100.65, [
         (48.25, 12.60), (48.25, under(48.25)), (40.0, under(40.0)), (-0.25, under(0.0)), (-0.25, 12.60)]))
     cmds.extend(prism_cmds("Exh_Wall_Top_Step", 93.85, 99.80, [
@@ -820,16 +725,16 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
     cmds.append({"command": "material.assign", "params": {"bodies": [f"EPDM_Exh_{g[0]}" for g in gasket], "material": "EPDM_Seal_Foam"}})
     # Stepped SFP+ floor at Z=12.60 (clears the cage top at Z=11.44 by 1.16 mm)
     cmds.append(box_cmd("Exh_Floor_SFP", -0.25, 74.50, 12.60, 49.75, 19.30, 0.90))
-    cmds.append(box_cmd("Exh_Floor_SFP_Step", 49.55, 74.50, Z_HS_BOT, 0.85, 19.30, 13.50 - Z_HS_BOT))
-    cmds.append(box_cmd("Exh_Floor_SFP_Rear", 50.45, 74.50, Z_HS_BOT, 8.50, 19.30, 0.90))
+    cmds.append(box_cmd("Exh_Floor_SFP_Step", 49.55, 74.50, Z_DUCT_BOT, 0.85, 19.30, 13.50 - Z_DUCT_BOT))
+    cmds.append(box_cmd("Exh_Floor_SFP_Rear", 50.45, 74.50, Z_DUCT_BOT, 8.50, 19.30, 0.90))
     cmds.append(box_cmd("Exh_Floor_SFP_YWall", -0.25, 74.50, 10.50, 49.75, 0.85, 2.05))
     # Main lower floor at Z=10.50 (clears J_SW_JTAG & J_SWD Z<=10.19)
     cmds.append(box_cmd("Exh_Floor_Lo_Bot", -0.25, 13.80, 10.50, 43.75, 20.15, 0.90))
-    cmds.append(box_cmd("Exh_Floor_Mid_BotS", 43.55, 13.80, Z_HS_BOT, 0.85, 20.15, 11.40 - Z_HS_BOT))
-    cmds.append(box_cmd("Exh_Floor_Mid_Bot", 44.45, 13.80, Z_HS_BOT, 14.50, 20.15, 0.90))
+    cmds.append(box_cmd("Exh_Floor_Mid_BotS", 43.55, 13.80, Z_DUCT_BOT, 0.85, 20.15, 11.40 - Z_DUCT_BOT))
+    cmds.append(box_cmd("Exh_Floor_Mid_Bot", 44.45, 13.80, Z_DUCT_BOT, 14.50, 20.15, 0.90))
     cmds.append(box_cmd("Exh_Floor_Lo_Top", -0.25, 52.05, 10.50, 36.75, 22.40, 0.90))
-    cmds.append(box_cmd("Exh_Floor_Mid_TopS", 36.55, 52.05, Z_HS_BOT, 0.85, 22.40, 11.40 - Z_HS_BOT))
-    cmds.append(box_cmd("Exh_Floor_Mid_Top", 37.45, 52.05, Z_HS_BOT, 21.50, 22.40, 0.90))
+    cmds.append(box_cmd("Exh_Floor_Mid_TopS", 36.55, 52.05, Z_DUCT_BOT, 0.85, 22.40, 11.40 - Z_DUCT_BOT))
+    cmds.append(box_cmd("Exh_Floor_Mid_Top", 37.45, 52.05, Z_DUCT_BOT, 21.50, 22.40, 0.90))
     # Sealed SW_HS cooling sub-duct
     cmds.append(box_cmd("Exh_SW_Skirt_Bot", -0.25, 33.95, 3.70, 59.20, 0.80, 6.75))
     cmds.append(box_cmd("Exh_SW_Skirt_Top", -0.25, 51.20, 3.40, 59.20, 0.80, 7.05))
@@ -863,20 +768,22 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
                            0.0, 0.0, -1.0, Z_PCBB_TOP],
             },
         })
-        # The board files hold the carrier boards alone. Each module comes with its compression connector as one model.
-        for side, soms in (("A", SOM_A), ("B", SOM_B)):
-            for label, sx, sy in soms:
-                up = side == "A"
-                cmds.append({
-                    "command": "file.insert_step",
-                    "params": {
-                        "path": SOM_STEP.relative_to(ROOT).as_posix(),
-                        "name": f"A256S_{label}",
-                        "matrix": [1.0 if up else -1.0, 0.0, 0.0, sx + SOM_STEP_X if up else sx + SOM_SIZE - SOM_STEP_X,
-                                   0.0, 1.0, 0.0, sy + SOM_STEP_Y,
-                                   0.0, 0.0, 1.0 if up else -1.0, Z_PCBA_TOP + SOM_STEP_Z if up else Z_PCBB_BOT - SOM_STEP_Z],
-                    },
-                })
+        # The board files hold the carrier boards alone. The module comes with its compression connector as one model, placed four
+        # times. Its chip is only a block of 35 x 35 x 3.97 mm: it is replaced by the bare chip of the newest Axera model.
+        for i, (_, sx, sy, up) in enumerate(modules()):
+            matrix = [1.0 if up else -1.0, 0.0, 0.0, round(sx + SOM_STEP_X if up else sx + SOM_SIZE - SOM_STEP_X, 3),
+                      0.0, 1.0, 0.0, round(sy + SOM_STEP_Y, 3),
+                      0.0, 0.0, 1.0 if up else -1.0, round(Z_PCBA_TOP + SOM_STEP_Z if up else Z_PCBB_BOT - SOM_STEP_Z, 3)]
+            if i == 0:
+                cmds.append({"command": "file.insert_step", "params": {"path": SOM_STEP.relative_to(ROOT).as_posix(), "name": "A256S", "matrix": matrix}})
+                cmds.append({"command": "selection.delete", "params": {"items": [{"type": "body", "name": SOM_STEP_CHIP}]}})
+            else:
+                cmds.append({"command": "occurrence.copy", "params": {"component": "A256S"}})
+                cmds.append({"command": "occurrence.move", "params": {"occurrence": f"A256S:{i + 1}", "to_matrix": matrix}})
+        cmds.append({"command": "component.create", "params": {"name": "Chips", "parent": 0, "activate": True}})
+        chips, names = chip_commands(base=0.97)
+        cmds.extend(chips)
+        cmds.append({"command": "material.assign", "params": {"bodies": names, "material": "Silicon_IC"}})
         # the STEP export of the bridge brings the real socket models, so no envelopes here
         cmds.append({"command": "component.activate", "params": {"component": 0}})
         cmds.append({
@@ -945,22 +852,13 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 
     ic_bodies = ["U_SW_Pkg"]
     cmds.append(box_cmd("U_SW_Pkg", sw_cx - 7.5, sw_cy - 7.5, Z_PCBA_TOP, 15.0, 15.0, 1.75))
-    for slabel, sx, sy in SOM_A:
-        dn = f"SoC_{slabel}"
-        cmds.append(box_cmd(dn, sx + SOC_LX, sy + SOC_LY, Z_SOM_A_TOP, SOC_W, SOC_W, SOC_H))
-        ic_bodies.append(dn)
-        for k, (lx, ly, lw, lh) in enumerate(IND695_L):
-            bn = f"Ind695_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + lx, sy + ly, Z_SOM_A_TOP, lw, lh, IND_695_H))
-            ic_bodies.append(bn)
-    for slabel, sx, sy in SOM_B:
-        dn = f"SoC_{slabel}"
-        cmds.append(box_cmd(dn, sx + (SOM_SIZE - SOC_LX - SOC_W), sy + SOC_LY, Z_SOM_B_BOT - SOC_H, SOC_W, SOC_W, SOC_H))
-        ic_bodies.append(dn)
-        for k, (lx, ly, lw, lh) in enumerate(IND695_L):
-            bn = f"Ind695_{slabel}_{k}"
-            cmds.append(box_cmd(bn, sx + (SOM_SIZE - lx - lw), sy + ly, Z_SOM_B_BOT - IND_695_H, lw, lh, IND_695_H))
-            ic_bodies.append(bn)
+    cmds_chip, chip_bodies = chip_commands()
+    cmds.extend(cmds_chip)
+    ic_bodies.extend(chip_bodies)
+    for slabel, sx, sy, up in modules():
+        for k, (lx, ly, lw, lh, h) in enumerate(IND_L):
+            ic_bodies.append(f"Inductor_{slabel}_{k}")
+            cmds.append(box_cmd(ic_bodies[-1], sx + local_x(lx, lw, up), sy + ly, Z_SOM_A_TOP if up else Z_SOM_B_BOT - h, lw, lh, h))
     cmds.append({"command": "material.assign", "params": {"bodies": ic_bodies, "material": "Silicon_IC"}})
 
     conn_bodies = []
@@ -997,10 +895,11 @@ def build_commands(include_full_pcbs: bool = False) -> list[dict]:
 def check_full_assembly() -> tuple[int, int]:
     """Clash check of the cooling parts and fixings against both routed boards and the bridge.
 
-    The four A256S models are left out: each has thousands of bodies, which exceeds the pair limit of one
-    interference call. The SOM heights are covered by the envelopes of the cooling-only assembly.
+    The four A256S models are left out: each has thousands of bodies, which needs too much memory in one interference call.
+    Their chips, memory and inductors are in the cooling-only assembly as simple bodies.
     """
-    cmds = [c for c in build_commands(include_full_pcbs=True) if not c["params"].get("name", "").startswith("A256S_")]
+    cmds = [c for c in build_commands(include_full_pcbs=True)
+            if c["params"].get("name") != "A256S" and c["command"] not in ("selection.delete", "occurrence.copy", "occurrence.move")]
     own = [["PCB_A_Full", "PCB_A_Full"], ["PCB_B_Full", "PCB_B_Full"], ["Bridge_Board", "Bridge_Board"]]  # part-to-pad contacts inside a board
     cmds.append({"command": "inspect.interference", "params": {"exclude_pairs": own}})
     cmd_json, out_json = SCRATCH_RENDER / "sc_clash.json", SCRATCH_RENDER / "sc_clash_out.json"
@@ -1038,6 +937,7 @@ def run_build(stem: str, include_full_pcbs: bool) -> dict:
         print("STDOUT:", res.stdout[-2500:])
         print("STDERR:", res.stderr[-2500:])
         sys.exit(res.returncode)
+    sc_path.with_suffix(".sc.bak").unlink(missing_ok=True)     # the program keeps the design that was there before
     print(f"[{stem}] Saved {sc_path} ({sc_path.stat().st_size} bytes)")
     print(f"[{stem}] Saved {step_path} ({step_path.stat().st_size} bytes)")
 

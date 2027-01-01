@@ -1,29 +1,29 @@
-[MODEL] Rev. 1.7 D-35: 22 CFM duct + 3 CFM bypass, 45 C, 215 W, 44 fins x 13.4 mm, pk=0.06, laminar NU_core=1.84e-05 / plenum NU_T=4.0e-04
-Open reference: 6 mm total XY vent width (80.4 mm2). Closed walls impose zero leakage.
-XY_open: 4176 triangles, 24 Newton steps, residual 3.83e-09, energy error 2.22e-16
-  core 19.51 CFM, vent 11.33% of modeled inlet, CV_in 30.59%, CV_mid 14.65%, plenum vorticity RMS 1394 1/s, dP 169.2 Pa
-  isothermal TTP estimate 78.67 C, peak exhaust 69.37 C
-XY_stepped: 4144 triangles, 20 Newton steps, residual 1.52e-14, energy error 1.11e-15
-  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 31.95%, CV_mid 15.68%, plenum vorticity RMS 911 1/s, dP 210.6 Pa
-  isothermal TTP estimate 76.67 C, peak exhaust 67.19 C
-  Mode B1 estimated fan margin at 25 CFM, full duty: +138.2 Pa
-XY_sealed: 4154 triangles, 20 Newton steps, residual 2.02e-14, energy error 0.00e+00
-  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 30.82%, CV_mid 15.41%, plenum vorticity RMS 880 1/s, dP 293.2 Pa
-  isothermal TTP estimate 76.66 C, peak exhaust 67.25 C
-  Mode B1 estimated fan margin at 25 CFM, full duty: +55.6 Pa
-XY D-29 sealed vs open: vorticity -36.9%, CV_mid +0.77%, dP +124.0 Pa, TTP -2.01 C
-XY D-29 tapered vs 90-deg stepped: vorticity -3.4%, CV_in -1.13%, CV_mid -0.27%, dP +82.6 Pa, TTP -0.01 C
-XZ_open: 1990 triangles, 25 Newton steps, residual 1.09e-14, energy error 2.22e-16
-  core 19.93 CFM, vent 9.43% of modeled inlet, CV_in 30.41%, CV_mid 18.23%, plenum vorticity RMS 1539 1/s, dP 259.7 Pa
-  isothermal TTP estimate 78.34 C, peak exhaust 66.89 C
-XZ_stepped: 1752 triangles, 21 Newton steps, residual 2.53e-09, energy error 8.88e-16
-  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 39.31%, CV_mid 19.60%, plenum vorticity RMS 2135 1/s, dP 316.1 Pa
-  isothermal TTP estimate 76.77 C, peak exhaust 65.67 C
-  Mode B1 estimated fan margin at 25 CFM, full duty: +32.7 Pa
-XZ_sealed: 1865 triangles, 25 Newton steps, residual 2.82e-13, energy error 0.00e+00
-  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 34.16%, CV_mid 18.67%, plenum vorticity RMS 1606 1/s, dP 391.4 Pa
-  isothermal TTP estimate 76.71 C, peak exhaust 65.03 C
-  Mode B1 estimated fan margin at 25 CFM, full duty: -42.6 Pa
-XZ D-29 sealed vs open: vorticity +4.3%, CV_mid +0.44%, dP +131.7 Pa, TTP -1.63 C
-XZ D-29 tapered vs 90-deg stepped: vorticity -24.8%, CV_in -5.15%, CV_mid -0.93%, dP +75.3 Pa, TTP -0.06 C
+[MODEL] 22 CFM between the fins + 3 CFM outside, 45 C, 215 W, 54 fins x 12.4 mm, pk=0.06, laminar NU_core=1.84e-05 / plenum NU_T=4.0e-04
+Open reference: 6 mm total XY vent width (74.4 mm2). Closed walls impose zero leakage.
+XY_open: 4176 triangles, 29 Newton steps, residual 8.47e-15, energy error 2.22e-16
+  core 18.89 CFM, vent 14.12% of modeled inlet, CV_in 24.16%, CV_mid 11.18%, plenum vorticity RMS 1997 1/s, dP 304.3 Pa
+  chip estimate 82.31 C, peak exhaust 68.61 C
+XY_stepped: 4144 triangles, 20 Newton steps, residual 2.68e-14, energy error 2.22e-16
+  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 25.67%, CV_mid 11.38%, plenum vorticity RMS 1050 1/s, dP 386.7 Pa
+  chip estimate 79.73 C, peak exhaust 65.73 C
+  pressure left from the fans of the hot kit at 25 CFM and full speed: +335.3 Pa
+XY_sealed: 4154 triangles, 20 Newton steps, residual 5.39e-14, energy error 6.66e-16
+  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 24.40%, CV_mid 11.18%, plenum vorticity RMS 1004 1/s, dP 473.6 Pa
+  chip estimate 79.72 C, peak exhaust 65.76 C
+  pressure left from the fans of the hot kit at 25 CFM and full speed: +248.4 Pa
+XY duct of the card against open sides: vorticity -49.7%, CV_mid -0.01%, dP +169.3 Pa, chip -2.59 C
+XY ramps against steps: vorticity -4.4%, CV_in -1.26%, CV_mid -0.20%, dP +86.9 Pa, chip -0.00 C
+XZ_open: 2060 triangles, 26 Newton steps, residual 1.86e-14, energy error 1.22e-15
+  core 19.41 CFM, vent 11.77% of modeled inlet, CV_in 30.84%, CV_mid 16.05%, plenum vorticity RMS 2066 1/s, dP 425.3 Pa
+  chip estimate 81.88 C, peak exhaust 67.10 C
+XZ_stepped: 1784 triangles, 25 Newton steps, residual 1.01e-12, energy error 2.22e-16
+  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 38.91%, CV_mid 16.93%, plenum vorticity RMS 2434 1/s, dP 513.6 Pa
+  chip estimate 79.81 C, peak exhaust 65.01 C
+  pressure left from the fans of the hot kit at 25 CFM and full speed: +208.5 Pa
+XZ_sealed: 1908 triangles, 32 Newton steps, residual 9.62e-13, energy error 4.44e-16
+  core 22.00 CFM, vent 0.00% of modeled inlet, CV_in 33.41%, CV_mid 16.19%, plenum vorticity RMS 1706 1/s, dP 584.0 Pa
+  chip estimate 79.78 C, peak exhaust 64.60 C
+  pressure left from the fans of the hot kit at 25 CFM and full speed: +138.1 Pa
+XZ duct of the card against open sides: vorticity -17.4%, CV_mid +0.14%, dP +158.7 Pa, chip -2.10 C
+XZ ramps against steps: vorticity -29.9%, CV_in -5.49%, CV_mid -0.74%, dP +70.4 Pa, chip -0.03 C
 THM-1 open. No 3D turbulence or case recirculation qualification.

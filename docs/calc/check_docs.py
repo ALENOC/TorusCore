@@ -24,7 +24,7 @@ errors, count = [], 0
 
 
 def text(page):
-    return (ROOT / page).read_text(encoding="utf-8").replace("&nbsp;", " ").replace("&shy;", "").replace("**", "").replace("`", "")
+    return (ROOT / page).read_text(encoding="utf-8").replace("&nbsp;", " ").replace("&shy;", "").replace("**", "").replace("`", "").replace('<span dir="ltr">', "").replace("</span>", "")
 
 
 def table(name):
@@ -247,19 +247,87 @@ def power():
         row(page, label, *(f"{x:.0f}" for x in big), f"{min(float(r['lowest_module_V']) for r in v):.2f}", f"{max(float(r['highest_module_V']) for r in v):.2f}")
 
 
+def cells(out, title):
+    """The tables of one numbered part of a saved output, as lists of cells."""
+    part = re.search(rf"^{title}.*?(?=^\d+\. |\Z)", (DATA / out).read_text(), re.M | re.S)[0]
+    return [[c.strip() for c in x.split("|")] for x in part.splitlines() if "|" in x]
+
+
 def heat():
-    page, t = SIM + "thermal.md", (DATA / "thermal_sim_a4.txt").read_text()
-    for label, name in (("Idle", "Idle"), ("LLM decode", "LLM Decode"), ("Full load", "Full"), ("Sustained peak", "WC"), ("Hot room", "Hot"), ("Emergency", "Emergency")):
-        m = next(x for x in re.findall(r"^\s+(\w[^|\n]*?)\s*\|\s*([\d.]+)W?\s*\|\s*([\d.]+)C?\s*\|\s*([\d.]+)%\s*\|[^|]*\|[^|]*\|[^|]*\|\s*([\d.]+)C?\s*\|\s*([\d.]+)", t, re.M) if name in x[0])
-        found = [line for line in text(page).splitlines() if line.startswith("| " + label)]
-        test(len(found) == 1 and [float(x) for x in numbers(found[0].split("|")[2:])] == [float(m[3]), float(m[5]), float(m[4])], f"{page}: '{label}' is {m[3]}%, {m[4]} C, {m[5]} dBA")
-    d = table("cooling_limits.csv")
-    for kit in ("quiet", "hot"):
-        for a, b in zip(d[::2], d[1::2]):
-            if a["kit"] == kit:
-                found = [numbers(x.split("|")[2:]) for x in text(page).splitlines() if x.startswith(f"| {kit.title()}, {a['W']} W, {a['inlet_C']} °C |")]
-                want = [a["fan_pct"], f"{float(a['dBA']) + 1e-9:.0f}", *(f"{max(float(r['module_C']), float(r['bottom_DRAM_C'])):.1f}" for r in (a, b))]
-                test(len(found) == 1 and all(abs(float(x) - float(y)) < 0.051 for x, y in zip(found[0], want)), f"{page}: {kit} {a['W']} W {a['inlet_C']} C is {want}, page {found}")
+    """Chips, memory, fan speed and noise against thermal_sim_a4.txt and cooling_limits.csv."""
+    page, sim, d = SIM + "thermal.md", "thermal_sim_a4.txt", table("cooling_limits.csv")
+    points = {c[0]: c for c in cells(sim, "2")[1:]}
+    for name, c in points.items():
+        row(page, f"{name}, {c[1]} W, {c[2]} °C", c[4].rstrip("%"), c[9], c[7])
+    test(len(points) == 6, f"{sim}: {len(points)} operating conditions")
+    says(page, f"{points['Hot room'][8]} and {points['Emergency'][8]} °C", f"The fans need {points['LLM decode'][9]} dBA")
+    for a, b in zip(d[::2], d[1::2]):
+        row(page, f"{a['kit'].title()}, {a['W']} W, {a['inlet_C']} °C", *(x["lowest_fan_pct_80C"] if x["lowest_fan_pct_80C"] != "none" else
+            f"{max(float(x[k]) for k in ('chip_C', 'memory_below_C', 'memory_above_C')):.1f}" for x in (a, b)))
+    for c in cells(sim, "3")[1:]:
+        row(page, f"{c[0]} °C, {c[1]}", c[7], c[6])
+    for c in cells(sim, "1")[1:]:
+        if "over" not in c[3]:
+            row(page, c[0].split(" (")[0].replace(" MR4028W12B1+6-RSR", ", hot kit"), c[3], c[4])
+    now = {c[0]: c for c in cells(sim, "4")[1:]}
+    says(page, f"{now['LLM decode'][3]} and {now['LLM decode'][5]} dBA during decode, {now['Full load'][3]} and {now['Full load'][5]} dBA at 200 W")
+    for c in cells("heatsink_a4.txt", "6")[-3:]:
+        row(page, c[0] + " |", c[2], c[3])
+    chip, noise = points["Sustained peak"][7], points["LLM decode"][9]
+    row("docs/status.md", "Main chips, 215 W, air of 35 °C", chip, 80)
+    row("docs/status.md", "Noise while a model answers", noise, 38)
+    row("docs/thermal_cooling_design_a4.md", "Main chip, quiet kit, 215 W, 35 °C air", chip, 80)
+    row("docs/thermal_cooling_design_a4.md", "Main chip, hot kit, 233 W, 42 °C air", points["Emergency"][7], 80)
+    says(SIM + "README.md", f"Chips at {chip} °C with 215 W")
+    says("DESIGN_SPEC.md", f"Not met: {float(noise):.0f} dBA in the model", f"Noise while a model answers {float(noise):.0f} dBA")
+    for f in README:
+        for want in (rf"\| {chip} °C \| 80 °C \|", rf"\| {float(noise):.0f} dBA \| 38 dBA \|"):
+            test(re.search(want.replace(".", "[.,]"), text(f)), f"{f}: no row with {want}")
+
+
+def heatsink():
+    """Sizes, temperatures, loads and weight of the heatsink against heatsink_a4.txt, on its own page and on the first pages."""
+    page, out = "docs/heatsink.md", "heatsink_a4.txt"
+    t = (DATA / out).read_text()
+    size, gap = re.search(r"outside ([\d.]+ x [\d.]+ x [\d.]+), .*?, ([\d.]+) between two opposite contact faces", t).groups()
+    pipes, pipe, narrow, wide = re.search(r"(\d+) heat pipes ([\d.x ]+), strips ([\d.]+) and ([\d.]+) wide", t).groups()
+    blocks, block, bars, bar = re.search(r"(\d+) chip blocks ([\d.x ]+), (\d+) memory bars ([\d.x ]+),", t).groups()
+    fins, thick, apart = re.search(r"(\d+) aluminium fins of ([\d.]+), ([\d.]+) apart", t).groups()
+    grams = re.search(r"^  total +([\d.]+)$", t, re.M)[1]
+    block, bar, thin = (re.sub(r"0$", "", x) for x in (block, bar, thick))
+    says(page, f"| 1 | {pipes} flat heat pipes", f"| {pipe} |", f"| 2.0 x {narrow} x 176 |", f"| 2.0 x {wide} x 176 |", f"{fins} aluminium fins", f"| {thick} thick<br>",
+         f"| 7 | {blocks} copper blocks for the main chips | {block} |", f"| 8 | {bars} copper bars for the memory | {bar} |",
+         f"Size without the raised areas: {size} mm. Weight: {float(grams):.0f} g with solder", f"{gap} ±0.05 mm between the two sides", f"A gap of {apart} mm between the fins")
+    row("docs/thermal_cooling_design_a4.md", "Heatsink with solder", grams)
+    whole = f"{size.rsplit(' x ', 1)[0]} x {float(gap):.0f}"
+    for f in README:
+        for want in (rf"\| {pipes} \| {pipe} \|", rf"\| {blocks} \| {block} \|", rf"\| {bars} \| {bar} \|", rf"\| {fins} \| [^|]*{thin}[^|]*\|", rf"{float(grams):.0f} g \| 1 \| {whole} \|"):
+            test(re.search(want.replace(".", "[.,]"), text(f)), f"{f}: heatsink table, no row with {want}")
+    shown = [c for c in cells(out, "3")[1:] if f"\n| {c[0].title()}, {c[1]} W, {c[2]} °C |" in text(page)]
+    test(len(shown) == 5, f"{page}: {len(shown)} of 5 temperatures")
+    for c in shown:
+        row(page, f"{c[0].title()}, {c[1]} W, {c[2]} °C", c[4], c[6].rstrip("%"))
+    design = {c[0]: c[1:] for c in (*cells(out, "5")[1:], *cells(out, "4")[1:])}
+    for label, name in (("Flat heat pipes, chosen", "chosen"), ("Copper fins", "copper fins"), ("Three pipes", "3 pipes in each plate"), ("Aluminium strips", "aluminium strips"),
+                        ("Vapour chambers", "vapour chambers"), ("Solid copper", "solid copper plates")):
+        row(page, label, *design[name])
+    worse = [float(design[x][0]) - float(design["chosen"][0]) for x in ("weak heat pipes", "compound twice as thick")]
+    says(page, f"With weak pipes the chip is {worse[0]:.1f} °C hotter", f"twice as thick it is {worse[1]:.1f} °C hotter")
+    force, press, pad, soft, side = re.search(r"(\d+) N on each bare chip \(([\d.]+) MPa\), (\d+) N on each of eight soft pads \(([\d.]+) MPa\), together (\d+) N", t).groups()
+    row(page, "Main chip: compound", press, force)
+    row(page, "Memory: soft pad", soft, pad)
+    says(page, f"{side} N on each side")
+    says("docs/thermal_cooling_design_a4.md", f"Each main chip gets {force} N ({press} MPa), each side {side} N")
+    near, tubes, rest = re.search(r"shock of 50 g: ([\d.]+) MPa on the solder of a pipe, ([\d.]+) MPa on the solder of the four tubes \(([\d.]+) MPa at rest\)", t).groups()
+    ends = re.search(r"([\d.]+) MPa at the ends of the aluminium fins", t)[1]
+    short, cycles, long = re.search(r"at 100 C: ([\d.]+) MPa for a short time, ([\d.]+) MPa for 1000 cycles, ([\d.]+) MPa for 1000 hours", t).groups()
+    row(page, "Shock of 50 g, on a pipe", near, short)
+    row(page, "Shock of 50 g, on the four tubes", tubes, short)
+    row(page, "Warm and cold", ends, cycles)
+    row(page, "Weight at rest", f"{float(rest):.2f}", long)
+    for f in README:
+        load = [re.findall(r"\d+[.,]\d+(?= MPa)", x) for x in text(f).splitlines() if "50 g" in x]
+        test([[x.replace(",", ".") for x in v] for v in load] == [[tubes, short]], f"{f}: shock of 50 g, {tubes} and {short} MPa, the page has {load}")
 
 
 def air():
@@ -280,7 +348,7 @@ def air():
     flat = re.sub(r"\n  ", " ", (DATA / "fem_cfd_a4.txt").read_text())
     for part, view in zip(text(page).split("| Seen from ")[1:], ("XY", "XZ")):
         v = [re.search(rf"{view}_{k}:.*?core ([\d.]+) CFM, vent ([\d.]+)%.*?dP ([\d.]+) Pa.*?estimate ([\d.]+) C", flat).groups() for k in ("open", "sealed")]
-        for i, (label, digits) in enumerate((("Air through the heatsink, CFM", 1), ("Air lost", 1), ("Pressure drop, Pa", 0), ("Module temperature, °C", 1))):
+        for i, (label, digits) in enumerate((("Air through the heatsink, CFM", 1), ("Air lost", 1), ("Pressure drop, Pa", 0), ("Chip temperature, °C", 1))):
             have = [numbers(x.split("|")[2:]) for x in part.splitlines() if x.startswith("| " + label)][0]
             test([float(x) for x in have] == [round(float(w[i]), digits) for w in v], f"{page}: '{label}' ({view}) is {[w[i] for w in v]}, page {have}")
 
@@ -310,7 +378,7 @@ def same_everywhere():
 
 
 if __name__ == "__main__":
-    for check in (revision, boards, lanes, power, heat, air, cost, same_everywhere):
+    for check in (revision, boards, lanes, power, heat, heatsink, air, cost, same_everywhere):
         check()
     print("\n".join(errors) or f"{count} checks: the pages agree with the boards and with the data files")
     sys.exit(bool(errors))

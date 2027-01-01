@@ -42,6 +42,7 @@ TorusCore is an open hardware carrier card that runs large language models on a 
   <a href="#the-card">Card</a> &nbsp;·&nbsp;
   <a href="#the-boards">Boards</a> &nbsp;·&nbsp;
   <a href="#cooling">Cooling</a> &nbsp;·&nbsp;
+  <a href="#heatsink">Heatsink</a> &nbsp;·&nbsp;
   <a href="docs/simulations/README.md">Simulations</a> &nbsp;·&nbsp;
   <a href="#project-status">Status</a> &nbsp;·&nbsp;
   <a href="#help-the-project">Help</a> &nbsp;·&nbsp;
@@ -146,7 +147,7 @@ Top and bottom of PCB-A, then of PCB-B. The openings make room for the memory ch
 
 <p><img src="docs/assets/renders/flow-3d.webp" width="100%" alt="Animation of the air: it enters at the fans, warms up in the heatsink and leaves through the grille of the bracket"></p>
 
-Two 40 mm fans push air through a sealed duct. A copper heatsink with 44 fins touches all four modules at once, two from below and two from above. The air leaves the PC through the grille of the bracket. The animation shows a [3D flow calculation](docs/simulations/airflow.md) with the covers hidden. The colour is the air temperature.
+Two 40 mm fans push air through a sealed duct. A copper [heatsink](#heatsink) touches all four modules at once, two from below and two from above. The air leaves the PC through the grille of the bracket. The animation shows a [3D flow calculation](docs/simulations/airflow.md) with the covers hidden. The colour is the air temperature.
 
 <p><img src="docs/assets/renders/card-exploded.webp" width="100%" alt="Exploded view of the card"></p>
 
@@ -161,13 +162,38 @@ From top to bottom: backplate, PCB-B, heatsink with duct and fans, PCB-A, backpl
 
 The pictures come from the project CAD files. The printed logo is drawn for illustration.
 
+## Heatsink
+
+<p><img src="docs/assets/renders/heatsink.webp" width="100%" alt="The heatsink alone: two copper plates with flat heat pipes, raised copper for chips and memory, aluminium fins between the plates"></p>
+
+The main chips of the modules have no lid: the heatsink touches the bare silicon, only 12.8 x 10.0 mm. So it has **raised copper** where the heat is made: a block on each main chip and a bar on every two memory chips. **Heat pipes**, closed copper tubes with a little water inside, carry the heat along the card. Thin aluminium fins give it to the air.
+
+<p><img src="docs/assets/renders/heatsink-parts.webp" width="100%" alt="The parts of the heatsink pulled apart"></p>
+
+| Part | Qty | Size in mm |
+| :--- | ---: | ---: |
+| Flat heat pipes | 8 | 2.0 x 8.3 x 174 |
+| Copper blocks for the main chips | 4 | 24 x 24 x 1.0 |
+| Copper bars for the memory | 8 | 12 x 40 x 1.0 |
+| Aluminium fins | 54 | 0.2 thick |
+| Complete heatsink, 567 g | 1 | 176 x 80 x 19 |
+
+- **Made for a low price.** It needs only common parts, one soldering step and one milling pass on each side, so small workshops can offer it too.
+- **The heat pipes stay firmly in place.** They are soldered over their whole length, between the fins on one side and the copper bars and blocks on the other. In the calculation a shock of 50 g loads the solder with at most 1.0 MPa. At 100 °C it holds 15.6 MPa. A sample must confirm this.
+- **Files for the maker:** [drawing (PDF)](hardware/mechanical/toruscore_a4_heatsink_drawing.pdf) and [3D model (STEP)](hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **Do not order it yet, not even as a sample.** The height of the main chip is still open: Axera must confirm it, or a real module must be measured.
+
+The [heatsink page](docs/heatsink.md) has all parts, tolerances, temperatures and what to ask a maker.
+
 ## Simulations
 
 | Check | Result | Limit |
 | :--- | ---: | ---: |
-| Module temperature, 215 W, 35 °C air | 78.3&nbsp;°C | 80&nbsp;°C |
-| Hottest air at the fans, 215 W, quiet / hot fan kit | 35 / 45&nbsp;°C | - |
-| Fan noise while a model answers | 38&nbsp;dBA | 38&nbsp;dBA |
+| Chip temperature, 215 W, 35 °C air | 77.8&nbsp;°C | 80&nbsp;°C |
+| Hottest air at the fans, quiet kit with 215 W / hot kit with 200 W | 35 / 45&nbsp;°C | - |
+| Fan noise while a model answers | 41&nbsp;dBA | 38&nbsp;dBA |
 | Smallest eye of the 32 fast lanes | 56.7&nbsp;mV<br>0.53&nbsp;UI | at least 15&nbsp;mV<br>0.30&nbsp;UI |
 | Loss of the worst 32 GT/s lane, one card, nominal | 26.2&nbsp;dB | 28&nbsp;dB |
 | The same lane, worst-case board material | 29.0&nbsp;dB | 28&nbsp;dB |
@@ -177,7 +203,7 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 
 **Nominal** and **worst case** describe the board material. Nominal is a typical lot of the standard laminate. Worst case is a lot of the same laminate with 20% more loss. This is an assumption of the project, not a measured value ([exact meaning](docs/simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-No independent review has been done yet. One line of the table is over its target: with worst-case material 4 of the 16 lanes between PCB-A and PCB-B lose more than 28 dB. Their eyes stay open in the model. In the proposed ring of two cards one lane is over the target also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+No independent review has been done yet. Two lines of the table are over their target. The first is the noise: the small bare chips need more air than planned. The second is the loss: with worst-case material 4 of the 16 lanes between PCB-A and PCB-B lose more than 28 dB. Their eyes stay open in the model. In the proposed ring of two cards one lane is over the target also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
 
 ### Fast lanes
 
@@ -199,7 +225,7 @@ The modules exchange data over 32 lanes, each at 32 GT/s. The picture shows the 
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/charts/operating-points-dark.svg">
-  <img src="docs/assets/charts/operating-points-light.svg" width="100%" alt="Module temperature and fan noise in six operating conditions">
+  <img src="docs/assets/charts/operating-points-light.svg" width="100%" alt="Chip and memory temperature and fan noise in six operating conditions">
 </picture>
 </p>
 
@@ -215,13 +241,13 @@ The modules exchange data over 32 lanes, each at 32 GT/s. The picture shows the 
 
 Routing and 3D assembly are complete. Fabrication is on hold until these points are closed:
 
-- **Module height.** Two Axera documents differ by 1.97 mm. The heatsink depends on this value.
+- **Height of the main chip.** The public Axera documents give 2.00, 2.44 and 3.97 mm. The heatsink depends on this value.
 - **Module connector and screws.** Axera must confirm the part number, the land pattern and the way the module is fixed.
 - **32 GT/s links.** The bridge adds loss. The signal must be checked with the electrical models of Axera and of the socket maker, and the proposed two-card ring needs a better material or shorter traces.
 - **Clock outputs of the PCIe switch.** The public data sheet does not say if they need resistors to ground. Diodes must answer before fabrication, because the answer can change the boards.
 - **Airflow and temperature.** The margins are small. They need a measurement on a sample.
 - **Board maker.** The stack, the impedance and the gold contacts need confirmation and a test coupon.
-- **Controller firmware.** It is written and passes its tests on a PC and in an emulator, but it has never run on a card.
+- **Controller firmware.** It is written and passes its tests on a PC and in an emulator, but it has never run on a card. Its temperature limits must be set again for the bare chips.
 
 The full list is in [docs/status.md](docs/status.md). The questions for Axera are in [docs/gate0_vendor_checklist.md](docs/gate0_vendor_checklist.md).
 
@@ -247,6 +273,7 @@ If you find something to correct, please [open an issue](https://github.com/ALEN
 - [docs/simulations](docs/simulations/README.md): all simulation results
 - [docs/bridges.md](docs/bridges.md): bridge boards for one and two cards
 - [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): how the card works, expected speed
+- [docs/heatsink.md](docs/heatsink.md): heatsink: parts, drawing, how to have it made
 - [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md): cooling design
 - [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md): parts list and cost
 - [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): controller: pins, start and protection
@@ -281,7 +308,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb

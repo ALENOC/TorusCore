@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from contourpy import contour_generator
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.lines import Line2D
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
 
@@ -26,6 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "docs" / "calc"))
 sys.dont_write_bytecode = True
 import thermal_sim_a4 as sim  # noqa: E402
+from thermal_a4 import N_FIN_DEFAULT  # noqa: E402
 
 DATA = ROOT / "docs" / "simulations" / "data"
 OUT = ROOT / "docs" / "assets" / "charts"
@@ -72,16 +74,11 @@ def limit(ax, y, label, axis="y", pos=0.0, va="bottom"):
 
 
 # ---------------------------------------------------------------- thermal
-SCENES = [("Idle", 45, 25, 0.26), ("LLM decode", 120, 30, 0.41), ("Full load", 200, 30, 0.60),
-          ("Sustained peak", 215, 35, 0.72), ("Hot room", 215, 45, 1.00), ("Emergency", 233, 42, 1.00)]
-
-
 def operating_points():
-    fan = sim.FAN_BY_ID["sanace_40_9ga_x2"]
-    ops = [sim.solve_operating_point(fan, d, t, p) for _, p, t, d in SCENES]
+    ops = [sim.solve_operating_point(sim.FAN_BY_ID[fan], d, t, p) for _, p, t, fan, d in sim.SCENES]
     fig, (a, b) = two((9, 4.9), (4.7, 8.6), wspace=0.08)
-    y = np.arange(len(SCENES))[::-1]
-    for ax, key, col, unit, top in ((a, "t_ttp_c", T["a"], "Module temperature (°C)", 95), (b, "spl_dba", T["b"], "Fan noise (dBA)", 70)):
+    y = np.arange(len(ops))[::-1]
+    for ax, key, col, unit, top in ((a, "t_chip_c", T["a"], "Hottest chip (°C)", 95), (b, "spl_dba", T["b"], "Fan noise (dBA)", 75)):
         v = [o[key] for o in ops]
         ax.barh(y, v, height=0.62, color=col)
         for yy, x in zip(y, v):
@@ -90,39 +87,48 @@ def operating_points():
         ax.set_xlim(0, top)
     a.axvline(80, color=T["bad"], lw=1.6, ls=(0, (5, 3)))
     a.text(80.8, 5.52, "limit 80", color=T["bad"], fontsize=12.5, va="bottom", ha="center")
-    names = [f"{n}\n{p} W, {t} °C air" for n, p, t, _ in SCENES]
+    names = [f"{n}{', hot kit' if fan == sim.HOT else ''}\n{p} W, {t} °C air" for n, p, t, fan, _ in sim.SCENES]
     a.set_yticks(y, names)
     b.set_yticks(y, names if NARROW else [""] * len(y))
     return fig
 
 
 def fin_sweep():
-    import thermal_a4 as th  # noqa: F401  (same model, printed table)
-    n = [38, 40, 42, 44, 46, 48]
-    log = (DATA / "thermal_a4.txt").read_text(encoding="utf-8")
-    tab = {}
-    for line in log.splitlines():
+    chosen = N_FIN_DEFAULT
+    temp = {int(r["name"].split()[0]): (float(r["value"]), float(r["value2"])) for r in rows("heatsink_a4.csv") if r["kind"] == "design" and r["name"].endswith(" fins") and r["name"][0].isdigit()}
+    temp[chosen] = next((float(r["value"]), float(r["value2"])) for r in rows("heatsink_a4.csv") if r["kind"] == "design" and r["name"] == "chosen")
+    drop = {}
+    for line in (DATA / "thermal_a4.txt").read_text(encoding="utf-8").splitlines():
         c = [k.strip() for k in line.split("|")]
-        if len(c) == 10 and c[0].isdigit():
-            tab[int(c[0])] = c
-    r = [float(tab[k][6]) for k in n]
-    dp = [float(tab[k][7]) for k in n]
-    fig, (a, b) = two((9, 4.0), (4.9, 7.2), wspace=0.28)
-    for ax, v, col, lab, f in ((a, r, T["a"], "Thermal resistance (°C/W)", "{:.3f}"), (b, dp, T["b"], "Pressure drop (mmH₂O)", "{:.1f}")):
-        ax.plot(n, v, color=col, lw=2.6, marker="o", ms=6)
-        ax.plot([44], [v[3]], marker="o", ms=13, mfc="none", mec=T["fg"], mew=2)
-        ax.annotate(f"44 fins: {f.format(v[3])}", (44, v[3]), xytext=(12, 12 if ax is a else -26), textcoords="offset points", ha="left", fontsize=13)
+        if len(c) == 8 and c[0].isdigit() and int(c[0]) in temp:
+            drop[int(c[0])] = float(c[7])
+    n = sorted(temp)
+    fig, (a, b) = two((9, 4.2), (4.9, 7.4), wspace=0.28)
+    for k, col, name in ((1, T["a"], "hot kit, 45 °C air"), (0, T["c"], "quiet kit, 35 °C air")):
+        v = [temp[x][k] for x in n]
+        a.plot(n, v, color=col, lw=2.6, marker="o", ms=6)
+        a.plot([chosen], [temp[chosen][k]], marker="o", ms=13, mfc="none", mec=T["fg"], mew=2)
+        a.text(60, v[-1] + (1.25 if k else 0.35), name, color=col, fontsize=13, ha="right", va="bottom")
+        a.annotate(f"{temp[chosen][k]:.1f}", (chosen, temp[chosen][k]), xytext=(0, -12), textcoords="offset points", ha="center", va="top", fontsize=13)
+    a.axhline(80, color=T["bad"], lw=1.6, ls=(0, (5, 3)))
+    a.text(44, 79.9, "limit 80", color=T["bad"], fontsize=12.5, va="top", ha="left")
+    a.set_ylim(74.0, 83.0)
+    v = [drop[x] for x in n]
+    b.plot(n, v, color=T["b"], lw=2.6, marker="o", ms=6)
+    b.plot([chosen], [drop[chosen]], marker="o", ms=13, mfc="none", mec=T["fg"], mew=2)
+    b.annotate(f"{chosen} fins: {drop[chosen]:.1f}", (chosen, drop[chosen]), xytext=(12, -14), textcoords="offset points", ha="left", va="top", fontsize=13)
+    b.margins(y=0.14)
+    for ax, lab in ((a, "Hottest chip at 215 W (°C)"), (b, "Pressure loss of the fins (mmH₂O)")):
         style(ax, "Number of fins", lab)
-        ax.set_xticks(n)
-        ax.margins(y=0.18)
+        ax.set_xticks(n[::2])
     return fig
 
 
 def fan_curves():
-    fig, ax = plt.subplots(figsize=(5.0, 4.6) if NARROW else (9, 5.2))
-    q = np.linspace(0.01, 48, 240)
-    show = [("sanace_40_9ga_x2", T["a"], "2x San Ace 40 (chosen)", 3.2), ("sanace_b97_s01", T["b"], "1x San Ace B97 blower", 2.2),
-            ("sanace_38_9ga_x2", T["c"], "2x San Ace 38 (A8 proposal)", 2.2), ("arctic_s4028_15k_x2", T["mute"], "2x Arctic S4028-15K", 2.0),
+    fig, ax = plt.subplots(figsize=(5.0, 4.8) if NARROW else (9, 5.4))
+    q = np.linspace(0.01, 66, 330)
+    show = [(sim.QUIET, T["a"], "2x San Ace 40 (quiet kit)", 3.2), (sim.HOT, T["bad"], "2x Mechatronics MR4028 (hot kit)", 3.2), ("sanace_b97_s01", T["b"], "1x San Ace B97 blower", 2.0),
+            ("sanace_38_9ga_x2", T["c"], "2x San Ace 38", 2.0), ("arctic_s4028_15k_x2", T["mute"], "2x Arctic S4028-15K", 2.0),
             ("arctic_s4028_6k_x2", T["sub"], "2x Arctic S4028-6K", 1.5), ("noctua_4020_x2", T["warn"], "2x Noctua NF-A4x20", 1.5)]
     for fid, col, lab, lw in show:
         f = sim.FAN_BY_ID[fid]
@@ -130,58 +136,58 @@ def fan_curves():
         ax.plot(q, p, color=col, lw=lw, label=lab, ls="-" if lw > 1.5 else (0, (2, 1.5)))
         op = sim.solve_operating_point(f, 1.0, 45.0, 215.0)
         ax.plot(op["q_tot_cfm"], op["dp_mmh2o"], "o", ms=9 if lw > 2 else 6, color=col, mec=T["fg"], mew=1.2, zorder=5)
-    card = []
-    for x in np.linspace(1.5, 27, 60):
-        card.append((x, sim.hs_eval(x * sim.BYPASS_CORE_FRAC, 45.0, 215.0)["dp_mmh2o"] + sim.duct_loss_mmh2o(x)))
-    c = np.array(card)
-    ax.plot(c[:, 0], c[:, 1], color=T["fg"], lw=2.4, ls=(0, (6, 3)))
-    ax.text(26.2, c[-1, 1], "card", color=T["fg"], fontsize=13, ha="right")
+    x = np.linspace(1.5, 28.5, 60)
+    card = [sim.hs_eval(v * sim.BYPASS_CORE_FRAC, 45.0, 215.0)["dp_mmh2o"] + sim.duct_loss_mmh2o(v) for v in x]
+    ax.plot(x, card, color=T["fg"], lw=2.4, ls=(0, (6, 3)))
+    ax.text(28.9, card[-1] + 1, "card", color=T["fg"], fontsize=13, ha="left")
     style(ax, "Total airflow (CFM)", "Static pressure (mmH₂O)", grid="both")
-    ax.set_xlim(0, 48)
-    ax.set_ylim(0, 78)
+    ax.set_xlim(0, 66)
+    ax.set_ylim(0, 97)
     if NARROW:
         ax.legend(frameon=False, fontsize=12.5, loc="upper left", bbox_to_anchor=(-0.1, -0.17), handlelength=1.6)
     else:
-        ax.legend(frameon=False, fontsize=12.5, loc="upper right", bbox_to_anchor=(1.0, 1.02), handlelength=1.6)
+        ax.legend(frameon=False, fontsize=12.5, loc="upper center", bbox_to_anchor=(0.5, -0.14), handlelength=1.6, ncol=3, columnspacing=1.4)
     return fig
 
 
 def axial():
-    vc = sim.solve_1d_axial(25.0, 45.0, 215.0, k_eff_vc=9000.0)
-    cu = sim.solve_1d_axial(25.0, 45.0, 215.0, k_eff_vc=385.0)
+    """Plate, chips and air along the card: the heatsink with pipes against one with solid copper plates."""
+    table = rows("heatsink_a4.csv")
+    line = lambda kind, name: np.array([[float(r["x_mm"]), float(r["value"]), float(r["value2"] or "nan")] for r in table if (r["kind"], r["name"]) == (kind, name)])
+    pipes, solid = line("along", "heat pipes"), line("along", "solid copper")
     fig, ax = plt.subplots(figsize=(5.0, 4.8) if NARROW else (9, 4.8))
-    x = np.asarray(vc["x_mid_mm"])
-    order = np.argsort(x)
-    core = (x > 59) & (x < 235)
     ax.axvspan(59, 235, color=T["grid"], alpha=0.35, lw=0)
-    ax.plot(x[order], np.asarray(vc["t_air_c"])[order], color=T["b"], lw=2.8)
-    for res, ls, lw in ((vc, "-", 3.0), (cu, (0, (5, 3)), 2.2)):
-        v = np.where(core, np.asarray(res["t_vc_c"], float), np.nan)
-        ax.plot(x[order], v[order], color=T["a"], lw=lw, ls=ls)
-    ax.text(245 if NARROW else 196, 72.4 if NARROW else 71.4, "vapour chamber", color=T["a"], ha="right" if NARROW else "center", fontsize=13)
-    ax.text(222, 60.4, "solid copper", color=T["a"], ha="right", fontsize=13, va="top")
-    ax.text(150, 52.5, "air", color=T["b"], ha="left", fontsize=13)
-    ax.text(147, 40.6, "heatsink", color=T["sub"], ha="center", fontsize=12.5)
-    ax.text(306, 40.6, "fans", color=T["sub"], ha="right", fontsize=12.5)
-    ax.text(6, 40.6, "bracket", color=T["sub"], ha="left", fontsize=12.5)
+    air = np.vstack([[0, 0, pipes[0, 2]], pipes, [312, 0, 35.0]])
+    ax.plot(air[:, 0], air[:, 2], color=T["b"], lw=2.8)
+    for v, chips, ls, lw, mark in ((pipes, line("chip", "heat pipes"), "-", 3.0, "o"), (solid, line("chip", "solid copper"), (0, (5, 3)), 2.2, "D")):
+        ax.plot(v[:, 0], v[:, 1], color=T["a"], lw=lw, ls=ls)
+        ax.plot(chips[:, 0], chips[:, 1], ls="none", marker=mark, ms=9, color=T["c"], mec=T["fg"], mew=1.0, zorder=5)
+        for px, py in chips[:, :2]:
+            ax.text(px + 5, py, f"{py:.1f}", color=T["fg"], fontsize=12.5, ha="left", va="bottom" if py > 80 or 71 < py < 73 else "top" if py < 71 else "center")
+    limit(ax, 80, "limit of the chips 80 °C" if not NARROW else "limit 80 °C", pos=0.01)
+    both = [Line2D([], [], color=T["a"], lw=lw, ls=ls, marker=mark, ms=9, mfc=T["c"], mec=T["fg"], label=name) for name, ls, lw, mark in
+            (("heat pipes: plate and chips", "-", 3.0, "o"), ("solid copper: plate and chips", (0, (5, 3)), 2.2, "D"))]
+    ax.legend(handles=[*both, Line2D([], [], color=T["b"], lw=2.8, label="air")], frameon=False, fontsize=12.5, handlelength=2.6,
+              loc="upper left" if NARROW else "lower left", bbox_to_anchor=(-0.1, -0.17) if NARROW else (0.0, 0.07))
+    for px, name, side in ((147, "heatsink", "center"), (306, "fans", "right"), (6, "bracket", "left")):
+        ax.text(px, 30.8, name, color=T["sub"], ha=side, fontsize=12.5)
     style(ax, "Position along the card (mm)" if NARROW else "Position along the card (mm), air flows from right to left", "Temperature (°C)")
     ax.set_xlim(0, 312)
-    ax.set_ylim(39.5, 80)
+    ax.set_ylim(29.5, 84.5)
     return fig
 
 
 def transient():
-    fan = sim.FAN_BY_ID["sanace_40_9ga_x2"]
     fig, axs = plt.subplots(3, 1, figsize=(5.0, 7.6) if NARROW else (9, 7.6), sharex=True, gridspec_kw=dict(hspace=0.16, height_ratios=(1, 1.7, 1.5)))
-    for amb, col in ((45.0, T["a"]), (35.0, T["c"]), (30.0, T["b"])):
-        s = sim.simulate_transient_900s(fan, t_amb_c=amb)
-        axs[1].plot(s["t"], s["t_die"], color=col, lw=2.4, label=f"{amb:.0f} °C air")
-        axs[2].plot(s["t"], s["spl"], color=col, lw=2.4)
-    axs[0].fill_between(s["t"], s["p_load"], color=T["mute"], alpha=0.45, lw=0, step="post")
+    for (air, fan, lowest), col in zip(reversed(sim.RUNS), (T["a"], T["c"], T["b"])):
+        s = sim.changing_load(sim.FAN_BY_ID[fan], air, lowest)
+        axs[1].plot(s["t"], s["chip"], color=col, lw=2.4, label=f"{air:.0f} °C{' air' if not NARROW else ''}, {sim.KIT[fan]}{' kit' if not NARROW else ''}")
+        axs[2].plot(s["t"], s["noise"], color=col, lw=2.4)
+    axs[0].fill_between(s["t"], s["load"], color=T["mute"], alpha=0.45, lw=0, step="post")
     limit(axs[1], 80, "limit 80 °C", pos=0.01)
     axs[1].set_ylim(20, 88)
     axs[1].legend(frameon=False, ncol=3, loc="lower right", fontsize=11.5 if NARROW else 12.5, handlelength=0.9 if NARROW else 1.4, columnspacing=1.0, borderaxespad=0.2)
-    for ax, lab in zip(axs, ("Load (W)", "Module (°C)", "Noise (dBA)")):
+    for ax, lab in zip(axs, ("Load (W)", "Chips (°C)", "Noise (dBA)")):
         style(ax, "", lab)
     axs[2].set_xlabel("Time (s)")
     axs[2].set_xlim(0, 900)

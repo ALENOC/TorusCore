@@ -42,6 +42,7 @@ TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf eine
   <a href="#the-card">Karte</a> &nbsp;·&nbsp;
   <a href="#the-boards">Platinen</a> &nbsp;·&nbsp;
   <a href="#cooling">Kühlung</a> &nbsp;·&nbsp;
+  <a href="#heatsink">Kühlkörper</a> &nbsp;·&nbsp;
   <a href="../simulations/README.md">Simulationen</a> &nbsp;·&nbsp;
   <a href="#project-status">Status</a> &nbsp;·&nbsp;
   <a href="#help-the-project">Mithelfen</a> &nbsp;·&nbsp;
@@ -164,7 +165,7 @@ Ober- und Unterseite von PCB-A, dann von PCB-B. Die Ausschnitte schaffen Platz f
 
 <p><img src="../assets/renders/flow-3d.webp" width="100%" alt="Animation der Luft: Sie tritt an den Lüftern ein, erwärmt sich im Kühlkörper und verlässt die Karte durch das Gitter des Slotblechs"></p>
 
-Zwei 40-mm-Lüfter drücken Luft durch einen abgedichteten Kanal. Ein Kupferkühlkörper mit 44 Lamellen berührt alle vier Module gleichzeitig, zwei von unten und zwei von oben. Die Luft verlässt den PC durch das Gitter des Slotblechs. Die Animation zeigt eine [3D-Strömungsberechnung](../simulations/airflow.md) mit ausgeblendeten Abdeckungen. Die Farbe zeigt die Lufttemperatur.
+Zwei 40-mm-Lüfter drücken Luft durch einen abgedichteten Kanal. Ein [Kühlkörper](#heatsink) aus Kupfer berührt alle vier Module gleichzeitig, zwei von unten und zwei von oben. Die Luft verlässt den PC durch das Gitter des Slotblechs. Die Animation zeigt eine [3D-Strömungsberechnung](../simulations/airflow.md) mit ausgeblendeten Abdeckungen. Die Farbe zeigt die Lufttemperatur.
 
 <p><img src="../assets/renders/card-exploded.webp" width="100%" alt="Explosionsansicht der Karte"></p>
 
@@ -179,15 +180,42 @@ Von oben nach unten: Backplate, PCB-B, Kühlkörper mit Kanal und Lüftern, PCB-
 
 Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist nur zur Veranschaulichung gezeichnet.
 
+<a id="heatsink"></a>
+
+## Kühlkörper
+
+<p><img src="../assets/renders/heatsink.webp" width="100%" alt="Der Kühlkörper allein: zwei Kupferplatten mit flachen Heatpipes, erhöhtes Kupfer für Chips und Speicher, Aluminiumlamellen zwischen den Platten"></p>
+
+Die Hauptchips der Module haben keinen Deckel: Der Kühlkörper berührt das blanke Silizium, nur 12,8 x 10,0 mm. Deshalb hat er **erhöhtes Kupfer** dort, wo die Wärme entsteht: einen Block auf jedem Hauptchip und eine Schiene auf je zwei Speicherchips. **Heatpipes**, geschlossene Kupferrohre mit etwas Wasser darin, leiten die Wärme entlang der Karte. Dünne Aluminiumlamellen geben sie an die Luft ab.
+
+<p><img src="../assets/renders/heatsink-parts.webp" width="100%" alt="Die Teile des Kühlkörpers auseinandergezogen"></p>
+
+| Teil | Zahl | Maße in mm |
+| :--- | ---: | ---: |
+| Flache Heatpipes | 8 | 2,0 x 8,3 x 174 |
+| Kupferblöcke für die Hauptchips | 4 | 24 x 24 x 1,0 |
+| Kupferschienen für den Speicher | 8 | 12 x 40 x 1,0 |
+| Aluminium&shy;lamellen | 54 | 0,2 dick |
+| Kompletter Kühlkörper, 567 g | 1 | 176 x 80 x 19 |
+
+- **Für einen niedrigen Preis gemacht.** Er braucht nur gängige Teile, einen Lötvorgang und einen Fräsgang pro Seite. So können ihn auch kleine Werkstätten anbieten.
+- **Die Heatpipes sitzen fest.** Sie sind über ihre ganze Länge verlötet, zwischen den Lamellen auf der einen Seite und den Kupferschienen und Blöcken auf der anderen. In der Berechnung belastet ein Stoß von 50 g das Lot mit höchstens 1,0 MPa. Bei 100 °C hält es 15,6 MPa aus. Ein Muster muss das bestätigen.
+- **Dateien für den Hersteller:** [Zeichnung (PDF)](../../hardware/mechanical/toruscore_a4_heatsink_drawing.pdf) und [3D-Modell (STEP)](../../hardware/mechanical/toruscore_a4_heatsink.step).
+
+> [!WARNING]
+> **Noch nicht bestellen, auch nicht als Muster.** Die Höhe des Hauptchips ist noch offen: Axera muss sie bestätigen, oder ein echtes Modul muss gemessen werden.
+
+Die [Seite zum Kühlkörper](../heatsink.md) nennt alle Teile, Toleranzen, Temperaturen und was man einen Hersteller fragen sollte (auf Englisch).
+
 <a id="simulations"></a>
 
 ## Simulationen
 
 | Prüfung | Wert | Grenze |
 | :--- | ---: | ---: |
-| Modul&shy;temperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
-| Wärmste Luft an den Lüftern, 215 W, leiser / starker Lüftersatz | 35 / 45&nbsp;°C | - |
-| Lüfter&shy;geräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
+| Chip&shy;temperatur, 215 W, 35 °C Luft | 77,8&nbsp;°C | 80&nbsp;°C |
+| Wärmste Luft an den Lüftern, leiser Satz mit 215 W / starker Satz mit 200 W | 35 / 45&nbsp;°C | - |
+| Lüfter&shy;geräusch, während ein Modell antwortet | 41&nbsp;dBA | 38&nbsp;dBA |
 | Kleinstes Auge der 32 schnellen Lanes | 56,7&nbsp;mV<br>0,53&nbsp;UI | min. 15&nbsp;mV<br>0,30&nbsp;UI |
 | Dämpfung der schlech&shy;testen 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
 | Dieselbe Lane, ungünstig&shy;ster Fall beim Material | 29,0&nbsp;dB | 28&nbsp;dB |
@@ -197,7 +225,7 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 
 **Nennwerte** und **ungünstigster Fall** beschreiben das Platinenmaterial. Die Nennwerte gelten für eine typische Charge des Standardlaminats. Der ungünstigste Fall ist eine Charge desselben Laminats mit 20% mehr Dämpfung. Das ist eine Annahme des Projekts, kein gemessener Wert ([genaue Bedeutung](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Zielwert: Im ungünstigsten Fall beim Material verlieren 4 der 16 Lanes zwischen PCB-A und PCB-B mehr als 28 dB. Ihre Augen bleiben im Modell offen. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Zielwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+Es gab noch keine unabhängige Prüfung. Zwei Zeilen der Tabelle liegen über ihrem Zielwert. Die erste ist das Geräusch: Die kleinen blanken Chips brauchen mehr Luft als geplant. Die zweite ist die Dämpfung: Im ungünstigsten Fall beim Material verlieren 4 der 16 Lanes zwischen PCB-A und PCB-B mehr als 28 dB. Ihre Augen bleiben im Modell offen. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Zielwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
 
 ### Schnelle Lanes
 
@@ -219,7 +247,7 @@ Die Module tauschen ihre Daten über 32 Lanes aus, jede mit 32 GT/s. Das Bild ze
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="../assets/charts/operating-points-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/operating-points-dark.svg">
-  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Modultemperatur und Lüftergeräusch in sechs Betriebszuständen">
+  <img src="../assets/charts/operating-points-light.svg" width="100%" alt="Chip- und Speichertemperatur und Lüftergeräusch in sechs Betriebszuständen">
 </picture>
 </p>
 
@@ -237,13 +265,13 @@ Die Module tauschen ihre Daten über 32 Lanes aus, jede mit 32 GT/s. Das Bild ze
 
 Routing und 3D-Zusammenbau sind abgeschlossen. Die Fertigung ist zurückgestellt, bis diese Punkte geklärt sind:
 
-- **Modulhöhe.** Zwei Axera-Dokumente weichen um 1,97 mm voneinander ab. Der Kühlkörper hängt von diesem Wert ab.
+- **Höhe des Hauptchips.** Die öffentlichen Axera-Dokumente nennen 2,00, 2,44 und 3,97 mm. Der Kühlkörper hängt von diesem Wert ab.
 - **Modulverbinder und Schrauben.** Axera muss die Teilenummer, das Landmuster und die Befestigung des Moduls bestätigen.
 - **32-GT/s-Verbindungen.** Die Brücke erhöht die Dämpfung. Das Signal muss mit den elektrischen Modellen von Axera und vom Buchsenhersteller geprüft werden. Der vorgeschlagene Ring aus zwei Karten braucht ein besseres Material oder kürzere Leiterbahnen.
 - **Taktausgänge des PCIe-Switches.** Das öffentliche Datenblatt sagt nicht, ob sie Widerstände nach Masse brauchen. Diodes muss vor der Fertigung antworten, denn die Antwort kann die Platinen ändern.
 - **Luftstrom und Temperatur.** Die Reserven sind klein. Sie müssen an einem Muster gemessen werden.
 - **Platinenhersteller.** Lagenaufbau, Impedanz und Goldkontakte brauchen eine Bestätigung und einen Testcoupon.
-- **Controller-Firmware.** Sie ist geschrieben und besteht ihre Tests auf einem PC und in einem Emulator, lief aber noch nie auf einer Karte.
+- **Controller-Firmware.** Sie ist geschrieben und besteht ihre Tests auf einem PC und in einem Emulator, lief aber noch nie auf einer Karte. Ihre Temperaturgrenzen müssen für die blanken Chips neu eingestellt werden.
 
 Die vollständige Liste steht in [docs/status.md](../status.md). Die Fragen an Axera stehen in [docs/gate0_vendor_checklist.md](../gate0_vendor_checklist.md).
 
@@ -273,6 +301,7 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 - [docs/simulations](../simulations/README.md): alle Simulationsergebnisse
 - [docs/bridges.md](../bridges.md): Brückenplatinen für eine und zwei Karten
 - [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): Funktionsweise der Karte, erwartete Geschwindigkeit
+- [docs/heatsink.md](../heatsink.md): Kühlkörper: Teile, Zeichnung, Hinweise zur Herstellung
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): Auslegung der Kühlung
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): Stückliste und Kosten
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): Pins des Mikrocontrollers und Einschaltreihenfolge
@@ -307,7 +336,8 @@ python3 docs/calc/lane_coupling.py --boards
 python3 hardware/scripts/build_bom.py --check
 python3 docs/calc/check_docs.py
 python3 docs/calc/thermal_a4.py
-python3 docs/calc/thermal_sim_a4.py --no-plots
+python3 docs/calc/thermal_sim_a4.py
+python3 docs/calc/heatsink_a4.py
 for f in TorusCore_A4_Base TorusCore_A4_Mezz TorusBridge_A4 TorusBridge_A8; do
   kicad-cli sch erc --severity-all --exit-code-violations hardware/$f/$f.kicad_sch
   kicad-cli pcb drc --refill-zones --severity-all --schematic-parity --exit-code-violations hardware/$f/$f.kicad_pcb
