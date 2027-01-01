@@ -55,7 +55,7 @@ TorusCore is an open hardware carrier card that runs large language models on a 
 | | One card | Two cards |
 | :--- | :---: | :---: |
 | AI modules | 4 | 8 |
-| LPDDR5X memory, up to | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| LPDDR5X memory, up to | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Modules that one model can use | 4 | 4 per card |
 | Bandwidth, GB/s | 1,092 | 2,184 |
 | Compute, TOPS (FP4) | 1,024 | 2,048 |

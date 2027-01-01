@@ -50,7 +50,7 @@ What the calculation shows:
 | Air in against air out | 24.64 and 24.64&nbsp;CFM |
 | Air temperature after the heatsink, 3D and heat balance | 61.8 and 61.8&nbsp;°C |
 | Straight test channel against the exact pressure drop | +5% |
-| Free area of the grille on the grid | 4.5% too small |
+| Free area of the grille on the grid | 4.4% too small |
 
 ## The bracket
 
@@ -62,17 +62,17 @@ The sealed duct is compared with one that has two open gaps, 6 mm in total. The 
 
 | Seen from above | Open gaps | Sealed |
 | :--- | ---: | ---: |
-| Air through the heatsink | 19.5&nbsp;CFM | 22.0&nbsp;CFM |
+| Air through the heatsink, CFM | 19.5 | 22.0 |
 | Air lost | 11.3% | 0% |
-| Pressure drop | 169&nbsp;Pa | 293&nbsp;Pa |
-| Module temperature | 78.7&nbsp;°C | 76.7&nbsp;°C |
+| Pressure drop, Pa | 169 | 293 |
+| Module temperature, °C | 78.7 | 76.7 |
 
 | Seen from the side | Open gaps | Sealed |
 | :--- | ---: | ---: |
-| Air through the heatsink | 19.9&nbsp;CFM | 22.0&nbsp;CFM |
+| Air through the heatsink, CFM | 19.9 | 22.0 |
 | Air lost | 9.4% | 0% |
-| Pressure drop | 260&nbsp;Pa | 391&nbsp;Pa |
-| Module temperature | 78.3&nbsp;°C | 76.7&nbsp;°C |
+| Pressure drop, Pa | 260 | 391 |
+| Module temperature, °C | 78.3 | 76.7 |
 
 Sealing the duct lowers the modules by about 2 °C at the same flow. In the view from the side the fans would miss 43 Pa at 25 CFM. This agrees with the 3D result: the real flow is lower.
 

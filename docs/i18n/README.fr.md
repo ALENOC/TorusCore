@@ -57,7 +57,7 @@ TorusCore est une carte porteuse en matériel libre qui fait tourner de grands m
 | | Une carte | Deux cartes |
 | :--- | :---: | :---: |
 | Modules d'IA | 4 | 8 |
-| Mémoire LPDDR5X, jusqu'à | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Mémoire LPDDR5X, jusqu'à | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Modules utilisables par un seul modèle | 4 | 4 par carte |
 | Bande passante, GB/s | 1 092 | 2 184 |
 | Calcul, TOPS (FP4) | 1 024 | 2 048 |
@@ -183,7 +183,7 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 
 ## Simulations
 
-| Vérification | Résultat | Limite |
+| Essai | Valeur | Limite |
 | :--- | ---: | ---: |
 | Température des modules, 215 W, air à 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Air le plus chaud aux ventilateurs, 215 W, kit silencieux / puissant | 35 / 45&nbsp;°C | - |

@@ -24,14 +24,14 @@ This page describes the whole system: the modules, the two data paths, power, cl
 - **A fast ring joins the modules.** They exchange their partial results over AXLink, without the PC.
 - **The PC only sends the question and reads the answer.** This is very little data, so an older PC is enough.
 
-| | PCB-A alone | One card | Two cards |
-| :--- | ---: | ---: | ---: |
-| Modules | 2 | 4 | 8 |
-| Memory, up to | 256&nbsp;GB | 512&nbsp;GB | 1&nbsp;TB |
-| Bandwidth, GB/s | 546 | 1,092 | 2,184 |
-| TOPS (FP4) | 512 | 1,024 | 2,048 |
+| | One card | Two cards |
+| :--- | ---: | ---: |
+| Modules | 4 | 8 |
+| Memory, up to | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
+| Bandwidth, GB/s | 1,092 | 2,184 |
+| TOPS (FP4) | 1,024 | 2,048 |
 
-PCB-A alone is only for the first tests. Two cards work as two separate rings of four, and each card runs its own model. One ring of eight modules is a **proposal, pending Axera approval** (`D-38`). All modules of a ring must have the same memory size.
+PCB-A alone, with two modules and up to 256 GB, is only for the first tests. Two cards work as two separate rings of four, and each card runs its own model. One ring of eight modules is a **proposal, pending Axera approval** (`D-38`). All modules of a ring must have the same memory size.
 
 ## The boards
 

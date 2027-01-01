@@ -119,11 +119,11 @@ If the models of Axera show a loss inside the module that is much higher than 5 
 
 A second script uses a plainer receiver: a fixed equaliser of 12 dB, three taps and a sequence of 2,048 bits, without jitter and without the other lanes. It does not look for the best setting, so its eyes are lower. It also covers the 8 GT/s lanes between the PCIe switch and the modules.
 
-| Lanes | Loss | Height | Width |
-| :--- | ---: | ---: | ---: |
-| 32 GT/s, one board | 24.7&nbsp;dB | 36.1&nbsp;mV | 0.66&nbsp;UI |
-| 32 GT/s, bridge | 26.9&nbsp;dB | 24.3&nbsp;mV | 0.58&nbsp;UI |
-| 8 GT/s, all 8 lanes | 14.9&nbsp;dB | 120.0&nbsp;mV | 0.81&nbsp;UI |
+| Lanes | Loss | Smallest eye |
+| :--- | ---: | ---: |
+| 32 GT/s, one board | 24.7&nbsp;dB | 36.1&nbsp;mV<br>0.66&nbsp;UI |
+| 32 GT/s, bridge | 26.9&nbsp;dB | 24.3&nbsp;mV<br>0.58&nbsp;UI |
+| 8 GT/s, all 8 lanes | 14.9&nbsp;dB | 120.0&nbsp;mV<br>0.81&nbsp;UI |
 
 These are the worst loss and the smallest eye of each group. There are no wrong bits. With this receiver the first wrong bits appear with 4 dB more loss through the bridge and with 6 dB more on one board. [Values](data/lane_eye.csv).
 
@@ -157,14 +157,14 @@ Both words describe **how much signal the board material loses**. The layout is 
 </picture>
 </p>
 
-Each dot is one lane, from module to module, with both boards and the link between them. The table shows the worst lane of each group.
+Each dot is one lane, from module to module, with both boards and the link between them. The table shows the worst lane of each group. The target is 28 dB at 32 GT/s and 22 dB at 8 GT/s.
 
-| Link | Nominal | Worst case | Limit |
-| :--- | ---: | ---: | ---: |
-| 32 GT/s, one card, 16 lanes through the bridge | 26.2&nbsp;dB | 29.0&nbsp;dB | 28&nbsp;dB |
-| 32 GT/s, 16 lanes that stay on one board | 23.1&nbsp;dB | 25.7&nbsp;dB | 28&nbsp;dB |
-| 8 GT/s, 4 lanes through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB | 22&nbsp;dB |
-| 32 GT/s, ring of two cards (proposal) | 29.5&nbsp;dB | 33.0&nbsp;dB | 28&nbsp;dB |
+| Link | Nominal | Worst case |
+| :--- | ---: | ---: |
+| 32 GT/s, 16 lanes through the bridge | 26.2&nbsp;dB | 29.0&nbsp;dB |
+| 32 GT/s, 16 lanes that stay on one board | 23.1&nbsp;dB | 25.7&nbsp;dB |
+| 8 GT/s, 4 lanes through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB |
+| 32 GT/s, ring of two cards (proposal) | 29.5&nbsp;dB | 33.0&nbsp;dB |
 
 With worst-case material 4 of the 16 lanes through the bridge are over 28 dB: `M2-M0.2`, `M2-M0.3`, `M1-M3.3` and `M3-M1.3`. Their [eyes](#how-much-room-is-left) are still open.
 
@@ -174,20 +174,20 @@ The longest 32 GT/s lane of one card has 121 mm of copper on the two boards, plu
 
 **Choice (`D-46`): a low-loss laminate for the small bridge only, and the standard laminate for both carriers.** The bridge needs at most 0.050 dB/mm at 16 GHz. The carriers need at most 0.090 dB/mm, between the nominal 0.080 and the worst case 0.096. All 16 lanes of the A4 card are then under 28 dB in the model. The worst lane has 26.89 dB, a margin of 1.11 dB.
 
-The table shows the worst lane for other choices. The loss is in dB/mm at 16 GHz. The last column is the name in the [data file](data/axlink_options.csv).
+The table shows the worst lane for other choices. The loss is in dB/mm at 16 GHz. The letters in brackets are the name in the [data file](data/axlink_options.csv).
 
-| Carriers | Bridge | Worst lane | Name |
-| :--- | ---: | ---: | :--- |
-| 0.096, worst case | 0.096 | 28.98&nbsp;dB | `WWW` |
-| 0.085 | 0.096 | 27.55&nbsp;dB | `QWQ` |
-| 0.085 | 0.085 | 27.13&nbsp;dB | `QQQ` |
-| 0.080 | 0.096 | 26.90&nbsp;dB | `RWR` |
-| 0.096 | 0.050 | 27.67&nbsp;dB | `WLW` |
-| 0.096 | 0.045 | 27.54&nbsp;dB | `WHW` |
-| **0.090, chosen** | **0.050** | **26.89&nbsp;dB** | `PLP` |
-| 0.090 | 0.045 | 26.76&nbsp;dB | `PHP` |
-| 0.062 on PCB-B only | 0.096 | 26.17&nbsp;dB | `WWM` |
-| 0.062 on both | 0.096 | 24.73&nbsp;dB | `MWM` |
+| Carriers (name) | Bridge | Worst lane |
+| :--- | ---: | ---: |
+| 0.096 (`WWW`), worst case | 0.096 | 28.98&nbsp;dB |
+| 0.085 (`QWQ`) | 0.096 | 27.55&nbsp;dB |
+| 0.085 (`QQQ`) | 0.085 | 27.13&nbsp;dB |
+| 0.080 (`RWR`) | 0.096 | 26.90&nbsp;dB |
+| 0.096 (`WLW`) | 0.050 | 27.67&nbsp;dB |
+| 0.096 (`WHW`) | 0.045 | 27.54&nbsp;dB |
+| **0.090** (`PLP`), **chosen** | **0.050** | **26.89&nbsp;dB** |
+| 0.090 (`PHP`) | 0.045 | 26.76&nbsp;dB |
+| 0.062 on PCB-B only (`WWM`) | 0.096 | 26.17&nbsp;dB |
+| 0.062 on both (`MWM`) | 0.096 | 24.73&nbsp;dB |
 
 - **Only the first row has lanes over 28 dB,** 4 of 16.
 - **One measure alone is also enough,** a better bridge (`WLW`, `WHW`) or carriers of at most 0.085 dB/mm (`QWQ`). The margin is then only 0.3 to 0.5 dB, so the choice stays. If the carrier lot is good, 0.080 dB/mm at most, a standard bridge has a margin of 1.1 dB (`RWR`).
@@ -197,7 +197,7 @@ The table shows the worst lane for other choices. The loss is in dB/mm at 16 GHz
 <details>
 <summary><b>How to qualify a lot of the laminate</b></summary>
 
-Use short and long 85 ohm differential coupons on the actual signal layers, with the same foil, weave, plating and reference planes. Subtract the fixture losses by Delta-L and divide the loss difference by the extra length. Include measurement uncertainty and operating temperature in the upper bound. Check with TDR that the impedance is within 85 ohm ±10%. Calculate the track geometry again after any change of the stack, and repeat the channel calculation with the measured material and socket data. Reject a lot that misses the agreed bound.
+Use short and long 85 Ω differential coupons on the actual signal layers, with the same foil, weave, plating and reference planes. Subtract the fixture losses by Delta-L and divide the loss difference by the extra length. Include measurement uncertainty and operating temperature in the upper bound. Check with TDR that the impedance is within 85 Ω ±10%. Calculate the track geometry again after any change of the stack, and repeat the channel calculation with the measured material and socket data. Reject a lot that misses the agreed bound.
 
 **Values of the other materials.** P, Q and R keep the dielectric values of the worst case (4.25, 0.0192) and limit the total loss to 0.090, 0.085 and 0.080 dB/mm. M uses 3.68, 0.0074 and 0.062 dB/mm. L and H use 3.34, 0.0037 and the two bridge limits above. The Dk and Df of M and of L/H are based on Panasonic [R-5725](https://industrial.panasonic.com/content/data/EM/PDF/DataS_MEGTRON4_R-5725_jp_202410.pdf) and [R-5775(N)](https://industrial.panasonic.com/content/data/EM/PDF/CDS_MEGTRON6_R-5775%28N%29_220401.pdf) at 13 GHz. The total loss includes copper and is a requirement for the coupon, not a catalogue value.
 
@@ -213,7 +213,7 @@ Two lanes that are close together disturb each other (crosstalk). It is worst wh
 
 The review of 2026-12-31 found 15 runs of up to 23 mm where lanes of opposite direction were closer than 0.30 mm, some only 0.12 mm. The lanes were moved (`D-57`): every run of 1.8 mm or more now has at least 0.30 mm.
 
-| Distance | Opposite direction | Same direction |
+| Gap | Opposite direction | Same direction |
 | ---: | ---: | ---: |
 | 0.12&nbsp;mm | -25.1&nbsp;dB | -44.7&nbsp;dB |
 | 0.16&nbsp;mm | -27.4&nbsp;dB | -45.6&nbsp;dB |
@@ -229,16 +229,16 @@ A via is the small metal tube that takes a signal from one layer to another. It 
 
 A 3D simulation of the real copper showed that some vias of lanes with opposite direction disturbed each other as much as the traces did before `D-57` (`F-33`). They were moved on 2027-01-01 (`D-68`), together with a few tracks beside them. No part was moved, added or replaced.
 
-| Receiving lane, beside the transmitting lane | Before | Now |
+| Lane that receives, lane beside it that sends | Before | Now |
 | :--- | ---: | ---: |
-| `M2-M0.2`, `M0-M2.3` | -23.8&nbsp;dB | -34.9&nbsp;dB |
-| `M2-M0.3`, `M0-M2.3` | -24.9&nbsp;dB | -46.0&nbsp;dB |
-| `M1-M0.3`, `M0-M1.1` | -25.7&nbsp;dB | -35.0&nbsp;dB |
-| `M3-M2.3`, `M2-M3.3` | -28.4&nbsp;dB | -45.3&nbsp;dB |
-| `M1-M0.3`, `M0-M1.2` | -30.5&nbsp;dB | -32.3&nbsp;dB |
-| `M2-M3.3`, `M3-M2.3` | - | -29.7&nbsp;dB |
-| `M0-M1.3`, `M1-M0.3` | - | -32.9&nbsp;dB |
-| `M3-M2.3`, `M2-M3.2` | - | -37.0&nbsp;dB |
+| `M2-M0.2`,<br>`M0-M2.3` | -23.8&nbsp;dB | -34.9&nbsp;dB |
+| `M2-M0.3`,<br>`M0-M2.3` | -24.9&nbsp;dB | -46.0&nbsp;dB |
+| `M1-M0.3`,<br>`M0-M1.1` | -25.7&nbsp;dB | -35.0&nbsp;dB |
+| `M3-M2.3`,<br>`M2-M3.3` | -28.4&nbsp;dB | -45.3&nbsp;dB |
+| `M1-M0.3`,<br>`M0-M1.2` | -30.5&nbsp;dB | -32.3&nbsp;dB |
+| `M2-M3.3`,<br>`M3-M2.3` | - | -29.7&nbsp;dB |
+| `M0-M1.3`,<br>`M1-M0.3` | - | -32.9&nbsp;dB |
+| `M3-M2.3`,<br>`M2-M3.2` | - | -37.0&nbsp;dB |
 
 The values are at 16 GHz. A dash means that the place was not calculated for the older layout.
 
@@ -306,14 +306,14 @@ The project limit is 8.2 dB from 0.05 to 5.156 GHz. The table shows the largest 
 
 Impedance is the resistance that a fast signal sees along the line. A sudden change sends part of the signal back. Each value in the table is the median of its class.
 
-| Class | Target | PCB-A | PCB-B |
-| :--- | ---: | ---: | ---: |
-| AXLink 32 GT/s | 85&nbsp;Ω | 88.3&nbsp;Ω | 88.4&nbsp;Ω |
-| PCIe Gen 3, modules | 85&nbsp;Ω | 87.8&nbsp;Ω | 88.1&nbsp;Ω |
-| PCIe Gen 3, PC slot | 85&nbsp;Ω | 89.7&nbsp;Ω | - |
-| Clocks | 85&nbsp;Ω | 87.2&nbsp;Ω | 85.7&nbsp;Ω |
-| USB 2.0 | 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
-| SFP+ | 100&nbsp;Ω | 97.0&nbsp;Ω | 94.4&nbsp;Ω |
+| Class, target | PCB-A | PCB-B |
+| :--- | ---: | ---: |
+| AXLink 32 GT/s, 85&nbsp;Ω | 88.3&nbsp;Ω | 88.4&nbsp;Ω |
+| PCIe Gen 3, modules, 85&nbsp;Ω | 87.8&nbsp;Ω | 88.1&nbsp;Ω |
+| PCIe Gen 3, PC slot, 85&nbsp;Ω | 89.7&nbsp;Ω | - |
+| Clocks, 85&nbsp;Ω | 87.2&nbsp;Ω | 85.7&nbsp;Ω |
+| USB 2.0, 90&nbsp;Ω | 91.4&nbsp;Ω | 92.5&nbsp;Ω |
+| SFP+, 100&nbsp;Ω | 97.0&nbsp;Ω | 94.4&nbsp;Ω |
 
 30 sections are more than 10% away from the target. Most of them are short pieces that join a module, the retimer or the bridge contacts to the coupling capacitors. The longest is `HOST_RX3`, 47 mm, 1.6 Ω outside the band. The 100 MHz pair `XO_100M` between the oscillator and `U_CLK_A` has 91.2 Ω. One of its wires is 3 mm longer than the other. At this frequency and length no failure is expected.
 
@@ -330,7 +330,7 @@ Impedance is the resistance that a fast signal sees along the line. A sudden cha
 
 **This chart compares pieces of copper. It does not say if a lane works.** A lane is cut into pieces at the coupling capacitors and at the bridge, and each piece is judged alone, without an equaliser. At 32 GT/s almost every piece longer than a few centimetres then has an eye under 40% of the signal. The result of the complete lanes is in the [eye diagrams](#eye-diagrams-of-the-32-lanes).
 
-| Class | All met | Outside target | Eye under 40% |
+| Class | All met | Not all met | Eye under 40% |
 | :--- | ---: | ---: | ---: |
 | AXLink 32 GT/s | 0 | 22 | 58 |
 | PCIe Gen 3 | 7 | 27 | 2 |

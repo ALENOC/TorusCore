@@ -106,56 +106,56 @@ The port carries only USB 2.0. The UART of the modules goes to the controller, n
 
 41 pins are signals, the other seven are supply, ground, reset and programming. The names follow the ST data sheet DS12991 Rev 6. A script compares this table with PCB-A (`docs/calc/check_docs.py`).
 
-| Pin | Name | Net |
-| ---: | :--- | :--- |
-| 1 | `PC13` | `LED_HEARTBEAT` |
-| 2 | `PC14-OSC32_IN` | `FAN0_TACH` |
-| 3 | `PC15-OSC32_OUT` | `LED_BRIDGE` |
-| 4 | `VBAT` | `+3V3_STBY` |
-| 5 | `VREF+` | `+3V3_STBY` |
-| 6 | `VDD/VDDA` | `+3V3_STBY` |
-| 7 | `VSS/VSSA` | `GND` |
-| 8 | `PF0-OSC_IN` | `LED_FAULT` |
-| 9 | `PF1-OSC_OUT` | `FAN1_TACH` |
-| 10 | `NRST` | `MCU_NRST` |
-| 11 | `PA0` | `IMON_A_ADC` |
-| 12 | `PA1` | `IMON_B_ADC` |
-| 13 | `PA2` | `MCU_UART2_TX` |
-| 14 | `PA3` | `MCU_UART2_RX` |
-| 15 | `PA4` | `PG_5V0_M0` |
-| 16 | `PA5` | `PG_5V0_M1` |
-| 17 | `PA6` | `PG_5V0_M2` |
-| 18 | `PA7` | `PG_5V0_M3` |
-| 19 | `PB0` | `TEMP_BOARD_ADC` |
-| 20 | `PB1` | `PG_3V3_A` |
-| 21 | `PB2` | `PG_3V3_B` |
-| 22 | `PB10` | `PG_SW_0V95` |
-| 23 | `PB11` | `PG_EFUSE_A` |
-| 24 | `PB12` | `PG_EFUSE_B` |
-| 25 | `PB13` | `FLT_SLOT_N` |
-| 26 | `PB14` | `SENSE0_12V2X6` |
-| 27 | `PB15` | `SENSE1_12V2X6` |
-| 28 | `PA8` | `EFUSE_A_EN` |
-| 29 | `PA9` | `FAN0_PWM` |
-| 30 | `PC6` | `J_BRIDGE_A_PRSNT_N` |
-| 31 | `PC7` | `EFUSE_B_EN` |
-| 32 | `PA10` | `J_BRIDGE_B_PRSNT_N` |
-| 33 | `PA11` | `SW_PERST_N_DRV` |
-| 34 | `PA12` | `MUX_SEL0` |
-| 35 | `PA13` | `SWDIO` |
-| 36 | `PA14-BOOT0` | `SWCLK` |
-| 37 | `PA15` | `MUX_SEL1` |
-| 38 | `PD0` | `MCU_SOM_RST_0` |
-| 39 | `PD1` | `MCU_SOM_RST_1` |
-| 40 | `PD2` | `MCU_SOM_RST_2` |
-| 41 | `PD3` | `MCU_SOM_RST_3` |
-| 42 | `PB3` | `SOM_BOOT_MODE4_0` |
-| 43 | `PB4` | `SOM_BOOT_MODE4_1` |
-| 44 | `PB5` | `SOM_BOOT_MODE4_2` |
-| 45 | `PB6` | `SOM_BOOT_MODE4_3` |
-| 46 | `PB7` | `FAN1_PWM` |
-| 47 | `PB8` | `I2C1_SCL` |
-| 48 | `PB9` | `I2C1_SDA` |
+| Pin | Net |
+| :--- | :--- |
+| 1, `PC13` | `LED_HEARTBEAT` |
+| 2, `PC14-OSC32_IN` | `FAN0_TACH` |
+| 3, `PC15-OSC32_OUT` | `LED_BRIDGE` |
+| 4, `VBAT` | `+3V3_STBY` |
+| 5, `VREF+` | `+3V3_STBY` |
+| 6, `VDD/VDDA` | `+3V3_STBY` |
+| 7, `VSS/VSSA` | `GND` |
+| 8, `PF0-OSC_IN` | `LED_FAULT` |
+| 9, `PF1-OSC_OUT` | `FAN1_TACH` |
+| 10, `NRST` | `MCU_NRST` |
+| 11, `PA0` | `IMON_A_ADC` |
+| 12, `PA1` | `IMON_B_ADC` |
+| 13, `PA2` | `MCU_UART2_TX` |
+| 14, `PA3` | `MCU_UART2_RX` |
+| 15, `PA4` | `PG_5V0_M0` |
+| 16, `PA5` | `PG_5V0_M1` |
+| 17, `PA6` | `PG_5V0_M2` |
+| 18, `PA7` | `PG_5V0_M3` |
+| 19, `PB0` | `TEMP_BOARD_ADC` |
+| 20, `PB1` | `PG_3V3_A` |
+| 21, `PB2` | `PG_3V3_B` |
+| 22, `PB10` | `PG_SW_0V95` |
+| 23, `PB11` | `PG_EFUSE_A` |
+| 24, `PB12` | `PG_EFUSE_B` |
+| 25, `PB13` | `FLT_SLOT_N` |
+| 26, `PB14` | `SENSE0_12V2X6` |
+| 27, `PB15` | `SENSE1_12V2X6` |
+| 28, `PA8` | `EFUSE_A_EN` |
+| 29, `PA9` | `FAN0_PWM` |
+| 30, `PC6` | `J_BRIDGE_A_PRSNT_N` |
+| 31, `PC7` | `EFUSE_B_EN` |
+| 32, `PA10` | `J_BRIDGE_B_PRSNT_N` |
+| 33, `PA11` | `SW_PERST_N_DRV` |
+| 34, `PA12` | `MUX_SEL0` |
+| 35, `PA13` | `SWDIO` |
+| 36, `PA14-BOOT0` | `SWCLK` |
+| 37, `PA15` | `MUX_SEL1` |
+| 38, `PD0` | `MCU_SOM_RST_0` |
+| 39, `PD1` | `MCU_SOM_RST_1` |
+| 40, `PD2` | `MCU_SOM_RST_2` |
+| 41, `PD3` | `MCU_SOM_RST_3` |
+| 42, `PB3` | `SOM_BOOT_MODE4_0` |
+| 43, `PB4` | `SOM_BOOT_MODE4_1` |
+| 44, `PB5` | `SOM_BOOT_MODE4_2` |
+| 45, `PB6` | `SOM_BOOT_MODE4_3` |
+| 46, `PB7` | `FAN1_PWM` |
+| 47, `PB8` | `I2C1_SCL` |
+| 48, `PB9` | `I2C1_SDA` |
 
 **Rules for the firmware**
 

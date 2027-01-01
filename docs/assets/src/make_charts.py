@@ -158,7 +158,7 @@ def axial():
     for res, ls, lw in ((vc, "-", 3.0), (cu, (0, (5, 3)), 2.2)):
         v = np.where(core, np.asarray(res["t_vc_c"], float), np.nan)
         ax.plot(x[order], v[order], color=T["a"], lw=lw, ls=ls)
-    ax.text(228 if NARROW else 196, 72.4 if NARROW else 71.4, "vapor chamber", color=T["a"], ha="right" if NARROW else "center", fontsize=13)
+    ax.text(245 if NARROW else 196, 72.4 if NARROW else 71.4, "vapour chamber", color=T["a"], ha="right" if NARROW else "center", fontsize=13)
     ax.text(222, 60.4, "solid copper", color=T["a"], ha="right", fontsize=13, va="top")
     ax.text(150, 52.5, "air", color=T["b"], ha="left", fontsize=13)
     ax.text(147, 40.6, "heatsink", color=T["sub"], ha="center", fontsize=12.5)

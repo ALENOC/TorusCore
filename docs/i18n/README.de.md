@@ -57,10 +57,10 @@ TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf eine
 | | Eine Karte | Zwei Karten |
 | :--- | :---: | :---: |
 | KI-Module | 4 | 8 |
-| LPDDR5X-Speicher, bis zu | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| LPDDR5X-Speicher, bis zu | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Module, die ein Modell nutzen kann | 4 | 4 pro Karte |
 | Bandbreite, GB/s | 1.092 | 2.184 |
-| Rechenleistung, TOPS (FP4) | 1.024 | 2.048 |
+| Rechen&shy;leistung, TOPS (FP4) | 1.024 | 2.048 |
 | Abwärme bei Nennlast | 234&nbsp;W | 468&nbsp;W |
 
 LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite und Rechenleistung sind Spitzenwerte aus dem Datenblatt des Moduls. Für den größten Speicherausbau braucht man Module mit 128&nbsp;GB. Diese Module haben keinen eingebauten Massenspeicher. Deshalb sind die ersten Karten mit Modulen zu 32 oder 64&nbsp;GB geplant, also bis zu 256&nbsp;GB pro Karte.
@@ -183,15 +183,15 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 
 ## Simulationen
 
-| Prüfung | Ergebnis | Grenze |
+| Prüfung | Wert | Grenze |
 | :--- | ---: | ---: |
-| Modultemperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
+| Modul&shy;temperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
 | Wärmste Luft an den Lüftern, 215 W, leiser / starker Lüftersatz | 35 / 45&nbsp;°C | - |
-| Lüftergeräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
+| Lüfter&shy;geräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
 | Kleinstes Auge der 32 schnellen Lanes | 56,7&nbsp;mV<br>0,53&nbsp;UI | min. 15&nbsp;mV<br>0,30&nbsp;UI |
-| Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
-| Dieselbe Lane, ungünstigster Fall beim Material | 29,0&nbsp;dB | 28&nbsp;dB |
-| Größter Spannungsabfall | 2,4% | 5% |
+| Dämpfung der schlech&shy;testen 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
+| Dieselbe Lane, ungünstig&shy;ster Fall beim Material | 29,0&nbsp;dB | 28&nbsp;dB |
+| Größter Spannungs&shy;abfall | 2,4% | 5% |
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
@@ -289,8 +289,8 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 | KI-Modul | Axera A256S (AX8860P) |
 | PCIe-Switch | Diodes PI7C9X3G808GP |
 | Controller | STM32G030C8T6 |
-| Taktversorgung | LMK6H, 2x PI6CB33802, PI6CB33402 |
-| Modulversorgung | 4x TPS548B28, 5 V |
+| Takt&shy;versorgung | LMK6H, 2x PI6CB33802, PI6CB33402 |
+| Modul&shy;versorgung | 4x TPS548B28, 5 V |
 | Buchsen der Brücke | TE 2327679-1 |
 | Lüfter | 2x San Ace 40 9GA0412P3J01 |
 | Platinen | 8 Lagen (Brücke 10), NP-175F, schwarz, ENIG |

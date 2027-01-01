@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+[TorusCore](README.md) / Contributing
+
 # Contributing
 
 TorusCore is made by one person, part time. Every correction and every independent review helps.

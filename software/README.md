@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+[TorusCore](../README.md) / Software
+
 # Software
 
 Tools for the PC: finding the card, loading models on the ring of modules, reading temperatures and power. **There is no code here yet.**

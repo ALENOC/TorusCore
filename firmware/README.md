@@ -1,4 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+[TorusCore](../README.md) / Firmware
+
 # Firmware
 
 This is the program of the controller `U_MCU` (STM32G030C8T6). It turns the 12 V branches on and off, runs the fans, reads the temperatures and stops the card when something is wrong. **The card must not run without it.**
@@ -6,16 +8,14 @@ This is the program of the controller `U_MCU` (STM32G030C8T6). It turns the 12 V
 > [!IMPORTANT]
 > The firmware is complete and tested on a PC and in an emulator. **It has never run on a real card**, because no card exists yet. The limits marked "bench" in [board.h](src/board.h) must be confirmed on the first boards. Fabrication remains on hold.
 
-| File | What it does |
-| :--- | :--- |
-| [src/control.c](src/control.c) | All decisions: start sequence, limits, faults, fan speed, commands |
-| [cooling_guard.h](cooling_guard.h) | Last judge: no power without cooling |
-| [src/bus.c](src/bus.c) | I2C1: exhaust sensor, SFP+ control, data of the modules |
-| [src/hal.c](src/hal.c), [src/main.c](src/main.c) | Pins, timers, watchdog, main loop of 10 ms |
-| [src/board.h](src/board.h) | All limits, times and addresses in one place |
-| [tools/torusctl.py](tools/torusctl.py) | Reads the card and sends commands through `J_SWD` |
-| [tools/torus_agent.py](tools/torus_agent.py) | Runs on each module and sends its temperature |
-| [test/](test) | Model of the card with simulated faults, emulator |
+- **[src/control.c](src/control.c):** all decisions: start sequence, limits, faults, fan speed, commands.
+- **[cooling_guard.h](cooling_guard.h):** last judge: no power without cooling.
+- **[src/bus.c](src/bus.c):** I2C1: exhaust sensor, SFP+ control, data of the modules.
+- **[src/hal.c](src/hal.c), [src/main.c](src/main.c):** pins, timers, watchdog, main loop of 10 ms.
+- **[src/board.h](src/board.h):** all limits, times and addresses in one place.
+- **[tools/torusctl.py](tools/torusctl.py):** reads the card and sends commands through `J_SWD`.
+- **[tools/torus_agent.py](tools/torus_agent.py):** runs on each module and sends its temperature.
+- **[test/](test):** model of the card with simulated faults, emulator.
 
 ## Build and test
 
@@ -52,20 +52,20 @@ If the controller does not start after the first programming, switch the PC off 
 | Bridge | Bridge and PCB-B are connected |
 | Fault, 1 to 12 flashes, then a pause | See the table |
 
-| Flashes | Cause | Detail in `torusctl.py status` |
-| ---: | :--- | :--- |
-| 1 | No 12 V cable, or a cable below 300 W. The card starts by itself when a good one arrives | |
-| 2 | The cable changed while the card was running | New code |
-| 3 | Slot or standby supply | 1 slot 12 V, 2 supply of the PCIe switch, 3 standby supply |
-| 4 | Supply on PCB-A | Missing: 1 eFuse, 2 3.3 V, 4 and 8 the two 5 V. 128: already on before the start |
-| 5 | Supply on PCB-B | The same |
-| 6 | Fan | 1 fan 0, 2 fan 1, 3 both |
-| 7 | Temperature | 0 to 3 module, 4 exhaust, 5 board |
-| 8 | Sensor | 1 exhaust or blocked I2C bus, 2 board, 3 SFP+ control chip |
-| 9 | More than the power limit | |
-| 10 | The controller restarted while the modules were running | Reset flags |
-| 11 | Bridge removed | |
-| 12 | More than 150 W without data from a module | |
+| Flashes | Cause, detail in `torusctl.py status` |
+| ---: | :--- |
+| 1 | No 12 V cable, or a cable below 300 W. The card starts by itself when a good one arrives. |
+| 2 | The cable changed while the card was running. Detail: new code |
+| 3 | Slot or standby supply. Detail: 1 slot 12 V, 2 supply of the PCIe switch, 3 standby supply |
+| 4 | Supply on PCB-A. Detail: missing: 1 eFuse, 2 3.3 V, 4 and 8 the two 5 V. 128: already on before the start |
+| 5 | Supply on PCB-B. Detail: the same |
+| 6 | Fan. Detail: 1 fan 0, 2 fan 1, 3 both |
+| 7 | Temperature. Detail: 0 to 3 module, 4 exhaust, 5 board |
+| 8 | Sensor. Detail: 1 exhaust or blocked I2C bus, 2 board, 3 SFP+ control chip |
+| 9 | More than the power limit. |
+| 10 | The controller restarted while the modules were running. Detail: reset flags |
+| 11 | Bridge removed. |
+| 12 | More than 150 W without data from a module. |
 
 After a fault both 12 V branches stay off, also after a restart of the controller. **Switch the PC off, remove the cause, switch it on again.** Or use `torusctl.py clear` and then `torusctl.py start`. The PCIe switch keeps running after a fault of the modules.
 

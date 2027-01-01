@@ -202,10 +202,8 @@ The last command needs SolidCraft and a STEP export of both boards (`kicad-cli p
 
 ## Older versions
 
-| Revision | Heatsink | Result |
-| :--- | :--- | :--- |
-| 1.4, first (`D-22`) | 88 mm wide, 48 fins of 0.20 mm | 0.125&nbsp;°C/W<br>23.7&nbsp;mmH₂O |
-| 1.4 (`D-24`) | 80 mm wide, 42 fins of 0.15 mm | 0.135&nbsp;°C/W<br>22.8&nbsp;mmH₂O |
-| Now (`D-29`) | 80 mm wide, 44 fins of 0.15 mm, lower | 0.134&nbsp;°C/W<br>24.8&nbsp;mmH₂O |
+- **First heatsink of revision 1.4 (`D-22`).** 88 mm wide, 48 fins of 0.20 mm: 0.125 °C/W and 23.7 mmH₂O.
+- **Second one of revision 1.4 (`D-24`).** 80 mm wide, 42 fins of 0.15 mm: 0.135 °C/W and 22.8 mmH₂O.
+- **Now (`D-29`).** 80 mm wide, 44 fins of 0.15 mm, lower: 0.134 °C/W and 24.8 mmH₂O.
 
 The first versions were 17.8 mm high. The official 3D model of the module left only 15.8 mm. Older pages also showed lower temperatures, because the first model left out the loss of the grille, of the intake and of the SSD heatsinks.

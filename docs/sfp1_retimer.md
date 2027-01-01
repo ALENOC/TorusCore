@@ -25,14 +25,14 @@ Data: [TI SNLS461A](https://www.ti.com/lit/ds/symlink/ds110df111.pdf).
 
 The chip is at X = 189.2 mm, Y = 13.9 mm, rotated 90 degrees, beside the bridge notch. It sits between the cage and `U_MUX_SFP1`. The oscillator is at X = 184.1 mm, Y = 11.2 mm. The SSD path does not pass through the retimer.
 
-Each row is one copper path plus 0.65 dB for the connector or for the switch chip. The value is the largest loss between 0.05 and 5.156 GHz on NP-175F, from [sfp_options.csv](simulations/data/sfp_options.csv). `[MODEL][TO-VERIFY]`
+Each row is one copper path plus 0.65 dB for the connector or for the switch chip. The value is the largest loss between 0.05 and 5.156 GHz on NP-175F, from [sfp_options.csv](simulations/data/sfp_options.csv). The limit is 8.2 dB. `[MODEL][TO-VERIFY]`
 
-| Path | First layout, at 5.156 GHz | Now, largest in the band | Limit |
-| :--- | ---: | ---: | ---: |
-| Receive, cage to retimer | 8.38 dB | **6.09 dB** | 8.2 dB |
-| Receive, retimer to module | 5.11 dB | **3.98 dB** | 8.2 dB |
-| Transmit, module to retimer | 4.02 dB | **3.78 dB** | 8.2 dB |
-| Transmit, retimer to cage | 6.75 dB | **5.81 dB** | 8.2 dB |
+| Path | First layout, at 5.156&nbsp;GHz | Now, largest in the band |
+| :--- | ---: | ---: |
+| Receive, cage to retimer | 8.38&nbsp;dB | **6.09&nbsp;dB** |
+| Receive, retimer to module | 5.11&nbsp;dB | **3.98&nbsp;dB** |
+| Transmit, module to retimer | 4.02&nbsp;dB | **3.78&nbsp;dB** |
+| Transmit, retimer to cage | 6.75&nbsp;dB | **5.81&nbsp;dB** |
 
 The loss is flat up to 5.16 GHz. The first layout had 13 vias on each wire of the receive path. They made a dip of 13.8 dB at 4.6 GHz (copper alone), which the old check at one frequency did not show. The path now has 3 vias on each wire.
 

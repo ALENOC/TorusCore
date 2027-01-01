@@ -24,7 +24,7 @@ errors, count = [], 0
 
 
 def text(page):
-    return (ROOT / page).read_text(encoding="utf-8").replace("&nbsp;", " ").replace("**", "").replace("`", "")
+    return (ROOT / page).read_text(encoding="utf-8").replace("&nbsp;", " ").replace("&shy;", "").replace("**", "").replace("`", "")
 
 
 def table(name):
@@ -45,7 +45,7 @@ def numbers(cells):
 
 def row(page, label, *want):
     """One table row of the page starts with this label and has exactly these numbers after it."""
-    found = [numbers(line.split("|")[2:]) for line in text(page).splitlines() if line.startswith("| " + label)]
+    found = [numbers(line.split("|")[2:]) for line in text(page).replace("<br>", " ").splitlines() if line.startswith("| " + label)]
     test([str(w) for w in want] in found, f"{page}: row '{label}' has {found}, expected {[str(w) for w in want]}")
 
 
@@ -60,7 +60,8 @@ def boards():
     for k, name in BOARDS.items():
         path = ROOT / "hardware" / name / f"{name}.kicad_pcb"
         sha = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-        says("docs/status.md", f"| {name} | {sha} |", f"| {k.replace('bridge', 'Bridge') if 'bridge' in k else 'PCB-' + k}{' (proposal)' if k == 'bridge A8' else ''} | 0 | 0 | 0 |")
+        label = k.replace("bridge", "Bridge") if "bridge" in k else "PCB-" + k
+        says("docs/status.md", f"| {label} | {sha} |", f"| {label}{', proposal' if k == 'bridge A8' else ''} | 0 | 0 | 0 |")
         board = pcbnew.LoadBoard(str(path))
         fp = board.GetFootprints()
         other = re.compile(r"TestPoint_|MountingHole_|PCIe_CEM_|Edge_")
@@ -69,7 +70,7 @@ def boards():
         nets[k] = len({p.GetNetname() for p in board.GetPads()} - {"", "GND"} - {p.GetNetname() for p in board.GetPads() if p.GetNetname().startswith("unconnected-")})
         if k == "A":
             pins = {p.GetNumber(): p.GetNetname() for p in board.FindFootprintByReference("U_MCU").Pads()}
-            shown = dict(m for x in text("docs/mcu_pinout_a4.md").splitlines() for m in re.findall(r"\| (\d+) \| P?[^|]+ \| ([^| ]+) (?=\|)", x))
+            shown = dict(m for x in text("docs/mcu_pinout_a4.md").splitlines() for m in re.findall(r"\| (\d+), [^|]+ \| ([^| ]+) (?=\|)", x))
             test({n: shown.get(n) for n in pins} == pins, f"docs/mcu_pinout_a4.md: the pin table is not the one of U_MCU: {[n for n in pins if shown.get(n) != pins[n]]}")
         lane = [t for t in board.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetClassName() == "NC_AXLINK_32G"]
         for v in board.GetTracks():
@@ -131,20 +132,22 @@ def lanes():
     one, board, slow, ring = ([worst(*k, t, *g) for t in "NW"] for k, g in ((("32", "Bridge-A4"), ()), (("32", "none"), ()), (("8", "Bridge-A4"), ()), (("32", "Bridge-A8"), ("Ring",))))
     over = sum(-float(r["SDD21_dB"]) > 28 for r in d if (r["rate_GT_s"], r["bridge"], r["tier"]) == ("32", "Bridge-A4", "W"))
     page = SIM + "signal-integrity.md"
-    row(page, "32 GT/s, one card", *one, 28)
-    row(page, "32 GT/s, 16 lanes that stay", *board, 28)
-    row(page, "8 GT/s, 4 lanes", *slow, 22)
-    row(page, "32 GT/s, ring of two", *ring, 28)
-    row("docs/bridges.md", "One card, 16 lanes", *one, 28)
-    row("docs/bridges.md", "One card, 4 lanes", *slow, 22)
-    row("docs/bridges.md", "Ring of two cards", *ring, 28)
+    row(page, "32 GT/s, 16 lanes through", *one)
+    row(page, "32 GT/s, 16 lanes that stay", *board)
+    row(page, "8 GT/s, 4 lanes", *slow)
+    row(page, "32 GT/s, ring of two", *ring)
+    row("docs/bridges.md", "One card, 16 lanes", *one)
+    row("docs/bridges.md", "One card, 4 lanes", *slow)
+    row("docs/bridges.md", "Ring of two cards", *ring)
+    for p in (page, "docs/bridges.md", "DESIGN_SPEC.md"):
+        says(p, "is 28 dB at 32 GT/s and 22 dB at 8 GT/s")
     says("docs/bridges.md", f"{over} of 16 are over it")
     says(page, f"{over} of the 16 lanes through the bridge are over")
     says("docs/status.md", f"one card, nominal | {one[0]} dB", f"{one[1]} dB, {over} of 16 lanes over", f"{board[1]} dB", f"{slow[1]} dB", f"{ring[0]} dB and {ring[1]} dB")
     says(SIM + "README.md", f"{one[0]} dB nominal, {one[1]} dB worst case")
-    row("DESIGN_SPEC.md", "32 GT/s through the bridge", *one, 28)
-    row("DESIGN_SPEC.md", "32 GT/s on one board", *board, 28)
-    row("DESIGN_SPEC.md", "8 GT/s through the bridge", *slow, 22)
+    row("DESIGN_SPEC.md", "32 GT/s through the bridge", *one)
+    row("DESIGN_SPEC.md", "32 GT/s on one board", *board)
+    row("DESIGN_SPEC.md", "8 GT/s through the bridge", *slow)
     says("DESIGN_SPEC.md", f"{over} of 16 lanes through the bridge are over 28 dB", f"missed by {over} of 16 lanes")
     e = table("lane_eye.csv")
     for label, rate, kinds in (("32 GT/s, one board |", "32", ("one board",)), ("32 GT/s, bridge |", "32", ("through the bridge",)), ("8 GT/s, all 8 lanes |", "8", ("one board", "through the bridge"))):
@@ -154,9 +157,9 @@ def lanes():
     eyes(page)
     o = table("axlink_options.csv")
     for line in text(page).splitlines():
-        if m := re.match(r"\|.*\| ([\d.]+) dB \| ([A-Z]{3}) \|$", line):
-            test(m[1] == f"{max(float(r[m[2]]) for r in o):.2f}", f"{page}: worst lane of {m[2]} is {max(float(r[m[2]]) for r in o):.2f} dB")
-            test(m[2] == "WWW" or not sum(float(r[m[2]]) > 28 for r in o), f"{page}: {m[2]} has lanes over 28 dB")
+        if m := re.match(r"\| [^|]*\(([A-Z]{3})\)[^|]*\| [\d.]+ \| ([\d.]+) dB \|$", line):
+            test(m[2] == f"{max(float(r[m[1]]) for r in o):.2f}", f"{page}: worst lane of {m[1]} is {max(float(r[m[1]]) for r in o):.2f} dB")
+            test(m[1] == "WWW" or not sum(float(r[m[1]]) > 28 for r in o), f"{page}: {m[1]} has lanes over 28 dB")
     chosen = max(float(r["PLP"]) for r in o)
     says(page, f"The worst lane has {chosen:.2f} dB, a margin of {28 - chosen:.2f} dB")
     says("docs/bridges.md", f"the worst lane has {chosen:.1f} dB")
@@ -179,7 +182,7 @@ def lanes():
         row(page, label + " |", *(n[s] for s in ("green", "yellow", "red")))
     for label, cls, target in (("AXLink 32 GT/s", "NC_AXLINK_32G", 85), ("PCIe Gen 3, modules", "NC_PCIE_G3_8G", 85), ("PCIe Gen 3, PC slot", "NC_PCIE_G3_8G_HOST", 85), ("Clocks", "NC_CLK_100M_HCSL", 85), ("USB 2.0", "NC_USB2_90D", 90), ("SFP+", "NC_SFP_10G_100D", 100)):
         z = [[float(r["z_mean_ohm"]) for r in c if r["net_class"] == cls and r["board"] == b] for b in ("PCB-A", "PCB-B")]
-        row(page, label, target, *(f"{statistics.median(v):.1f}" for v in z if v))
+        row(page, f"{label}, {target} Ω |", *(f"{statistics.median(v):.1f}" for v in z if v))
     out = sum(abs(float(r["z_mean_ohm"]) / t - 1) > 0.1 for r in c for _, s, t in kinds if r["net_class"].startswith(s))
     says(page, f"{out} sections are more than 10% away")
     v = table("return_vias.csv")
@@ -192,7 +195,8 @@ def lanes():
         old = {"Port 0, receive": "7.44", "Port 0, transmit": "8.57", "Port 1, receive, cage": "8.38", "Port 1, receive, retimer": "5.11", "Port 1, transmit, module": "4.02", "Port 1, transmit, retimer": "6.75"}[label]
         row(page, label, old, f"{s['NP-175F', sec]:.2f}")
         if short:
-            row("docs/sfp1_retimer.md", short, old, f"{s['NP-175F', sec]:.2f}", "8.2")
+            row("docs/sfp1_retimer.md", short, old, f"{s['NP-175F', sec]:.2f}")
+            says("docs/sfp1_retimer.md", "The limit is 8.2 dB")
     says("docs/status.md", f"| {max(x for (m, _), x in s.items() if m == 'NP-175F'):.1f} dB | 8.2 dB |")
 
 
@@ -222,7 +226,7 @@ def heat():
     for label, name in (("Idle", "Idle"), ("LLM decode", "LLM Decode"), ("Full load", "Full"), ("Sustained peak", "WC"), ("Hot room", "Hot"), ("Emergency", "Emergency")):
         m = next(x for x in re.findall(r"^\s+(\w[^|\n]*?)\s*\|\s*([\d.]+)W?\s*\|\s*([\d.]+)C?\s*\|\s*([\d.]+)%\s*\|[^|]*\|[^|]*\|[^|]*\|\s*([\d.]+)C?\s*\|\s*([\d.]+)", t, re.M) if name in x[0])
         found = [line for line in text(page).splitlines() if line.startswith("| " + label)]
-        test(len(found) == 1 and [float(x) for x in numbers(found[0].split("|")[2:])] == [float(m[3]), float(m[4]), float(m[5])], f"{page}: '{label}' is {m[3]}%, {m[4]} C, {m[5]} dBA")
+        test(len(found) == 1 and [float(x) for x in numbers(found[0].split("|")[2:])] == [float(m[3]), float(m[5]), float(m[4])], f"{page}: '{label}' is {m[3]}%, {m[4]} C, {m[5]} dBA")
     d = table("cooling_limits.csv")
     for kit in ("quiet", "hot"):
         for a, b in zip(d[::2], d[1::2]):
@@ -230,6 +234,29 @@ def heat():
                 found = [numbers(x.split("|")[2:]) for x in text(page).splitlines() if x.startswith(f"| {kit.title()}, {a['W']} W, {a['inlet_C']} °C |")]
                 want = [a["fan_pct"], f"{float(a['dBA']) + 1e-9:.0f}", *(f"{max(float(r['module_C']), float(r['bottom_DRAM_C'])):.1f}" for r in (a, b))]
                 test(len(found) == 1 and all(abs(float(x) - float(y)) < 0.051 for x, y in zip(found[0], want)), f"{page}: {kit} {a['W']} W {a['inlet_C']} C is {want}, page {found}")
+
+
+def air():
+    page = SIM + "airflow.md"
+    t = (DATA / "flow3d_a4.txt").read_text()
+    fans, before, after, exit_ = map(float, re.search(r"fans (\d+)  before fins (\d+)  after fins (\d+)  before grille (\d+)", t).groups())
+    row(page, "Intake, from the fans", f"{fans - before:.0f}")
+    row(page, "Heatsink |", f"{before - after:.0f}")
+    row(page, "Exhaust duct", f"{after - exit_:.0f}")
+    row(page, "Grille and exit", f"{exit_:.0f}")
+    flow = re.search(r"x=305: ([\d.]+)", t)[1], re.search(r"x=5: ([\d.]+)", t)[1]
+    row(page, "Air in against air out", *flow)
+    row(page, "Air temperature after the heatsink", *re.search(r"after the fins ([\d.]+) C, energy balance ([\d.]+) C", t).groups())
+    spread = float(re.search(r"middle of the fins: ([\d.]+)%", t)[1])
+    grid, real = map(float, re.search(r"(\d+) mm2 open in the main window, (\d+) mm2 nominal", t).groups())
+    swirl = [re.search(r"even flow \d+ Pa, ratio ([\d.]+)", x)[1] for x in ((DATA / "flow3d_swirl_a4.txt").read_text(), t)]
+    says(page, f"{float(flow[0]):.1f} CFM through the heatsink", f"varies by {spread:.0f}%", f"{100 - 100 * grid / real:.1f}% too small", f"{swirl[0]} times the even-flow value, against {swirl[1]} without swirl")
+    flat = re.sub(r"\n  ", " ", (DATA / "fem_cfd_a4.txt").read_text())
+    for part, view in zip(text(page).split("| Seen from ")[1:], ("XY", "XZ")):
+        v = [re.search(rf"{view}_{k}:.*?core ([\d.]+) CFM, vent ([\d.]+)%.*?dP ([\d.]+) Pa.*?estimate ([\d.]+) C", flat).groups() for k in ("open", "sealed")]
+        for i, (label, digits) in enumerate((("Air through the heatsink, CFM", 1), ("Air lost", 1), ("Pressure drop, Pa", 0), ("Module temperature, °C", 1))):
+            have = [numbers(x.split("|")[2:]) for x in part.splitlines() if x.startswith("| " + label)][0]
+            test([float(x) for x in have] == [round(float(w[i]), digits) for w in v], f"{page}: '{label}' ({view}) is {[w[i] for w in v]}, page {have}")
 
 
 def cost():
@@ -257,7 +284,7 @@ def same_everywhere():
 
 
 if __name__ == "__main__":
-    for check in (boards, lanes, power, heat, cost, same_everywhere):
+    for check in (boards, lanes, power, heat, air, cost, same_everywhere):
         check()
     print("\n".join(errors) or f"{count} checks: the pages agree with the boards and with the data files")
     sys.exit(bool(errors))

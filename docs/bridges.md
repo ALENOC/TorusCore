@@ -69,13 +69,13 @@ Ground planes are on layers 2, 4, 6, 8 and 10. Layer 1 also has ground copper ar
 
 ## Signal loss
 
-Both carriers, the sockets and the bridge together, from module to module. Each value is the worst lane of its group, in dB. Nominal is a typical lot of the standard laminate, worst case a lot of the same laminate with 20% more loss ([exact meaning](simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+Both carriers, the sockets and the bridge together, from module to module. Each value is the worst lane of its group. The limit is 28 dB at 32 GT/s and 22 dB at 8 GT/s. Nominal is a typical lot of the standard laminate, worst case a lot of the same laminate with 20% more loss ([exact meaning](simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 
-| Link | Nominal | Worst case | Limit |
-| :--- | ---: | ---: | ---: |
-| One card, 16 lanes at 32 GT/s | 26.2 | 29.0 | 28 |
-| One card, 4 lanes at 8 GT/s | 14.5 | 16.3 | 22 |
-| Ring of two cards at 32 GT/s (proposal) | 29.5 | 33.0 | 28 |
+| Link | Nominal | Worst case |
+| :--- | ---: | ---: |
+| One card, 16 lanes at 32 GT/s | 26.2&nbsp;dB | 29.0&nbsp;dB |
+| One card, 4 lanes at 8 GT/s | 14.5&nbsp;dB | 16.3&nbsp;dB |
+| Ring of two cards at 32 GT/s (proposal) | 29.5&nbsp;dB | 33.0&nbsp;dB |
 
 - **One card.** With nominal material every lane is inside the limit, and with worst-case material 4 of 16 are over it. These rows use the standard laminate for the bridge too. With the limits of `D-46` (low-loss bridge at 0.050 dB/mm, carriers at 0.090 dB/mm) the worst lane has 26.9 dB and all 16 are inside the limit. See [the choice of the material](simulations/signal-integrity.md#lowest-cost-qualification-path).
 - **Eyes.** All 16 lanes through the A4 bridge have an open eye, at least 56.7 mV and 0.53 UI. A receiver of PCIe 5.0 must work with 15 mV and 0.30 UI. See the [eye diagrams](simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).

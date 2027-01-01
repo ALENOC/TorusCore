@@ -15,25 +15,25 @@
 
 ## Boards and their checks
 
-Number of errors. DRC compares the layout with the project rules, "missing" counts the connections without copper, ERC checks the schematic.
+Number of errors. DRC compares the layout with the project rules, "open" counts the connections without copper, ERC checks the schematic.
 
-| Board | DRC | Missing | ERC |
+| Board | DRC | Open | ERC |
 | :--- | ---: | ---: | ---: |
 | PCB-A | 0 | 0 | 0 |
 | PCB-B | 0 | 0 | 0 |
 | Bridge A4 | 0 | 0 | 0 |
-| Bridge A8 (proposal) | 0 | 0 | 0 |
+| Bridge A8, proposal | 0 | 0 | 0 |
 
 Checked with KiCad 10.0.9, all severities, zones filled again, with the project rules of every board: PCB-A and PCB-B on 2027-01-01, the bridges on 2026-12-31. PCB-A has 498 parts and places, PCB-B has 211. The `lib_footprint_mismatch` test is switched off on purpose, because the silkscreen of small parts was moved to the fabrication layer. A separate comparison shows all pads equal to the library.
 
 These values identify the board files that were checked:
 
-| PCB file | SHA-256, start |
+| Board file | SHA-256, start |
 | :--- | :--- |
-| `TorusCore_A4_Base` | `9878f1b5e3ef2d58` |
-| `TorusCore_A4_Mezz` | `5968f7bc13893a85` |
-| `TorusBridge_A4` | `3e99eb7f27c61fc6` |
-| `TorusBridge_A8` | `d4c912bb03a8840a` |
+| PCB-A | `9878f1b5e3ef2d58` |
+| PCB-B | `5968f7bc13893a85` |
+| Bridge A4 | `3e99eb7f27c61fc6` |
+| Bridge A8 | `d4c912bb03a8840a` |
 
 > [!IMPORTANT]
 > The results published before 2026-12-31 also said 0 errors, but **two project rules did not work** (distance of the SFP+ pairs, silkscreen). With the corrected rule the older PCB-A had three errors. The table above is made with the corrected rules on the corrected boards.

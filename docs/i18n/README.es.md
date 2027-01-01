@@ -57,7 +57,7 @@ TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes model
 | | Una tarjeta | Dos tarjetas |
 | :--- | :---: | :---: |
 | Módulos de IA | 4 | 8 |
-| Memoria LPDDR5X, hasta | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Memoria LPDDR5X, hasta | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Módulos que puede usar un modelo | 4 | 4 por tarjeta |
 | Ancho de banda, GB/s | 1.092 | 2.184 |
 | Cómputo, TOPS (FP4) | 1.024 | 2.048 |
@@ -183,17 +183,17 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 
 ## Simulaciones
 
-| Comprobación | Resultado | Límite |
+| Prueba | Valor | Límite |
 | :--- | ---: | ---: |
-| Temperatura de los módulos, 215 W, aire a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
-| Aire más caliente en los ventiladores, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
-| Ruido de los ventiladores mientras responde un modelo | 38&nbsp;dBA | 38&nbsp;dBA |
+| Tempe&shy;ratura de los módulos, 215 W, aire a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
+| Aire más caliente en los ventila&shy;dores, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
+| Ruido de los ventila&shy;dores mientras responde un modelo | 38&nbsp;dBA | 38&nbsp;dBA |
 | Ojo más pequeño de los 32 carriles rápidos | 56,7&nbsp;mV<br>0,53&nbsp;UI | al menos 15&nbsp;mV<br>0,30&nbsp;UI |
 | Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | El mismo carril, material de placa en el peor caso | 29,0&nbsp;dB | 28&nbsp;dB |
 | Mayor caída de tensión | 2,4% | 5% |
 | Errores de reglas de la placa (DRC y ERC) | 0 | 0 |
-| Colisiones entre componentes en 3D | 0 | 0 |
+| Colisiones entre compo&shy;nentes en 3D | 0 | 0 |
 
 **Nominal** y **peor caso** describen el material de la placa. Nominal es un lote típico del laminado estándar. El peor caso es un lote del mismo laminado con un 20% más de pérdida. Es una hipótesis del proyecto, no un valor medido ([significado exacto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 

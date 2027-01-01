@@ -10,14 +10,14 @@ All tests of the TorusCore-A4 card, revision 1.7. Each page shows the result, th
 
 ## Results
 
-| Test | Main result | Status |
-| :--- | :--- | :--- |
-| [Temperature and noise](thermal.md) | 78.3&nbsp;°C at 215&nbsp;W in 35&nbsp;°C air, limit 80&nbsp;°C | passes in the model |
-| [Airflow in the duct](airflow.md) | The sealed duct lowers the modules by 2&nbsp;°C | 3D simulation open |
-| [Fast signals, eyes](signal-integrity.md#eye-diagrams-of-the-32-lanes) | Smallest eye 56.7&nbsp;mV and 0.53&nbsp;UI, limit 15&nbsp;mV and 0.30&nbsp;UI | passes in the model, vendor models needed |
-| [Fast signals, loss](signal-integrity.md#loss-between-the-boards) | 26.2&nbsp;dB nominal, 29.0&nbsp;dB worst case, target 28&nbsp;dB | over the target in the worst case |
-| [Power supply](power-integrity.md) | 2.37% largest drop, limit 5% | passes in the model |
-| [Board and assembly checks](board-checks.md) | 0 rule errors, 0 clashes | module height open |
+| Test | Main result and state |
+| :--- | :--- |
+| [Temperature and noise](thermal.md) | 78.3&nbsp;°C at 215&nbsp;W in 35&nbsp;°C air, limit 80&nbsp;°C.<br>**Passes in the model** |
+| [Airflow in the duct](airflow.md) | The sealed duct lowers the modules by 2&nbsp;°C.<br>**3D simulation open** |
+| [Fast signals, eyes](signal-integrity.md#eye-diagrams-of-the-32-lanes) | Smallest eye 56.7&nbsp;mV and 0.53&nbsp;UI, limit 15&nbsp;mV and 0.30&nbsp;UI.<br>**Passes in the model, vendor models needed** |
+| [Fast signals, loss](signal-integrity.md#loss-between-the-boards) | 26.2&nbsp;dB nominal, 29.0&nbsp;dB worst case, target 28&nbsp;dB.<br>**Over the target in the worst case** |
+| [Power supply](power-integrity.md) | 2.37% largest drop, limit 5%.<br>**Passes in the model** |
+| [Board and assembly checks](board-checks.md) | 0 rule errors, 0 clashes.<br>**Module height open** |
 
 **Nominal** and **worst case** describe the board material: a typical lot of the standard laminate, and a lot of the same laminate with 20% more loss. [Exact meaning](signal-integrity.md#what-nominal-and-worst-case-mean).
 

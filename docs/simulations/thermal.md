@@ -5,10 +5,8 @@
 
 The module tops and the memory packages below them must stay at or below 80 °C. The memory gets hot first when the air is warm. The card therefore has two fan kits of the same size and with the same connector (`D-48`):
 
-| Kit | Fans | Use |
-| :--- | :--- | :--- |
-| Quiet | 2x San Ace 40 9GA0412P3J01, 18,000 rpm | Air up to 35 °C and up to 215 W |
-| Hot | 2x Mechatronics MR4028W12B1+6-RSR, 24,000 rpm | Up to 215 W at 45 °C, up to 233 W at 42 °C |
+- **Quiet kit:** two San Ace 40 `9GA0412P3J01`, 18,000 rpm. For air up to 35 °C and up to 215 W.
+- **Hot kit:** two Mechatronics `MR4028W12B1+6-RSR`, 24,000 rpm. For up to 215 W at 45 °C and up to 233 W at 42 °C.
 
 **Do not use the quiet kit with air above 35 °C.** The hot kit is louder: about 5 dB more at the same airflow, and up to 66 dBA at 92% speed.
 
@@ -26,16 +24,16 @@ The module tops and the memory packages below them must stay at or below 80 °C.
 </picture>
 </p>
 
-| Condition | Fan | Module | dBA |
-| :--- | ---: | ---: | ---: |
-| Idle, 45 W, 25 °C air | 26% | 52.7&nbsp;°C | 27.7 |
-| LLM decode, 120 W, 30 °C | 41% | 72.0&nbsp;°C | 37.6 |
-| Full load, 200 W, 30 °C | 60% | 76.9&nbsp;°C | 45.9 |
-| Sustained peak, 215 W, 35 °C | 72% | 78.3&nbsp;°C | 49.9 |
-| Hot room, 215 W, 45 °C | 100% | 79.4&nbsp;°C | 57.0 |
-| Emergency, 233 W, 42 °C | 100% | 79.2&nbsp;°C | 57.0 |
+| Load, air | Fans | Module |
+| :--- | ---: | ---: |
+| Idle, 45 W, 25 °C air | 26%<br>27.7&nbsp;dBA | 52.7&nbsp;°C |
+| LLM decode, 120 W, 30 °C | 41%<br>37.6&nbsp;dBA | 72.0&nbsp;°C |
+| Full load, 200 W, 30 °C | 60%<br>45.9&nbsp;dBA | 76.9&nbsp;°C |
+| Sustained peak, 215 W, 35 °C | 72%<br>49.9&nbsp;dBA | 78.3&nbsp;°C |
+| Hot room, 215 W, 45 °C | 100%<br>57.0&nbsp;dBA | 79.4&nbsp;°C |
+| Emer&shy;gency, 233 W, 42 °C | 100%<br>57.0&nbsp;dBA | 79.2&nbsp;°C |
 
-"Fan" is the fan speed. The power is the heat that reaches the heatsink. This table shows the quiet kit and the module only. In the last two rows the memory is over 80 °C, so they need the hot kit (see below). With 233 W and 45 °C air the modules would reach 82.3 °C.
+"Fans" shows their speed and their noise. The power is the heat that reaches the heatsink. This table shows the quiet kit and the module only. In the last two rows the memory is over 80 °C, so they need the hot kit (see below). With 233 W and 45 °C air the modules would reach 82.3 °C.
 
 The values are higher than those published for Rev. 1.6. The old model left out the loss of the air that leaves through the bracket, the losses in the intake and the drag of the SSD heatsinks. The [3D flow](airflow.md) showed both.
 
@@ -43,16 +41,16 @@ The values are higher than those published for Rev. 1.6. The old model left out 
 
 The table above shows the module tops only. A second calculation also checks the memory chips on the underside of the modules, which touch the backplates. It finds the airflow at which the two fans meet the resistance of the duct, and uses it for the modules and for the backplates.
 
-| Kit, load, air | Fan, noise | Memory | Stress case |
-| :--- | :--- | ---: | ---: |
-| Quiet, 200&nbsp;W, 30&nbsp;°C | 63%, 47&nbsp;dBA | 75.8&nbsp;°C | 77.5&nbsp;°C |
-| Quiet, 215&nbsp;W, 35&nbsp;°C | 80%, 52&nbsp;dBA | 76.6&nbsp;°C | 78.0&nbsp;°C |
-| Hot, 200&nbsp;W, 30&nbsp;°C | 48%, 52&nbsp;dBA | 75.7&nbsp;°C | 77.4&nbsp;°C |
-| Hot, 215&nbsp;W, 35&nbsp;°C | 61%, 57&nbsp;dBA | 76.5&nbsp;°C | 77.9&nbsp;°C |
-| Hot, 215&nbsp;W, 42&nbsp;°C | 85%, 65&nbsp;dBA | 77.0&nbsp;°C | 78.0&nbsp;°C |
-| Hot, 215&nbsp;W, 45&nbsp;°C | 92%, 66&nbsp;dBA | 78.9&nbsp;°C | 79.8&nbsp;°C |
-| Hot, 233&nbsp;W, 35&nbsp;°C | 70%, 60&nbsp;dBA | 75.8&nbsp;°C | 77.0&nbsp;°C |
-| Hot, 233&nbsp;W, 42&nbsp;°C | 92%, 66&nbsp;dBA | 77.8&nbsp;°C | 78.7&nbsp;°C |
+| Kit, load, air | Fans | Memory, stress case |
+| :--- | ---: | ---: |
+| Quiet, 200&nbsp;W, 30&nbsp;°C | 63%<br>47&nbsp;dBA | 75.8&nbsp;°C<br>77.5&nbsp;°C |
+| Quiet, 215&nbsp;W, 35&nbsp;°C | 80%<br>52&nbsp;dBA | 76.6&nbsp;°C<br>78.0&nbsp;°C |
+| Hot, 200&nbsp;W, 30&nbsp;°C | 48%<br>52&nbsp;dBA | 75.7&nbsp;°C<br>77.4&nbsp;°C |
+| Hot, 215&nbsp;W, 35&nbsp;°C | 61%<br>57&nbsp;dBA | 76.5&nbsp;°C<br>77.9&nbsp;°C |
+| Hot, 215&nbsp;W, 42&nbsp;°C | 85%<br>65&nbsp;dBA | 77.0&nbsp;°C<br>78.0&nbsp;°C |
+| Hot, 215&nbsp;W, 45&nbsp;°C | 92%<br>66&nbsp;dBA | 78.9&nbsp;°C<br>79.8&nbsp;°C |
+| Hot, 233&nbsp;W, 35&nbsp;°C | 70%<br>60&nbsp;dBA | 75.8&nbsp;°C<br>77.0&nbsp;°C |
+| Hot, 233&nbsp;W, 42&nbsp;°C | 92%<br>66&nbsp;dBA | 77.8&nbsp;°C<br>78.7&nbsp;°C |
 
 - **Stress case:** 10% less fan pressure, and 0.75 K/W in place of 0.50 K/W between a memory chip and its pad. Both are assumptions. They show how much room is left.
 - **233 W at 45 °C is not allowed with any kit.**
@@ -102,17 +100,17 @@ The load goes from idle to decode, then to 215 W and for one minute to 233 W. Th
 
 A fan works where its curve meets the dashed resistance curve of the card (dots). Quiet PC fans do not have enough pressure for this heatsink.
 
-| Fans, full speed | Module | Result |
-| :--- | ---: | :--- |
-| 2x San Ace 40 9GA0412P3J01 | 79.4&nbsp;°C | **quiet kit**, only up to 35 °C because of the memory |
-| 2x Mechatronics MR4028W12B1+6-RSR | 74.1&nbsp;°C | **hot kit** |
-| 1x San Ace B97 9BMB12P2S01 | 78.8&nbsp;°C | passes |
-| 2x San Ace 38 9GA0312P3J001 | 78.1&nbsp;°C | for two cards side by side |
-| 2x Arctic S4028-15K | 89.3&nbsp;°C | too hot |
-| 2x Arctic S4028-6K | 207&nbsp;°C | fails |
-| 2x Noctua NF-A4x20 | 390&nbsp;°C | fails |
+Hottest module with the fans at full speed, 215 W and air of 45 °C:
 
-Load 215 W, 45 °C air. The last two values only show that the fans cannot cool the card.
+- **2x San Ace 40 `9GA0412P3J01`:** 79.4 °C. This is the **quiet kit**, only up to 35 °C because of the memory.
+- **2x Mechatronics `MR4028W12B1+6-RSR`:** 74.1 °C. This is the **hot kit**.
+- **1x San Ace B97 `9BMB12P2S01`:** 78.8 °C, passes.
+- **2x San Ace 38 `9GA0312P3J001`:** 78.1 °C, for two cards side by side.
+- **2x Arctic `S4028-15K`:** 89.3 °C, too hot.
+- **2x Arctic `S4028-6K`:** 207 °C, fails.
+- **2x Noctua `NF-A4x20`:** 390 °C, fails.
+
+The last two values only show that the fans cannot cool the card.
 
 ## Choice of the heatsink
 

@@ -20,8 +20,8 @@ The first plan used 16 programmable chips (FPGA) with their own memory. It was g
 
 | | FPGA plan | TorusCore-A4 |
 | :--- | ---: | ---: |
-| Memory, up to | 512&nbsp;GB | 512&nbsp;GB |
-| Bandwidth | 341&nbsp;GB/s | 1,092&nbsp;GB/s |
+| Memory, GB, up to | 512 | 512 |
+| Bandwidth, GB/s | 341 | 1,092 |
 | TOPS (FP4) | - | 1,024 |
 | Supplies for each module | 10 | 1 |
 

@@ -57,7 +57,7 @@ TorusCore è una scheda carrier open hardware che esegue modelli linguistici di 
 | | Una scheda | Due schede |
 | :--- | :---: | :---: |
 | Moduli AI | 4 | 8 |
-| Memoria LPDDR5X, fino a | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Memoria LPDDR5X, fino a | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Moduli usabili da un solo modello | 4 | 4 per scheda |
 | Banda, GB/s | 1.092 | 2.184 |
 | Potenza di calcolo, TOPS (FP4) | 1.024 | 2.048 |
@@ -183,9 +183,9 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 
 ## Simulazioni
 
-| Verifica | Risultato | Limite |
+| Verifica | Valore | Limite |
 | :--- | ---: | ---: |
-| Temperatura dei moduli, 215 W, aria a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
+| Tempe&shy;ratura dei moduli, 215 W, aria a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Aria più calda alle ventole, 215 W, kit silenzioso / potente | 35 / 45&nbsp;°C | - |
 | Rumore delle ventole mentre un modello risponde | 38&nbsp;dBA | 38&nbsp;dBA |
 | Occhio più piccolo delle 32 lane veloci | 56,7&nbsp;mV<br>0,53&nbsp;UI | almeno 15&nbsp;mV<br>0,30&nbsp;UI |
@@ -193,7 +193,7 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 | La stessa lane, materiale del circuito nel caso peggiore | 29,0&nbsp;dB | 28&nbsp;dB |
 | Massima caduta di tensione | 2,4% | 5% |
 | Errori sulle regole del circuito (DRC e ERC) | 0 | 0 |
-| Interferenze tra componenti in 3D | 0 | 0 |
+| Interfe&shy;renze tra compo&shy;nenti in 3D | 0 | 0 |
 
 **Nominale** e **caso peggiore** descrivono il materiale del circuito. Nominale è un lotto tipico del laminato standard. Caso peggiore è un lotto dello stesso laminato con il 20% di perdita in più. È un'ipotesi del progetto, non un valore misurato ([significato esatto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
 

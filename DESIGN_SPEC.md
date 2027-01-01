@@ -129,7 +129,7 @@ A net class is a group of connections with the same rules. Every class has its o
 
 ### Fast pairs
 
-| Pairs | Impedance | Width / gap |
+| Pairs | Target | Width / gap |
 | :--- | ---: | ---: |
 | AXLink, 32 GT/s | 85&nbsp;Ω | 0.140 / 0.18&nbsp;mm |
 | PCIe 3.0 and clocks | 85&nbsp;Ω | 0.140 / 0.18&nbsp;mm |
@@ -237,13 +237,13 @@ The bridge has its own stack of 10 layers, see [bridge boards](docs/bridges.md#l
 
 ### 3.3 Signal loss and eyes
 
-Loss of the worst lane from module to module, with 5 dB at each end for module and connector. Carriers and bridge in `NP-175F`.
+Loss of the worst lane from module to module, with 5 dB at each end for module and connector. Carriers and bridge in `NP-175F`. The target is 28 dB at 32 GT/s and 22 dB at 8 GT/s.
 
-| Link | Nominal | Worst case | Target |
-| :--- | ---: | ---: | ---: |
-| 32 GT/s through the bridge | 26.2&nbsp;dB | 29.0&nbsp;dB | 28&nbsp;dB |
-| 32 GT/s on one board | 23.1&nbsp;dB | 25.7&nbsp;dB | 28&nbsp;dB |
-| 8 GT/s through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB | 22&nbsp;dB |
+| Link | Nominal | Worst case |
+| :--- | ---: | ---: |
+| 32 GT/s through the bridge | 26.2&nbsp;dB | 29.0&nbsp;dB |
+| 32 GT/s on one board | 23.1&nbsp;dB | 25.7&nbsp;dB |
+| 8 GT/s through the bridge | 14.5&nbsp;dB | 16.3&nbsp;dB |
 
 - **With worst-case material 4 of 16 lanes through the bridge are over 28 dB.** With the limits for buying of [3.1](#31-low-cost-laminate-lock-d-14-d-30) the worst lane has 26.89 dB.
 - **All 32 lanes have an open eye in the model,** at least 56.7 mV and 0.53 UI with the chosen material. A receiver of PCIe 5.0 must work with 15 mV and 0.30 UI. See the [eye diagrams](docs/simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
@@ -339,14 +339,12 @@ All rules are in the `.kicad_dru` and `.kicad_pro` files of each board. A new ru
 
 The project has six steps. A step is closed only when nothing important is open in it.
 
-| Gate | Content | State |
-| :--- | :--- | :--- |
-| `G1` | Requirements and parts | Open: module connector and height (`AX-5`) |
-| `G2` | Stack and net classes | Open: confirmation of the board maker (`FAB-1`, `FAB-2`) |
-| `G3` | Schematic and placement | Corrected after two reviews. Open: `F-16`, `F-24`, `F-27` |
-| `G4` | Routing, signals, supplies | Routed, no rule errors. Open: 32 GT/s sign-off (`F-14`), `F-25` |
-| `G5` | Final review | Blocked by the open points above |
-| `G6` | Release for fabrication | **`G6 FAB HOLD`** |
+- **`G1`, requirements and parts.** Open: module connector and height (`AX-5`).
+- **`G2`, stack and net classes.** Open: confirmation of the board maker (`FAB-1`, `FAB-2`).
+- **`G3`, schematic and placement.** Corrected after two reviews. Open: `F-16`, `F-24`, `F-27`.
+- **`G4`, routing, signals, supplies.** Routed, no rule errors. Open: 32 GT/s sign-off (`F-14`), `F-25`.
+- **`G5`, final review.** Blocked by the open points above.
+- **`G6`, release for fabrication.** **`G6 FAB HOLD`**.
 
 The review of 2026-12-31 found no new critical error but 12 serious ones, and the verdict for `G3`, `G4` and `G5` was "not passed". All 38 corrections are done (`D-51` to `D-60`). No external review has been done and no Gerber files are published.
 
@@ -508,14 +506,12 @@ The letter and number in brackets is the priority (see the codes at the top of t
 
 ## 8. Older results
 
-Revisions 1.4 and 1.5 improved the supply copper step by step:
+Revisions 1.4 and 1.5 improved the supply copper step by step. First layout, revision 1.4, revision 1.5:
 
-| Value | First | Rev. 1.4 | Rev. 1.5 |
-| :--- | ---: | ---: | ---: |
-| Copper loss, PCB-A | 24.4 W | 6.9 W | 4.8 W |
-| Copper loss, PCB-B | 3.5 W | 2.3 W | 2.0 W |
-| Drop of `+12V_AUX_A` | 1,719 mV | 243 mV | 241 mV |
-| Drop of `+0V95_SW` | 1,016 mV | 170 mV | 41 mV |
-| Drop of `+3V3_A` | 902 mV | 631 mV | 95 mV |
+- **Copper loss of PCB-A:** 24.4 W, 6.9 W, 4.8 W.
+- **Copper loss of PCB-B:** 3.5 W, 2.3 W, 2.0 W.
+- **Voltage drop of `+12V_AUX_A`:** 1,719 mV, 243 mV, 241 mV.
+- **Voltage drop of `+0V95_SW`:** 1,016 mV, 170 mV, 41 mV.
+- **Voltage drop of `+3V3_A`:** 902 mV, 631 mV, 95 mV.
 
 The values of today are on the [power page](docs/simulations/power-integrity.md). The complete older texts are in the history of the repository.

@@ -66,7 +66,7 @@ On the first boards test each line of the table. Record both eFuse enables, the 
 
 When one eFuse opens at 84 A, the energy in the cable raises the 12 V input. The older estimate was 17.3 V at the input with both branches off. A branch that is off does not see this voltage. The converters matter only on the branch that stays on, and there their own capacitors share the energy.
 
-| Branch that stays on | Highest voltage at its converters | Operating limit |
+| Branch that stays on | Highest voltage at its converters | Limit |
 | :--- | ---: | ---: |
 | A | 15.1 V | 16 V |
 | B | 15.0 V | 16 V |
@@ -87,12 +87,12 @@ When a module starts a heavy calculation, its current rises within microseconds.
 
 The calculation uses the parts that are fitted for each module: five bulk capacitors of 330 µF and 9 mΩ ([Panasonic `6TPF330M9L`](https://jlcpcb.com/partdetail/C403808), `D-62`), four ceramic capacitors of 47 µF and sixteen of 2.2 µF. It compares them with four of the same type, and with four of 6 mΩ, the choice before. Old means twice the resistance and 20% less capacitance. KEMET allows this after its endurance test ([T52X/T530 data sheet, p. 5](https://yageogroup.com/download/datasheet/T521B336M020ATE070#page=5)). Panasonic also allows 20% less capacitance and gives no value for the resistance.
 
-| Bulk capacitors | Step of 10 A | Step of 15 A | Voltage at the module |
-| :--- | ---: | ---: | ---: |
-| Five of 9 mΩ, new | 33 mV | 50 mV | 4.78 to 5.21 V |
-| **Five of 9 mΩ, old** | **49 mV** | 73 mV | 4.75 to 5.24 V |
-| Four of 9 mΩ, old | 58 mV | 87 mV | 4.74 to 5.25 V |
-| Four of 6 mΩ, old | 47 mV | 71 mV | 4.76 to 5.23 V |
+| Bulk capacitors | Step of 10 A, of 15 A | Voltage at the module |
+| :--- | ---: | ---: |
+| Five of 9 mΩ, new | 33&nbsp;mV<br>50&nbsp;mV | 4.78 to 5.21&nbsp;V |
+| **Five of 9 mΩ, old** | **49&nbsp;mV**<br>73&nbsp;mV | 4.75 to 5.24&nbsp;V |
+| Four of 9 mΩ, old | 58&nbsp;mV<br>87&nbsp;mV | 4.74 to 5.25&nbsp;V |
+| Four of 6 mΩ, old | 47&nbsp;mV<br>71&nbsp;mV | 4.76 to 5.23&nbsp;V |
 
 Each value is the worst of six cases: three speeds of the converter loop (30, 50 and 80 kHz) and two rise times of the load (1 and 5 µs). A module takes 10 A at its full continuous power. 15 A is the peak that the supply must deliver.
 

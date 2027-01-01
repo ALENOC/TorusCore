@@ -57,7 +57,7 @@ TorusCore é uma placa portadora de hardware aberto que executa grandes modelos 
 | | Uma placa | Duas placas |
 | :--- | :---: | :---: |
 | Módulos de IA | 4 | 8 |
-| Memória LPDDR5X, até | 512&nbsp;GB | 1&nbsp;TB (2&nbsp;x&nbsp;512&nbsp;GB) |
+| Memória LPDDR5X, até | 512&nbsp;GB | 2&nbsp;x 512&nbsp;GB |
 | Módulos que um modelo pode usar | 4 | 4 por placa |
 | Largura de banda, GB/s | 1.092 | 2.184 |
 | Computação, TOPS (FP4) | 1.024 | 2.048 |
@@ -183,9 +183,9 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 
 ## Simulações
 
-| Verificação | Resultado | Limite |
+| Teste | Valor | Limite |
 | :--- | ---: | ---: |
-| Temperatura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
+| Tempe&shy;ratura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Ar mais quente nas ventoinhas, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
 | Ruído das ventoinhas enquanto um modelo responde | 38&nbsp;dBA | 38&nbsp;dBA |
 | Menor olho das 32 lanes rápidas | 56,7&nbsp;mV<br>0,53&nbsp;UI | no mínimo 15&nbsp;mV<br>0,30&nbsp;UI |
