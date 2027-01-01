@@ -65,6 +65,8 @@ TorusCore é uma placa portadora de hardware aberto que executa grandes modelos 
 
 LPDDR5X é o tipo de memória DDR5 de baixo consumo. Memória, largura de banda e computação são valores de pico da folha de dados do módulo. A maior memória exige módulos com 128&nbsp;GB. Esses módulos não têm armazenamento interno. Por isso, as primeiras placas são planejadas com módulos de 32 ou 64&nbsp;GB, até 256&nbsp;GB por placa.
 
+**Carga nominal** significa que cada módulo trabalha na sua potência contínua máxima, 50&nbsp;W. As outras partes da placa somam 34&nbsp;W.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ As imagens vêm dos arquivos CAD do projeto. O logotipo impresso foi desenhado a
 | Temperatura do módulo, 215 W, ar a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Ar mais quente nas ventoinhas, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
 | Ruído das ventoinhas enquanto um modelo responde | 38&nbsp;dBA | 38&nbsp;dBA |
+| Menor olho das 32 lanes rápidas | 56,7&nbsp;mV<br>0,53&nbsp;UI | no mínimo 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perda da pior lane de 32 GT/s, uma placa, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | A mesma lane, pior caso do material da PCB | 29,0&nbsp;dB | 28&nbsp;dB |
 | Maior queda de tensão | 2,4% | 5% |
 | Erros de regras das PCBs (DRC e ERC) | 0 | 0 |
 | Colisões entre peças em 3D | 0 | 0 |
 
-Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do limite: no pior caso do material, algumas lanes rápidas perdem sinal demais. No anel proposto de duas placas, uma lane fica acima do limite também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+**Nominal** e **pior caso** descrevem o material da PCB. Nominal é um lote típico do laminado padrão. O pior caso é um lote do mesmo laminado com 20% mais perda. É uma hipótese do projeto, não um valor medido ([significado exato](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+Ainda não foi feita nenhuma revisão independente. Uma linha da tabela está acima do objetivo: no pior caso do material, 4 das 16 lanes entre PCB-A e PCB-B perdem mais de 28 dB. No modelo, os olhos delas continuam abertos. No anel proposto de duas placas, uma lane fica acima do objetivo também com valores nominais. A 10 Gb/s, todos os trechos de cobre das duas portas SFP+ ficam abaixo do limite de 8,2 dB no modelo, com o laminado padrão. [Sinais rápidos](../simulations/signal-integrity.md) explica os motivos e as opções.
+
+### Lanes rápidas
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="Diagramas de olho da lane mais fraca em uma única PCB e da mais fraca que passa pela ponte. Os dois olhos são maiores que o olho de teste vermelho.">
+</picture>
+</p>
+
+Os módulos trocam dados por 32 lanes, cada uma a 32 GT/s. A imagem mostra as duas mais fracas no modelo. A área vazia no centro é o **olho**: ali o receptor distingue um 1 de um 0. O losango vermelho é o menor olho com o qual um receptor PCIe 5.0, um padrão público com a mesma velocidade, ainda deve funcionar. Todas as 32 lanes têm um olho maior. [Como ler um diagrama de olho](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Temperatura e ruído
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ Se você encontrar algo para corrigir, [abra uma issue](https://github.com/ALENO
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md): especificação principal, decisões e constatações
 - [docs/simulations](../simulations/README.md): todos os resultados de simulação
 - [docs/bridges.md](../bridges.md): PCBs de ponte para uma e duas placas
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): arquitetura do sistema
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): como a placa funciona, velocidade esperada
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): projeto da refrigeração
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista de componentes e custo
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pinos do microcontrolador e sequência de energização
-- [docs/decisions_a4.md](../decisions_a4.md): registro de decisões
+- [docs/decisions_a4.md](../decisions_a4.md): escolhas de projeto e revisões
 - [hardware](../../hardware/README.md): projetos KiCad 10, modelos 3D e CAD
 - [firmware](../../firmware/README.md): firmware do controlador, testes e ferramenta de serviço
 - [LICENSING.md](../../LICENSING.md): licenças em detalhe

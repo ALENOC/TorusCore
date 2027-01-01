@@ -18,15 +18,15 @@ Current through copper loses a little voltage on the way to each chip. This test
 
 The largest drop is 2.37%, on the 3.3 V rail of PCB-A. It includes the [retimer](../sfp1_retimer.md) with 0.3 A and the 100 MHz oscillator with 0.1 A. The project limit is 5%.
 
-| Rail | Board | Load | Drop |
-| :--- | :---: | ---: | ---: |
-| `+12V_AUX_A` | A | 11.0&nbsp;A | 178.8&nbsp;mV |
-| `+12V_AUX_B` | B | 9.6&nbsp;A | 133.9&nbsp;mV |
-| `+3V3_A` | A | 3.4&nbsp;A | 78.3&nbsp;mV |
-| `+12V_AUX_B` | A | 9.6&nbsp;A | 30.1&nbsp;mV |
-| `+5V0_M3` | B | 10.0&nbsp;A | 26.6&nbsp;mV |
-| `+5V0_M1` | A | 10.0&nbsp;A | 19.4&nbsp;mV |
-| `+0V95_SW` | A | 2.6&nbsp;A | 12.6&nbsp;mV |
+| Rail, board | Load | Drop |
+| :--- | ---: | ---: |
+| `+12V_AUX_A`, A | 11.0&nbsp;A | 178.9&nbsp;mV |
+| `+12V_AUX_B`, B | 9.6&nbsp;A | 133.2&nbsp;mV |
+| `+3V3_A`, A | 3.4&nbsp;A | 78.3&nbsp;mV |
+| `+12V_AUX_B`, A | 9.6&nbsp;A | 30.1&nbsp;mV |
+| `+5V0_M3`, B | 10.0&nbsp;A | 26.7&nbsp;mV |
+| `+5V0_M1`, A | 10.0&nbsp;A | 19.4&nbsp;mV |
+| `+0V95_SW`, A | 2.6&nbsp;A | 12.6&nbsp;mV |
 
 No via carries more than its estimated capacity for a 10 °C rise.
 
@@ -85,21 +85,21 @@ The output voltage is 4.83 to 5.16 V in the worst case, with resistors of 1%.
 
 When a module starts a heavy calculation, its current rises within microseconds. The capacitors beside the module must supply this current until the converter reacts. The project allows a change of 50 mV for one step. Axera publishes 5.0 V and at least 15 A for this supply, but no tolerance.
 
-The calculation uses the parts that are fitted for each module: five bulk capacitors of 330 µF and 9 mOhm ([Panasonic `6TPF330M9L`](https://jlcpcb.com/partdetail/C403808), `D-62`), four ceramic capacitors of 47 µF and sixteen of 2.2 µF. It compares them with four of the same type, and with four of 6 mOhm, the choice before. Old means twice the resistance and 20% less capacitance. KEMET allows this after its endurance test ([T52X/T530 data sheet, p. 5](https://yageogroup.com/download/datasheet/T521B336M020ATE070#page=5)). Panasonic also allows 20% less capacitance and gives no value for the resistance.
+The calculation uses the parts that are fitted for each module: five bulk capacitors of 330 µF and 9 mΩ ([Panasonic `6TPF330M9L`](https://jlcpcb.com/partdetail/C403808), `D-62`), four ceramic capacitors of 47 µF and sixteen of 2.2 µF. It compares them with four of the same type, and with four of 6 mΩ, the choice before. Old means twice the resistance and 20% less capacitance. KEMET allows this after its endurance test ([T52X/T530 data sheet, p. 5](https://yageogroup.com/download/datasheet/T521B336M020ATE070#page=5)). Panasonic also allows 20% less capacitance and gives no value for the resistance.
 
 | Bulk capacitors | Step of 10 A | Step of 15 A | Voltage at the module |
 | :--- | ---: | ---: | ---: |
-| Five of 9 mOhm, new | 33 mV | 50 mV | 4.78 to 5.21 V |
-| **Five of 9 mOhm, old** | **49 mV** | 73 mV | 4.75 to 5.24 V |
-| Four of 9 mOhm, old | 58 mV | 87 mV | 4.74 to 5.25 V |
-| Four of 6 mOhm, old | 47 mV | 71 mV | 4.76 to 5.23 V |
+| Five of 9 mΩ, new | 33 mV | 50 mV | 4.78 to 5.21 V |
+| **Five of 9 mΩ, old** | **49 mV** | 73 mV | 4.75 to 5.24 V |
+| Four of 9 mΩ, old | 58 mV | 87 mV | 4.74 to 5.25 V |
+| Four of 6 mΩ, old | 47 mV | 71 mV | 4.76 to 5.23 V |
 
 Each value is the worst of six cases: three speeds of the converter loop (30, 50 and 80 kHz) and two rise times of the load (1 and 5 µs). A module takes 10 A at its full continuous power. 15 A is the peak that the supply must deliver.
 
-- **Five capacitors are needed.** With them a step of 10 A stays under 50 mV for the whole life. With four of the same type this is true only for new parts. The highest resistance that still passes is about 9.2 mOhm.
+- **Five capacitors are needed.** With them a step of 10 A stays under 50 mV for the whole life. With four of the same type this is true only for new parts. The highest resistance that still passes is about 9.2 mΩ.
 - **The margin is small.** The value is 48.9 mV with ideal connections. With the copper between each capacitor and its vias, measured on the board files, it is 49.6 mV at most. The calculation uses the highest resistance that the data sheets allow, also for the contacts. Typical parts are better. Measure this on the first boards.
 - **A step of 15 A can be over 50 mV** when the converter loop is slow or the capacitors are old. The voltage then stays within 5% of 5 V.
-- **The impedance limit of 3.33 mOhm is not met at every frequency (`F-25`).** Without the converter, the value at the socket is 1.9 mOhm at 0.2 MHz, 3.3 mOhm at 0.8 MHz and 8.9 mOhm near 3 MHz. With old capacitors it is 3.6 mOhm below 0.5 MHz. The first plan had more ceramic capacitors, but it also reaches 5.0 mOhm. The capacitors inside the module can cover this range, but Axera does not publish them. Ask Axera (`AX-6`) and measure at the test pads `TP_M0_PDN1` to `TP_M3_PDN1` on the first boards.
+- **The impedance limit of 3.33 mΩ is not met at every frequency (`F-25`).** Without the converter, the value at the socket is 1.9 mΩ at 0.2 MHz, 3.3 mΩ at 0.8 MHz and 8.9 mΩ near 3 MHz. With old capacitors it is 3.6 mΩ below 0.5 MHz. The first plan had more ceramic capacitors, but it also reaches 5.0 mΩ. The capacitors inside the module can cover this range, but Axera does not publish them. Ask Axera (`AX-6`) and measure at the test pads `TP_M0_PDN1` to `TP_M3_PDN1` on the first boards.
 
 Data: [load steps](data/pdn_5v.csv), [impedance](data/pdn_5v_impedance.csv), script `docs/calc/pdn_5v.py`. The values of the ceramic capacitors at 5 V and the inductances are estimates. `[MODEL][TO-VERIFY]`
 

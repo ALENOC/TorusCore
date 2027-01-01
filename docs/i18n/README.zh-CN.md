@@ -65,6 +65,8 @@ TorusCore 是一张开源硬件载板卡，可以在普通 PC 上运行大语言
 
 LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数据手册给出的峰值。最大内存配置需要 128&nbsp;GB 的模块。这种模块没有内置存储，因此首批卡计划使用 32 或 64&nbsp;GB 模块，每张卡最高 256&nbsp;GB。
 
+**标称负载**指每个模块都以最大持续功率 50&nbsp;W 工作。卡上的其他部件再增加 34&nbsp;W。
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 | 模块温度，215 W，35 °C 空气 | 78.3&nbsp;°C | 80&nbsp;°C |
 | 风扇处最热空气，215 W，静音 / 强力风扇套件 | 35 / 45&nbsp;°C | - |
 | 模型回答时的风扇噪声 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 32 条高速通道中最小的眼图开口 | 56.7&nbsp;mV<br>0.53&nbsp;UI | 至少 15&nbsp;mV<br>0.30&nbsp;UI |
 | 最差 32 GT/s 通道的损耗，单卡，标称值 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 同一通道，最差情况的板材 | 29.0&nbsp;dB | 28&nbsp;dB |
 | 最大电压降 | 2.4% | 5% |
 | 电路板规则错误（DRC 和 ERC） | 0 | 0 |
 | 3D 中的元件干涉 | 0 | 0 |
 
-目前还没有做过任何独立评审。表中有一行超出限值：在最差情况的板材下，部分高速通道的信号损耗过大。在提议的双卡环路中，有一条通道即使按标称值也超出限值。在 10 Gb/s 时，按模型计算，使用标准板材时两个 SFP+ 端口的所有铜线路径都低于 8.2 dB 限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
+**标称值**和**最差情况**描述的是板材。标称值指标准板材的典型批次。最差情况指同一种板材中损耗高 20% 的批次。这是本项目的假设，不是实测值（[确切含义](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)）。
+
+目前还没有做过任何独立评审。表中有一行超出目标值：在最差情况的板材下，PCB-A 与 PCB-B 之间的 16 条通道中有 4 条损耗超过 28 dB。在模型中，它们的眼图仍然张开。在提议的双卡环路中，有一条通道即使按标称值也超出目标值。在 10 Gb/s 时，按模型计算，使用标准板材时两个 SFP+ 端口的所有铜线路径都低于 8.2 dB 限值。[高速信号](../simulations/signal-integrity.md)说明了原因和可选方案。
+
+### 高速通道
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="单块电路板上最弱通道和经过桥接板的最弱通道的眼图。两个眼图的开口都比红色的测试菱形大。">
+</picture>
+</p>
+
+模块之间通过 32 条通道交换数据，每条通道的速率为 32 GT/s。图中是模型里最弱的两条。中间的空白区域就是**眼图的开口**：在这里，接收端能分清 1 和 0。PCIe 5.0 是速率相同的公开标准，红色菱形是它的接收端仍必须能工作的最小开口。全部 32 条通道的开口都比它大。[如何看眼图](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes)。
+
+### 温度和噪声
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ LPDDR5X 是 DDR5 内存的低功耗类型。内存、带宽和算力是模块数
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md)：主规格书、决策和发现
 - [docs/simulations](../simulations/README.md)：全部仿真结果
 - [docs/bridges.md](../bridges.md)：单卡和双卡的桥接板
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：系统架构
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：板卡的工作原理和预期速度
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md)：散热设计
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md)：元器件清单和成本
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：微控制器引脚和上电时序
-- [docs/decisions_a4.md](../decisions_a4.md)：决策记录
+- [docs/decisions_a4.md](../decisions_a4.md)：设计选择与版本
 - [hardware](../../hardware/README.md)：KiCad 10 工程、3D 模型和 CAD
 - [firmware](../../firmware/README.md)：控制器固件、测试和维护工具
 - [LICENSING.md](../../LICENSING.md)：许可证详情

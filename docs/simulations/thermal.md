@@ -41,22 +41,34 @@ The values are higher than those published for Rev. 1.6. The old model left out 
 
 ### Check the memory before choosing a fan speed
 
-The table above describes module tops only. The [coupled check](data/cooling_limits.csv) solves the two parallel fans against duct resistance at each inlet temperature, then uses that thermal resistance in the backplate model. Each plate has 8 W of memory already included in the module budget and 10 W of extra loads. The contact calculation uses the larger pad gap (1.062 mm package depth), the longer aluminium pedestal, 1 W per package and a 12 W/(m² K) outside film coefficient. It checks the hotter of the coupled and standalone module estimates as well as the bottom package.
+The table above shows the module tops only. A second calculation also checks the memory chips on the underside of the modules, which touch the backplates. It finds the airflow at which the two fans meet the resistance of the duct, and uses it for the modules and for the backplates.
 
-| Kit | Load / inlet | Fan | Bottom memory | With reduced pressure and worse contact | dBA |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| Quiet | 200 W / 30 °C | 63% | 75.8 °C | 77.5 °C | 47 |
-| Quiet | 215 W / 35 °C | 80% | 76.6 °C | 78.0 °C | 52 |
-| Hot | 200 W / 30 °C | 48% | 75.7 °C | 77.4 °C | 52 |
-| Hot | 215 W / 35 °C | 61% | 76.5 °C | 77.9 °C | 57 |
-| Hot | 215 W / 42 °C | 85% | 77.0 °C | 78.0 °C | 65 |
-| Hot | 215 W / 45 °C | 92% | 78.9 °C | 79.8 °C | 66 |
-| Hot | 233 W / 35 °C | 70% | 75.8 °C | 77.0 °C | 60 |
-| Hot | 233 W / 42 °C | 92% | 77.8 °C | 78.7 °C | 66 |
+| Kit, load, air | Fan, noise | Memory | Stress case |
+| :--- | :--- | ---: | ---: |
+| Quiet, 200&nbsp;W, 30&nbsp;°C | 63%, 47&nbsp;dBA | 75.8&nbsp;°C | 77.5&nbsp;°C |
+| Quiet, 215&nbsp;W, 35&nbsp;°C | 80%, 52&nbsp;dBA | 76.6&nbsp;°C | 78.0&nbsp;°C |
+| Hot, 200&nbsp;W, 30&nbsp;°C | 48%, 52&nbsp;dBA | 75.7&nbsp;°C | 77.4&nbsp;°C |
+| Hot, 215&nbsp;W, 35&nbsp;°C | 61%, 57&nbsp;dBA | 76.5&nbsp;°C | 77.9&nbsp;°C |
+| Hot, 215&nbsp;W, 42&nbsp;°C | 85%, 65&nbsp;dBA | 77.0&nbsp;°C | 78.0&nbsp;°C |
+| Hot, 215&nbsp;W, 45&nbsp;°C | 92%, 66&nbsp;dBA | 78.9&nbsp;°C | 79.8&nbsp;°C |
+| Hot, 233&nbsp;W, 35&nbsp;°C | 70%, 60&nbsp;dBA | 75.8&nbsp;°C | 77.0&nbsp;°C |
+| Hot, 233&nbsp;W, 42&nbsp;°C | 92%, 66&nbsp;dBA | 77.8&nbsp;°C | 78.7&nbsp;°C |
 
-233 W at 45 °C is not allowed with any kit. The hot fan is rated 909 Pa, 32.6 CFM, 65 dBA and 19.2 W each. [DigiKey](https://www.digikey.com/en/products/detail/mechatronics-fan-group/MR4028W12B1-6-RSR/13428208) had 322 pieces at $23.63 on 2026-12-30. The two fans together can draw 3.2 A, so the resistor of the fan eFuse changes from 30.1 kΩ to 24 kΩ. This raises the limit from about 3.5 A to about 4.4 A, estimated from the data of the same eFuse family.
+- **Stress case:** 10% less fan pressure, and 0.75 K/W in place of 0.50 K/W between a memory chip and its pad. Both are assumptions. They show how much room is left.
+- **233 W at 45 °C is not allowed with any kit.**
+- **The fan speeds are starting points for the tests.** The [data file](data/cooling_limits.csv) also has the lowest speed that keeps the memory at 78 °C. The [firmware](../../firmware/README.md) uses full speed above 70 °C and asks for less load if this is not enough. Measure the real fan speed and airflow, the pads and the hottest memory chip on the first boards.
 
-The stress case scales available pressure by 0.90 and increases package contact resistance from 0.50 to 0.75 K/W. These are sensitivity inputs. The data file also lists the lowest speed that keeps 78 °C. Treat these speeds as test minima. Apply the controller's full-speed override above 72 °C and shed load if full speed is insufficient. Verify fan speed against PWM, actual inlet and flow, pad compression and the hottest underside package before setting limits. The transient plot below uses the older quiet curve and cannot qualify memory.
+<details>
+<summary><b>Inputs of this calculation and data of the hot fan</b></summary>
+
+- Each backplate gets 8 W from the memory, which is part of the module power, and 10 W from other parts.
+- One memory chip has 1 W. Its package is 1.062 mm deep, the largest value of the drawing, and the longer aluminium block is used.
+- The outside of the backplate loses heat to still air, 12 W/(m² K).
+- The value in the table is always the hotter one of module top and memory chip.
+- The hot fan is rated 909 Pa, 32.6 CFM, 65 dBA and 19.2 W. [DigiKey](https://www.digikey.com/en/products/detail/mechatronics-fan-group/MR4028W12B1-6-RSR/13428208) had 322 pieces at $23.63 on 2026-12-30.
+- Two hot fans can draw 3.2 A. The resistor of the fan eFuse therefore changes from 30.1 kΩ to 24 kΩ, which raises the limit from about 3.5 A to about 4.4 A. This is an estimate from the data of the same eFuse family.
+
+</details>
 
 ## Fifteen minutes of changing load
 
@@ -69,7 +81,7 @@ The stress case scales available pressure by 0.90 and increases package contact 
 </picture>
 </p>
 
-The load goes from idle to decode, then to 215 W and for one minute to 233 W. In this simulation the fan speed changes by at most 5% per second, so the noise has no sudden jumps. The [firmware](../../firmware/README.md) uses 6% per second up and 2.5% down, and full speed at once after a fault or above 70 °C.
+The load goes from idle to decode, then to 215 W and for one minute to 233 W. The chart uses an older curve of the quiet kit and shows the modules only, not the memory. In this simulation the fan speed changes by at most 5% per second, so the noise has no sudden jumps. The [firmware](../../firmware/README.md) uses 6% per second up and 2.5% down, and full speed at once after a fault or above 70 °C.
 
 | Air | Highest temperature | Noise at 215&nbsp;W |
 | :--- | ---: | ---: |
@@ -126,7 +138,7 @@ More fins cool better but slow the air. With 44 fins the thermal resistance is 0
 </picture>
 </p>
 
-The two modules near the bracket receive warmer air. The vapor chamber spreads the heat, so they are only 1.3 °C hotter than the others. With plain copper the difference would be 7.7 °C.
+The two modules near the bracket receive warmer air. The vapour chamber spreads the heat, so they are only 1.3 °C hotter than the others. With plain copper the difference would be 7.7 °C.
 
 ## Other parts
 

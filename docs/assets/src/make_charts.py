@@ -8,6 +8,7 @@ Needs numpy, Pillow and matplotlib.
 """
 import csv
 import pathlib
+import re
 import statistics
 import sys
 
@@ -16,6 +17,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from contourpy import contour_generator
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path as MplPath
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "docs" / "calc"))
@@ -28,6 +33,10 @@ THEMES = {
     "light": dict(fg="#1F2937", sub="#5B6B7F", grid="#D8DEE6", a="#C8561F", b="#0B7F7B", c="#5661C9", mute="#9AA7B6", bad="#C62839", warn="#D99A00", good="#1E8E5A", on="#FFFFFF"),
     "dark": dict(fg="#E8EDF3", sub="#9FB0C3", grid="#2C3642", a="#F08A4B", b="#3FD0C4", c="#98A2FF", mute="#66758A", bad="#FF6B78", warn="#F2C14E", good="#4CCB8D", on="#10161E"),
 }
+# eye pictures: from a place where the signal passes rarely to one where it passes often, for lanes on one board and through the bridge
+EYE = {"light": (("#DFF1F0", "#8CCBC8", "#2C9A96", "#0B6F6C", "#053F3D"), ("#FBE7DA", "#F2B78F", "#DE7A40", "#B34A17", "#6A2808")),
+       "dark": (("#14302F", "#1D5552", "#2A8680", "#3FD0C4", "#B9F5EE"), ("#33201A", "#6B3820", "#B5602F", "#F08A4B", "#FFD9BE"))}
+GROUPS = (("one board", "on one board", "b"), ("through the bridge", "through the bridge", "a"))
 T: dict = {}
 NARROW = False
 
@@ -204,33 +213,117 @@ def channel_loss():
     return fig
 
 
-def lane_eye():
-    d = [r for r in rows("lane_eye.csv") if r["rate_GT_s"] == "32"]
-    kinds = [("one board", "on one\nboard", T["b"]), ("through the bridge", "through\nthe bridge", T["a"])]
-    fig, (ax, bx) = two((9, 4.8), (4.9, 9.4), wspace=0.3, width_ratios=(1, 1.35))
-    for i, (k, _, col) in enumerate(kinds):
-        v = np.sort([float(r["eye_mV"]) for r in d if r["lanes"] == k and r["extra_loss_dB"] == "0"])
-        ax.plot(i + np.linspace(-0.2, 0.2, len(v)), v, "o", ms=6, color=col, alpha=0.9, mew=0)
-        ax.text(i - 0.2, v.min() - 1.4, f"{v.min():.1f}", ha="center", va="top", fontsize=12, color=T["fg"])
-        extra = sorted({int(r["extra_loss_dB"]) for r in d})
-        low = [min(float(r["eye_mV"]) for r in d if r["lanes"] == k and int(r["extra_loss_dB"]) == e) for e in extra]
-        bad = [sum(int(r["errors"]) for r in d if r["lanes"] == k and int(r["extra_loss_dB"]) == e) for e in extra]
-        bx.plot(extra, low, "-", lw=2.2, color=col)
-        bx.plot([e for e, b in zip(extra, bad) if not b], [y for y, b in zip(low, bad) if not b], "o", ms=7, color=col)
-        bx.plot([e for e, b in zip(extra, bad) if b], [y for y, b in zip(low, bad) if b], "X", ms=9.5, color=T["bad"], mew=0)
-    ax.set_xticks(range(len(kinds)), [n for _, n, _ in kinds])
-    ax.set_xlim(-0.5, 1.5)
-    for x in (ax, bx):
-        x.set_ylim(-1.5, 55)
-    bx.set_xticks(extra)
-    limit(ax, 15, "PCIe 5.0 test eye, 15 mV", pos=0.02, va="top")
-    ax.set_title("Every lane", fontsize=14, color=T["fg"], loc="left", pad=10)
-    style(ax, "", "Eye height (mV)")
-    limit(bx, 15, "", pos=0.02)
-    bx.set_title("Worst lane with more loss", fontsize=14, color=T["fg"], loc="left", pad=10)
-    style(bx, "Extra loss that is not in the model (dB)", "Eye height (mV)" if NARROW else "")
-    h = [plt.Line2D([], [], marker="o", lw=2.2, ms=7, color=c) for _, _, c in kinds] + [plt.Line2D([], [], marker="X", ls="", ms=9.5, color=T["bad"], mew=0)]
-    bx.legend(h, ["on one board", "through the bridge", "bit errors"], frameon=False, fontsize=12.5, loc="upper right")
+def thin(points, size, tolerance=0.12):
+    """Leave out the points of a line that are closer than tolerance (in points of the drawing) to a straight one."""
+    p, keep, todo = np.asarray(points) * size, {0, len(points) - 1}, [(0, len(points) - 1)]
+    while todo:
+        i, j = todo.pop()
+        if j - i < 2:
+            continue
+        q, r = p[i + 1:j] - p[i], p[j] - p[i]
+        n = np.hypot(*r)
+        d = abs(q[:, 0] * r[1] - q[:, 1] * r[0]) / n if n > 1e-9 else np.hypot(*q.T)
+        if d.max() > tolerance:
+            k = i + 1 + int(d.argmax())
+            keep.add(k)
+            todo += [(i, k), (k, j)]
+    return np.asarray(points)[sorted(keep)]
+
+
+def ramp(group, n):
+    """n colours for the eye pictures of one group of lanes."""
+    return LinearSegmentedColormap.from_list("eye", EYE["light" if T["on"] == "#FFFFFF" else "dark"][group])(np.linspace(0, 1, n))
+
+
+def one_eye(ax, name, levels, colors, axis_mV, line=1.8):
+    """Eye diagram of one lane: how often the signal passes through every point, and where it passes once in 10^12."""
+    z = np.load(DATA / "eye_pcie5_diagrams.npz")
+    k = list(z["lane"]).index(name)
+    x, y, d, low = z["phase_UI"], z["voltage_mV"], z["density_tenth_log10"][k].T / 10.0, z["one_in_1e12_mV"][k]
+    use = abs(y) <= axis_mV + 3
+    lines, box = contour_generator(x, y[use], d[use]), ax.get_window_extent()
+    size = np.array([1.0, 0.5 / axis_mV]) * (box.width, box.height) * 72 / ax.figure.dpi
+    for v, c in zip(levels, colors):                                # every level covers the one before: no white lines between them
+        points, codes = [], []
+        for ring, offsets in zip(*lines.filled(v, 1)):
+            for i, j in zip(offsets, offsets[1:]):
+                p = thin(ring[i:j], size)
+                if len(p) > 3:
+                    points.append(p)
+                    codes += [1] + [2] * (len(p) - 2) + [79]
+        if points:
+            ax.add_patch(PathPatch(MplPath(np.vstack(points), codes), fc=c, lw=0))
+    ins = low > 0
+    for sign in (1, -1):
+        ax.plot(x[ins], sign * low[ins], color=T["fg"], lw=line, solid_capstyle="round")
+    ax.plot([-0.15, 0, 0.15, 0, -0.15], [0, 7.5, 0, -7.5, 0], color=T["bad"], lw=line, solid_joinstyle="miter")
+    ax.set_xlim(-0.5, 0.5)
+    ax.set_ylim(-axis_mV, axis_mV)
+
+
+def eye_rows(extra="0", neighbours="yes", materials="chosen"):
+    return [r for r in rows("eye_pcie5.csv") if r["materials"] == materials and r["extra_loss_dB"] == extra and r["neighbours"] == neighbours]
+
+
+def eye_diagram():
+    d, levels = eye_rows(), (-12, -10, -8, -6, -4.5, -3, -2, -1.3, -0.8, -0.4)
+    fig, axs = two((9, 5.0), (4.9, 11.4), wspace=0.2)
+    if NARROW:
+        axs[0].get_gridspec().update(hspace=0.56)
+    for g, ax in enumerate(axs):
+        r = min((r for r in d if r["lanes"] == GROUPS[g][0]), key=lambda r: min(float(r["eye_mV"]) / 15, float(r["eye_UI"]) / 0.3))
+        one_eye(ax, r["lane"], levels, ramp(g, len(levels)), 90)
+        ax.set_title(f"{r['lane']}, weakest lane {GROUPS[g][1]}", fontsize=13.5, color=T["fg"], loc="left", pad=26)
+        ax.text(0, 1.022, f"{float(r['eye_mV']):.0f} mV high, {float(r['eye_UI']):.2f} UI wide", transform=ax.transAxes, fontsize=12.5, color=T["sub"])
+        style(ax, "Time (UI, 1 UI is one bit)", "Voltage (mV)" if NARROW or not g else "", grid="both")
+        ax.set_xticks([-0.5, -0.25, 0, 0.25, 0.5], ["-0.5", "-0.25", "0", "0.25", "0.5"])
+        ax.set_yticks([-80, -40, 0, 40, 80])
+        bar = ax.inset_axes((0.3, -0.245, 0.4, 0.03))
+        for i, c in enumerate(ramp(g, len(levels))):
+            bar.add_patch(plt.Rectangle((i, 0), 1.02, 1, color=c, lw=0))
+        bar.set(xlim=(0, len(levels)), ylim=(0, 1))
+        bar.axis("off")
+        bar.text(-0.3, 0.4, "rare", ha="right", va="center", fontsize=12.5, color=T["sub"])
+        bar.text(len(levels) + 0.3, 0.4, "frequent", ha="left", va="center", fontsize=12.5, color=T["sub"])
+    h = [plt.Line2D([], [], color=T["fg"], lw=2), plt.Line2D([], [], marker="D", ls="", ms=9, mfc="none", mec=T["bad"], mew=1.8)]
+    fig.legend(h, ["crossed once in 10¹² bits", "test eye of PCIe 5.0, 15 mV and 0.3 UI"], frameon=False, ncol=1 if NARROW else 2, loc="upper left",
+               bbox_to_anchor=(0.08, 0.035) if NARROW else (0.11, -0.075), fontsize=12.5)
+    return fig
+
+
+def eye_lanes():
+    d, n, levels = eye_rows(), 4 if NARROW else 8, (-12, -8, -4, -1.6, -0.7)
+    fig, axs = plt.subplots(len(d) // n, n, figsize=(5.0, 11.4) if NARROW else (9, 5.8), gridspec_kw=dict(hspace=0.56, wspace=0.12))
+    for ax, r in zip(axs.flat, d):
+        g = [k for k, _, _ in GROUPS].index(r["lanes"])
+        one_eye(ax, r["lane"], levels, ramp(g, len(levels)), 90, 1.0)
+        ax.set(xticks=[], yticks=[])
+        for v in ax.spines.values():
+            v.set_color(T["grid"])
+        ax.set_title(r["lane"], fontsize=11, color=T["fg"], pad=3)
+        ax.set_xlabel(f"{float(r['eye_mV']):.0f} mV, {float(r['eye_UI']):.2f}", fontsize=10.5, color=T["sub"], labelpad=3)
+    h = [plt.Rectangle((0, 0), 1, 1, color=T[c]) for _, _, c in GROUPS]
+    fig.legend(h, [n for _, n, _ in GROUPS], frameon=False, ncol=2, loc="upper left", bbox_to_anchor=(0.11, 0.085 if NARROW else 0.06), fontsize=12.5, handlelength=1.1)
+    return fig
+
+
+def eye_margin():
+    """Every lane, and how the smallest eye shrinks when more loss is added."""
+    extra, off = ("0", "2", "4", "6", "8"), (-0.17, 0.17)
+    fig, axs = two((9, 4.6), (4.9, 9.0), wspace=0.24)
+    for ax, key, lim, top, label in ((axs[0], "eye_mV", 15, 105, "Eye height (mV)"), (axs[1], "eye_UI", 0.3, 0.75, "Eye width (UI)")):
+        for (g, _, col), o in zip(GROUPS, off):
+            v = [sorted(float(r[key]) for r in eye_rows(e) if r["lanes"] == g) for e in extra]
+            for e, w in zip(extra, v):
+                ax.plot(int(e) + o + np.linspace(-0.1, 0.1, len(w)), w, "o", ms=3.4, color=T[col], alpha=0.45, mew=0)
+            ax.plot([int(e) + o for e in extra], [w[0] for w in v], "-o", lw=2.2, ms=6.5, color=T[col])
+            ax.annotate(f"{v[-1][0]:.0f} mV" if key == "eye_mV" else f"{v[-1][0]:.2f} UI", (int(extra[-1]) + o, v[-1][0]), xytext=(9 if col == "a" else 17, 0),
+                        textcoords="offset points", ha="left", va="center", fontsize=12, color=T["fg"])
+        limit(ax, lim, "PCIe 5.0 test eye, 15 mV" if key == "eye_mV" else "PCIe 5.0 test eye, 0.3 UI", pos=0.02, va="top")
+        ax.set(ylim=(0, top), xlim=(-0.6, 10.1), xticks=[int(e) for e in extra])
+        style(ax, "Extra loss that is not in the model (dB)", label)
+    h = [plt.Line2D([], [], marker="o", lw=2.2, ms=7, color=T[c]) for _, _, c in GROUPS]
+    axs[0].legend(h, [n for _, n, _ in GROUPS], frameon=False, fontsize=12.5, loc="upper right", bbox_to_anchor=(1.03, 1.05))
     return fig
 
 
@@ -297,7 +390,7 @@ def dc_drop():
     return fig
 
 
-CHARTS = [operating_points, fin_sweep, fan_curves, axial, transient, channel_loss, lane_eye, channel_screen, impedance, dc_drop]
+CHARTS = [operating_points, fin_sweep, fan_curves, axial, transient, channel_loss, eye_diagram, eye_lanes, eye_margin, channel_screen, impedance, dc_drop]
 
 
 def main() -> None:
@@ -315,9 +408,12 @@ def main() -> None:
             if want and name not in want:
                 continue
             for NARROW in (False, True):
-                fig = f()
-                fig.savefig(OUT / f"{name}{'-narrow' if NARROW else ''}-{theme}.svg", bbox_inches="tight", pad_inches=0.08, metadata={"Date": None, "Creator": None})
+                fig, file = f(), OUT / f"{name}{'-narrow' if NARROW else ''}-{theme}.svg"
+                fig.savefig(file, bbox_inches="tight", pad_inches=0.08, metadata={"Date": None, "Creator": None})
                 plt.close(fig)
+                if name.startswith("eye"):                          # two decimals are enough, the files are much smaller
+                    short = re.sub(r' d="[^"]*"', lambda m: re.sub(r"-?\d+\.\d{3,}", lambda v: f"{float(v[0]):.2f}".rstrip("0").rstrip("."), m[0]), file.read_text(encoding="utf-8"))
+                    file.write_text(short, encoding="utf-8")
 
 
 if __name__ == "__main__":

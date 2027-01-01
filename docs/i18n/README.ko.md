@@ -65,6 +65,8 @@ TorusCore는 일반 PC에서 대규모 언어 모델을 실행하는 오픈 하�
 
 LPDDR5X는 DDR5 메모리의 저전력 유형입니다. 메모리, 대역폭, 연산 성능은 모듈 데이터시트의 최대값입니다. 가장 큰 메모리 구성에는 128&nbsp;GB 모듈이 필요합니다. 이 모듈에는 내장 저장 장치가 없습니다. 그래서 첫 카드는 32 또는 64&nbsp;GB 모듈을 사용해 카드당 최대 256&nbsp;GB로 계획합니다.
 
+**정격 부하**는 모든 모듈이 최대 연속 전력인 50&nbsp;W로 동작하는 상태입니다. 카드의 나머지 부품이 34&nbsp;W를 더합니다.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 | 모듈 온도, 215 W, 35 °C 공기 | 78.3&nbsp;°C | 80&nbsp;°C |
 | 팬 위치의 가장 뜨거운 공기, 215 W, 저소음 / 고성능 팬 키트 | 35 / 45&nbsp;°C | - |
 | 모델이 답하는 동안의 팬 소음 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 고속 레인 32개 중 가장 작은 아이 | 56.7&nbsp;mV<br>0.53&nbsp;UI | 15&nbsp;mV<br>0.30&nbsp;UI 이상 |
 | 최악의 32 GT/s 레인 손실, 카드 한 장, 공칭값 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 같은 레인, 최악 조건의 기판 소재 | 29.0&nbsp;dB | 28&nbsp;dB |
 | 최대 전압 강하 | 2.4% | 5% |
 | 기판 규칙 오류 (DRC와 ERC) | 0 | 0 |
 | 3D상의 부품 간섭 | 0 | 0 |
 
-아직 독립적인 검토는 이루어지지 않았습니다. 표의 한 줄은 한계값을 넘습니다. 최악 조건의 소재에서는 일부 고속 레인의 신호 손실이 너무 큽니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 한계값을 넘습니다. 10 Gb/s에서는 표준 소재를 사용한 모델 계산에서 두 SFP+ 포트의 모든 구리 경로가 8.2 dB 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
+**공칭값**과 **최악 조건**은 기판 소재의 상태를 나타냅니다. 공칭값은 표준 소재의 일반적인 로트입니다. 최악 조건은 같은 소재에서 손실이 20% 더 큰 로트입니다. 이것은 프로젝트의 가정이며 측정값이 아닙니다([정확한 의미](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+아직 독립적인 검토는 이루어지지 않았습니다. 표의 한 줄은 목표값을 넘습니다. 최악 조건의 소재에서는 PCB-A와 PCB-B 사이의 레인 16개 중 4개의 손실이 28 dB를 넘습니다. 모델에서 이 레인들의 아이는 열린 상태를 유지합니다. 제안된 카드 두 장의 링에서는 공칭값으로도 레인 하나가 목표값을 넘습니다. 10 Gb/s에서는 표준 소재를 사용한 모델 계산에서 두 SFP+ 포트의 모든 구리 경로가 8.2 dB 한계값 아래입니다. 원인과 선택지는 [고속 신호](../simulations/signal-integrity.md)에서 설명합니다.
+
+### 고속 레인
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="한 기판 위에서 가장 약한 레인과 브리지를 지나는 가장 약한 레인의 아이 다이어그램. 두 아이 모두 빨간 시험용 아이보다 큽니다.">
+</picture>
+</p>
+
+모듈은 레인 32개로 데이터를 주고받으며, 각 레인의 속도는 32 GT/s입니다. 그림은 모델에서 가장 약한 레인 두 개를 보여 줍니다. 가운데 빈 부분이 **아이**(눈)이며, 여기에서 수신기는 1과 0을 구별할 수 있습니다. 빨간 마름모는 속도가 같은 공개 표준 PCIe 5.0의 수신기가 여전히 동작해야 하는 가장 작은 아이입니다. 레인 32개의 아이는 모두 이보다 큽니다. [아이 다이어그램 읽는 법](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### 온도와 소음
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ PCB-A의 윗면과 아랫면, 이어서 PCB-B입니다. 개구부는 모듈 아�
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md): 기준 사양, 결정 사항, 발견 사항
 - [docs/simulations](../simulations/README.md): 모든 시뮬레이션 결과
 - [docs/bridges.md](../bridges.md): 카드 한 장용과 두 장용 브리지 기판
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): 시스템 아키텍처
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): 카드의 작동 방식과 예상 속도
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): 냉각 설계
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): 부품 목록과 비용
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): 마이크로컨트롤러 핀과 전원 시퀀스
-- [docs/decisions_a4.md](../decisions_a4.md): 결정 기록
+- [docs/decisions_a4.md](../decisions_a4.md): 설계 선택과 리비전
 - [hardware](../../hardware/README.md): KiCad 10 프로젝트, 3D 모델, CAD
 - [firmware](../../firmware/README.md): 컨트롤러 펌웨어, 테스트, 서비스 도구
 - [LICENSING.md](../../LICENSING.md): 라이선스 상세

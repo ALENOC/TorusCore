@@ -63,6 +63,8 @@ TorusCore is an open hardware carrier card that runs large language models on a 
 
 LPDDR5X is the low-power type of DDR5 memory. Memory, bandwidth and compute are peak values from the module data sheet. The largest memory needs modules with 128&nbsp;GB. These modules have no built-in storage, so the first cards are planned with 32 or 64&nbsp;GB modules, up to 256&nbsp;GB per card.
 
+**Nominal load** means that every module works at its highest continuous power, 50&nbsp;W. The other parts of the card add 34&nbsp;W.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/charts/blocks-dark.svg">
@@ -166,13 +168,31 @@ The pictures come from the project CAD files. The printed logo is drawn for illu
 | Module temperature, 215 W, 35 °C air | 78.3&nbsp;°C | 80&nbsp;°C |
 | Hottest air at the fans, 215 W, quiet / hot fan kit | 35 / 45&nbsp;°C | - |
 | Fan noise while a model answers | 38&nbsp;dBA | 38&nbsp;dBA |
+| Smallest eye of the 32 fast lanes | 56.7&nbsp;mV<br>0.53&nbsp;UI | at least 15&nbsp;mV<br>0.30&nbsp;UI |
 | Loss of the worst 32 GT/s lane, one card, nominal | 26.2&nbsp;dB | 28&nbsp;dB |
 | The same lane, worst-case board material | 29.0&nbsp;dB | 28&nbsp;dB |
 | Largest voltage drop | 2.4% | 5% |
 | Board rule errors (DRC and ERC) | 0 | 0 |
 | Clashes between parts in 3D | 0 | 0 |
 
-No independent review has been done yet. One line of the table is over its limit: with worst-case material some fast lanes lose too much signal. In the proposed ring of two cards one lane is over the limit also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+**Nominal** and **worst case** describe the board material. Nominal is a typical lot of the standard laminate. Worst case is a lot of the same laminate with 20% more loss. This is an assumption of the project, not a measured value ([exact meaning](docs/simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+No independent review has been done yet. One line of the table is over its target: with worst-case material 4 of the 16 lanes between PCB-A and PCB-B lose more than 28 dB. Their eyes stay open in the model. In the proposed ring of two cards one lane is over the target also with nominal values. At 10 Gb/s all copper paths of the two SFP+ ports are under the 8.2 dB limit in the model, with the standard laminate. [Fast signals](docs/simulations/signal-integrity.md) explains the reasons and the options.
+
+### Fast lanes
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/charts/eye-diagram-dark.svg">
+  <img src="docs/assets/charts/eye-diagram-light.svg" width="100%" alt="Eye diagrams of the weakest lane on one board and of the weakest lane through the bridge. Both eyes are larger than the red test eye.">
+</picture>
+</p>
+
+The modules exchange data over 32 lanes, each at 32 GT/s. The picture shows the two weakest ones in the model. The empty area in the middle is the **eye**: there the receiver can tell a 1 from a 0. The red diamond is the smallest eye with which a receiver of PCIe 5.0, a public standard with the same speed, must still work. All 32 lanes have a larger eye. [How to read an eye diagram](docs/simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Temperature and noise
 
 <p>
 <picture>
@@ -226,11 +246,11 @@ If you find something to correct, please [open an issue](https://github.com/ALEN
 - [DESIGN_SPEC.md](DESIGN_SPEC.md): master specification, decisions and findings
 - [docs/simulations](docs/simulations/README.md): all simulation results
 - [docs/bridges.md](docs/bridges.md): bridge boards for one and two cards
-- [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): system architecture
+- [docs/toruscore_a4_spec.md](docs/toruscore_a4_spec.md): how the card works, expected speed
 - [docs/thermal_cooling_design_a4.md](docs/thermal_cooling_design_a4.md): cooling design
 - [docs/bom_carrier_a4.md](docs/bom_carrier_a4.md): parts list and cost
-- [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): microcontroller pins and power sequence
-- [docs/decisions_a4.md](docs/decisions_a4.md): decision log
+- [docs/mcu_pinout_a4.md](docs/mcu_pinout_a4.md): controller: pins, start and protection
+- [docs/decisions_a4.md](docs/decisions_a4.md): design choices and revisions
 - [hardware](hardware/README.md): KiCad 10 projects, 3D models and CAD
 - [firmware](firmware/README.md): firmware of the controller, tests and service tool
 - [LICENSING.md](LICENSING.md): licences in detail

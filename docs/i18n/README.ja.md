@@ -65,6 +65,8 @@ TorusCore は、普通の PC で大規模言語モデルを動かすためのオ
 
 LPDDR5X は DDR5 メモリの低消費電力タイプです。メモリ、帯域幅、演算性能はモジュールのデータシートに記載されたピーク値です。最大メモリ構成には 128&nbsp;GB のモジュールが必要です。このモジュールには内蔵ストレージがありません。そのため最初のカードは 32 または 64&nbsp;GB のモジュールで、カードあたり最大 256&nbsp;GB を予定しています。
 
+**定格負荷**とは、各モジュールが最大の連続消費電力 50&nbsp;W で動作する状態です。カードのほかの部品が 34&nbsp;W を加えます。
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 | モジュール温度、215 W、35 °C の空気 | 78.3&nbsp;°C | 80&nbsp;°C |
 | ファン位置で最も熱い空気、215 W、静音 / 強力ファンキット | 35 / 45&nbsp;°C | - |
 | モデルが応答中のファン騒音 | 38&nbsp;dBA | 38&nbsp;dBA |
+| 32 本の高速レーンで最も小さいアイ | 56.7&nbsp;mV<br>0.53&nbsp;UI | 15&nbsp;mV<br>0.30&nbsp;UI 以上 |
 | 最悪の 32 GT/s レーンの損失、カード一枚、公称値 | 26.2&nbsp;dB | 28&nbsp;dB |
 | 同じレーン、基板材料が最悪条件の場合 | 29.0&nbsp;dB | 28&nbsp;dB |
 | 最大電圧降下 | 2.4% | 5% |
 | 基板ルールエラー（DRC と ERC） | 0 | 0 |
 | 3D 上の部品干渉 | 0 | 0 |
 
-独立したレビューはまだ行われていません。表の一行は限度値を超えています。基板材料が最悪条件の場合、一部の高速レーンで信号の損失が大きすぎます。提案中の二枚リングでは、公称値でも一つのレーンが限度値を超えます。10 Gb/s では、標準の基板材料を使ったモデル計算で、二つの SFP+ ポートのすべての銅の経路が 8.2 dB の限度値を下回ります。理由と対策案は[高速信号](../simulations/signal-integrity.md)で説明しています。
+**公称値**と**最悪条件**は基板材料の状態を表します。公称値は標準の基板材料の典型的なロットです。最悪条件は、同じ材料で損失が 20% 大きいロットです。これはプロジェクトの仮定であり、測定値ではありません（[正確な意味](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)）。
+
+独立したレビューはまだ行われていません。表の一行は目標値を超えています。基板材料が最悪条件の場合、PCB-A と PCB-B の間の 16 本のレーンのうち 4 本で、損失が 28 dB を超えます。モデルでは、これらのレーンのアイは開いたままです。提案中の二枚リングでは、公称値でも一つのレーンが目標値を超えます。10 Gb/s では、標準の基板材料を使ったモデル計算で、二つの SFP+ ポートのすべての銅の経路が 8.2 dB の限度値を下回ります。理由と対策案は[高速信号](../simulations/signal-integrity.md)で説明しています。
+
+### 高速レーン
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="一枚の基板上で最も弱いレーンと、ブリッジを通る最も弱いレーンのアイダイアグラム。どちらのアイも赤いテスト用のアイより大きい。">
+</picture>
+</p>
+
+モジュールは 32 本のレーンでデータをやり取りします。各レーンの速度は 32 GT/s です。図は、モデルで最も弱い二本のレーンです。中央の空いた部分が**アイ**（目）で、ここで受信側は 1 と 0 を見分けられます。赤いひし形は、同じ速度の公開規格である PCIe 5.0 の受信側が、まだ動作しなければならない最も小さいアイです。32 本すべてのレーンのアイは、これより大きくなっています。[アイダイアグラムの読み方](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes)。
+
+### 温度と騒音
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ PCB-A の表面と裏面、続いて PCB-B です。開口部は、モジュー�
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md)：基本仕様、決定事項、調査結果
 - [docs/simulations](../simulations/README.md)：すべてのシミュレーション結果
 - [docs/bridges.md](../bridges.md)：一枚用と二枚用のブリッジ基板
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：システム構成
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md)：カードの仕組みと予想速度
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md)：冷却設計
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md)：部品表と費用
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md)：マイコンのピン配置と電源シーケンス
-- [docs/decisions_a4.md](../decisions_a4.md)：決定の記録
+- [docs/decisions_a4.md](../decisions_a4.md)：設計上の選択とリビジョン
 - [hardware](../../hardware/README.md)：KiCad 10 プロジェクト、3D モデル、CAD
 - [firmware](../../firmware/README.md)：コントローラのファームウェア、テスト、保守ツール
 - [LICENSING.md](../../LICENSING.md)：ライセンスの詳細

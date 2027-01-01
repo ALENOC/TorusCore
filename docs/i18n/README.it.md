@@ -65,6 +65,8 @@ TorusCore è una scheda carrier open hardware che esegue modelli linguistici di 
 
 LPDDR5X è il tipo a basso consumo della memoria DDR5. Memoria, banda e potenza di calcolo sono i valori di picco del data sheet del modulo. La memoria massima richiede moduli da 128&nbsp;GB. Questi moduli non hanno una memoria di archiviazione interna. Per questo le prime schede sono previste con moduli da 32 o 64&nbsp;GB, fino a 256&nbsp;GB per scheda.
 
+**Carico nominale** significa che ogni modulo lavora alla sua massima potenza continua, 50&nbsp;W. Le altre parti della scheda aggiungono 34&nbsp;W.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ Le immagini provengono dai file CAD del progetto. Il logo stampato è disegnato 
 | Temperatura dei moduli, 215 W, aria a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Aria più calda alle ventole, 215 W, kit silenzioso / potente | 35 / 45&nbsp;°C | - |
 | Rumore delle ventole mentre un modello risponde | 38&nbsp;dBA | 38&nbsp;dBA |
+| Occhio più piccolo delle 32 lane veloci | 56,7&nbsp;mV<br>0,53&nbsp;UI | almeno 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perdita della lane a 32 GT/s peggiore, una scheda, nominale | 26,2&nbsp;dB | 28&nbsp;dB |
 | La stessa lane, materiale del circuito nel caso peggiore | 29,0&nbsp;dB | 28&nbsp;dB |
 | Massima caduta di tensione | 2,4% | 5% |
 | Errori sulle regole del circuito (DRC e ERC) | 0 | 0 |
 | Interferenze tra componenti in 3D | 0 | 0 |
 
-Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera il limite: con il materiale nel caso peggiore alcune lane veloci perdono troppo segnale. Nell'anello proposto di due schede una lane supera il limite anche con i valori nominali. A 10 Gb/s tutti i tratti di rame delle due porte SFP+ sono sotto il limite di 8,2 dB nel modello, con il laminato standard. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
+**Nominale** e **caso peggiore** descrivono il materiale del circuito. Nominale è un lotto tipico del laminato standard. Caso peggiore è un lotto dello stesso laminato con il 20% di perdita in più. È un'ipotesi del progetto, non un valore misurato ([significato esatto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+Non è ancora stata fatta nessuna revisione indipendente. Una riga della tabella supera l'obiettivo: con il materiale nel caso peggiore 4 delle 16 lane tra PCB-A e PCB-B perdono più di 28 dB. Nel modello i loro occhi restano aperti. Nell'anello proposto di due schede una lane supera l'obiettivo anche con i valori nominali. A 10 Gb/s tutti i tratti di rame delle due porte SFP+ sono sotto il limite di 8,2 dB nel modello, con il laminato standard. [Segnali veloci](../simulations/signal-integrity.md) spiega le cause e le possibili soluzioni.
+
+### Lane veloci
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="Diagrammi a occhio della lane più debole su un solo circuito e della più debole che passa dal ponticello. I due occhi sono più grandi dell'occhio di prova rosso.">
+</picture>
+</p>
+
+I moduli si scambiano i dati su 32 lane, ognuna a 32 GT/s. L'immagine mostra le due più deboli nel modello. L'area vuota al centro è l'**occhio**: lì il ricevitore distingue un 1 da uno 0. Il rombo rosso è l'occhio più piccolo con cui un ricevitore PCIe 5.0, uno standard pubblico con la stessa velocità, deve ancora funzionare. Tutte le 32 lane hanno un occhio più grande. [Come leggere un diagramma a occhio](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Temperatura e rumore
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ Se trovi qualcosa da correggere, [apri una issue](https://github.com/ALENOC/Toru
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md): specifica principale, decisioni e rilievi
 - [docs/simulations](../simulations/README.md): tutti i risultati delle simulazioni
 - [docs/bridges.md](../bridges.md): ponticelli per una e due schede
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): architettura del sistema
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): come funziona la scheda, velocità prevista
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): progetto del raffreddamento
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista dei componenti e costo
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pin del microcontrollore e sequenza di accensione
-- [docs/decisions_a4.md](../decisions_a4.md): registro delle decisioni
+- [docs/decisions_a4.md](../decisions_a4.md): scelte di progetto e revisioni
 - [hardware](../../hardware/README.md): progetti KiCad 10, modelli 3D e CAD
 - [firmware](../../firmware/README.md): firmware del controller, test e strumento di servizio
 - [LICENSING.md](../../LICENSING.md): le licenze in dettaglio

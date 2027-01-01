@@ -65,6 +65,8 @@ TorusCore ist eine Open-Hardware-Trägerkarte, die große Sprachmodelle auf eine
 
 LPDDR5X ist die stromsparende Variante von DDR5-Speicher. Speicher, Bandbreite und Rechenleistung sind Spitzenwerte aus dem Datenblatt des Moduls. Für den größten Speicherausbau braucht man Module mit 128&nbsp;GB. Diese Module haben keinen eingebauten Massenspeicher. Deshalb sind die ersten Karten mit Modulen zu 32 oder 64&nbsp;GB geplant, also bis zu 256&nbsp;GB pro Karte.
 
+**Nennlast** bedeutet, dass jedes Modul mit seiner höchsten Dauerleistung von 50&nbsp;W arbeitet. Die übrigen Teile der Karte kommen mit 34&nbsp;W dazu.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -181,18 +183,36 @@ Die Bilder stammen aus den CAD-Dateien des Projekts. Das aufgedruckte Logo ist n
 
 ## Simulationen
 
-| Prüfung | Ergebnis | Grenzwert |
+| Prüfung | Ergebnis | Grenze |
 | :--- | ---: | ---: |
 | Modultemperatur, 215 W, 35 °C Luft | 78,3&nbsp;°C | 80&nbsp;°C |
 | Wärmste Luft an den Lüftern, 215 W, leiser / starker Lüftersatz | 35 / 45&nbsp;°C | - |
 | Lüftergeräusch, während ein Modell antwortet | 38&nbsp;dBA | 38&nbsp;dBA |
+| Kleinstes Auge der 32 schnellen Lanes | 56,7&nbsp;mV<br>0,53&nbsp;UI | min. 15&nbsp;mV<br>0,30&nbsp;UI |
 | Dämpfung der schlechtesten 32-GT/s-Lane, eine Karte, Nennwerte | 26,2&nbsp;dB | 28&nbsp;dB |
-| Dieselbe Lane, ungünstigster Fall beim Platinenmaterial | 29,0&nbsp;dB | 28&nbsp;dB |
+| Dieselbe Lane, ungünstigster Fall beim Material | 29,0&nbsp;dB | 28&nbsp;dB |
 | Größter Spannungsabfall | 2,4% | 5% |
 | Regelfehler der Platinen (DRC und ERC) | 0 | 0 |
 | Kollisionen zwischen Teilen in 3D | 0 | 0 |
 
-Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Grenzwert: Im ungünstigsten Fall beim Material verlieren einige schnelle Lanes zu viel Signal. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Grenzwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+**Nennwerte** und **ungünstigster Fall** beschreiben das Platinenmaterial. Die Nennwerte gelten für eine typische Charge des Standardlaminats. Der ungünstigste Fall ist eine Charge desselben Laminats mit 20% mehr Dämpfung. Das ist eine Annahme des Projekts, kein gemessener Wert ([genaue Bedeutung](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+Es gab noch keine unabhängige Prüfung. Eine Zeile der Tabelle liegt über ihrem Zielwert: Im ungünstigsten Fall beim Material verlieren 4 der 16 Lanes zwischen PCB-A und PCB-B mehr als 28 dB. Ihre Augen bleiben im Modell offen. Im vorgeschlagenen Ring aus zwei Karten liegt eine Lane auch mit Nennwerten über dem Zielwert. Bei 10 Gb/s liegen im Modell alle Kupferwege der beiden SFP+-Ports unter dem Grenzwert von 8,2 dB, mit dem Standardlaminat. [Schnelle Signale](../simulations/signal-integrity.md) erklärt die Gründe und die Möglichkeiten.
+
+### Schnelle Lanes
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="Augendiagramme der schwächsten Lane auf einer Platine und der schwächsten Lane über die Brücke. Beide Augen sind größer als das rote Testauge.">
+</picture>
+</p>
+
+Die Module tauschen ihre Daten über 32 Lanes aus, jede mit 32 GT/s. Das Bild zeigt die beiden schwächsten im Modell. Die leere Fläche in der Mitte ist das **Auge**: Dort kann der Empfänger eine 1 von einer 0 unterscheiden. Die rote Raute ist das kleinste Auge, mit dem ein Empfänger für PCIe 5.0, einen öffentlichen Standard mit gleicher Geschwindigkeit, noch arbeiten muss. Alle 32 Lanes haben ein größeres Auge. [So liest man ein Augendiagramm](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Temperatur und Geräusch
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ Wenn du etwas findest, das korrigiert werden sollte, [eröffne bitte ein Issue](
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md): Hauptspezifikation, Entscheidungen und Befunde
 - [docs/simulations](../simulations/README.md): alle Simulationsergebnisse
 - [docs/bridges.md](../bridges.md): Brückenplatinen für eine und zwei Karten
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): Systemarchitektur
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): Funktionsweise der Karte, erwartete Geschwindigkeit
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): Auslegung der Kühlung
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): Stückliste und Kosten
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): Pins des Mikrocontrollers und Einschaltreihenfolge
-- [docs/decisions_a4.md](../decisions_a4.md): Entscheidungsprotokoll
+- [docs/decisions_a4.md](../decisions_a4.md): Entwurfsentscheidungen und Revisionen
 - [hardware](../../hardware/README.md): KiCad-10-Projekte, 3D-Modelle und CAD
 - [firmware](../../firmware/README.md): Firmware des Controllers, Tests und Servicewerkzeug
 - [LICENSING.md](../../LICENSING.md): die Lizenzen im Detail

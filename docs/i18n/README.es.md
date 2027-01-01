@@ -65,6 +65,8 @@ TorusCore es una tarjeta portadora de hardware abierto que ejecuta grandes model
 
 LPDDR5X es el tipo de bajo consumo de la memoria DDR5. La memoria, el ancho de banda y el cómputo son valores de pico de la hoja de datos del módulo. La memoria máxima necesita módulos de 128&nbsp;GB. Estos módulos no tienen almacenamiento interno. Por eso las primeras tarjetas se prevén con módulos de 32 o 64&nbsp;GB, hasta 256&nbsp;GB por tarjeta.
 
+**Carga nominal** significa que cada módulo trabaja a su potencia continua máxima, 50&nbsp;W. Las demás partes de la tarjeta añaden 34&nbsp;W.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ Las imágenes salen de los archivos CAD del proyecto. El logotipo impreso está 
 | Temperatura de los módulos, 215 W, aire a 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Aire más caliente en los ventiladores, 215 W, kit silencioso / potente | 35 / 45&nbsp;°C | - |
 | Ruido de los ventiladores mientras responde un modelo | 38&nbsp;dBA | 38&nbsp;dBA |
+| Ojo más pequeño de los 32 carriles rápidos | 56,7&nbsp;mV<br>0,53&nbsp;UI | al menos 15&nbsp;mV<br>0,30&nbsp;UI |
 | Pérdida del peor carril de 32 GT/s, una tarjeta, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | El mismo carril, material de placa en el peor caso | 29,0&nbsp;dB | 28&nbsp;dB |
 | Mayor caída de tensión | 2,4% | 5% |
 | Errores de reglas de la placa (DRC y ERC) | 0 | 0 |
 | Colisiones entre componentes en 3D | 0 | 0 |
 
-Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su límite: con el material en el peor caso, algunos carriles rápidos pierden demasiada señal. En el anillo propuesto de dos tarjetas, un carril supera el límite también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+**Nominal** y **peor caso** describen el material de la placa. Nominal es un lote típico del laminado estándar. El peor caso es un lote del mismo laminado con un 20% más de pérdida. Es una hipótesis del proyecto, no un valor medido ([significado exacto](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+Todavía no se ha hecho ninguna revisión independiente. Una línea de la tabla supera su objetivo: con el material en el peor caso, 4 de los 16 carriles entre PCB-A y PCB-B pierden más de 28 dB. En el modelo, sus ojos siguen abiertos. En el anillo propuesto de dos tarjetas, un carril supera el objetivo también con valores nominales. A 10 Gb/s, todos los tramos de cobre de los dos puertos SFP+ están por debajo del límite de 8,2 dB en el modelo, con el laminado estándar. [Señales rápidas](../simulations/signal-integrity.md) explica las causas y las opciones.
+
+### Carriles rápidos
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="Diagramas de ojo del carril más débil en una sola placa y del más débil que pasa por el puente. Los dos ojos son más grandes que el ojo de prueba rojo.">
+</picture>
+</p>
+
+Los módulos intercambian datos por 32 carriles, cada uno a 32 GT/s. La imagen muestra los dos más débiles del modelo. La zona vacía del centro es el **ojo**: ahí el receptor distingue un 1 de un 0. El rombo rojo es el ojo más pequeño con el que un receptor PCIe 5.0, un estándar público con la misma velocidad, todavía debe funcionar. Los 32 carriles tienen un ojo más grande. [Cómo leer un diagrama de ojo](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Temperatura y ruido
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ Si encuentra algo que corregir, [abra una issue](https://github.com/ALENOC/Torus
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md): especificación principal, decisiones y hallazgos
 - [docs/simulations](../simulations/README.md): todos los resultados de las simulaciones
 - [docs/bridges.md](../bridges.md): placas puente para una y dos tarjetas
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): arquitectura del sistema
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md): cómo funciona la tarjeta, velocidad esperada
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md): diseño de la refrigeración
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md): lista de componentes y coste
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md): pines del microcontrolador y secuencia de encendido
-- [docs/decisions_a4.md](../decisions_a4.md): registro de decisiones
+- [docs/decisions_a4.md](../decisions_a4.md): decisiones de diseño y revisiones
 - [hardware](../../hardware/README.md): proyectos KiCad 10, modelos 3D y CAD
 - [firmware](../../firmware/README.md): firmware del controlador, pruebas y herramienta de servicio
 - [LICENSING.md](../../LICENSING.md): las licencias en detalle

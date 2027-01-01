@@ -65,6 +65,8 @@ TorusCore est une carte porteuse en matériel libre qui fait tourner de grands m
 
 LPDDR5X est la version basse consommation de la mémoire DDR5. La mémoire, la bande passante et le calcul sont les valeurs de crête de la fiche technique du module. La mémoire maximale demande des modules de 128&nbsp;GB. Ces modules n'ont pas de stockage interne. Les premières cartes sont donc prévues avec des modules de 32 ou 64&nbsp;GB, jusqu'à 256&nbsp;GB par carte.
 
+**Charge nominale** signifie que chaque module travaille à sa puissance continue maximale, 50&nbsp;W. Les autres parties de la carte ajoutent 34&nbsp;W.
+
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/blocks-dark.svg">
@@ -186,13 +188,31 @@ Les images proviennent des fichiers CAO du projet. Le logo imprimé est dessiné
 | Température des modules, 215 W, air à 35 °C | 78,3&nbsp;°C | 80&nbsp;°C |
 | Air le plus chaud aux ventilateurs, 215 W, kit silencieux / puissant | 35 / 45&nbsp;°C | - |
 | Bruit des ventilateurs pendant qu'un modèle répond | 38&nbsp;dBA | 38&nbsp;dBA |
+| Plus petit œil des 32 lignes rapides | 56,7&nbsp;mV<br>0,53&nbsp;UI | au moins 15&nbsp;mV<br>0,30&nbsp;UI |
 | Perte de la pire ligne à 32 GT/s, une carte, nominal | 26,2&nbsp;dB | 28&nbsp;dB |
 | La même ligne, matériau du circuit dans le pire cas | 29,0&nbsp;dB | 28&nbsp;dB |
 | Plus grande chute de tension | 2,4% | 5% |
 | Erreurs de règles du circuit (DRC et ERC) | 0 | 0 |
 | Collisions entre pièces en 3D | 0 | 0 |
 
-Aucune revue indépendante n'a encore été faite. Une ligne du tableau dépasse sa limite : avec le matériau dans le pire cas, certaines lignes rapides perdent trop de signal. Dans l'anneau proposé de deux cartes, une ligne dépasse la limite aussi avec les valeurs nominales. À 10 Gb/s, tous les trajets de cuivre des deux ports SFP+ sont sous la limite de 8,2 dB dans le modèle, avec le stratifié standard. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
+**Nominal** et **pire cas** décrivent le matériau du circuit. Nominal correspond à un lot typique du stratifié standard. Le pire cas correspond à un lot du même stratifié avec 20% de perte en plus. C'est une hypothèse du projet, pas une valeur mesurée ([sens exact](../simulations/signal-integrity.md#what-nominal-and-worst-case-mean)).
+
+Aucune revue indépendante n'a encore été faite. Une valeur du tableau dépasse son objectif : avec le matériau dans le pire cas, 4 des 16 lignes entre PCB-A et PCB-B perdent plus de 28 dB. Dans le modèle, leur œil reste ouvert. Dans l'anneau proposé de deux cartes, une ligne dépasse l'objectif aussi avec les valeurs nominales. À 10 Gb/s, tous les trajets de cuivre des deux ports SFP+ sont sous la limite de 8,2 dB dans le modèle, avec le stratifié standard. [Signaux rapides](../simulations/signal-integrity.md) explique les raisons et les options.
+
+### Lignes rapides
+
+<p>
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="../assets/charts/eye-diagram-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/charts/eye-diagram-dark.svg">
+  <img src="../assets/charts/eye-diagram-light.svg" width="100%" alt="Diagrammes de l'œil de la ligne la plus faible sur un seul circuit et de la plus faible qui passe par le pont. Les deux yeux sont plus grands que l'œil de test rouge.">
+</picture>
+</p>
+
+Les modules échangent leurs données sur 32 lignes, chacune à 32 GT/s. L'image montre les deux plus faibles dans le modèle. La zone vide au milieu est l'**œil** : là, le récepteur distingue un 1 d'un 0. Le losange rouge est le plus petit œil avec lequel un récepteur PCIe 5.0, une norme publique de même vitesse, doit encore fonctionner. Les 32 lignes ont toutes un œil plus grand. [Comment lire un diagramme de l'œil](../simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
+
+### Température et bruit
 
 <p>
 <picture>
@@ -252,11 +272,11 @@ Si vous trouvez quelque chose à corriger, [ouvrez une issue](https://github.com
 - [DESIGN_SPEC.md](../../DESIGN_SPEC.md) : spécification principale, décisions et constats
 - [docs/simulations](../simulations/README.md) : tous les résultats de simulation
 - [docs/bridges.md](../bridges.md) : cartes pont pour une et deux cartes
-- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md) : architecture du système
+- [docs/toruscore_a4_spec.md](../toruscore_a4_spec.md) : fonctionnement de la carte, vitesse attendue
 - [docs/thermal_cooling_design_a4.md](../thermal_cooling_design_a4.md) : conception du refroidissement
 - [docs/bom_carrier_a4.md](../bom_carrier_a4.md) : liste des composants et coût
 - [docs/mcu_pinout_a4.md](../mcu_pinout_a4.md) : broches du microcontrôleur et séquence d'allumage
-- [docs/decisions_a4.md](../decisions_a4.md) : journal des décisions
+- [docs/decisions_a4.md](../decisions_a4.md) : choix de conception et révisions
 - [hardware](../../hardware/README.md) : projets KiCad 10, modèles 3D et CAO
 - [firmware](../../firmware/README.md) : firmware du contrôleur, tests et outil de service
 - [LICENSING.md](../../LICENSING.md) : les licences en détail
