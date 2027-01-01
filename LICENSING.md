@@ -1,17 +1,19 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+[TorusCore](README.md) / Licensing
+
 # Licensing
 
 Copyright (c) 2026 ALENOC.
 
 TorusCore is open hardware. You may use, study, change, build and sell it. If you pass on a changed version, you must share your changes under the same licence. This page explains the terms in plain words. The licence texts are the binding version.
 
-| Content | Folder | Licence |
-| :--- | :--- | :--- |
-| Hardware | `hardware/` | [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt) |
-| Documents, pictures, logo, calculation scripts | `docs/` and main folder | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
-| Axera module model | one file in `hardware/libraries/` | [MIT](LICENSES/MIT.txt), copyright Axera |
-| Firmware | `firmware/` | [MIT](firmware/LICENSE) |
-| Software | `software/` | [Apache-2.0](software/LICENSE) |
+| Content | Licence |
+| :--- | :--- |
+| Hardware, in `hardware/` | [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt) |
+| Documents, pictures, logo and calculation scripts, in `docs/` and in the main folder | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Firmware, in `firmware/` | [MIT](firmware/LICENSE) |
+| Software, in `software/` | [Apache-2.0](software/LICENSE) |
+| Axera module model, one file in `hardware/libraries/` | [MIT](LICENSES/MIT.txt), copyright Axera |
 
 The software folder holds its licence and no code yet. The terms already apply to everything that will be added.
 
@@ -94,16 +96,11 @@ If you send a change, you agree that it is published under the licence of the fo
 
 ## Material from others
 
-| Material | Owner and licence | Where it is used |
-| :--- | :--- | :--- |
-| 3D model of the A256S module with its connector | Axera, MIT | `Axera_A256S_Official_3106B.step`, unchanged. Also inside the STEP file of the full assembly, and visible in the pictures |
-| Pin table of the A256S module | Axera, MIT | `a256s_pinout_verified.json`, footprint and symbol |
-| Standard footprints and 3D models | KiCad libraries, CC-BY-SA-4.0 with an exception for designs | Both boards and their STEP files |
-| Inter typeface | The Inter Project Authors, SIL OFL 1.1 | Logo and charts, as drawn outlines. No font file is included |
-
-- **Axera.** Axera publishes the model in the releases of [a256s-docs](https://github.com/AXERA-TECH/a256s-docs/releases/tag/hardware-3d-20261218), a repository under the MIT licence. The copyright notice is in the `.license` file next to the model. Keep it when you copy the model.
-- **KiCad.** The exception of the [KiCad libraries](https://www.kicad.org/libraries/license/) lets a design use library parts without taking over their licence. The library collections themselves are not included here.
-- **Data sheets.** Pin numbers and dimensions were taken from manufacturer documents. The documents are not included.
+- **3D model of the A256S module with its connector.** Axera, MIT. File `Axera_A256S_Official_3106B.step`, unchanged. It is also inside the STEP file of the full assembly and visible in the pictures. Axera publishes it in the releases of [a256s-docs](https://github.com/AXERA-TECH/a256s-docs/releases/tag/hardware-3d-20261218). The copyright notice is in the `.license` file next to the model. Keep it when you copy the model.
+- **Pin table of the A256S module.** Axera, MIT. Used for `a256s_pinout_verified.json`, the footprint and the symbol.
+- **Standard footprints and 3D models.** KiCad libraries, CC-BY-SA-4.0 with an [exception for designs](https://www.kicad.org/libraries/license/): a design may use library parts without taking over their licence. Used on the boards and in their STEP files. The library collections themselves are not included here.
+- **Inter typeface.** The Inter Project Authors, SIL OFL 1.1. Used for logo and charts, as drawn outlines. No font file is included.
+- **Data sheets.** Pin numbers and dimensions were taken from documents of the makers. The documents are not included.
 
 ## Names and logos
 

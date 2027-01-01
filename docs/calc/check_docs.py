@@ -60,7 +60,7 @@ def boards():
     for k, name in BOARDS.items():
         path = ROOT / "hardware" / name / f"{name}.kicad_pcb"
         sha = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-        test(f"| {name}{' (proposal)' if k == 'bridge A8' else ''} | 0 | 0 | 0 | {sha}..." in text("docs/status.md"), f"docs/status.md: {name} has the SHA-256 {sha}")
+        says("docs/status.md", f"| {name} | {sha} |", f"| {k.replace('bridge', 'Bridge') if 'bridge' in k else 'PCB-' + k}{' (proposal)' if k == 'bridge A8' else ''} | 0 | 0 | 0 |")
         board = pcbnew.LoadBoard(str(path))
         fp = board.GetFootprints()
         other = re.compile(r"TestPoint_|MountingHole_|PCIe_CEM_|Edge_")
@@ -91,6 +91,38 @@ def boards():
         test(not bad, f"{f.name}: {len(bad)} errors in the KiCad report")
 
 
+def eyes(page):
+    """Smallest eye of each group of lanes, and the coupling of the vias that were moved."""
+    d = table("eye_pcie5.csv")
+
+    def least(lane, materials="chosen", extra="0", neighbours="yes"):
+        v = [r for r in d if (r["lanes"], r["materials"], r["extra_loss_dB"], r["neighbours"]) == (lane, materials, extra, neighbours)]
+        test(len(v) == 16, f"eye_pcie5.csv: {len(v)} lanes for {lane}, {materials}, {extra} dB")
+        return f"{min(float(r['eye_mV']) for r in v):.1f}", f"{min(float(r['eye_UI']) for r in v):.2f}"
+    board, bridge = least("one board"), least("through the bridge")
+    row(page, "16 on one board", *board)
+    row(page, "16 through the bridge", *bridge)
+    says(page, f"The smallest eye is {bridge[0]} mV high and {bridge[1]} UI wide".replace("eye", "[eye](#eye-diagrams-of-the-32-lanes)"),
+         f"{least('one board', neighbours='no')[0]} mV and {least('through the bridge', neighbours='no')[0]} mV high")
+    for name in ("Chosen", "Nominal", "Worst case"):
+        for extra in ("0", "4", "8"):
+            if extra != "8" or name == "Chosen":
+                row(page, f"{name}, {'nothing added' if extra == '0' else extra + ' dB'} |", *(x for lane in ("one board", "through the bridge") for x in least(lane, name.lower(), extra)))
+    test(all(float(r["eye_mV"]) > 15 and float(r["eye_UI"]) > 0.3 for r in d), "eye_pcie5.csv: a lane is under 15 mV or 0.30 UI")
+    row("docs/status.md", "Smallest eye of the 32 lanes", *bridge, 15, "0.30")
+    says(SIM + "README.md", f"Smallest eye {bridge[0]} mV and {bridge[1]} UI")
+    for p in ("docs/bridges.md", "DESIGN_SPEC.md"):
+        says(p, f"at least {bridge[0]} mV and {bridge[1]} UI")
+    for f in README:
+        test(re.search(rf"\| {bridge[0]} mV<br>{bridge[1]} UI \|".replace(".", "[.,]"), text(f)), f"{f}: smallest eye {bridge[0]} mV, {bridge[1]} UI")
+    v = {}
+    for r in table("via_neighbours_3d.csv"):
+        if r["GHz"] == "16":
+            v.setdefault(f"{r['victim']}, {r['aggressor']}", {})[r["layout"]] = f"{float(r['coupling_dB']):.1f}"
+    for pair, x in v.items():
+        row(page, pair, *(x[k] for k in ("D-67", "D-68") if k in x))
+
+
 def lanes():
     d = table("channels_cross_board.csv")
 
@@ -103,16 +135,43 @@ def lanes():
     row(page, "32 GT/s, 16 lanes that stay", *board, 28)
     row(page, "8 GT/s, 4 lanes", *slow, 22)
     row(page, "32 GT/s, ring of two", *ring, 28)
-    row("docs/bridges.md", "One card, A4 bridge", 32, *one, 28)
-    row("docs/bridges.md", "One card, modules M2", 8, *slow, 22)
-    row("docs/bridges.md", "Ring of two cards", 32, *ring, 28)
+    row("docs/bridges.md", "One card, 16 lanes", *one, 28)
+    row("docs/bridges.md", "One card, 4 lanes", *slow, 22)
+    row("docs/bridges.md", "Ring of two cards", *ring, 28)
+    says("docs/bridges.md", f"{over} of 16 are over it")
+    says(page, f"{over} of the 16 lanes through the bridge are over")
     says("docs/status.md", f"one card, nominal | {one[0]} dB", f"{one[1]} dB, {over} of 16 lanes over", f"{board[1]} dB", f"{slow[1]} dB", f"{ring[0]} dB and {ring[1]} dB")
     says(SIM + "README.md", f"{one[0]} dB nominal, {one[1]} dB worst case")
-    says("DESIGN_SPEC.md", f"worst -{one[0]} dB nominal", f"-{one[1]} dB worst case", f"-{board[0]} dB nominal", f"-{board[1]} dB worst case", f"worst -{slow[0]} dB nominal", f"-{slow[1]} dB worst case")
+    row("DESIGN_SPEC.md", "32 GT/s through the bridge", *one, 28)
+    row("DESIGN_SPEC.md", "32 GT/s on one board", *board, 28)
+    row("DESIGN_SPEC.md", "8 GT/s through the bridge", *slow, 22)
+    says("DESIGN_SPEC.md", f"{over} of 16 lanes through the bridge are over 28 dB", f"missed by {over} of 16 lanes")
     e = table("lane_eye.csv")
-    for label, rate, kinds in (("32 GT/s, 16 lanes on one", "32", ("one board",)), ("32 GT/s, 16 lanes through", "32", ("through the bridge",)), ("8 GT/s, 8 lanes", "8", ("one board", "through the bridge"))):
+    for label, rate, kinds in (("32 GT/s, one board |", "32", ("one board",)), ("32 GT/s, bridge |", "32", ("through the bridge",)), ("8 GT/s, all 8 lanes |", "8", ("one board", "through the bridge"))):
         v = [r for r in e if r["rate_GT_s"] == rate and r["lanes"] in kinds and r["extra_loss_dB"] == "0"]
-        row(page, label, f"{max(float(r['loss_dB']) for r in v):.1f}", f"{min(float(r['eye_mV']) for r in v):.1f}", f"{min(float(r['eye_UI']) for r in v):.2f}", sum(int(r["errors"]) for r in v))
+        row(page, label, f"{max(float(r['loss_dB']) for r in v):.1f}", f"{min(float(r['eye_mV']) for r in v):.1f}", f"{min(float(r['eye_UI']) for r in v):.2f}")
+        test(not sum(int(r["errors"]) for r in v), f"lane_eye.csv: bit errors in '{label}'")
+    eyes(page)
+    o = table("axlink_options.csv")
+    for line in text(page).splitlines():
+        if m := re.match(r"\|.*\| ([\d.]+) dB \| ([A-Z]{3}) \|$", line):
+            test(m[1] == f"{max(float(r[m[2]]) for r in o):.2f}", f"{page}: worst lane of {m[2]} is {max(float(r[m[2]]) for r in o):.2f} dB")
+            test(m[2] == "WWW" or not sum(float(r[m[2]]) > 28 for r in o), f"{page}: {m[2]} has lanes over 28 dB")
+    chosen = max(float(r["PLP"]) for r in o)
+    says(page, f"The worst lane has {chosen:.2f} dB, a margin of {28 - chosen:.2f} dB")
+    says("docs/bridges.md", f"the worst lane has {chosen:.1f} dB")
+    says("DESIGN_SPEC.md", f"the worst lane has {chosen:.2f} dB", f"(margin {28 - chosen:.1f} dB)")
+    says("docs/status.md", f"with a margin of {28 - chosen:.1f} dB")
+    mm = {}
+    for r in d:
+        if r["rate_GT_s"] == "32" and r["tier"] == "N" and r["bridge"] in ("none", "Bridge-A4"):
+            mm.setdefault(tuple(sorted(re.findall(r"M\d", r["lane"]))), []).extend((float(r["P_planar_mm"]), float(r["N_planar_mm"])))
+    for a, b in (("M0", "M1"), ("M1", "M3"), ("M3", "M2"), ("M2", "M0")):
+        v = mm[tuple(sorted((a, b)))]
+        row("docs/toruscore_a4_spec.md", f"{a} and {b}", f"{min(v):.0f}", f"{max(v):.0f}")
+    far, near = (max(max(mm[k]) for k in ks) for ks in ((("M0", "M2"), ("M1", "M3")), (("M0", "M1"), ("M2", "M3"))))
+    says(page, f"has {far:.0f} mm of copper on the two boards", f"up to {near:.0f} mm long")
+    says("DESIGN_SPEC.md", f"{far:.0f} mm of carrier copper through the bridge, {near:.0f} mm on one board")
     c = table("channel_screen.csv")
     kinds = (("AXLink 32 GT/s", "NC_AXLINK", 85), ("PCIe Gen 3", "NC_PCIE", 85), ("SFP+ 10G", "NC_SFP", 100), ("Clocks", "NC_CLK", 85), ("USB 2.0", "NC_USB2", 90))
     for label, start, _ in kinds:
@@ -125,13 +184,13 @@ def lanes():
     says(page, f"{out} sections are more than 10% away")
     v = table("return_vias.csv")
     near = [(sum(int(r["over_limit"]) for r in v if r["board"] == b), sum(r["board"] == b for r in v)) for b in ("Base", "Mezz")]
-    for p in (page, "docs/status.md"):
+    for p in (page, "docs/status.md", "DESIGN_SPEC.md"):
         says(p, f"{near[0][0]} of {near[0][1]}", f"{near[1][0]} of {near[1][1]}")
     s = {(r["material"], r["section"]): float(r["largest_total_dB"]) + 1e-9 for r in table("sfp_options.csv")}
     for label, sec, short in (("Port 0, receive", "SFP0_RD", None), ("Port 0, transmit", "SFP0_TD", None), ("Port 1, receive, cage", "SFP1_RD_cage", "Receive, cage"), ("Port 1, receive, retimer", "SFP1_RD_module", "Receive, retimer"),
                               ("Port 1, transmit, module", "SFP1_TD_module", "Transmit, module"), ("Port 1, transmit, retimer", "SFP1_TD_cage", "Transmit, retimer")):
         old = {"Port 0, receive": "7.44", "Port 0, transmit": "8.57", "Port 1, receive, cage": "8.38", "Port 1, receive, retimer": "5.11", "Port 1, transmit, module": "4.02", "Port 1, transmit, retimer": "6.75"}[label]
-        row(page, label, old, *(f"{s[m, sec]:.2f}" for m in ("NP-175F", "NP-175F-HVLP", "L-HVLP")))
+        row(page, label, old, f"{s['NP-175F', sec]:.2f}")
         if short:
             row("docs/sfp1_retimer.md", short, old, f"{s['NP-175F', sec]:.2f}", "8.2")
     says("docs/status.md", f"| {max(x for (m, _), x in s.items() if m == 'NP-175F'):.1f} dB | 8.2 dB |")
@@ -141,7 +200,7 @@ def power():
     d = [r for r in table("dc_drop.csv") if r["drop_percent"]]
     page = SIM + "power-integrity.md"
     for line in text(page).splitlines():
-        m = re.match(r"\| (\+\w+) \| ([AB]) \| ([\d.]+) A \| ([\d.]+) mV \|", line)
+        m = re.match(r"\| (\+\w+), ([AB]) \| ([\d.]+) A \| ([\d.]+) mV \|", line)
         if m:
             r = next(r for r in d if r["rail"] == m[1] and r["board"][-1] == m[2])
             test(abs(float(r["load_a"]) - float(m[3])) < 0.051 and abs(float(r["max_drop_mv"]) - float(m[4])) < 0.051, f"{page}: {m[1]} on {m[2]} is {r['load_a']} A, {r['max_drop_mv']} mV")
@@ -152,7 +211,7 @@ def power():
     for f in README:
         test(re.search(rf"\| {float(most['drop_percent']):.1f}% \| 5% \|".replace(r".", "[.,]"), text(f)), f"{f}: largest voltage drop {float(most['drop_percent']):.1f}%")
     p = table("pdn_5v.csv")
-    for label, bulk, age in (("Five of 9 mOhm, new", "5 x 9 mOhm", "new"), ("Five of 9 mOhm, old", "5 x 9 mOhm", "end of life"), ("Four of 9 mOhm, old", "4 x 9 mOhm", "end of life"), ("Four of 6 mOhm, old", "4 x 6 mOhm", "end of life")):
+    for label, bulk, age in (("Five of 9 mΩ, new", "5 x 9 mOhm", "new"), ("Five of 9 mΩ, old", "5 x 9 mOhm", "end of life"), ("Four of 9 mΩ, old", "4 x 9 mOhm", "end of life"), ("Four of 6 mΩ, old", "4 x 6 mOhm", "end of life")):
         v = [r for r in p if (r["bulk"], r["age"]) == (bulk, age)]
         big = [max(float(r["largest_drop_mV"]) for r in v if r["load_step_A"] == a) for a in ("10", "15")]
         row(page, label, *(f"{x:.0f}" for x in big), f"{min(float(r['lowest_module_V']) for r in v):.2f}", f"{max(float(r['highest_module_V']) for r in v):.2f}")
@@ -168,9 +227,18 @@ def heat():
     for kit in ("quiet", "hot"):
         for a, b in zip(d[::2], d[1::2]):
             if a["kit"] == kit:
-                found = [numbers(x.split("|")[2:]) for x in text(page).splitlines() if x.startswith(f"| {kit.title()} | {a['W']} W / {a['inlet_C']} °C")]
-                want = [a["W"], a["inlet_C"], a["fan_pct"], *(f"{max(float(r['module_C']), float(r['bottom_DRAM_C'])):.1f}" for r in (a, b)), f"{float(a['dBA']) + 1e-9:.0f}"]
+                found = [numbers(x.split("|")[2:]) for x in text(page).splitlines() if x.startswith(f"| {kit.title()}, {a['W']} W, {a['inlet_C']} °C |")]
+                want = [a["fan_pct"], f"{float(a['dBA']) + 1e-9:.0f}", *(f"{max(float(r['module_C']), float(r['bottom_DRAM_C'])):.1f}" for r in (a, b))]
                 test(len(found) == 1 and all(abs(float(x) - float(y)) < 0.051 for x, y in zip(found[0], want)), f"{page}: {kit} {a['W']} W {a['inlet_C']} C is {want}, page {found}")
+
+
+def cost():
+    """The cost of one card is the sum of the parts list, without the bridge."""
+    with open(ROOT / "hardware/bom_toruscore_a4_rev1_7.csv", newline="", encoding="utf-8") as f:
+        total = f"{sum(float(r['total_usd']) for r in csv.DictReader(f) if r['section'] != 'Bridge'):.2f}"
+    for page in (*README, "DESIGN_SPEC.md", "hardware/README.md", *(f"docs/{x}.md" for x in ("bom_carrier_a4", "decisions_a4", "status"))):
+        shown = [x.replace(",", ".") for x in re.findall(r"\$(39\d(?:[.,]\d\d)?)(?!\d)", text(page))]
+        test(shown and all(x in (total, f"{float(total):.0f}") for x in shown), f"{page}: one card costs {total} USD, the page has {shown}")
 
 
 def same_everywhere():
@@ -189,7 +257,7 @@ def same_everywhere():
 
 
 if __name__ == "__main__":
-    for check in (boards, lanes, power, heat, same_everywhere):
+    for check in (boards, lanes, power, heat, cost, same_everywhere):
         check()
     print("\n".join(errors) or f"{count} checks: the pages agree with the boards and with the data files")
     sys.exit(bool(errors))

@@ -1,69 +1,111 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 / A8 (Rev. 1.4): Registro delle Decisioni
+[TorusCore](../README.md) / Design choices
 
-> **Historical document (in Italian).** It explains how the project started. The current values are in [DESIGN_SPEC.md](../DESIGN_SPEC.md) and in the [status page](status.md).
+# Design choices
 
-Obiettivo del progetto: abbandonare la strada FPGA (economicamente insostenibile per costo BOM, NRE HDI, lead time e sviluppo RTL/driver da zero), mantenere una **scheda PCIe modulare** con **512 GB per scheda** ed espansione a **1 TB con 2 schede collegate**, e garantire il **funzionamento anche su schede madri datate** (senza PCIe bifurcation, es. chipset Intel Z370 con slot PCIe 3.0 x4).
+Why the card looks the way it does, and what was rejected. The numbers in brackets, for example `D-02`, are those of the [decision log](../DESIGN_SPEC.md#6-decision-log), which lists all decisions with their values.
 
-La documentazione storica FPGA (Rev. 5.2, Rev. 5.3, Rev. 6.0) e stata eliminata il 2026-12-29.
+**The goals, in this order:**
 
----
+1. As much memory as possible on one normal PCIe card.
+2. High memory bandwidth and computing power.
+3. Works in old and in new PCs.
+4. The lowest price, with parts that one can really buy.
 
-## 1. Confronto Architetturale: FPGA Rev. 6.0 vs Axera A256S (`TorusCore-A4 / A8`)
+**On this page:** [modules](#ready-modules-in-place-of-own-chips) · [shape](#two-boards-with-one-heatsink) · [PC](#a-pcie-switch-on-the-card) · [ring](#a-ring-without-active-chips) · [bridge](#a-rigid-bridge-in-place-of-cables) · [boards](#low-cost-boards) · [power](#power-next-to-each-module) · [cooling](#one-shared-heatsink-and-two-fan-kits) · [protection](#protection-in-hardware-and-in-software) · [parts](#parts-that-are-in-stock) · [rejected](#rejected-ideas) · [revisions](#revisions)
 
-| Parametro | TorusCore-X8 FPGA Rev. 6.0 (16x `A5EC008B`) | `TorusCore-A4` (4x A256S) | `TorusCore-A8` (8x A256S, 2 schede) |
-| :--- | :---: | :---: | :---: |
-| **RAM massima** | 256 / 512 GB | **512 GB** | **1.024 GB (1 TB)** |
-| **Banda memoria picco** | 341 GB/s (478 in Rev. 5.2) | **1.092 GB/s** (3.2x) | **2.184 GB/s** (6.4x) |
-| **Compute AI / Prefill** | Solo decode (prefill su GPU host) | **1.024 TOPS** (prefill nativo) | **2.048 TOPS** (prefill nativo) |
-| **Complessita PCB moduli** | 8 moduli HDI 12-layer BGA 0.5 mm + 32x LPDDR5 | **Zero** (moduli A256S pronti) | **Zero** (moduli A256S pronti) |
-| **Power sequencing moduli** | 10 rail + 2x `LM3880` per modulo | **Singolo 5 V** (sequencer sul SOM) | **Singolo 5 V** |
-| **RTL / Gateware / Driver** | Da sviluppare e verificare da zero | **Stack Axera nativo** (`AXCL` / `vLLM`) | **Stack Axera nativo** |
+## Ready modules in place of own chips
 
----
+The first plan used 16 programmable chips (FPGA) with their own memory. It was given up, and its documents were removed on 2026-12-29.
 
-## 2. Tabella delle Decisioni
+| | FPGA plan | TorusCore-A4 |
+| :--- | ---: | ---: |
+| Memory, up to | 512&nbsp;GB | 512&nbsp;GB |
+| Bandwidth | 341&nbsp;GB/s | 1,092&nbsp;GB/s |
+| TOPS (FP4) | - | 1,024 |
+| Supplies for each module | 10 | 1 |
 
-| # | Decisione | Motivo | Fonte / Evidenza |
-| :---: | :--- | :--- | :--- |
-| 1 | **Passaggio da FPGA Agilex 5 a moduli Axera A256S (AX8860P SOM)** | Elimina NRE HDI, approvvigionamento LPDDR5X (52 sett. FPGA), power sequencing multi-rail e sviluppo RTL/driver. Un singolo A256S offre 273 GB/s, fino a 128 GB e 256 TOPS. Documentazione pinout 644-pin e 3D STEP gia pubblica. | `A256S Brief` (2026-11), `AXERA-TECH/a256s-docs` |
-| 2 | **4 moduli per scheda PCIe in Sandwich 2+2 (`PCB-A` + `PCB-B`)** | Un A256S misura `78 x 78 mm`: 4 moduli su una singola faccia (`312 mm`) non lasciano margine su PCIe FHFL (`312 x 111.15 mm`), e il lato secondario CEM e limitato a `2.67 mm`. Il sandwich 2+2 tutto sul lato primario sta esattamente nei `34.79 mm` Dual-Slot con ~19 mm di dissipatore condiviso. | `a256s-docs/mechanical.md`, specifica PCIe CEM |
-| 3 | **Formato Dual-Slot (`40.64 mm` pitch) come baseline** | Permette di montare **2 schede (1 TB)** in 4 slot sia in server 4U sia su una scheda madre ATX Z370 con due slot PCIe 3.0 x4 al passo di `40.64 mm`. 235 W su 4 die separati da `35 x 35 mm` hanno bassa densita termica (~4 W/cm2). | Analisi meccanica della scheda madre e `check_a4.py` |
-| 4 | **Cavi interni corti MCIO 8i + MCIO 4i tra `PCB-A` e `PCB-B`** | Nessun connettore B2B rigido da 25-30 mm supporta 32 GT/s (AXLink 1.0). I cavi interni MCIO 8i/4i (~70 mm) garantiscono SI certificata PCIe 5.0/6.0, manutenzione modulare e riutilizzo degli stessi PCB anche con standoff 2.5/3-Slot silenziosi. | SFF-TA-1016, analisi SI |
-| 5 | **Switch PCIe obbligatorio (scartato Zero-Switch / bifurcation)** | Verificato su un PC reale con chipset Z370: BIOS e chipset non supportano bifurcation `x4/x4/x4/x4`, e gli slot liberi sono elettricamente PCIe 3.0 x4. Senza switch si vedrebbe solo 1 modulo su 4. | `lspci`, manuale della scheda madre |
-| 6 | **~~Microchip `PM40028B1-F3EI` / `PM40036B1-F3EI`~~ *(SUPERATA dalla #11 / `D-12`)*** | Scelta iniziale Gen 4 server, poi sostituita per blocco NDA Microchip, costo alto (~$243), package `753-BBGA` e consumo (~15 W). | `D-12` |
-| 7 | **Ring AXLink apribile con 2x `MCIO 4i` diretti (`J_BRIDGE_A` su `PCB-A`, `J_BRIDGE_B` su `PCB-B`)** | Evita mux attivi a 32 GT/s e taglia il numero di accoppiamenti MCIO sul ramo `M3_c0 <-> M3_c1` da 6 a **2 soli mates** (~18.5 dB totali @ 16 GHz contro 28-36 dB di budget). Con 1 scheda si usa `TorusLoop-A4` (Ring 4 nodi); con 2 schede `TorusBridge-A8` (Ring 8 nodi). | `docs/calc/check_a4.py`, analisi perdita canale 16 GHz |
-| 8 | **`PHY0` su Switchtec PCIe + `PHY1/PHY2` su AXLink (invece di `PHY3` PCIe 3.0 x1 per host)** | Mantiene un piano B garantito per il sistema da 1 TB: se AXLink 1.0 fosse limitato via SDK a 4 nodi per dominio, tutti gli 8 nodi hanno comunque uplink PCIe Gen 4 x4 verso lo Switchtec e possono eseguire `2x TP=4 (AXLink) + PP=2 (PCIe)` fin dal giorno 1. | Analisi rischi software e `a256s-docs/high_speed.md` |
-| 9 | **4x buck locali `12 V -> 5.0 V` (20 A) + distribuzione `12 V` da `12V-2x6`** | Ogni A256S richiede fino a 15 A @ 5 V (60 A totali per scheda): distribuire 60 A a 5 V su PCB creerebbe perdite e cadute di tensione inaccettabili. Convertire localmente da 12 V a `< 10 mm` dagli 82 pin `VSYS_5V0` mantiene efficienza ~93% e basso ripple. | `a256s-docs/power_thermal.md` |
-| 10 | **M.2 2230 NVMe su `PHY3` (PCIe 3.0 x1) per boot/pesi 128 GB** | La variante A256S da 128 GB non monta eMMC (solo 16 MB QSPI NOR). Dedicare `PHY3` a uno storage NVMe locale per modulo evita di sacrificare porte PCIe 5.0/AXLink e azzera il collo di bottiglia di caricamento pesi su host PCIe 3.0 x4 con 24 GB RAM. | `a256s-docs/configurations.md`, `high_speed.md` |
-| 11 | **Switch zero-NDA Diodes `PI7C9X3G808GPCHFCEX` (PCIe 3.1 Gen 3, `x4` up + `4x x1` down)** | Elimina il blocco NDA Microchip (`MC-1..MC-5` chiusi): datasheet **`DS43471`** pubblico, ~$50-$55 in stock DigiKey (~460 pz), `196-HFCBGA 15x15 mm`, `2.9 W` (rimuove dissipatore 25 mm e M.2 2280 aux), `J_INT1` ridotto a `MCIO 4i`. **0% penalizzazione inferenza** su AXLink 32 GT/s (`< 0.2%` decode / `< 1.5%` prefill 8k in `PP=2`). Usare suffisso attivo `CHFCEX` (non `BHFCEX`). | `D-12`; `DS43471`; `docs/calc/check_a4.py` |
-| 12 | **Socket LPCAMM2 644-pin JEDEC `JESD318` bloccati (`CMM5C1001001A` / `2513067-1`)** | Second-source immediato e disponibile a catalogo: **Amphenol FCI `CMM5C1001001A`** (~20.69 EUR Mouser, backplate `CMM5BP00X`, App Spec `S-DDR-016`) e **TE Connectivity `2513067-1`** (~20.50 EUR Mouser/DigiKey, DXF/STEP/3D PDF pubblici). `1.00 x 1.38 mm`, `1.0 A/pin` (`82 A` max), `LLCR <= 50 mOhm` (`<= 0.61 mOhm` parallelo -> `9.15 mV @ 15 A`), coppia `0.18 +/- 0.015 N*m`. | `D-13`; datasheet Amphenol/TE |
-| 13 | **Minimizzazione costo PCB: stack-up unificato 8-layer `JLC08161H-3313` + laminato Tier A/B (fasce superate da `D-30`, riga 17)** | Sostituisce 12L/10L Megtron 6 HVLP (`~$1.800-$3.200+`/5 set) con unico 8L (`1 oz` ext / `0.5 oz` int, POFV gratuito, ENIG + `30 deg` bevel rev-1). **Tier A `S1000-2M` = solo prototipi Rev-1** (`-20.5..-21.5 dB`, `~$220-$380`/5 set); **Tier B `FR408HR`/`TU-872SLK` = obbligatorio in produzione** (`-18.2..-18.7 dB`, richiede ricalcolo W/S e nuovi Gerber). | `D-14, D-17`; `docs/calc/check_a4.py` |
-| 14 | **Arbitrato 6 specialisti Rev. 1.3 (`D-15..D-18`): meccanica, `0201`/`L8`, BOM** | **Vietate tasche fresate sull'8L** (`AX-5` hold per socket `1.69 mm` vs `1.00 mm`/`1.13 mm` DRAM); **6x MCIO 4i Right-Angle**; **patch `GND` `L3` sotto `0201`** (`h_eff = 0.215 mm`); **`PHY1` planare `L6` (zero backdrill)** + guardia `0.50 mm`; **busbar `+12V_AUX` `L8 1 oz` sud**; BOM base: **`STM32G030C8T6`**, **`TPS259850RQPR` + `SMDJ14A`**, **`TPS566238PRQF`**, HS switch `$0.80` `15x15x10 mm`, `4x 330 uF <= 9 mOhm` + `24x 0402` su `L1`. | `DESIGN_SPEC.md` `D-15..D-18`; `docs/bom_carrier_a4.md` |
-| 15 | **Rev. 1.4 (`D-19..D-21`): datasheet verificati, `1x2 SFP+` + `4x M.2` preservati, BOM `$340.57`** | `DS43471 Rev 7-2` (`196-HFCBGA` pitch/ball map, `3.70 A @ 0.95 V`, `0.26 A @ 1.8 V`, `theta_JA=9.38 C/W` w/ HS), `DS12991 Rev 6` (48/48 pin `STM32G030C8T6`), `TPS259850RQPR` (`RQP0026A` p. 68), `TPS548B28RWWR` promosso primario (`-$5.20`, dual-side `L8` pad), `AK7HAF1 + 2x PI6CB33802ZLIEX` (`86.0 typ / 95.4 max fs`), **`D-19`** `PCA9306DCU` + `2N7002`, **`D-20`** `PHY1` `84 mm` planare `L6`, **`D-21`** gabbia `1x2 SFP+` (`2x 10GBASE-R`) in Slot 1 condivisa con `J_M2_0/1` via `2x TMUXHS4212RKS` mantenendo **tutti e 4 gli slot M.2 2230 NVMe**. | `docs/bom_carrier_a4.md`; `docs/calc/check_a4.py` |
-| 16 | **Rev. 1.4 (`D-22`): Architettura termica e dissipatore SolidCraft (`88 x 176 x 17.80 mm`, 48 alette)** | Modello esatto `eps-NTU` isotermo (`docs/calc/thermal_a4.py`) ha dimostrato che `76 x 13.8 mm` raggiunge `dP = 26.6..32.1 mmH2O` (`R_th,sa = 0.138..0.159 C/W`). Estensione del nucleo alettato a **`88.0 mm`** (`Y_kicad = 19.5..107.5 mm`, margine `>= 1.83 mm` da tutti i 6 RA MCIO 4i) con **`2x 1.50 mm` piastre VC C1100 + `48` alette `0.20 mm` x `14.80 mm`** (`s_fin = 1.67 mm`): **`R_th,sa = 0.1251 C/W`**, **`dP = 23.66 mmH2O`**, **`T_TTP = 74.4 C` @ `215 W, 45 C`**. CAD B-Rep in **SolidCraft v0.47.0** (`266` corpi, **`0` interferenze**), doppia modalita 4U passiva / ATX attiva (dual fan `33.8 mm` Z). | `docs/thermal_cooling_design_a4.md`; `hardware/mechanical/toruscore_a4_cooling.sc` |
-| 17 | **Rev. 1.6 (`D-30..D-33`, 29/12/2026): laminato economico, finestre, connettori reali, bordo** | **`D-30`** laminato **Nan Ya `NP-175F` (TG170)** per prototipi e produzione: 5 set `$382.28` contro `$491.98` di `S1000-2M`, perdita stimata `0.080 dB/mm` a 16 GHz; `FR408HR`/`TU-872SLK` non piu obbligatori. **`D-31`** finestre nel carrier sotto i SOM approvate dal proprietario (supera `D-15`). **`D-32`** connettori reali: TE `1-2199230-6`, Molex `100113-0220` + 2x TE `1888247-1`, GCT `USB4105-GF-A`. **`D-33`** rame a `0.30 mm` da bordo e finestre, dita `0.20 mm`. | `DESIGN_SPEC.md` 3.1, 6; `docs/status.md` |
-| 18 | **Rev. 1.7 (`D-34`, 30/12/2026): ponticelli rigidi al posto dei cavi MCIO** | I sei connettori MCIO e i tre cavi interni sono eliminati. Entrambe le schede portano contatti a pettine rientrati nel bordo superiore, con fresature ai lati, e un ponticello rigido li unisce: `TorusBridge-A4` per una scheda (`200 x 39.64 mm`, 8 prese), `TorusBridge-A8` per due schede (`200 x 81.28 mm`, 16 prese). Prese TE `2327679-1`, passo `0.60 mm`. Un solo pezzo rimovibile a macchina spenta, nessun cavo a 32 GT/s, stesse schede per A4 e A8. Supera le decisioni 4 e 7. | `docs/bridges.md`; `docs/calc/check_bridge17.py`; `docs/calc/si_bridge17.py` |
-| 19 | **Rev. 1.7 (`D-35`): staffa con griglia di uscita** | La staffa dual-slot aveva una finestra aperta. Ora ha una griglia di 31 fori rettangolari arrotondati (`5.3 x 6.6 mm`, setti da `0.9 mm`): area libera `1055 mm2`. Una prima versione con 50 fori esagonali da `4.5 mm` e stata scartata: il calcolo 3D ha mostrato circa `240 Pa` di perdita in uscita e il modulo oltre `80 C`. Le perdite di aspirazione, rampe e griglia sono ora nel modello termico: la portata reale e `21.0 CFM` e l'aria in ingresso non deve superare `42 C`. | `docs/calc/thermal_a4.py`; `docs/calc/flow3d_a4.py`; `hardware/scripts/build_cooling_solidcraft.py` |
-| 20 | **Rev. 1.7 (`D-36`): fissaggio dei moduli con viti e colonnini** | Ogni modulo A256S e fissato con 5 viti `M2.5 x 6` (ISO 7045) in colonnini filettati posati nella piastra posteriore. Il connettore a pressione appartiene al modulo: sul carrier ci sono solo piazzole e fori. Barre di appoggio in alluminio con film isolante dietro i due connettori di `PCB-A`. Coppia `0.18 +/- 0.015 N m`, prima i moduli e poi il dissipatore. Coppia e altezza sono `[TO-VERIFY]` con Axera e TE. | `hardware/scripts/build_cooling_solidcraft.py`; `docs/thermal_cooling_design_a4.md` |
-| 21 | **Rev. 1.7 (`D-37`): `J_PWR_INT_B` sul bordo superiore di `PCB-B`** | Nella Rev. 1.6 il connettore a 12 V di `PCB-B` era dentro il condotto di aspirazione, con un induttore e un diodo davanti alla spina: il cablaggio non poteva passare. Ora i due connettori a 6 poli sono uno sopra l'altro sul bordo superiore e li unisce un cablaggio di circa `65 mm` (6 fili 16 AWG). | `hardware/TorusCore_A4_Mezz`; `docs/thermal_cooling_design_a4.md` |
-| 22 | **Rev. 1.7 (`D-38`, 30/12/2026): A8 e una proposta, da approvare da Axera** | La documentazione pubblica di Axera descrive solo sistemi AXLink da 2 e 4 moduli; un anello da 8 moduli su due schede non e confermato. Il prodotto e la scheda `A4`. Due schede lavorano come due anelli indipendenti da 4, ognuno con il suo `TorusBridge_A4`. Il ponticello `TorusBridge_A8` resta nel progetto come proposta: usa gli stessi contatti e non cambia nulla sui carrier. Niente ordine prima dell'approvazione di Axera e della soluzione per la perdita a 32 GT/s. | `docs/bridges.md`; `DESIGN_SPEC.md` 5 |
-| 23 | **Rev. 1.7 (`D-39`): blocchi di alluminio, pad e dissipatori SSD** | Ogni memoria tocca un blocco in rilievo con un pad termico, i quattro processori usano pasta termica, ogni SSD ha un piccolo dissipatore nel condotto. L'isolante sta sulle due piastre di alluminio, nessun foglio tra modulo e scheda. | `hardware/scripts/build_cooling_solidcraft.py`; `docs/calc/thermal_a4.py` |
-| 24 | **Rev. 1.7 (`D-40`): contatti del modulo dal disegno Axera R4** | Contatti, fori e quattro asole per modulo seguono `A256S_3106B_TOP_DDR_R4`. Le finestre sotto le memorie restano, in attesa di conferma Axera. | `DESIGN_SPEC.md` |
-| 25 | **Rev. 1.7 (`D-62..D-65`, 31/12/2026): parti disponibili e piu economiche, ultime impronte controllate** | Cinque condensatori Panasonic `6TPF330M9L` (`9 mOhm`) per modulo al posto di quattro da `6 mOhm`: `$37.72` contro `$133.44` per scheda, gradino di `10 A` a `49 mV` con parti vecchie. Oscillatore TI `LMK6HA10000ADLER` (`70 fs` max con il filtro PCIe 5.0). Gabbia SFP+ `UMAX7212401`. Connettori a 12 V Molex `219116-0161` e `212528-0600` con impronte dai disegni del produttore. Costo per scheda da `$499.33` a `$396.37`. | `docs/bom_carrier_a4.md`; `DESIGN_SPEC.md`; `docs/calc/pdn_5v.py` |
-| 26 | **Rev. 1.7 (`D-67`, 1/1/2027): piste veloci di `M2` piu corte** | Le otto piste a 32 GT/s tra `M2` e il ponticello hanno su `PCB-B` un percorso nuovo: fino a `17 mm` di rame in meno e 6 via per filo sulle due schede, prima da 6 a 12. Gli otto condensatori `C_M2_P2T0..3` stanno ora dietro i contatti del ponticello. Caso peggiore da `29.7` a `29.0 dB`, piste oltre 28 dB da 8 a 5; con il laminato di `D-46` il margine sale da `0.76` a `1.11 dB`. Stesse parti, stesso costo. | `DESIGN_SPEC.md`; `docs/simulations/signal-integrity.md` |
+The Axera A256S is a finished module with processor, memory and supplies. So the project needs no own module board, no own chip design and no own driver. The FPGA card could also only write the answer: a graphics card in the PC had to read the question first.
 
----
+## Two boards with one heatsink
 
-## 3. Alternative Valutate e Riservate
+- **Why two boards.** A module measures 78 x 78 mm. Four of them in a row need 312 mm, the whole length of a card, and nothing else would fit. On the back of a card only 2.67 mm are allowed. So two boards face each other with two modules each.
+- **Why one heatsink between them.** It touches all four modules and uses the whole air. The heat is spread over four chips of 35 x 35 mm, about 4 W on each square centimetre, which air can cool.
+- **Why two slots.** Two cards then fit in a normal ATX PC, at the normal distance of 40.64 mm.
 
-- **Cubo 3D `Q_3` puro (grado 3 su tutte e 3 le porte `PHY0/1/2`) con host su `PHY3` (PCIe 3.0 x1):** scartata come baseline perche, se AXLink 1.0 non supportasse 8 nodi o se il runtime `AXCL` richiedesse `PCIe5-0` come Endpoint, la scheda resterebbe bloccata. Puo essere rivalutata in una futura Rev. 2 solo se Gate 0 conferma pieno supporto AXLink multi-hop 8+ nodi e `AXCL` su `PHY3`.
-- **Scheda carrier `TorusCore-A2` (2 moduli single-side, 1 solo PCB) + 4 schede per 1 TB:** piu semplice meccanicamente, ma richiede **4 slot x16** in 8 slot fisici per raggiungere 1 TB (impossibile su workstation ATX standard con chipset Z370). Rimane comunque valida come **fase intermedia di bring-up** popolando solo `PCB-A` (`M0, M1` = 256 GB) a Gate 4.
+## A PCIe switch on the card
 
-## 4. Revisioni Arbitrate `pcb-pm` (G1-G3, Rev. 1.2)
+- **Why a switch (`D-02`).** Without it the PC would have to divide its slot into four parts. Many older PCs cannot do this and would see only one module.
+- **Why this one (`D-12`).** The Diodes `PI7C9X3G808GP` has a public data sheet, needs 2.9 W and costs about $50. The first choice, a Microchip switch, needed a secrecy agreement, 15 W and $243.
+- **What it costs in speed.** Almost nothing. The heavy data between the modules goes over the ring. Only the loading of a model is limited, to about 3.5 GB/s, and the SSDs of the modules avoid even this.
 
-Tutte le decisioni emerse dalla revisione tecnica (architettura, producibilita, alimentazione, EMC, integrita dei segnali e alta velocita) sono registrate in **`DESIGN_SPEC.md` (`D-01..D-24`)**:
+## A ring without active chips
 
-- **`D-01..D-22`:** `12V-2x6` `SENSE0/1` letti da `U_MCU`, eFuse `>= 25 A` (+ `2 A/4 A` su `+12V_SLOT`), 2x buck `3.3 V 6 A`, `J_PWR_INT` 6-pin `>= 25 A`, `PCB-A`/`PCB-B` **8-layer unificato `JLC08161H-3313` (`1.570 mm` dielettrico)**, laminato **Tier A `S1000-2M` / Tier B `FR408HR` (`D-14`, superato da `NP-175F`, `D-30`)**, **`L6` stubless `0.250 mm`**, `0.5 oz` interno + **POFV gratuito**, switch **`PI7C9X3G808GPCHFCEX` (`D-12`)**, `1x2 SFP+` + `4x M.2 2230` (`D-21`), clock domain separato (`AK7HAF1` + `2x PI6CB33802ZLIEX`), riposizionamento `J_INT2`/`J_INT1` (`MCIO 4i` RA), e bonding 0V multipunto.
-- **`D-23` (Rev. 1.4 - Conformita PCIe CEM x16 + 100% 3D STEP):** Allineamento `J_PCIE` esatto a **PCI-SIG PCIe CEM Rev. 4.0/5.0/5.1 x16** (`X_B1 = 45.65 mm`, notch `56.20..58.10 mm`, pad corti PRSNT `A1/B17/B31/B48/B81`, gradino `12.75 mm`, spessore nominale `1.57 mm`, regola `Edge_Clearance_PCIe_Fingers = 0.200 mm` + `min_copper_edge_clearance = 0.20 mm`). Copertura **100% modelli 3D STEP** (`22` custom B-Rep + KiCad stdlib) e assieme completo SolidCraft `toruscore_a4_full_assembly.{json,sc,step}` (`0` clash cross-componente raffreddamento vs PCB).
-- **`D-24` (Rev. 1.4 - Dissipatore silenzioso 42 alette + PWM `25 kHz` + Verifica online LPCAMM2):** Ottimizzazione Pareto `80.0 x 176.0 x 17.80 mm`, **`42` alette C1100 Cu da `0.15 mm` (`s_fin = 1.80 mm`, `dP = 22.77 mmH2O`, `-15.4%`, `R_th,sa = 0.1351 C/W`)**, regolazione **`STM32G030C8T6` `25 kHz` PWM** con isteresi `3 C` e slew `+6%/-2.5%/s` su **`2x San Ace 40 9GA0412P3J01`** (`40x40x28 mm`, Mode B1: `27.7 dBA` idle, `37.1 dBA` decode, `43.6..46.6 dBA` 200..215 W, `52.2 dBA` @ `45 C` con riserva 20%) o **`1x San Ace B97 9BMB12P2S01`** (`97x97x33 mm` blower, Mode B2). Verifica online **JEDEC `JESD318 / SO-032`**: `CMM5C1001001A` / `2513067-1` confermati `1.00 mm` (i socket `1.85..7.50 mm` sono DDR5 CAMM2), rafforzando **HOLD `AX-5`**.
+- **Why a ring.** Each module has three fast ports. One goes to the PC switch, two are left for the neighbours. With two neighbours for each module, a ring is the natural shape.
+- **Why no chip in the path.** Switches for 32 GT/s are expensive and add loss. Here the ring is closed by the bridge itself.
+- **Why `PHY0` goes to the PC.** With this the card still works if AXLink allows fewer modules than expected: every module can also be reached over PCIe.
+- **No redrivers (`D-68`).** In the model all lanes have enough reserve. See [the reasons](simulations/signal-integrity.md#are-redrivers-needed).
+
+## A rigid bridge in place of cables
+
+Until revision 1.6 three short cables and six connectors joined the two boards. Since revision 1.7 one rigid board is pushed on from above (`D-34`):
+
+- one part in place of nine, and no cable for 32 GT/s;
+- the same carrier boards work alone and in pairs;
+- it is fitted and removed with the PC switched off.
+
+The contacts are recessed in the board edge, so the card does not become taller. The tall bridge for two cards is a **proposal, pending Axera approval** (`D-38`): the public Axera documents describe only systems of two and four modules.
+
+## Low-cost boards
+
+- **One stack for both boards (`D-14`).** Eight layers, made by a large low-cost maker. The first plan had 10 and 12 layers in a low-loss laminate, for $1,800 to $3,200 for five sets. Now five sets cost $382.28.
+- **Normal laminate (`D-30`).** `NP-175F` for both carriers. Only the small bridge uses a low-loss laminate (`D-46`), because every lane through the bridge needs it and the bridge is small.
+- **32 GT/s lanes on a deep layer (`D-06`).** Almost no unused piece of via remains, so no expensive back-drilling is needed.
+- **Windows under the modules (`D-31`).** The memory chips on the lower face of a module are higher than the gap to the board. Openings in the board solve this, and through them the backplates cool the memory. Axera must still confirm them (`AX-5`).
+
+## Power next to each module
+
+- **12 V travels, 5 V is made on the spot.** Four modules can take 60 A at 5 V. Over the length of the board this would waste much power, so each module has its own converter close by.
+- **Two 12 V branches (`D-04`).** One for each board, each with an electronic fuse. A fault on one board does not overload the other.
+- **Cable and slot stay separate.** The slot feeds only the PCIe switch and the controller. So the controller can check the cable before it starts the modules (`D-03`).
+
+## One shared heatsink and two fan kits
+
+- **Copper with vapour chambers (`D-29`).** They spread the heat between the modules in cool and in warm air. 44 fins are the best balance between cooling and airflow.
+- **Closed duct and grille (`D-35`).** All the air passes the fins and leaves the PC. A first grille with 50 small holes lost too much pressure, the present one has 31 larger holes.
+- **Two kits of the same size (`D-48`).** A quiet one for rooms up to 35 °C, a stronger one for warm rooms. Normal PC fans do not have enough pressure for this heatsink.
+
+See [cooling design](thermal_cooling_design_a4.md).
+
+## Protection in hardware and in software
+
+The modules must never run without cooling. So the rule exists twice: as a circuit that works without the controller (`D-42`) and in the [firmware](../firmware/README.md) (`D-66`). A new controller without firmware cannot switch the modules on (`D-53`).
+
+## Parts that are in stock
+
+Every part must be available from a normal shop, if possible from more than one maker. Parts may change when prices or stock change. Examples from 2026-12-31 (`D-62` to `D-65`):
+
+- five common capacitors for each module in place of four special ones: $37.72 in place of $133.44 for one card;
+- an oscillator with known quality and three makers in place of one without stock;
+- an SFP+ cage that is still made.
+
+The parts of one card cost $396.37, before these changes $499.33. See the [parts list](bom_carrier_a4.md).
+
+## Rejected ideas
+
+- **Three links for each module (cube of eight modules).** More bandwidth between the modules, but then the PC would depend on the slow port `PHY3`. If AXLink or the software did not support it, the card would not work at all.
+- **A smaller card with two modules.** Simpler to build, but 1 TB would need four cards and eight slots. PCB-A alone works almost like this card and is the first step of the [tests](toruscore_a4_spec.md#order-of-the-tests).
+- **No switch, slot divided by the PC.** Works only in some PCs.
+- **Low-loss laminate for all boards.** Too expensive for the small gain.
+- **Redrivers.** More cost, more heat and two more transitions in every lane, without need.
+- **Round capacitors with wires.** About $35 less for one card, but 8 mm high, and only 6.7 mm are free under the heatsink.
+
+## Revisions
+
+- **1.0 to 1.3.** First plan with Axera modules, PCIe switch, 8-layer boards, parts list.
+- **1.4.** Two SFP+ ports, controller and power chips chosen, first complete cooling design in 3D.
+- **1.5.** First complete routing of both boards, much less loss in the supply copper.
+- **1.6, 2026-12-29.** Official 3D model of the module, windows under the modules, `NP-175F`, real connectors, closed air duct.
+- **1.7, 2026-12-30.** Bridge in place of cables, grille, modules held by screws, one pad for each memory chip. First review: cooling protection in hardware, two fan kits, retimer.
+- **1.7, 2026-12-31.** Second review with 38 corrections, firmware, cheaper parts, new footprints for the 12 V connectors.
+- **1.7, 2027-01-01.** Shorter lanes between `M2` and the bridge (`D-67`), vias of neighbouring lanes moved apart (`D-68`).

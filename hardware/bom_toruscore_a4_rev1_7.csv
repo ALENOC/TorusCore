@@ -1,5 +1,5 @@
 section,quantity,references,board_value,footprint,maker,part_number,unit_usd,total_usd,source,stock,note
-Boards,1,"PCB_A, PCB_B",,,JLCPCB,"8 layers, JLC08161H-3313, NP-175F",76.46,76.46,quote 2026-12-29,,"Set of the two bare boards, five sets 382.28 USD, without shipping and tax"
+Boards,1,"PCB_A, PCB_B",,,JLCPCB,"8 layers, JLC08161H-3313, NP-175F",76.46,76.46,quote 2026-12-29,,"Set of the two bare boards. Five sets cost 382.28 USD, without shipping and tax"
 Chips,1,U_SW,PI7C9X3G808GPCHFCEX,Diodes_HFCBGA-196_15x15mm_14x14_P1.0mm,Diodes,PI7C9X3G808GPCHFCEX,56.04,56.04,DigiKey,340,PCIe switch. 45.91 USD from 10 pieces. New stock takes 40 weeks. No second source
 Chips,1,U_RT_SFP1,DS110DF111SQ/NOPB,TI_WQFN-24_RTW_DS110DF111,TI,DS110DF111SQ/NOPB,17.1,17.10,LCSC,161,"Retimer of SFP+ port 1. 24.50 USD at DigiKey (2,521 in stock)"
 Chips,2,U_CLK_A U_CLK_B,PI6CB33802ZLIEX,Diodes_TQFN-48_6x6mm_P0.4mm_EP,Diodes,PI6CB33802ZLIEX,4.21,8.42,DigiKey,"24,000","Clock buffer, 8 outputs, 85 Ohm, 48-TQFN 6 x 6 mm. Price from 10 pieces"
@@ -19,21 +19,21 @@ Chips,1,U_TEMP_EXH,LM75BD,SOIC-8_3.9x4.9mm_P1.27mm,NXP or compatible,LM75BD,0.36
 Power,2,U_EFUSE_A U_EFUSE_B,TPS259850RQPR,TI_VQFN-HR-26_RQP_TPS259850,TI,TPS259850RQPR,6.92,13.84,DigiKey,"2,618","12 V main fuse chip, 60 A. Price from 10 pieces"
 Power,4,L_DM_M0 L_DM_M1 L_DM_M2 L_DM_M3,0.47uH_SRP7028A,Bourns_SRP7028A,Bourns,SRP7028A-R47M,2.03,8.12,LCSC,89,"Input filter. Irms 17.5 A, Isat 26 A. Checked alternate: SRP7028AA-R47M, about 0.80 USD, same pads, Isat 20 A, needed 7 A"
 Power,4,U_POL_M0 U_POL_M1 U_POL_M2 U_POL_M3,TPS548B28RWWR,TI_VQFN-HR-21_RWW_TPS548B28,TI,TPS548B28RWWR,1.59,6.36,LCSC,"19,435","5 V converter, 20 A, one for each module"
-Power,4,L_POL_M0 L_POL_M1 L_POL_M2 L_POL_M3,1.2uH_SRP1038A,Bourns_SRP1038A,Bourns,SRP1038A-1R2M,1.1,4.40,estimate,,"Irms 17 A, Isat 33 A, 10 x 10 x 3.8 mm"
+Power,4,L_POL_M0 L_POL_M1 L_POL_M2 L_POL_M3,1.2uH_SRP1038A,Bourns_SRP1038A,Bourns,SRP1038A-1R2M,1.1,4.40,estimate,,"Inductor of the 5 V converters. Irms 17 A, Isat 33 A, 10 x 10 x 3.8 mm"
 Power,2,U_EFUSE_FAN U_EFUSE_SLOT,TCKE812NA,VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm,Toshiba,"TCKE812NA,RF",0.9,1.80,LCSC,"5,307",Fuse chip of the slot 12 V and of the fans
-Power,3,L_3V3_A L_3V3_B L_FAN,2.2uH_SRP7028A,Bourns_SRP7028A,Bourns,SRP7028A-2R2M,0.56,1.68,LCSC,625,
+Power,3,L_3V3_A L_3V3_B L_FAN,2.2uH_SRP7028A,Bourns_SRP7028A,Bourns,SRP7028A-2R2M,0.56,1.68,LCSC,625,Inductor of the 3.3 V converters and of the fan supply
 Power,3,U_3V3_A U_3V3_B U_SW_0V95,SY8388ARHC,Silergy_QFN-16_2.5x2.5mm_P0.45mm_SY8388A,Silergy,SY8388ARHC,0.52,1.56,LCSC,"2,088","3.3 V on both boards and 0.95 V of the switch, 8 A"
 Power,4,D_OVP_M0 D_OVP_M1 D_OVP_M2 D_OVP_M3,SMDJ6.0A,D_SMC,any,SMDJ6.0A,0.29,1.16,LCSC,"5,805",5 V clamp of each module
 Power,4,F_M0 F_M1 F_M2 F_M3,0453010.MR_10A,Fuse_Littelfuse-NANO2-451_453,Littelfuse,0453010.MR,0.25,1.00,LCSC,"2,380",10 A fuse of each module
-Power,1,L_SW_0V95,1.0uH_SRP7028A,Bourns_SRP7028A,Bourns,SRP7028A-1R0M,0.79,0.79,LCSC,754,
+Power,1,L_SW_0V95,1.0uH_SRP7028A,Bourns_SRP7028A,Bourns,SRP7028A-1R0M,0.79,0.79,LCSC,754,Inductor of the 0.95 V converter of the PCIe switch
 Power,1,U_SW_3V3,SY8303AIC,TSOT-23-8,Silergy,SY8303AIC,0.7,0.70,LCSC,"77,290",3.3 V supply of the switch
 Power,1,D_TVS_AUX,SMDJ12A,D_SMC,Littelfuse,SMDJ12A,0.61,0.61,LCSC,"2,235",12 V input clamp
 Power,1,U_SW_1V8,AP7361C-18Y5-13,Diodes_SOT-89-5_AP7361C,Diodes,AP7361C-18Y5-13,0.34,0.34,estimate,,"1.8 V of the switch, SOT-89-5"
 Power,2,D_ESD_FAN0 D_ESD_FAN1,PESD15VL2BT,SOT-23,Nexperia,"PESD15VL2BT,215",0.15,0.30,LCSC,"79,359",Fan connector protection
 Power,1,D_TVS_FAN,SMDJ14A,D_SMC,any,SMDJ14A,0.28,0.28,LCSC,"2,962",Fan supply clamp
-Power,8,Q_FAN0_PWM Q_FAN1_PWM Q_ILK1 Q_ILK2 Q_LED_BRG Q_LED_HB Q_TACH0 Q_TACH1,BSS138,SOT-23,any,BSS138,0.03,0.24,LCSC,"497,905",
+Power,8,Q_FAN0_PWM Q_FAN1_PWM Q_ILK1 Q_ILK2 Q_LED_BRG Q_LED_HB Q_TACH0 Q_TACH1,BSS138,SOT-23,any,BSS138,0.03,0.24,LCSC,"497,905","Small transistor for fans, lights and the cooling interlock"
 Power,2,D_OVP_3V3_A D_OVP_3V3_B,SMAJ3.5A,D_SMA,any,SMAJ3.5A,0.1,0.20,estimate,,3.3 V clamp
-Power,3,L_SFP0 L_SFP1 L_SW_3V3,4.7uH_3015,L_Changjiang_FNR3015S,Changjiang,FNR3015S4R7MT,0.04,0.12,LCSC,"73,325",
+Power,3,L_SFP0 L_SFP1 L_SW_3V3,4.7uH_3015,L_Changjiang_FNR3015S,Changjiang,FNR3015S4R7MT,0.04,0.12,LCSC,"73,325",Inductor of the SFP+ supply filters and of the 3.3 V converter of the PCIe switch
 Power,2,D_EFUSE_OUT_B D_FAN_FLY,SS34,D_SMA,any,SS34,0.04,0.08,LCSC,"380,471","Schottky diode in SMA, surge current above 50 A (LCSC C908680: 80 A)"
 Power,1,D_ESD_USB,RClamp0524P,USON-10_2.5x1.0mm_P0.5mm,Semtech or compatible,RCLAMP0524PATCT,0.06,0.06,LCSC,"156,058",USB-C protection
 Connectors,4,M0 M1 M2 M3,A256S_LPCAMM2_644P,Axera_A256S_LPCAMM2_644P,TE,2513069-1,22.5,90.00,estimate,,Module connector. HOLD: do not buy before Axera confirms the part (AX-5)

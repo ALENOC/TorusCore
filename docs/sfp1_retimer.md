@@ -14,7 +14,7 @@ Port 1 is far from its module, about 250 mm of copper. Without help the signal l
 | | |
 | :--- | :--- |
 | Data rates | 1.25 and 10.3125 Gb/s only. 2.5 Gb/s does not pass. The control bus (SMBus) is not wired |
-| Input equalizer | Up to 34 dB of boost at 5.65 GHz |
+| Input equaliser | Up to 34 dB of boost at 5.65 GHz |
 | Output, as strapped | 700 mV on both outputs, 0 dB of de-emphasis toward the module, -3.5 dB toward the cage |
 | Supply | 3.3 V, 170 mA typical (0.56 W), up to 300 mA while it searches the signal |
 | Price and stock | $17.10 for one, 161 in stock (LCSC, 2026-12-31). $24.50 at DigiKey |
@@ -29,7 +29,7 @@ Each row is one copper path plus 0.65 dB for the connector or for the switch chi
 
 | Path | First layout, at 5.156 GHz | Now, largest in the band | Limit |
 | :--- | ---: | ---: | ---: |
-| Receive, cage to retimer | 8.38 dB | **6.08 dB** | 8.2 dB |
+| Receive, cage to retimer | 8.38 dB | **6.09 dB** | 8.2 dB |
 | Receive, retimer to module | 5.11 dB | **3.98 dB** | 8.2 dB |
 | Transmit, module to retimer | 4.02 dB | **3.78 dB** | 8.2 dB |
 | Transmit, retimer to cage | 6.75 dB | **5.81 dB** | 8.2 dB |
@@ -48,12 +48,12 @@ The loss is flat up to 5.16 GHz. The first layout had 13 vias on each wire of th
 | `VDD` (21, 22) | Internal 2.5 V output, 2 x 220 nF. Do not connect it to a supply |
 | `LPF_CP/REF_A` (2, 1) and `_B` (17, 18) | 22 nF between the two pins of each channel |
 | `REFCLK_IN` (14) | 25 MHz oscillator `ECS-2520MV-250-CN-TR`, 3.3 V |
-| `ENSMB` (3) and `DEMA` (4) | Tied together, 499 Ohm to GND: settings by resistors, no software |
-| `LBK` (6) | 1 kOhm to 3.3 V: A to A, B to B |
+| `ENSMB` (3) and `DEMA` (4) | Tied together, 499 Ω to GND: settings by resistors, no software |
+| `LBK` (6) | 1 kΩ to 3.3 V: A to A, B to B |
 | `DEMB` (5) | Left open |
-| `VODA`, `VODB` (9, 10) | Tied together, 10 kOhm to GND |
+| `VODA`, `VODB` (9, 10) | Tied together, 10 kΩ to GND |
 | `LOCK` (16) | Test point `TP_RT1_LOCK` |
-| `LOS` (13) | 10 kOhm to 3.3 V, test point `TP_RT1_LOS` |
+| `LOS` (13) | 10 kΩ to 3.3 V, test point `TP_RT1_LOS` |
 | Pad (25) | GND, nine vias |
 
 Capacitor types: 220 nF X5R 10 %, 22 nF X7R, 10 uF X5R.

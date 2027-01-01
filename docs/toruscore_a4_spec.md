@@ -1,332 +1,178 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# TorusCore-A4 / TorusCore-A8 (TCA-4M / TCA-8M): Specifica Ingegneristica Completa, Rev. 1.7
+[TorusCore](../README.md) / How the card works
 
-> **Historical document (in Italian).** It explains how the project started. The current values are in [DESIGN_SPEC.md](../DESIGN_SPEC.md) and in the [status page](status.md).
+# How the card works
 
-> **`TorusCore-A8` e una proposta, da approvare da Axera (`D-38`):** i documenti pubblici di Axera descrivono solo sistemi da 2 e 4 moduli. Tutte le parti di questo documento su 8 moduli, 1 TB per un solo modello e `TorusBridge_A8` descrivono la proposta, non una funzione disponibile.
->
-> **Rev. 1.7 (30/12/2026, `D-34`..`D-37`):** i collegamenti tra le schede non usano piu connettori MCIO e cavi. Entrambi i carrier hanno contatti a pettine sul bordo superiore e un ponticello rigido rimovibile: `TorusBridge_A4` per una scheda, `TorusBridge_A8` per due. Descrizione, piedinatura e verifiche: [bridges.md](bridges.md). Le parti di questo documento non citate qui restano storiche dove `DESIGN_SPEC.md` dice altro.
+This page describes the whole system: the modules, the two data paths, power, clocks, start and software. The exact rules for the boards are in the [design specification](../DESIGN_SPEC.md), the reasons for the choices on the page [design choices](decisions_a4.md).
 
-- **Obiettivo, in ordine di priorita:** massima capacita RAM su scheda PCIe standard, massima banda di memoria e potenza di calcolo (prefill + decode), compatibilita universale con schede madri datate (senza PCIe bifurcation, es. PCIe 3.0 x4) e moderne, **switch PCIe economico zero-NDA**, **minimo costo di produzione PCB** (stack-up unificato 8-layer `JLC08161H-3313`) e **BOM carrier `$337.47/scheda`** (stima della Rev. 1.3, oggi `$396.37`: `docs/bom_carrier_a4.md`).
-- **Architettura:** carrier PCIe FHFL Dual-Slot a sandwich (`PCB-A` + `PCB-B`) per **4 moduli Axera A256S (AX8860P SOM)** con switch PCIe 3.1 Gen 3 zero-NDA **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (`DS43471`) e **Ring AXLink 1.0 a 32 GT/s** apribile su bordo superiore per accoppiare **2 schede insieme fino a 1 TB (`TorusCore-A8`)**.
-- **Stato:** baseline **Rev. 1.3** arbitrata dai **6 specialisti `pcb-pm`** (`D-01..D-18`, `pcb-emc` G2/G3 PASS, `pcb-dfm-ipc` G1/G2 PASS, `pcb-power` G1/G3 PASS); **NON rilasciata per fabbricazione PCB** (bloccata su Gate 0 Axera `AX-4..AX-6` incl. altezza socket `1.69 mm`, PDF pubblico `DS43471` `DI-1..DI-3` e quotazione fab 8L `FAB-1..FAB-2`).
-- **Master CAD/DRC/Stack-up:** `DESIGN_SPEC.md`. **BOM Carrier:** `docs/bom_carrier_a4.md` e `hardware/bom_toruscore_a4_rev1_7.csv`. **Verifiche numeriche:** `docs/calc/check_a4.py`.
-- **Sostituisce:** intera linea FPGA Agilex 5 (Rev. 5.2, 5.3, 6.0), documentazione eliminata.
-- **Razionale decisioni:** `docs/decisions_a4.md`. **Verifiche numeriche:** `docs/calc/check_a4.py`. **Verifiche Gate 0:** `docs/gate0_vendor_checklist.md`.
-- **Convenzione `[VERIFY]`:** marca ogni parametro da confermare su datasheet primario (`DS43471` pubblico o doc Axera), su scheda di valutazione o in simulazione prima del freeze dello schematico. Chiudere un tag solo citando documento, revisione e pagina (o report di misura).
+> [!IMPORTANT]
+> The card is a design. Nothing has been built or measured, and fabrication is on hold (`G6 FAB HOLD`). The [status page](status.md) lists what is open.
 
----
+**On this page:** [in short](#in-short) · [boards](#the-boards) · [modules](#the-modules) · [PC slot](#the-way-to-the-pc) · [ring](#the-ring-between-the-modules) · [speed](#expected-speed) · [SSD and network](#ssd-network-and-usb) · [power](#power) · [clocks](#clocks) · [start](#start-of-the-card) · [software](#software) · [tests](#order-of-the-tests)
 
-## 1. Architettura di Sistema
+## In short
 
-Una scheda **`TorusCore-A4`** integra **4 moduli Axera A256S** (`M0..M3`) in un formato **PCIe CEM FHFL Dual-Slot (`312.00 x 111.15 x 34.8 mm`)** mediante una struttura a **sandwich a 2 PCB tutti dal lato primario** (`PCB-A` e `PCB-B`), con dissipatore condiviso al centro.
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/charts/blocks-dark.svg">
+  <img src="assets/charts/blocks-light.svg" width="100%" alt="Block diagram: four modules in a ring, a PCIe switch to the PC slot, SFP+ and USB-C">
+</picture>
+</p>
 
-- **Piano dati Host / Control Plane:** uno switch PCIe 3.1 Gen 3 **Diodes Inc. `PI7C9X3G808GPCHFCEX`** (8 porte / 8 lane: `x4` upstream + `4x x1` downstream, `196-HFCBGA 15 x 15 mm`, `2.9 W` tip., `0.95 V + 1.8 V`, buffer clock Gen 3 integrato, datasheet pubblico **`DS43471`**, **ZERO NDA**, ~$50-$55 in stock su DigiKey) collega lo slot PCIe della scheda madre ai 4 moduli (`PHY0`, `4 x1` downstream). La scheda funziona **plug-and-play su qualsiasi PC o server**, incluse schede madri datate prive di PCIe bifurcation e con slot PCIe 3.0 x4 (es. chipset Intel Z370), **senza penalizzare l'inferenza**.
-- **Piano dati Inter-Nodo (Inferenza TP):** i moduli comunicano direttamente tra loro tramite **AXLink 1.0 a 32 GT/s/lane (`128 Gbps` = `16 GB/s` unidirezionali per porta x4)** su `PHY1` e `PHY2`, **senza attraversare lo switch PCIe ne il bus della scheda madre**.
-- **Espansione a 1 TB (`TorusCore-A8`):** i contatti a pettine sul bordo superiore (`J_BRIDGE_A` su `PCB-A` e `J_BRIDGE_B` su `PCB-B`) espongono i due capi aperti del Ring. Con 1 scheda il ponticello passivo `TorusBridge_A4` chiude il Ring a 4 nodi; con 2 schede un solo ponticello `TorusBridge_A8` le unisce in un **Ring continuo a 8 nodi (1 TB)**, con **zero mux attivi** sul percorso a 32 GT/s.
+- **Four small computers on one card.** Each Axera A256S module has its own processor, its own AI unit and up to 128 GB of memory. Each one runs Linux.
+- **One model is shared between them.** Every module keeps a part of the model and calculates its part of each step.
+- **A fast ring joins the modules.** They exchange their partial results over AXLink, without the PC.
+- **The PC only sends the question and reads the answer.** This is very little data, so an older PC is enough.
 
-### 1.1 Sottoinsiemi Hardware (4 PCB / Assiemi)
+| | PCB-A alone | One card | Two cards |
+| :--- | ---: | ---: | ---: |
+| Modules | 2 | 4 | 8 |
+| Memory, up to | 256&nbsp;GB | 512&nbsp;GB | 1&nbsp;TB |
+| Bandwidth, GB/s | 546 | 1,092 | 2,184 |
+| TOPS (FP4) | 512 | 1,024 | 2,048 |
 
-| Assieme | Contenuto principale | Dimensioni / Tipo |
+PCB-A alone is only for the first tests. Two cards work as two separate rings of four, and each card runs its own model. One ring of eight modules is a **proposal, pending Axera approval** (`D-38`). All modules of a ring must have the same memory size.
+
+## The boards
+
+- **PCB-A, 312 x 111.15 mm.** Modules `M0` and `M1`, PCIe contact, PCIe switch, 12 V input, controller, SFP+, USB-C and two SSD sockets.
+- **PCB-B, 245 x 98 mm.** Modules `M2` and `M3` and two SSD sockets. It is mounted face down above the heatsink.
+- **Bridge `TorusBridge_A4`, 200 x 39.64 mm.** Joins the two boards and closes the ring. See [bridge boards](bridges.md).
+- **Bridge `TorusBridge_A8`, 200 x 81.28 mm.** The proposal for two cards.
+
+Heatsink, fans and bracket are on the page [cooling design](thermal_cooling_design_a4.md).
+
+## The modules
+
+The data come from the public [Axera documentation](https://a256s.readthedocs.io/) of the module.
+
+- **Processor.** Axera `AX8860P`: 16 Arm Cortex-A55 cores up to 1.65 GHz and an AI unit (NPU) with 256 TOPS in FP4.
+- **Memory.** 32, 64 or 128 GB of LPDDR5X, 256 bits wide, 273 GB/s.
+- **Storage.** Modules with 32 and 64 GB have built-in storage (eMMC) and start from it. Modules with 128 GB have none and are made to start from an SSD. The first cards use 32 or 64 GB.
+- **Power.** One supply of 5 V, 50 W continuous. The carrier must be able to give at least 15 A for short peaks.
+- **Temperature.** The top must stay at or below 80 °C. Inside, the chip slows down at 100 °C.
+- **Size.** 78 x 78 mm, five screws, connector with 644 contacts: 82 for 5 V, 453 for ground, 105 for signals, 4 unused.
+
+**The four fast ports of a module**
+
+| Port | Use on the card | Speed |
 | :--- | :--- | :--- |
-| **`TorusCore-A4_Base` (`PCB-A`)** | Carrier PCIe principale: edge finger x16, switch zero-NDA **`PI7C9X3G808GPCHFCEX`**, 2x socket LPCAMM2 **`CMM5C1001001A` / `2513067-1`** (`M0, M1`), 2x buck `12 V -> 5 V` (20 A), `12V-2x6` + eFuse, clock tree Gen 5 (XO locale `<= 80 fs`), MCU gestione, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1`, `J_INT2`, `J_BRIDGE_A` e gestione sul bordo superiore | `312.00 x 111.15 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
-| **`TorusCore-A4_Mezz` (`PCB-B`)** | Mezzanino sandwich capovolto lato primario: 2x socket LPCAMM2 (`M2, M3`), 2x buck `12 V -> 5 V` (20 A), buffer clock 1:12 Gen 5, 2x M.2 2230 NVMe (`PHY3`), contatti a pettine `J_INT1_B`, `J_INT2_B`, `J_BRIDGE_B` e gestione sul bordo superiore, ingresso potenza `12 V` da `PCB-A` | `245.00 x 98.00 x 1.57 mm`, **8-layer unificato `JLC08161H-3313`** |
-| **`TorusBridge_A4`** | Ponticello rigido passivo con 8 prese TE `2327679-1`: unisce `PCB-A` e `PCB-B` (PCIe, AXLink, gestione) e chiude il Ring da 4 nodi | `200 x 39.64 x 1.6 mm`, 10 layer |
-| **`TorusBridge_A8`** | Ponticello rigido passivo con 16 prese: unisce due schede complete al passo Dual-Slot di `40.64 mm` e chiude il Ring da 8 nodi. Sostituisce i due ponticelli A4 | `200 x 81.28 x 1.6 mm`, 10 layer |
-
-### 1.2 Configurazioni Supportate
-
-| Configurazione | Moduli A256S | RAM (32 / 64 / 128 GB mod.) | Banda memoria picco | Compute AI (FP4 denso) | TDP tipico / max continuo |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Bring-up `PCB-A` solo** | 2 (`M0, M1`) | 64 / 128 / 256 GB | 546 GB/s | 512 TOPS | ~95 W / ~120 W |
-| **`TorusCore-A4` (1 scheda)** | **4 (`M0..M3`)** | **128 / 256 / 512 GB** | **1.092 GB/s** | **1.024 TOPS** | **~185 W / ~220 W** *(inviluppo 235 W)* |
-| **`TorusCore-A8` (2 schede)** | **8 (`M0..M7`)** | **256 / 512 GB / 1.024 GB (1 TB)** | **2.184 GB/s** | **2.048 TOPS** | **~370 W / ~440 W** |
-
-Tutti i moduli installati sullo stesso dominio AXLink devono avere la stessa capacita di memoria per mantenere lo sharding uniforme (`TP=2`, `TP=4`, `TP=8`).
-
-### 1.3 Stime di Prestazioni (Analitiche, Calibrate su Benchmark Axera)
-
-Riferimento misurato da Axera su **1 singolo A256S** (`A256S Brief`, p. 2, W4A16, 4096 input / 1024 output):
-- `Qwen3.5-9B`: Prefill **2.959 tok/s**, Decode **68.1 tok/s**
-- `Qwen3.8-27B`: Prefill **1.262 tok/s**, Decode **35.1 tok/s**
-- `Qwen3.5-35B A3B` (MoE): Prefill **5.276 tok/s**, Decode **86.8 tok/s**
-
-Stime analitiche (`batch = 1`, contesto medio 4k-16k, efficienza memoria conservativa 75-80% e scaling multi-chip ~80% su 4 nodi / ~70-75% su 8 nodi, verificate in `docs/calc/check_a4.py`):
-
-| Modello / Classe | Footprint RAM | `TorusCore-A4` (512 GB) Decode / Prefill | `TorusCore-A8` (1 TB) Decode / Prefill |
-| :--- | :---: | :---: | :---: |
-| MoE ~125B (~12B attivi, W4) | ~75 GB | ~90 - 115 tok/s / ~5.000+ tok/s | ~135 - 170 tok/s / ~8.000+ tok/s |
-| MoE ~284B (es. DeepSeek V4-Flash, ~20B attivi, W4) | ~160 GB | ~55 - 70 tok/s / ~4.000 tok/s | ~90 - 115 tok/s / ~7.000 tok/s |
-| MoE ~552B (es. DeepSeek V4.1-Flash, ~30B attivi, W4) | ~310 GB | ~38 - 50 tok/s / ~3.000 - 3.800 tok/s | ~65 - 85 tok/s / ~5.500 - 7.000 tok/s |
-| MoE ~671B (es. DeepSeek-R1/V3, 37B attivi, W4) | ~380 GB | ~32 - 42 tok/s / ~2.500 - 3.200 tok/s | ~55 - 70 tok/s / ~4.500 - 6.000 tok/s |
-| MoE ~671B (37B attivi, **FP8 pieno**) | ~700 GB | non entra | ~32 - 40 tok/s / ~3.500 - 4.500 tok/s |
-| MoE ~1T (~36B attivi, W4) | ~560 GB | non entra | ~55 - 70 tok/s / ~4.500 - 6.000 tok/s |
-| Denso 70B (W4) | ~42 GB | ~18 - 22 tok/s / ~1.400 - 1.800 tok/s | ~32 - 40 tok/s / ~2.500 - 3.200 tok/s |
-| Denso 405B (W4) | ~230 GB | ~3.5 - 4.0 tok/s / ~250 - 350 tok/s | ~6.5 - 7.5 tok/s / ~450 - 600 tok/s |
-
-**Impatto di schede madri datate (es. chipset Z370, slot PCIe 3.0 x4) e switch `PI7C9X3G808GP`:** in inferenza (prefill e decode) il degrado e **0%** su Ring AXLink 1.0 a 32 GT/s. Anche nel piano B (`2x TP=4` su AXLink + `PP=2` via PCIe 3.0 x1/x4 tra due schede), il trasferimento di un vettore di attivazioni (`14 KB`/token FP16) richiede `~16 us` (**`< 0.2%`** del tempo di decode) e in prefill 8k (`117 MB` su `x4` `3.4 GB/s`) richiede `~34 ms` (**`< 1.5%`**). Il solo impatto riguarda il caricamento iniziale dei pesi da disco host (`~3.4 GB/s`), azzerabile usando gli SSD NVMe locali sui moduli (`PHY3`).
-
----
-
-## 2. Modulo di Calcolo: Axera A256S (AX8860P SOM)
-
-Tutti i parametri seguenti provengono dai documenti primari Axera (`A256S Brief` 2026-11 e repository ufficiale `AXERA-TECH/a256s-docs`, specifica meccanica V1.1 / 3D 2026-12-18).
-
-### 2.1 Specifiche del Modulo
-
-- **SoC:** Axera `AX8860P` (6 nm), 16x ARM Cortex-A55 @ 1.65 GHz, NPU AXNeutron **256 TOPS** (INT4/8/16, FP4/8/16, BF16), video codec 8K H.264/H.265.
-- **Memoria:** 256-bit LPDDR5/LPDDR5X fino a 8.533 Mbps (**273.06 GB/s**), capacita **32 GB / 64 GB / 128 GB** (8 package LPDDR5X: 4 Top + 4 Bottom).
-- **Storage a bordo modulo:**
-  - Varianti **32 GB / 64 GB**: **eMMC 5.1** (64 GB standard, boot di default da eMMC).
-  - Variante **128 GB**: **QSPI NOR 16 MB** (nessuna eMMC, pin-muxed; richiede NVMe SSD o boot via PCIe/rete).
-- **Interfacce High-Speed sul connettore LPCAMM2 (644 pin):**
-  - `PHY0` (`PCIe5-0`): PCIe 5.0 x4 (RC/EP) oppure AXLink 1.0 x4 (32 Gbps/lane). Puo unirsi a `PHY1` in modalita x8 (disabilitando `PCIe5-1`).
-  - `PHY1` (`PCIe5-1`): PCIe 5.0 x4 (RC/EP) oppure AXLink 1.0 x4. Non disponibile quando `PCIe5-0` opera in modalita x8.
-  - `PHY2` (`PCIe5-2`): PCIe 5.0 x4 (RC/EP) oppure AXLink 1.0 x4.
-  - `PHY3` (SerDes condiviso): 1 lane configurabile come **PCIe 3.0 x1 (RC/EP)**, USB 3.0 (5 Gbps) o 10GbE (10GBASE-R/USXGMII/SGMII).
-- **Alimentazione:** singolo ingresso **`VSYS_5V0` (5.0 V DC)** su 82 pin + 453 pin `GND`. Potenza continua max **50 W (10 A @ 5 V)**; requisito carrier Axera **>= 15 A @ 5 V per modulo** per picchi NPU e inrush. **Nessun power sequencing richiesto sulla carrier** (gestito internamente dal SOM).
-- **Limiti termici:** `T_j` operativa `-40..+125 C`, throttling automatico a `100 C` (4 sensori interni), **temperatura massima piastra termica (TTP) `T_TTPmax <= 80 C`**.
-- **Dimensioni meccaniche:** PCB `78.00 x 78.00 x 1.60 mm` (raggi angoli `R3.5`), ingombro corpo `78.06 x 78.00 x 7.57 mm` (componenti Top max `4.84 mm` nella zona VRM alta; SoC `35 x 35 mm` alto `2.00 mm`; LPDDR5X Top `1.14 mm`; LPDDR5X Bottom `1.13 mm`). Il socket LPCAMM2 aggiunge **`1.69 mm`** sotto il PCB del SOM.
-- **Fissaggio meccanico (5 fori):** 3 fori superiori (passo sinistra-centro `36.36 mm`, centro-destra `36.36 mm`), 2 fori inferiori (passo `71.00 mm`, a `3.50 mm` dal bordo inferiore), passo verticale superiore-inferiore `62.98 mm`.
-- **Connettore LPCAMM2 644-pin (`D-13, D-15`):** 14 bank (`A-H`, `J-N`, `P`) x 46 posizioni = 644 pin (`82 VSYS_5V0`, `453 GND`, `105` segnali/riferimenti, `4 NC`). **ATTENZIONE `AX-5` (HOLD ACQUISTO):** i socket standard JEDEC (`CMM5C1001001A` / `2513067-1`) hanno altezza **`1.00 mm`**, mentre le LPDDR5X Bottom dell'A256S sporgono **`1.13 mm`** (`-0.13 mm` clash!). **VIETATO fresare tasche cieche sull'8L (`P2 VETO`).** Confermare l'MPN del socket alto **`1.69 mm`** nello STEP ufficiale Axera prima dell'acquisto.
-
-### 2.2 Mappa Pin Verificata (Estratto Critico da `a256s-docs/pin_table.md`)
-
-| Gruppo Funzionale | Segnale | Pin LPCAMM2 | Dir / Livello | Uso su `TorusCore-A4` |
-| :--- | :--- | :--- | :--- | :--- |
-| **PHY0 (Host PCIe x1)** | `RX[0..3]_P/M` | `B16/C16`, `C14/B14`, `B18/C18`, `C20/B20` | `I` Diff | Lane 0 da `PI7C9X3G808GP` TX (lane 1..3 unused) |
-| | `TX[0..3]_P/M` | `E14/F14`, `E16/F16`, `F18/E18`, `F20/E20` | `O` Diff | Lane 0 verso `PI7C9X3G808GP` RX (**220 nF su carrier**) |
-| | `REFCLK_P/M` | `F22/E22` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
-| **PHY1 (AXLink Intra-PCB)** | `RX[0..3]_P/M` | `J20/K20`, `J18/K18`, `J16/K16`, `J14/K14` | `I` Diff | Link diretto `M0<->M1` (`PCB-A`) e `M2<->M3` (`PCB-B`) |
-| | `TX[0..3]_P/M` | `N20/M20`, `N18/M18`, `M16/N16`, `M14/N14` | `O` Diff | **220 nF 0201 su carrier** lato TX |
-| | `REFCLK_P/M` | `N12/M12` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
-| **PHY2 (AXLink Inter-PCB / Bridge)** | `RX[0..3]_P/M` | `J38/K38`, `K40/J40`, `K42/J42`, `J44/K44` | `I` Diff | `M0<->M2` via `J_INT2`; `M1->J_BRIDGE_A`; `M3->J_BRIDGE_B` |
-| | `TX[0..3]_P/M` | `M38/N38`, `M40/N40`, `N42/M42`, `N44/M44` | `O` Diff | **220 nF 0201 su carrier** lato TX |
-| | `REFCLK_P/M` | `J36/K36` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
-| **PHY3 (Boot NVMe x1)** | `RX0_P/M`, `TX0_P/M` | `E41/F41`, `E43/F43` | `I/O` Diff | Slot M.2 2230 NVMe locale (PCIe 3.0 x1, **220 nF** su TX) |
-| | `REFCLK_P/M` | `E45/F45` | `I` Diff | 100 MHz HCSL da clock buffer carrier |
-| **USB 2.0 (Recovery)** | `USB_DP`, `USB_DM` | `M1`, `L1` | `I/O` 3.3 V | Mux USB 2.0 verso porta debug USB-C sul bracket |
-| **Controllo / Reset / Boot** | `SYS_RSTN` | `L34` | `I` 1.8 V (G1) | Open-drain da MCU gestione (pull-up interno 4.7 kOhm) |
-| | `GPIO1_A10` (`RST_N_OUT`) | `F39` | `O` 1.8 V (G1) | Reset verso NVMe locale (via level-shifter 1.8->3.3 V) |
-| | `BOOTMODE[3:0]` | `L31, M31, N31, L30` | `I` 1.8 V (G1) | Default float (usa 47 kOhm interni), nessun pad sulla carrier (`D-45`) |
-| | `BOOT_MODE4` | `N33` | `I` 1.8 V (G1) | Open-drain da MCU (basso al reset = download USB/UART) |
-| | `GPIO1_A05`, `GPIO1_A02` | `M34`, `M33` | `I/O` 3.3 V (G0) | Non collegati (`D-45`) |
-| **Debug / Gestione** | `UART0_TXD`, `UART0_RXD` | `J24` (`GPIO0_A22`), `N4` (`GPIO0_A23`) | `I/O` 3.3 V (G4) | Console seriale verso MCU gestione / mux debug |
-| | `I2C0_SCL`, `I2C0_SDA` | `K26` (`GPIO0_A00`), `K27` (`GPIO0_A01`) | `I/O` 3.3 V (G3) | Pull-up locali a `VDDIO_G3`; collegato a `I2C1` tramite `U_I2C_MUX_SOM_A/B` (`D-43`) |
-| **Riferimenti IO (Anti-Backfeed)** | `VDDIO_G4`, `G3`, `1V8`, `G0` | `P26`, `P27`, `P28`, `P29` | `P` Ref Out | **Solo riferimento** per pull-up e lato SOM di level-shifter |
-
-### 2.3 Regole Tassative della Carrier per A256S
-
-1. **AC-Coupling su carrier (solo TX):** il modulo A256S **non** contiene condensatori di disaccoppiamento AC sulle linee `PHY0..PHY3`. Ogni linea `TX` uscente dal modulo deve avere in serie un condensatore **`220 nF` 0201** (`X5R/X7R`, low-ESL, con void sul piano di riferimento sotto i pad) posizionato vicino al connettore; sulle quattro lane di `M2` verso il ponticello sta invece dietro i contatti del ponticello (`D-67`). Non duplicare condensatori sul lato `RX` (ci pensa il lato `TX` del peer).
-2. **Clock 100 MHz esterno obbligatorio:** il modulo **non** ha oscillatori PCIe interni. Ogni PHY attiva (`PHY0..PHY3`) deve ricevere un clock differenziale 100 MHz HCSL dalla carrier.
-3. **Protezione anti-backfeed (`VDDIO_*`):** tutti i resistori di pull-up e il lato SOM dei traslatori di livello devono essere riferiti esclusivamente a `VDDIO_1V8` (`P28`), `VDDIO_G0` (`P29`), `VDDIO_G3` (`P27`) o `VDDIO_G4` (`P26`). Collegarli ai rail 3.3 V / 1.8 V della carrier causerebbe corrente di backfeed attraverso i diodi ESD del SoC durante il power-up, corrompendo il campionamento dei `BOOTMODE`.
-4. **Distribuzione 5 V uniforme:** tutti gli **82 pin `VSYS_5V0`** e i **453 pin `GND`** devono essere collegati uniformemente ai piani di potenza/massa della carrier tramite array di via termici/potenza.
-
----
-
-## 3. Switch PCIe Zero-NDA e Interfaccia Host (`Diodes PI7C9X3G808GPCHFCEX`)
-
-### 3.1 Scelta dello Switch (Zero NDA, Basso Costo, In Stock)
-
-- **Part Number Bloccato (`D-12`):** Diodes Incorporated **`PI7C9X3G808GPCHFCEX`** (PCIe 3.1 Gen 3, 8 porte / 8 lane, package **`196-HFCBGA 15 x 15 mm`**, consumo tipico **`2.9 W` @ `80 C`**, alimentazione **`0.95 V` + `1.8 V`**, buffer clock Gen 3 integrato con supporto CC/SRNS/SRIS, latenza `< 150 ns`, ECC/AER/DPC, `I2C/SMBus/SPI/JTAG`, datasheet pubblico **`DS43471`**, **ZERO NDA**, ~$50-$55, ~460 pz in stock DigiKey). Usare solo il suffisso attivo **`CHFCEX`** (NON l'EOL `BHFCEX`).
-
-### 3.2 Allocazione dei Lane dello Switch (`8 / 8`)
+| `PHY0` | PC, through the switch | 1 lane, 8&nbsp;GT/s |
+| `PHY1` | Neighbour on the same board | 4 lanes, 32&nbsp;GT/s |
+| `PHY2` | Neighbour through the bridge | 4 lanes, 32&nbsp;GT/s |
+| `PHY3` | SSD or SFP+ | 1 lane, 8 or 10&nbsp;Gb/s |
 
-| Porta / Funzione | Lane (`PI7C9X3G808GPCHFCEX`) | Note |
-| :--- | :---: | :--- |
-| **Upstream Host** (edge finger PCIe x16) | **4** (`Lanes 0..3`, `~3.4..3.5 GB/s`) | Satura al 100% uno slot PCIe 3.0 x4 del chipset |
-| **Downstream `M0.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
-| **Downstream `M1.PHY0`** (`PCB-A`, diretto) | **1** | PCIe Gen 3 x1 (~900 MB/s) |
-| **Downstream `M2.PHY0`** (`PCB-B`, via `J_INT1`) | **1** | PCIe Gen 3 x1 attraverso il ponticello |
-| **Downstream `M3.PHY0`** (`PCB-B`, via `J_INT1`) | **1** | PCIe Gen 3 x1 attraverso il ponticello |
-| **Totale lane utilizzati** | **8 / 8** | 0 lane sprecati; M.2 2280 aux opzionale rimosso |
+**Rules that every carrier must follow**
 
-### 3.3 Circuito di Supporto `PI7C9X3G808GP`
+1. **Capacitors.** The module has none on its fast lanes. Every lane needs 220 nF on the board, on the sending side only. They are close to the module. On the four lanes from `M2` to the bridge they are behind the bridge contacts (`D-67`).
+2. **Clock.** The module has no PCIe clock. Every port in use needs 100 MHz from the board.
+3. **Pull-up resistors** of module signals go only to the supply pins that the module offers (`VDDIO_1V8`, `VDDIO_G0`, `VDDIO_G3`, `VDDIO_G4`). Otherwise current flows into a module without power and it starts in a wrong mode.
+4. **5 V and ground** use all contacts evenly.
 
-- **Configurazione e debug:** interfaccia **`I2C/SMBus/SPI/JTAG`** (`[VERIFY strapping/EEPROM esatti dal PDF pubblico DS43471]`).
-- **Alimentazione:** piccoli buck sincroni locali da `+12V_SLOT` per **`0.95 V` core + `1.8 V` I/O** (`~2.9 W` tipici, `~6.0 W` cont / `~9.0 W` pk totali inclusi clock/MCU; protetti da eFuse `2 A / 4 A`, nessun dissipatore alto da 25 mm necessario).
-- **Compatibilita con host datati (riferimento test: PC con chipset Z370):**
-  - In due slot PCIe 3.0 x4 dal chipset Z370, al passo esatto di `40.64 mm`: lo switch fa training automatico a **PCIe 3.0 x4** ed enumera tutti i 4 moduli A256S senza bifurcation dal BIOS.
+The list of all contacts is in [a256s_pinout_verified.json](../hardware/libraries/a256s_pinout_verified.json), made from the Axera table.
 
----
+## The way to the PC
 
-## 4. Interconnessione Inter-Nodo (AXLink 1.0 Ring + Ponte 1 TB)
+The card has a full-size PCIe contact but uses four lanes. The switch `PI7C9X3G808GP` of Diodes shares them: four lanes to the PC and one lane to each module.
 
-### 4.1 Mappa Topologica a 0 Mux Attivi (2 Innesti Max a 32 GT/s)
+- **PC side:** PCIe 3.0 with four lanes, about 3.5 GB/s.
+- **Each module:** PCIe 3.0 with one lane, about 900 MB/s.
+- **Older PCs work too.** The PC sees one switch with four devices. It does not have to divide the slot, which many older PCs cannot do.
 
-Per rispettare con ampio margine il budget di insertion loss a **32 GT/s (Nyquist 16 GHz)** senza retimer ne mux attivi, i due capi apribili del Ring escono **direttamente dal proprio PCB** su contatti a pettine sul bordo superiore, che entrano nelle prese del ponticello:
+What passes here is the question, the answer and, if needed, the model while it is loaded. The heavy data between the modules does not pass here.
 
-| Link | Endpoint A | Endpoint B | Mezzo fisico | Lunghezza / Innesti |
-| :--- | :--- | :--- | :--- | :--- |
-| **Intra-A** | `M0.PHY1` (`PCB-A`) | `M1.PHY1` (`PCB-A`) | Tracce dirette su `PCB-A` | ~35-45 mm / 0 mates |
-| **Intra-B** | `M2.PHY1` (`PCB-B`) | `M3.PHY1` (`PCB-B`) | Tracce dirette su `PCB-B` | ~35-45 mm / 0 mates |
-| **Inter-Piano AXLink** | `M0.PHY2` (`PCB-A`) | `M2.PHY2` (`PCB-B`) | Ponticello, stazione `J_INT2` | ~27..36 mm / 2 innesti |
-| **Inter-Piano PCIe** | `PI7C9X3G808GP` (`PCB-A`) | `M2.PHY0`, `M3.PHY0` (`PCB-B`) | Ponticello, stazione `J_INT1` | ~27..36 mm / 2 innesti (Gen 3) |
-| **Porta Bridge A** | `M1.PHY2` (`PCB-A`) | `J_BRIDGE_A` (bordo sup. `PCB-A`) | Tracce corte su `PCB-A` | ~25 mm |
-| **Porta Bridge B** | `M3.PHY2` (`PCB-B`) | `J_BRIDGE_B` (bordo sup. `PCB-B`) | Tracce corte su `PCB-B` | ~25 mm |
+## The ring between the modules
 
-- **Modalita Scheda Singola (`TorusCore-A4`, 4 nodi, fino a 512 GB):**
-  - Si innesta **`TorusBridge_A4`**, che unisce anche `J_BRIDGE_A` e `J_BRIDGE_B` con scambio TX->RX.
-  - Ciclo chiuso risultante (4 nodi): **`M0 - M1 - M3 - M2 - M0`** (ciclo hamiltoniano esatto, diametro 2 hop).
-- **Modalita Doppia Scheda (`TorusCore-A8`, 8 nodi, fino a 1 TB):**
-  - Si tolgono i due `TorusBridge_A4` e si innesta un solo **`TorusBridge_A8`** su entrambe le schede (scambio TX->RX):
-    - Ponte 1: `J_BRIDGE_A` (Scheda 0) `<->` `J_BRIDGE_A` (Scheda 1) (`M1_c0 <-> M1_c1`)
-    - Ponte 2: `J_BRIDGE_B` (Scheda 0) `<->` `J_BRIDGE_B` (Scheda 1) (`M3_c0 <-> M3_c1`)
-  - Ciclo chiuso risultante (8 nodi): **`M0_c0 - M1_c0 - M1_c1 - M0_c1 - M2_c1 - M3_c1 - M3_c0 - M2_c0 - M0_c0`** (ciclo hamiltoniano esatto su 8 nodi, diametro 4 hop, banda di bisezione `2 x 16 = 32 GB/s` per direzione tra le due schede).
-- **Rilevamento presenza ponte:** i pin `PRSNT_N` / `SB` di `J_BRIDGE_A` e `J_BRIDGE_B` informano l'MCU di gestione se e montato il ponticello A4 (1 scheda) o A8 (2 schede).
+The order is **`M0`, `M1`, `M3`, `M2`** and back to `M0`. Each connection has four lanes in each direction, 32 GT/s for each lane, 16 GB/s in each direction. From one module to any other there are at most two steps.
 
-> **Nota Rev. 1.6 (`D-30`, `D-31`):** il laminato e ora Nan Ya `NP-175F` e le finestre sotto i SOM sono approvate. Le due fasce Tier A/B e le lunghezze da `60 mm` qui sotto sono storici, come i connettori MCIO e il cavo twinax della tabella: i valori attuali sono in `DESIGN_SPEC.md` 3.1 e 3.3.
+| Connection | Way | Copper |
+| :--- | :--- | ---: |
+| `M0` and `M1` | PCB-A | 133 to 148&nbsp;mm |
+| `M1` and `M3` | Bridge | 93 to 121&nbsp;mm |
+| `M3` and `M2` | PCB-B | 125 to 146&nbsp;mm |
+| `M2` and `M0` | Bridge | 94 to 120&nbsp;mm |
 
-### 4.2 Budget di Insertion Loss a 16 GHz (Link Piu Lungo: `M1_c0 <-> M1_c1` e `M3_c0 <-> M3_c1`, 60 mm PCB Totali)
+- **The copper** counts both boards, without the 26 to 36 mm on the bridge.
+- **No active chip** is in the ring: no switch and no amplifier.
+- **In the model all 32 lanes work,** each with a larger eye than a receiver of PCIe 5.0 needs. See [eye diagrams](simulations/signal-integrity.md#eye-diagrams-of-the-32-lanes).
 
-| Tratto | Tier A: `S1000-2M` (Rev-1 Low-Cost) | Tier B: `FR408HR` / `TU-872SLK` (Prod) | Note |
-| :--- | :---: | :---: | :--- |
-| Package TX + RX (`AX8860P`) | ~7.0 dB | ~7.0 dB | `[VERIFY su modello IBIS-AMI / S-param Axera]` |
-| 2x transizioni socket LPCAMM2 | ~3.0 dB | ~3.0 dB | `[VERIFY S21 connettore LPCAMM2 @ 16 GHz]` |
-| Tracce PCB carrier (60 mm max totali, `L6` stubless) | **~5.4 dB** (`0.090 dB/mm`) | **~3.6 dB** (`0.060 dB/mm`) | Stack-up 8L unificato `JLC08161H-3313` (`D-14`) |
-| 2x accoppiamenti MCIO 4i (SFF-TA-1016) | ~2.4 dB | ~2.4 dB | `~1.2 dB` per mate certificato Gen 5/6 |
-| Cavo twinax MCIO 4i (80 mm, 30 AWG) | ~1.4 dB | ~1.4 dB | `~17 dB/m` @ 16 GHz |
-| 1x condensatore AC 220 nF 0201 + via | ~1.2 dB | ~1.2 dB | Con void GND ottimizzato |
-| **Totale stimato end-to-end** | **~20.4 dB** (**+7.6 dB** vs 28 dB C2C) | **~18.6 dB** (**+9.4 dB** vs 28 dB C2C) | **>= 15.6..17.4 dB** vs 36 dB PCIe 5.0 |
+**Two cards with the A8 bridge (proposal).** The ring would pass through all eight modules: `M0`, `M1` of the first card, `M1`, `M0`, `M2`, `M3` of the second card, `M3`, `M2` of the first card. At most four steps from one module to any other.
 
-*(Il link PCIe Gen 3 `J_INT1` a `4.0 GHz` Nyquist totalizza `~9.8 dB`, ben sotto il limite di `22 dB`. Ogni link a 32 GT/s nell'intero sistema a 8 nodi ha al massimo **2 connettori MCIO** e **60 mm** di tracce PCB totali.)*
+## Expected speed
 
----
+For **one module** Axera publishes these speeds in its [brief](https://www.axera-tech.com/sites/default/files/2026-11/20261126182204_1129.pdf) (page 2, weights with 4 bits, 4,096 tokens in and 1,024 out). A token is a word or a part of a word.
 
-## 5. Architettura di Alimentazione
+| Model | Reads, tokens/s | Writes, tokens/s |
+| :--- | ---: | ---: |
+| Qwen3.5-9B | 2,959 | 68.1 |
+| Qwen3.8-27B | 1,262 | 35.1 |
+| Qwen3.5-35B A3B | 5,276 | 86.8 |
 
-### 5.1 Ingresso e Isolamento Domini
+For **one card** there is only an estimate of the writing speed, for one user at a time and weights with 4 bits:
 
-- **Ingresso ausiliario principale (`J_PWR_AUX`):** 1x connettore **`12V-2x6` (PCIe CEM 5.1)**, 300 W continui. **Attenzione P1 (sicurezza):** sul lato scheda `SENSE0` e `SENSE1` sono **ingressi** pilotati dal cavo PSU (tirati su a `3.3V_STBY` con `10 kOhm`, letti da `U_MCU` che abilita gli eFuse solo se e rilevato un cavo `>= 300 W`; mai collegare `SENSE0` fisso a GND). Alternativa meccanica/BOM: 2x Molex 8-pin PCIe (`300 W`).
-- **Isolamento rigoroso:** il `+12V_AUX` e il `+12V_SLOT` (edge finger PCIe) **non devono mai essere uniti** (`>= 0.508 mm / 20 mil` tra i due piani su tutti i layer; piano `GND` unificato senza tagli).
-  - `+12V_AUX` alimenta i 4 moduli A256S (via buck `12 V -> 5 V`), gli SSD NVMe locali e le ventole (`L1 1 oz + L8 1 oz + L5 0.5 oz = 2.5 oz` paralleli, `20 mm`, `0.20 mOhm`, `6.26 mV @ 31 A` pk, `< 2 C` rise).
-  - `+12V_SLOT` (e `3.3V_AUX` dallo slot) alimenta logica carrier (`U_MCU`), clock buffer e switch `PI7C9X3G808GP` (`2.9 W` tip.) via eFuse dedicato `2 A / 4 A` (`~6 W` cont / `~9 W` pk, ampiamente entro il limite slot legacy 25 W).
-- **Protezione e soft-start:** due eFuse **`>= 25 A`** (es. `TPS25985` / `TPS25990` / doppio `TPS25982` in parallelo per ramo; un singolo `TPS25982` da 15 A non basta al corner `V_IN,min = 11.04 V` dove il picco tocca `15.88 A`), abilitati in sequenza sfalsata (`50 ms`, soft-start `>= 10 ms`). Aggiungere TVS `15 V` (`SMDJ15A`) + condensatori bulk smorzati (`2x 220..330 uF 25 V` per PCB) per overshoot hot-plug e stabilita Middlebrook (`|Z_out| < 0.378 Ohm`).
+| Model size (active part) | Memory | Tokens/s |
+| :--- | ---: | ---: |
+| 125 billion (12) | 75&nbsp;GB | 113 |
+| 284 billion (20) | 160&nbsp;GB | 70 |
+| 552 billion (30) | 310&nbsp;GB | 48 |
+| 671 billion (37) | 380&nbsp;GB | 39 |
+| 70 billion, all active | 42&nbsp;GB | 21 |
+| 405 billion, all active | 230&nbsp;GB | 3.8 |
 
-### 5.2 Conversione PoL `12 V -> 5.0 V` (4 Canali) e `12 V -> 3.3 V` (2 Canali)
+- **Numbers in brackets.** Many large models use only a part of their weights for each token (mixture of experts). Only this part must be read from memory each time, so they are much faster.
+- **How it is calculated.** The time to read the active part from the memory of four modules, at 78% of the peak bandwidth, plus the time for the exchange over the ring (13 GB/s and 1.5 µs for each step). The script is `check_a4.py`, part 9.
+- **Calculation and software take extra time.** The target for the first card is at least 85% of these values.
+- **Several tokens in one step are not counted.** The first two speeds of Axera are higher than the memory of one module allows with one token in each step (about 60 and 20 tokens/s). So they most likely use a method that writes several tokens at once. The same method could also make the card faster.
+- **Two cards** answer twice as many users. With the proposed ring of eight a model could use up to 1 TB.
 
-Per rispettare il requisito Axera (**>= 15 A @ 5 V per modulo**, max continuo 10 A = 50 W) evitando cadute ohmiche su piste lunghe a 5 V:
-- **1 buck sincrono dedicato `12 V -> 5.0 V` da 20 A** posizionato a `< 10 mm` dagli 82 pin `VSYS_5V0` di **ciascun** socket LPCAMM2 (2 buck su `PCB-A`, 2 buck su `PCB-B`), con interleaving di fase `180 deg` (`M0/M1`, `M2/M3`).
-- **2 buck sincroni `12 V -> 3.3 V` da 6 A** (1 su `PCB-A` per 2x M.2 2230 + ventole; 1 su `PCB-B` per 2x M.2 2230 + `U_CLK_B`).
-- **Candidati PoL 20 A:** TI **`TPS548B28`** (20 A, 4.5-18 V input) oppure MPS **`MP8796`** / **`MPQ8633B`** `[VERIFY efficienza, interleaving SYNC, ripple < 50 mVpp e risposta al gradino di carico 0->15 A]`.
-- **Trasferimento `12 V` da `PCB-A` a `PCB-B` (`J_PWR_INT`):** connettore/cavo **6-pin `>= 25 A`** (`3x +12V, 3x GND`, 16 AWG corto e twistato, montato: Molex **Micro-Fit+ 2 x 3 `212528-0600`**, `D-65`). Carico `PCB-B` completo (2x A256S + 2x M.2 2230 + `U_CLK_B`): `115.5 W` cont (`10.46 A @ 11.04 V`) / `171.3 W` pk (`15.52 A @ 11.04 V`, SF `61%`).
+## SSD, network and USB
 
-### 5.3 Budget Elettrico Complessivo (`TorusCore-A4`)
+- **SSD.** One M.2 2230 socket for each module, PCIe 3.0 with one lane, about 900 MB/s. A module can load its part of the model from here, so the PC does not need much memory.
+- **Network.** Two SFP+ ports with 10 Gb/s, for `M0` and `M1`. They share `PHY3` with the SSD: each of the two modules uses either its SSD or its network port. Port 1 has a [retimer](sfp1_retimer.md), because its lane is longer.
+- **USB-C.** Service port on the bracket. It can write new software into one module at a time, see [USB-C recovery](mcu_pinout_a4.md#usb-c-recovery).
 
-| Carico | Potenza tipica | Potenza max continua | Picco progetto (transient) | Rail |
-| :--- | :---: | :---: | :---: | :--- |
-| 4x Axera A256S (`4 x 40 W` tip / `50 W` max) | 160 W | 200 W | 300 W (15 A x 4 @ 5 V) | `+12V_AUX` -> 4x `5.0 V` |
-| Perdite 4x buck `12 V -> 5 V` (~93% eff.) | 12 W | 15 W | 23 W | `+12V_AUX` |
-| 4x M.2 2230 NVMe (`PHY3`) + ventole | 8 W | 12 W | 16 W | `+12V_AUX` -> `3.3 V` |
-| `PI7C9X3G808GP` (`2.9 W`) + clock + MCU | 6 W | 6 W | 9 W | `+12V_SLOT` |
-| **Totale scheda `TorusCore-A4`** | **~186 W** | **~229..233 W** *(~220 W nom)* | **~348 W (breve)** | `<= 300 W` continuo AUX |
+## Power
 
----
+- **From the cable.** A 12V-2x6 cable for 300 W or more feeds the modules, the SSDs and the fans. At nominal load, with the fans at full speed, the card takes 247 W (20.6 A), for short moments up to about 31 A.
+- **From the slot.** About 6 W for the PCIe switch and its supplies. The two 12 V supplies are never joined.
+- **Two branches.** Branch A feeds PCB-A and the fans, branch B feeds PCB-B. Each one has an electronic fuse (eFuse), and B starts 0.5 s after A.
+- **5 V next to each module.** One converter of 20 A for each module. 60 A at 5 V over the whole board would cause large losses, so 12 V travels and is converted close to the module.
+- **12 V for PCB-B** comes through a short harness with six wires at the top edge.
 
-## 6. Clock, Reset, Boot e Gestione
+All values are on the page [power supply](simulations/power-integrity.md).
 
-### 6.1 Albero di Clock 100 MHz (Domini Separati PCIe Gen 5 Low-Jitter)
+## Clocks
 
-Per rispettare il limite di jitter **PCIe Gen 5 (`<= 150 fs RMS`)** su AXLink 32 GT/s anche con schede madri datate PCIe 3.0 (il cui REFCLK puo arrivare a `<= 1000 fs RMS` con SSC):
-- **Dominio A (Host Common Clock):** clock 100 MHz HCSL dallo slot PCIe host -> `PI7C9X3G808GP` (buffer Gen 3 integrato) + `M0..M3 PHY0`.
-- **Dominio B (Locale AXLink/NVMe):** oscillatore locale 100 MHz ultra-low-jitter **`<= 80 fs RMS`** con il filtro PCIe 5.0 (montato: TI `LMK6HA10000ADLER`, `70 fs` max, `D-63`) -> `M0..M3 PHY1/2/3`. Jitter in cascata su `PCB-B`: **`92.5 fs RMS <= 150 fs`**.
-- **Fanout `PCB-A` (`U_CLK_A`) e `PCB-B` (`U_CLK_B`):** usare **buffer 1:12 `85 Ohm` LP-HCSL** su **entrambe** le schede (riuso BOM + uscite di riserva per misure jitter) con filtri VDD LC smorzati e accoppiamento AC (`100 nF 0402`) sul feed `REFCLK` in `J_INT1` per evitare backfeed cross-domain.
+The card has two groups of 100 MHz clocks that are never joined (`D-08`):
 
-### 6.2 Boot dei Moduli (32/64 GB e 128 GB) e Recovery
+- **From the PC:** the clock of the slot goes to the PCIe switch, which passes it on to `PHY0` of all modules.
+- **Own oscillator:** `LMK6HA10000ADLER` with distribution chips on both boards, for AXLink and the SSDs. An older PC may have a clock that is not clean enough for 32 GT/s, so the ring does not depend on it. The jitter is at most 87 fs, the limit of PCIe 5.0 is 150 fs.
 
-- **Varianti 32 GB / 64 GB:** boot diretto da eMMC interna (nessun override necessario sui `BOOTMODE`).
-- **Variante 128 GB (senza eMMC, solo 16 MB QSPI NOR):**
-  - Ogni modulo dispone di uno slot **M.2 2230 (Key M, PCIe 3.0 x1)** collegato al proprio **`PHY3`** (`PCIE3_USB3_USXGMII`, ~900 MB/s per modulo = ~3.6 GB/s aggregati su A4, ~7.2 GB/s su A8).
-  - Questo permette di conservare i pesi dei modelli direttamente sui moduli senza sacrificare nessuna delle 3 porte PCIe 5.0/AXLink e senza dipendere dalla banda PCIe della scheda madre host. Le prime schede usano moduli da 32 o 64 GB, che partono da eMMC.
-- **Override Boot Strap:** requisito rimosso (`D-45`). I soli resistori non danno un link x8 funzionante; i moduli usano le impostazioni predefinite.
-- **Flashing / Recovery:** l'MCU di gestione puo forzare `BOOT_MODE4` (`N33`) a `0` al rilascio di `SYS_RSTN` (`L34`) e instradare la porta `USB_DP/DM` (`M1/L1`) del modulo selezionato verso la porta **USB-C di servizio sul bracket** (via mux USB 2.0 4:1, es. `TS3USB3000` / `FSUSB74`).
+## Start of the card
 
-### 6.3 Microcontroller di Gestione (`U_MCU`, es. STM32G0 / RP2040)
+1. The PC starts. The controller and the PCIe switch get power from the slot.
+2. The controller checks the 12 V cable and switches branch A on. When both fans turn, `M0` and `M1` start.
+3. Branch B follows with `M2` and `M3`.
+4. Each module starts Linux from its built-in storage or from its SSD.
 
-- Alimentato da `3.3V_STBY` (dallo slot PCIe), **totalmente fuori dal data path**.
-- Funzioni: sequenza di abilitazione eFuse (`PCB-A` poi `PCB-B`), monitoraggio `PGOOD` dei 4 buck 5 V e dello Switchtec, lettura telemetria/temperature via I2C (con isolatori/level-shifter riferiti a `VDDIO_G3`), controllo `SYS_RSTN` e `BOOT_MODE4`, mux `UART0` dei 4 moduli verso l'MCU (la porta USB-C porta solo il recovery USB 2.0), controllo PWM ventole con **fail-safe a 100% di velocita** se l'MCU va in fault o reset, rilevamento `TorusLoop-A4` vs `TorusBridge-A8`.
+The controller also watches temperatures, fans and supplies, and stops the card when something is wrong. See [pins, start and protection](mcu_pinout_a4.md) and the [firmware](../firmware/README.md).
 
----
+## Software
 
-## 7. Meccanica e Termica (PCIe FHFL Dual-Slot Sandwich)
+- **On each module.** Linux (Debian, Ubuntu or Buildroot). For one module Axera publishes [Model Manager](https://github.com/AXERA-TECH/ax-model-manager), which runs models with `llama.cpp` and answers over the usual web interface for language models.
+- **For four modules.** The public Axera documentation names [four modules with AXLink and 512 GB](https://github.com/AXERA-TECH/a256s-docs/blob/main/source/01_overview/configurations.md) as a system for models with 552 billion parameters. The software that shares one model over the ring of this card must still be tested (`R-01`).
+- **For temperatures.** A small program from this project, [`torus_agent.py`](../firmware/tools/torus_agent.py), runs on each module and sends its temperature to the controller.
+- **No own chip design and no own driver** are needed in this project.
 
-### 7.1 Budget Dimensionale XY (`PCB-A`: `312.00 x 111.15 mm`, `PCB-B`: `245.00 x 98.00 mm`)
+**If the ring could not be used,** one model could also be divided in layers between groups of modules, and the PCIe lanes would carry the results. In the calculation this costs less than 0.2% while the answer is written and less than 1.5% while a long question is read.
 
-- **Asse Y (`111.15 mm`):** `0..12 mm` keep-out finger PCIe x16; `12..90 mm` moduli A256S (`78 mm`, connettore LPCAMM2 in alto); `90..111.15 mm` (`21.15 mm`) per PoL 20 A (`< 10 mm` da `VSYS_5V0`), `J_INT1`, `J_INT2` e `J_BRIDGE_A/B` con keep-out orizzontale **`>= 15.0 mm`** tra nodi SW/induttori buck e contatti a 32 GT/s (P3 EMC > P4 Power).
-- **Asse X (`312.00 mm`):**
-  - `0.51..25.00 mm` (`Y = 70..105 mm`): zona I/O pulita bracket USB-C + ESD `<= 1 pF` + CM choke `90 Ohm` + `CHASSIS_GND` + `U_MCU` + mux (`>= 45 mm` da `U_CLK_A`).
-  - `28.00..63.00 mm`: **`PI7C9X3G808GPCHFCEX` (`15 x 15 mm`, `196-HFCBGA`, `2.9 W`, nessun dissipatore 25 mm)**, `U_CLK_A` + XO locale `<= 80 fs`.
-  - `65.00..227.00 mm`: `M0` (`78 mm`) + `6 mm` gap + `M1` (`78 mm`). Contatti a pettine sul bordo superiore, uguali sulle due schede: **`J_INT1` a `X = 77 mm`**, **`J_INT2` a `X = 125.25 mm`**, **`J_BRIDGE` a `X = 195 mm`**, gestione a `X = 244 mm`.
-  - `229.00..312.00 mm`: 2x M.2 2230 (fascia bassa; M.2 2280 aux rimosso), `J_PWR_AUX` (`12V-2x6`), dual eFuse `>= 25 A`, `J_PWR_INT` (6-pin `>= 25 A`), `3.3 V 6 A` buck (fascia alta).
-- **`PCB-B` (`245.00 x 98.00 mm`):** allineato a `X_global = 63..308 mm`, `Y_global = 13..111 mm` (`>= 1.50 mm` keep-out su `M2`), con **scasso angolare `Z_B4_KO`** (`X_B = 212..245`, `Y_B = 47..98 mm`) per liberare `12V-2x6`, e `J_INT1_B` / `J_INT2_B` affacciati ai corrispondenti su `PCB-A`.
+## Order of the tests
 
-### 7.2 Budget Spessore Z (PCIe CEM Dual-Slot: `34.79 mm` primario / `2.67 mm` secondario)
+1. **Answers of the suppliers,** see [questions](gate0_vendor_checklist.md).
+2. **Development kit of Axera:** memory speed, start of the modules, AXLink between two modules.
+3. **PCIe switch** in an older and in a newer PC.
+4. **PCB-A with two modules:** supplies under load, all devices found, ring connection without errors for 24 hours.
+5. **Complete card:** 24 hours at full load, temperatures, speed with real models.
+6. **Two cards** in one PC.
 
-| Elemento | Spessore (mm) | Note |
-| :--- | :---: | :--- |
-| Lato secondario `PCB-A` (backplate rigido + viti testa ribassata LPCAMM2) | `<= 2.50` | Rispetta il limite CEM `2.67 mm` (sotto BGA solo `0402/0201 <= 0.55 mm`) |
-| `PCB-A` | `1.60` | **`1.57 +/- 0.13 mm`** PCIe CEM sui finger |
-| Moduli `M0, M1` fino alla superficie SoC AX8860 (`1.69` socket + `1.60` PCB + `2.00` SoC) | `5.29` | Tasca induttori **`>= 3.80 mm`** (+ liner Kapton) per luce `0.96 mm` sugli induttori `8.13 mm` |
-| **Camera dissipatore condiviso centrale** (vapor chamber longitudinale + alette `96 mm`) | **`17.80`** | Margine Z nominale **`1.41 mm`** vs `34.79 mm` CEM (mantiene `10.20 mm` tra le tasche opposte) |
-| Moduli `M2, M3` capovolti fino al SoC | `5.29` | Tasca induttori **`>= 3.80 mm`** |
-| `PCB-B` | `1.60` | `1.60 +/- 0.13 mm` |
-| Stiffener / backplate esterno `PCB-B` + viti LPCAMM2 | `1.80` | Bonding 0V multipunto (6-8 punti tramite finestre sul Kapton) |
-| **Totale lato primario** | **`33.38 mm`** | **`1.41 mm` margine sotto `34.79 mm` Dual-Slot CEM (passo `40.64 mm`)** |
-
-- **Keep-out sotto A256S:** ogni A256S ha **4 package LPDDR5X sul lato Bottom** sporgenti `1.13 mm` (entro il gap `1.69 mm` del socket). Sulla carrier sotto l'impronta DRAM del SOM non vanno piazzati componenti alti (solo piano GND + pad termico soffice opzionale verso il PCB).
-- **Rigidita meccanica:** il socket LPCAMM2 e a compressione su 5 viti per modulo; entrambi i PCB richiedono **backplate metallici rigidi** (con foglio isolante Kapton/Formex e finestre conduttive ai 6-8 boss di massa per evitare radiatori flottanti EMC).
-
-### 7.3 Budget Termico (`~220 W` Nom / `233 W` Max, `T_TTPmax = 80 C`)
-
-- Considerando preriscaldamento aria seriale (`M1+M3` a monte di `M0+M2`) e salto termico TIM (`+4.1 C` @ 50 W):
-  - **Obiettivo dissipatore centrale:** **`R_th,sa <= 0.125 C/W`** (target `<= 0.115 C/W`, `T_amb = 45 C`, `25..30 CFM`, `20..30 mmH2O`) mediante **vapor chamber longitudinale** + alette skived copper larghe `96 mm` -> `T_TTP ~ 74.1 C <= 80 C`.
-  - **Switch `PI7C9X3G808GP` (`2.9 W`):** dissipatore passivo low-profile / spreading rame su PCB (nessun dissipatore alto da 25 mm).
-  - **Raffreddamento 4x buck 20 A:** gap-pad termico verso estensione coldplate (`R_th,JA,eff <= 12 C/W`, `T_j <= 96 C`).
-  - **Altitudine massima:** `2000 m` (derating flusso aria `+25%`).
-
----
-
-## 8. Stackup PCB Unificato 8-Layer a Costo Minimo (`D-14, D-15, D-17`)
-
-Tutti i dettagli normativi sono bloccati in **`DESIGN_SPEC.md` (Sezioni 2, 3, 4)**:
-- **Unico stack-up 8-layer `JLC08161H-3313` condiviso da `PCB-A` e `PCB-B` (`1.574 mm` Cu+diel, PCB 100% piatto senza tasche fresate):** `L1 (1 oz) - L2 (GND1/0.5 oz) - L3 (Gen 3 + REFCLK + patch GND per 0201) - L4 (PWR1 + solid GND) - L5 (PWR2 + solid GND) - L6 (STUBLESS 32 GT/s PHY2 + planare PHY1 TX/RX + guardia 0.50 mm) - L7 (GND2/0.5 oz) - L8 (Bot GND + busbar +12V_AUX 1 oz sud)`.
-- **Laminato a due fasce (`D-17`, superato da `D-30`: Nan Ya `NP-175F`):**
-  - **Tier A (`S1000-2M` / `IT-180A`, pool standard JLCPCB 8L):** **SOLO prototipi Rev-1 con rischio accettato** (`-20.5 dB` nom / `-21.5 dB` WC @ 16 GHz, `+6.5..+7.5 dB` margine vs 28 dB C2C; `SDD11 = -20.5 dB` linea finita `+/-10%`; coupon VNA Delta-L obbligatorio).
-  - **Tier B (`FR408HR` / `TU-872SLK`, `Dk ~ 3.68`):** **OBBLIGATORIO per produzione** (`-18.2..-18.7 dB`, `+9.3..+9.8 dB`). Stessa topologia ma **richiede ricalcolo larghezza piste (`W ~ 0.145..0.155 mm`) e nuovi Gerber**.
-- **Busbar `+12V_AUX` rinforzato su `L8` (`1 oz`, `>= 20..30 mm`, `Y = 20..55 mm`):** indispensabile sui `180 mm` (`L5 0.5 oz` da solo fa `202 mV` drop; `L8 + L5` fa `61 mV` pk / `0.43 W` cont lasciando `L5` 100% `GND` sotto `L6`).
-- **100% ZERO-BACKDRILL target + patch `0201` su `L3`:** `L6` ha stub naturale `0.250 mm` (`131.9 GHz` caricato); `PHY1` planare su `L6` porta il backdrill a **ZERO su entrambi i PCB**. I condensatori `220 nF 0201` usano void `L2` + **patch `GND` su `L3`** (`h_eff = 0.215 mm`, `~85-88 Ohm`, mai verso `L4`).
-- **BOM carrier verificato (`docs/bom_carrier_a4.md`):** **`$337.47/scheda`** (Tier A elettronica + PCB 8L; `$325.35` con alt. P5 `TPS548B28`/`LM5069`), inclusi **`STM32G030C8T6`**, **`AK7HBF1 + 2x RC19008A` (`85.9 fs`)**, **6x MCIO 4i Right-Angle**, **`MP8796` + choke DM**, **`TPS259850RQPR` + `SMDJ14A`**, **`TPS566238` FCCM**, dissipatore switch **`15x15x10 mm` (`$0.80`)**. Alette dissipatore centrale sagomate `<= 78 mm` nelle zone MCIO.
-
----
-
-## 9. Stack Software e Compatibilita
-
-- **Zero RTL / zero driver kernel custom da scrivere da zero:** i moduli A256S eseguono Linux ARM64 e lo stack ufficiale Axera (`AXCL` host runtime, `ax-llm`, integrazioni **vLLM / SGLang / PyTorch / ONNX**).
-- **Gestione di 2 schede (`TorusCore-A8`, 1 TB):**
-  - **Modalita primaria (AXLink 8 nodi):** 1 dominio unico `TP=8` sul Ring continuo via `TorusBridge-A8` (`[VERIFY supporto 8 nodi in SDK Axera a Gate 0]`).
-  - **Modalita fallback garantita (se AXLink limita a 4 nodi/dominio):** 2 domini indipendenti `TP=4` su AXLink intra-scheda + **`PP=2` (Pipeline Parallelism)** via PCIe tra Scheda 0 e Scheda 1 (`< 0.2%` overhead decode, `< 1.5%` prefill 8k). Funziona fin dal giorno 1 anche su motherboard PCIe 3.0 x4.
-- **Host con poca RAM (es. 24 GB su PC di sviluppo):** caricamento pesi mediante streaming a blocchi dal disco host oppure direttamente dagli SSD NVMe locali su `PHY3` dei moduli.
-
----
-
-## 10. Gate di Verifica e Registro Rischi
-
-Nessun PCB viene mandato in fabbricazione prima di chiudere **G0, G1 e G2**.
-
-| Gate | Condizione di superamento |
-| :--- | :--- |
-| **G0 Vendor & Fab** | Risposte scritte da Axera (`AX-4..AX-6`, verifica quota STEP LPCAMM2 e prezzo A256S), ingestion PDF pubblico **`DS43471`** (`PI7C9X3G808GPCHFCEX`) e quotazione 8L `JLC08161H-3313` (`FAB-1/FAB-2`). *(`MC-1..MC-5` Microchip chiusi/superati da `D-12`.)* |
-| **G1 Eval A256S** | Test su 1-2 devkit Axera A256S: misura banda LPDDR5X, test boot 128 GB, verifica AXLink 1.0 tra 2 (e idealmente 4) moduli, validazione stime decode/prefill |
-| **G2 Eval Switch Gen 3** | Test di una scheda eval **`PI7C9X3G808GP`** su un host con chipset Z370 (slot PCIe 3.0 x4) e su un host PCIe Gen 4/5: enumerazione 4 endpoint e misura DMA/P2P |
-| **G3 Freeze Schemi & PCB** | ERC/DRC a 0 errori su `PCB-A` e `PCB-B` (8L unificato), tutti i tag `[VERIFY]` chiusi, simulazione SI canali 32 GT/s (IBIS-AMI `S1000-2M` vs `FR408HR`) e termica Dual-Slot a `~220 W`, DFM fab approvato |
-| **G4 Bring-Up `PCB-A`** | Avvio `PCB-A` da solo con 2 moduli (`M0, M1`, 256 GB): stabilita 5 V sotto carico 15 A, enumerazione `PI7C9X3G808GP`, AXLink `M0<->M1` error-free 24 h |
-| **G5 Prototipo `TorusCore-A4`** | Assieme sandwich completo (`PCB-A` + `PCB-B` + `TorusLoop-A4`, 4 moduli, 512 GB): test termico 24 h (`T_TTP <= 80 C`), benchmark LLM 512 GB |
-| **G6 Sistema `TorusCore-A8`** | 2 schede accoppiate con `TorusBridge-A8` (8 moduli, 1 TB) su un host Z370 e su workstation Gen 4/5: validazione 1 TB continuo (Ring 8 nodi o `2x TP=4 + PP=2`) |
-
-### 10.1 Rischi Principali e Mitigazioni
-
-1. **Limite software AXLink 1.0 a 4 nodi per dominio:** mitigato dal piano B integrato (`2x TP=4` intra-scheda + `PP=2` via `PI7C9X3G808GP`), che mantiene `< 0.2%` overhead decode su modelli da 1 TB.
-2. **Incompatibilita tra PCIe EP x1/x4 su `PHY0` e AXLink su `PHY1`:** da provare su devkit o sulla prima scheda. Fallback in caso di blocco hardware `PHY0+PHY1`: usare `PHY3` PCIe 3.0 x1 verso `PI7C9X3G808GP` liberando tutte e 3 le porte PCIe 5.0 per un Cubo 3D `Q_3` puro.
-3. **Variante 128 GB senza eMMC:** i prototipi iniziali usano la variante da 32 o 64 GB con eMMC.
-4. **Margine SI 32 GT/s su FR-4 High-Tg (`S1000-2M`):** mitigato dalle tracce corte `<= 60 mm` totali (`-20.4 dB`, `+7.6 dB` margine) + `10 deg` weave + verifica IBIS-AMI pre-G4; opzione drop-in immediata a **Tier B (`FR408HR` / `TU-872SLK`)** sugli stessi Gerber (`+9.4 dB` margine).
-5. **Costo dei moduli A256S da 128 GB:** il costo della LPDDR5X domina il BOM finale; la modularita LPCAMM2 (`CMM5C1001001A` / `2513067-1`) permette bring-up con moduli da **32 GB** e upgrade a **128 GB** (512 GB / 1 TB) solo a scheda validata.
+The values that each step must reach are in the [design specification](../DESIGN_SPEC.md#13-when-the-card-works), the risks [there too](../DESIGN_SPEC.md#17-risks).

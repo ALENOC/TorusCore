@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 """Parts list of the TorusCore-A4 card, made from the board files (needs the Python module of KiCad 10).
 
-  python3 hardware/scripts/build_bom.py          # writes the CSV file and the tables of docs/bom_carrier_a4.md
+  python3 hardware/scripts/build_bom.py          # writes the CSV file and the parts of docs/bom_carrier_a4.md
   python3 hardware/scripts/build_bom.py --check   # writes nothing, stops with an error if a file is not up to date
 
 Quantities and references come from the boards. Part numbers and prices are in the tables below.
@@ -44,11 +44,11 @@ P = {
     ("74LVC2G07GW", ""): ("Chips", "Nexperia or compatible", "74LVC2G07GW", 0.06, L, "4,089", "Reset and slot signals"),
     # power
     ("TPS548B28RWWR", ""): ("Power", "TI", "TPS548B28RWWR", 1.59, L, "19,435", "5 V converter, 20 A, one for each module"),
-    ("1.2uH_SRP1038A", ""): ("Power", "Bourns", "SRP1038A-1R2M", 1.10, E, "", "Irms 17 A, Isat 33 A, 10 x 10 x 3.8 mm"),
+    ("1.2uH_SRP1038A", ""): ("Power", "Bourns", "SRP1038A-1R2M", 1.10, E, "", "Inductor of the 5 V converters. Irms 17 A, Isat 33 A, 10 x 10 x 3.8 mm"),
     ("0.47uH_SRP7028A", ""): ("Power", "Bourns", "SRP7028A-R47M", 2.03, L, "89", "Input filter. Irms 17.5 A, Isat 26 A. Checked alternate: SRP7028AA-R47M, about 0.80 USD, same pads, Isat 20 A, needed 7 A"),
-    ("2.2uH_SRP7028A", ""): ("Power", "Bourns", "SRP7028A-2R2M", 0.56, L, "625", ""),
-    ("1.0uH_SRP7028A", ""): ("Power", "Bourns", "SRP7028A-1R0M", 0.79, L, "754", ""),
-    ("4.7uH_3015", ""): ("Power", "Changjiang", "FNR3015S4R7MT", 0.04, L, "73,325", ""),
+    ("2.2uH_SRP7028A", ""): ("Power", "Bourns", "SRP7028A-2R2M", 0.56, L, "625", "Inductor of the 3.3 V converters and of the fan supply"),
+    ("1.0uH_SRP7028A", ""): ("Power", "Bourns", "SRP7028A-1R0M", 0.79, L, "754", "Inductor of the 0.95 V converter of the PCIe switch"),
+    ("4.7uH_3015", ""): ("Power", "Changjiang", "FNR3015S4R7MT", 0.04, L, "73,325", "Inductor of the SFP+ supply filters and of the 3.3 V converter of the PCIe switch"),
     ("SY8388ARHC", ""): ("Power", "Silergy", "SY8388ARHC", 0.52, L, "2,088", "3.3 V on both boards and 0.95 V of the switch, 8 A"),
     ("SY8303AIC", ""): ("Power", "Silergy", "SY8303AIC", 0.70, L, "77,290", "3.3 V supply of the switch"),
     ("AP7361C-18Y5-13", ""): ("Power", "Diodes", "AP7361C-18Y5-13", 0.34, E, "", "1.8 V of the switch, SOT-89-5"),
@@ -62,7 +62,7 @@ P = {
     ("SS34", ""): ("Power", "any", "SS34", 0.04, L, "380,471", "Schottky diode in SMA, surge current above 50 A (LCSC C908680: 80 A)"),
     ("PESD15VL2BT", ""): ("Power", "Nexperia", "PESD15VL2BT,215", 0.15, L, "79,359", "Fan connector protection"),
     ("RClamp0524P", ""): ("Power", "Semtech or compatible", "RCLAMP0524PATCT", 0.06, L, "156,058", "USB-C protection"),
-    ("BSS138", ""): ("Power", "any", "BSS138", 0.03, L, "497,905", ""),
+    ("BSS138", ""): ("Power", "any", "BSS138", 0.03, L, "497,905", "Small transistor for fans, lights and the cooling interlock"),
     # connectors
     ("A256S_LPCAMM2_644P", ""): ("Connectors", "TE", "2513069-1", 22.50, E, "", "Module connector. HOLD: do not buy before Axera confirms the part (AX-5)"),
     ("1-2199230-6", ""): ("Connectors", "TE", "1-2199230-6", 2.00, L, "2,119", "M.2 socket, key M"),
@@ -114,7 +114,7 @@ P = {
 }
 # parts that are needed but are not on a board file: section, number, name, maker, part number, price, source, stock, note
 EXTRA = [
-    ("Boards", 1, "PCB_A, PCB_B", "JLCPCB", "8 layers, JLC08161H-3313, NP-175F", 76.46, "quote 2026-12-29", "", "Set of the two bare boards, five sets 382.28 USD, without shipping and tax"),
+    ("Boards", 1, "PCB_A, PCB_B", "JLCPCB", "8 layers, JLC08161H-3313, NP-175F", 76.46, "quote 2026-12-29", "", "Set of the two bare boards. Five sets cost 382.28 USD, without shipping and tax"),
     ("Chips", 1, "HS_SW", "any", "heatsink 15 x 15 x 10 mm", 0.80, E, "", "On the PCIe switch"),
     ("Connectors", 1, "J_SFP01 cage", "UMAX", "UMAX7212401", 2.34, J, "337", "SFP+ cage 1 x 2, press-fit. Alternates in the same holes: TE 2007263-1 (327 at DigiKey), TE 2007263-3, Molex 74754-0210"),
     ("Connectors", 2, "J_SFP01 connector", "TE", "1888247-1", 0.72, L, "7,560", "SFP+ connector"),
@@ -190,23 +190,29 @@ def names(refs):
     return "`" + "`, `".join(r) + "`" if len(r) < 5 else f"`{r[0]}` and {len(r) - 1} more"
 
 
-def pages(rows, total):
-    text = {}
-    out = ["| Part | Number | Type | Price each | Total | Source and stock | Note |", "| :--- | ---: | :--- | ---: | ---: | :--- | :--- |"]
-    for section in SECTIONS[:5]:
-        part = [r for r in rows if r[0] == section]
-        out.append(f"| **{TITLES[section]}** | | | | **${sum(r[8] for r in part):.2f}** | | |")
-        for r in part:
-            where = r[9] + (f", {r[10]}" if r[10] else "")
-            out.append(f"| {names(r[2])} | {r[1]} | {r[5]} `{r[6]}` | ${r[7]:.2f} | ${r[8]:.2f} | {where} | {r[11]} |")
-    small = [r for r in rows if r[0] in ("Capacitors", "Resistors")]
-    out.append(f"| **Small parts** | | | | **${sum(r[8] for r in small):.2f}** | | |")
-    for section, label in (("Capacitors", "Ceramic and electrolytic capacitors"), ("Resistors", "Resistors, ferrite beads and LEDs")):
+def entry(r):
+    """One line of the CSV file as a line of the list on the page."""
+    maker = "" if r[5] == "any" else r[5] + " "
+    price = f"${r[7]:.2f}"
+    source = f"Estimated at {price}" if r[9] == E else r[9].capitalize() if r[9].startswith("quote") else f"{r[9]} at {price}" + (f", {r[10]} in stock" if r[10] else "")
+    note = r[11].rstrip(".").replace("Ohm", "Ω").replace(" uF", " µF").replace(" uH", " µH")     # the CSV file keeps plain letters
+    return f"- **{r[1]} x {maker}`{r[6]}`, ${r[8]:.2f}.** {note}. {source}. ({names(r[2])})"
+
+
+def pages(rows, total, fitted):
+    groups = [(TITLES[s], [r for r in rows if r[0] == s]) for s in SECTIONS[:5]]
+    small = [r for r in rows if r[0] in SECTIONS[5:]]
+    cost = lambda part: sum(r[8] for r in part)
+    out = ["| Group | Cost |", "| :--- | ---: |"]
+    out += [f"| {title} | ${cost(part):.2f} |" for title, part in groups]
+    out += [f"| Small parts | ${cost(small):.2f} |", f"| **Total for one card, without the bridge** | **${total:.2f}** |", "", f"The two boards carry {fitted} parts. Select a group to see them."]
+    for title, part in groups:
+        out += ["", "<details>", f"<summary><b>{title}: ${cost(part):.2f}</b></summary>", "", *map(entry, part), "", "</details>"]
+    out += ["", "<details>", f"<summary><b>Small parts: ${cost(small):.2f}</b></summary>", ""]
+    for section, label in (("Capacitors", "ceramic and electrolytic capacitors"), ("Resistors", "resistors, ferrite beads and lights")):
         part = [r for r in small if r[0] == section]
-        out.append(f"| {label} | {sum(r[1] for r in part)} | {len(part)} types, see the CSV file | | ${sum(r[8] for r in part):.2f} | | |")
-    out.append(f"| **Total for one card, without the bridge** | | | | **${total:.2f}** | | |")
-    text["PARTS"] = "\n".join(out)
-    return text
+        out.append(f"- **{sum(r[1] for r in part)} {label}, ${cost(part):.2f}.** {len(part)} types, all in the CSV file.")
+    return {"PARTS": "\n".join([*out, "", "</details>"])}
 
 
 def main():
@@ -220,7 +226,8 @@ def main():
     w.writerows([[*r[:7], f"{r[7]:.3f}".rstrip("0").rstrip("."), f"{r[8]:.2f}", *r[9:]] for r in rows])
     files = {CSV: buf.getvalue()}
     doc = DOC.read_text(encoding="utf-8")
-    for key, body in pages(rows, total).items():
+    fitted = sum(r[1] for r in card) - sum(e[1] for e in EXTRA) + 1      # + 1: J_SFP01, which is split into two lines
+    for key, body in pages(rows, total, fitted).items():
         doc, n = re.subn(rf"(<!-- {key}:BEGIN[^\n]*-->\n).*?(<!-- {key}:END -->)", lambda m: m[1] + body + "\n" + m[2], doc, flags=re.S)
         if n != 1:
             sys.exit(f"{DOC.name}: block {key} not found")
@@ -232,7 +239,6 @@ def main():
     else:
         for p, t in files.items():
             p.write_text(t, encoding="utf-8")
-    fitted = sum(r[1] for r in card) - sum(e[1] for e in EXTRA) + 1      # + 1: J_SFP01, which is split into two lines
     print(f"{fitted} fitted parts, {len(not_fitted)} places left empty ({', '.join(not_fitted)}), {len(rows)} lines, {total:.2f} USD for one card, "
           f"{sum(r[8] for r in rows if r[0] == 'Bridge'):.2f} USD for the bridge sockets")
 

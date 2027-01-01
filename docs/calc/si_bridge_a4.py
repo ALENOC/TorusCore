@@ -5,7 +5,7 @@
 Run with --layout for routed KiCad lengths, via positions along each path and
 open barrels. Without it, exercise the Section 3 budget with target routing.
 A8 connects two identical copies of the SAME carrier. Its PCIe row is a
-cable substitution experiment only. See docs/toruscore_a4_spec.md Sec. 4.
+cable substitution experiment only. The rigid bridge replaced the cables (D-34).
 
 [MODEL][TO-VERIFY] All electrical inputs are scenarios, including the losses
 in the design budget. Two independent 42.5 ohm legs approximate odd-mode
@@ -36,7 +36,7 @@ C = 299.792458  # mm/ns
 # Each tuple gives effective Dk, Df and combined loss in dB/mm at 16 GHz.
 TIERS = {"N": (4.10, 0.016, 0.080), "A": (4.25, 0.020, 0.091), "B": (3.68, 0.0095, 0.062)}
 # Rigid low-loss stripline sensitivity case (Megtron 6 or TU-872SLK).
-# Twinax 30 AWG loss from toruscore_a4_spec Sec. 4.2, Dk and Df assumed.
+# Twinax 30 AWG: about 17 dB/m at 16 GHz, from the first loss budget. Dk and Df assumed.
 BRIDGES = {"Rigid28": (28, 3.6, 0.005, 0.045),
            "Twinax55": (55, 2.1, 0.001, 0.017),
            "A8-75": (75, 2.1, 0.001, 0.017)}
@@ -238,7 +238,7 @@ def channel(leg, rate, tier, bridge):
         link = cascade(cascade(barrel, link), (barrel[3], barrel[1], barrel[2], barrel[0]))
 
     # Matched package + socket attenuation per end at Nyquist. For 32 GT/s
-    # use (7+3)/2 dB per Sec. 4.2. For 8 GT/s use 2.5+1.5 dB total from
+    # use (7+3)/2 dB from the first loss budget. For 8 GT/s use 2.5+1.5 dB total from
     # check_a4.py, distributed evenly between switch and SOM for screening.
     nyq = rate / 2
     fade = (1 + 1j) * np.sqrt(F/nyq) * (math.log(10)/20)
